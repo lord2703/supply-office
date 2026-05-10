@@ -21,12 +21,14 @@
     <form method="POST" action="{{ route('admin.transactions.store') }}" id="txnForm">
         @csrf
         <div class="txn-form-grid">
+
             <div class="form-group">
                 <label>Select Item <span class="req">*</span></label>
                 <select name="inventory_item_id" required>
                     <option value="">Choose an Item...</option>
                     @foreach($items as $item)
-                        <option value="{{ $item->id }}" data-stock="{{ $item->quantity }}">
+                        <option value="{{ $item->id }}" data-stock="{{ $item->quantity }}"
+                            {{ old('inventory_item_id') == $item->id ? 'selected' : '' }}>
                             {{ $item->name }} ({{ $item->quantity }} {{ $item->unit }})
                         </option>
                     @endforeach
@@ -44,7 +46,10 @@
                 <select name="department_id" required>
                     <option value="">Select Department...</option>
                     @foreach($departments as $dept)
-                        <option value="{{ $dept->id }}">{{ $dept->name }}</option>
+                        <option value="{{ $dept->id }}"
+                            {{ old('department_id') == $dept->id ? 'selected' : '' }}>
+                            {{ $dept->name }}
+                        </option>
                     @endforeach
                 </select>
             </div>
@@ -53,6 +58,33 @@
                 <label>Recipient Name <span class="req">*</span></label>
                 <input type="text" name="recipient" placeholder="Full name of recipient" required
                        value="{{ old('recipient') }}">
+            </div>
+
+            {{-- PPMP Link --}}
+            <div class="form-group" style="grid-column: 1 / -1">
+                <label>
+                    <i class="fas fa-shield-halved" style="color:var(--blue);margin-right:4px"></i>
+                    Approved PPMP <span class="req">*</span>
+                    <small style="font-weight:400;color:var(--muted);margin-left:6px">
+                        (required — links this transaction to an approved PPMP)
+                    </small>
+                </label>
+                <select name="ppmp_id" required>
+                    <option value="">Select Approved PPMP...</option>
+                    @foreach($approvedPpmps as $ppmp)
+                        <option value="{{ $ppmp->id }}"
+                            {{ old('ppmp_id') == $ppmp->id ? 'selected' : '' }}>
+                            {{ $ppmp->item_description }} — {{ $ppmp->quarter }} {{ $ppmp->fiscal_year }}
+                            ({{ $ppmp->category }})
+                        </option>
+                    @endforeach
+                </select>
+                @if($approvedPpmps->isEmpty())
+                    <small style="color:var(--red);margin-top:4px;display:block">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        No approved PPMPs found. Please approve a PPMP first before recording a transaction.
+                    </small>
+                @endif
             </div>
 
             <div class="form-group">
@@ -71,6 +103,7 @@
                     </button>
                 </div>
             </div>
+
         </div>
     </form>
 </div>
@@ -106,6 +139,7 @@
                     <th>Qty</th>
                     <th>Department</th>
                     <th>Recipient</th>
+                    <th>PPMP</th>
                     <th>Remarks</th>
                     <th>Action</th>
                 </tr>
@@ -119,6 +153,15 @@
                     <td>{{ $txn->quantity }} {{ $txn->inventoryItem->unit ?? '' }}</td>
                     <td>{{ $txn->department->name ?? '—' }}</td>
                     <td>{{ $txn->recipient }}</td>
+                    <td>
+                        @if($txn->ppmp)
+                            <span class="badge badge-in" style="font-size:11px">
+                                {{ $txn->ppmp->item_description }}
+                            </span>
+                        @else
+                            <span style="color:var(--muted);font-size:12px">—</span>
+                        @endif
+                    </td>
                     <td>{{ $txn->remarks ?? '—' }}</td>
                     <td>
                         <form method="POST" action="{{ route('admin.transactions.destroy', $txn->id) }}"
@@ -132,7 +175,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="empty-row">
+                    <td colspan="9" class="empty-row">
                         <i class="fas fa-inbox"></i> No transactions recorded yet.
                     </td>
                 </tr>
@@ -142,17 +185,23 @@
     </div>
 
     @if($transactions->hasPages())
-    <div class="pagination-wrap">{{ $transactions->links() }}</div>
+        <div class="pagination-wrap">{{ $transactions->links() }}</div>
     @endif
 </div>
 
+@push('scripts')
 <script>
-document.getElementById('txnSearch').addEventListener('input', function() {
-    const q = this.value.toLowerCase();
-    document.querySelectorAll('#txnTable tbody tr').forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+// Search filter
+const search = document.getElementById('txnSearch');
+if (search) {
+    search.addEventListener('input', function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll('#txnTable tbody tr').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
     });
-});
+}
 </script>
+@endpush
 
 @endsection
