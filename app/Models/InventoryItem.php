@@ -12,22 +12,25 @@ class InventoryItem extends Model
         'description', 'created_by',
     ];
 
-    public function transactions() {
+    public function transactions()
+    {
         return $this->hasMany(Transaction::class);
     }
 
-    public function creator() {
+    public function creator()
+    {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    // Status helper
-    public function getStatusAttribute(): string {
-        if ($this->quantity == 0)                        return 'Out of Stock';
-        if ($this->quantity <= $this->reorder_level)     return 'Low Stock';
+    public function getStatusAttribute(): string
+    {
+        if ($this->quantity == 0)                    return 'Out of Stock';
+        if ($this->quantity <= $this->reorder_level) return 'Low Stock';
         return 'In Stock';
     }
 
-    public function getStatusClassAttribute(): string {
+    public function getStatusClassAttribute(): string
+    {
         return match($this->status) {
             'Out of Stock' => 'out',
             'Low Stock'    => 'low',

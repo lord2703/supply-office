@@ -3,102 +3,17 @@
    public/js/login.js
    ============================================================ */
 
-/* ── Simple Floating Shapes Background ─────────────────────── */
-(function () {
-    const canvas = document.getElementById('bg-canvas');
-    const ctx    = canvas.getContext('2d');
-    let W, H, shapes = [];
-
-    const COLORS = [
-        'rgba(245,197,24,',   // gold
-        'rgba(255,255,255,',  // white
-        'rgba(100,140,200,',  // soft blue
-    ];
-
-    const SHAPE_COUNT = 18;
-
-    function resize() {
-        W = canvas.width  = window.innerWidth;
-        H = canvas.height = window.innerHeight;
-    }
-
-    function rand(a, b) { return a + Math.random() * (b - a); }
-
-    function createShape() {
-        const type = Math.random() > 0.5 ? 'circle' : 'square';
-        return {
-            type,
-            x:     rand(0, W),
-            y:     rand(0, H),
-            size:  rand(6, 20),
-            vx:    rand(-0.15, 0.15),
-            vy:    rand(-0.20, -0.05),
-            alpha: rand(0.04, 0.12),
-            color: COLORS[Math.floor(Math.random() * COLORS.length)],
-            rot:   rand(0, Math.PI * 2),
-            rotV:  rand(-0.003, 0.003),
-        };
-    }
-
-    function init() {
-        shapes = [];
-        for (let i = 0; i < SHAPE_COUNT; i++) shapes.push(createShape());
-    }
-
-    function draw() {
-        ctx.clearRect(0, 0, W, H);
-
-        shapes.forEach(s => {
-            ctx.save();
-            ctx.globalAlpha = s.alpha;
-            ctx.strokeStyle = `${s.color}0.6)`;
-            ctx.lineWidth   = 1.2;
-            ctx.translate(s.x, s.y);
-            ctx.rotate(s.rot);
-
-            if (s.type === 'circle') {
-                ctx.beginPath();
-                ctx.arc(0, 0, s.size, 0, Math.PI * 2);
-                ctx.stroke();
-            } else {
-                const h = s.size * 2;
-                ctx.strokeRect(-s.size, -s.size, h, h);
-            }
-
-            ctx.restore();
-
-            // Move
-            s.x   += s.vx;
-            s.y   += s.vy;
-            s.rot += s.rotV;
-
-            // Wrap
-            if (s.y < -40)  { s.y = H + 40; s.x = rand(0, W); }
-            if (s.x < -40)  s.x = W + 40;
-            if (s.x > W+40) s.x = -40;
-        });
-
-        requestAnimationFrame(draw);
-    }
-
-    resize();
-    init();
-    draw();
-    window.addEventListener('resize', () => { resize(); init(); });
-})();
-
-
 /* ── Password Toggle ───────────────────────────────────────── */
 (function () {
     const toggleBtn  = document.getElementById('togglePw');
     const pwInput    = document.getElementById('password');
     const toggleIcon = document.getElementById('toggleIcon');
 
-    if (!toggleBtn) return;
+    if (!toggleBtn || !pwInput || !toggleIcon) return;
 
     toggleBtn.addEventListener('click', () => {
-        const isHidden = pwInput.type === 'password';
-        pwInput.type   = isHidden ? 'text' : 'password';
+        const isHidden   = pwInput.type === 'password';
+        pwInput.type     = isHidden ? 'text' : 'password';
         toggleIcon.className = isHidden
             ? 'fas fa-eye-slash'
             : 'fas fa-eye';
@@ -108,22 +23,19 @@
 
 /* ── Client-Side Validation ────────────────────────────────── */
 (function () {
-    const form        = document.getElementById('loginForm');
-    const loginBtn    = document.getElementById('loginBtn');
-    const emailInput  = document.getElementById('email');
-    const pwInput     = document.getElementById('password');
-    const emailError  = document.getElementById('emailError');
-    const pwError     = document.getElementById('passwordError');
-    const emailGroup  = document.getElementById('emailGroup');
-    const pwGroup     = document.getElementById('passwordGroup');
+    const form            = document.getElementById('loginForm');
+    const loginBtn        = document.getElementById('loginBtn');
+    const usernameInput   = document.getElementById('username');
+    const pwInput         = document.getElementById('password');
+    const usernameError   = document.getElementById('usernameError');
+    const pwError         = document.getElementById('passwordError');
+    const usernameGroup   = document.getElementById('usernameGroup');
+    const pwGroup         = document.getElementById('passwordGroup');
 
     if (!form) return;
 
-    function validateEmail(val) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
-    }
-
     function setError(group, errorEl, msg) {
+        if (!group || !errorEl) return;
         group.classList.add('has-error');
         errorEl.textContent = msg;
         const input = group.querySelector('input');
@@ -134,6 +46,7 @@
     }
 
     function clearError(group, errorEl) {
+        if (!group || !errorEl) return;
         group.classList.remove('has-error');
         errorEl.textContent = '';
         const input = group.querySelector('input');
@@ -144,25 +57,24 @@
     }
 
     // Live clear on input
-    emailInput.addEventListener('input', () => clearError(emailGroup, emailError));
-    pwInput.addEventListener('input',    () => clearError(pwGroup, pwError));
+    usernameInput?.addEventListener('input', () => clearError(usernameGroup, usernameError));
+    pwInput?.addEventListener('input',       () => clearError(pwGroup, pwError));
 
     form.addEventListener('submit', function (e) {
         let valid = true;
 
-        const emailVal = emailInput.value.trim();
-        const pwVal    = pwInput.value;
+        const usernameVal = usernameInput?.value.trim() || '';
+        const pwVal       = pwInput?.value || '';
 
-        if (!emailVal) {
-            setError(emailGroup, emailError, 'Email address is required.');
-            valid = false;
-        } else if (!validateEmail(emailVal)) {
-            setError(emailGroup, emailError, 'Please enter a valid email address.');
+        // Validate username
+        if (!usernameVal) {
+            setError(usernameGroup, usernameError, 'Username is required.');
             valid = false;
         } else {
-            clearError(emailGroup, emailError);
+            clearError(usernameGroup, usernameError);
         }
 
+        // Validate password
         if (!pwVal) {
             setError(pwGroup, pwError, 'Password is required.');
             valid = false;
@@ -179,13 +91,15 @@
         }
 
         // Show loading state
-        loginBtn.classList.add('loading');
-        loginBtn.disabled = true;
+        if (loginBtn) {
+            loginBtn.classList.add('loading');
+            loginBtn.disabled = true;
+        }
     });
 })();
 
 
-/* ── Input Float Animation (Label lift on focus) ───────────── */
+/* ── Input Focus Animation ─────────────────────────────────── */
 (function () {
     document.querySelectorAll('.input-wrapper input').forEach(input => {
         input.addEventListener('focus', () => {

@@ -1,5 +1,4 @@
 <?php
-// app/Models/Transaction.php
 
 namespace App\Models;
 
@@ -13,19 +12,23 @@ class Transaction extends Model
         'recipient', 'remarks', 'type',
     ];
 
-    public function inventoryItem() {
+    public function inventoryItem()
+    {
         return $this->belongsTo(InventoryItem::class);
     }
 
-    public function department() {
+    public function department()
+    {
         return $this->belongsTo(Department::class);
     }
 
-    public function processor() {
+    public function processor()
+    {
         return $this->belongsTo(User::class, 'processed_by');
     }
 
-    public function ppmp() {
+    public function ppmp()
+    {
         return $this->belongsTo(Ppmp::class);
     }
 }

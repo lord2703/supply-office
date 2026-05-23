@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Supply Office') — UA-TLMC</title>
     <link rel="stylesheet" href="{{ asset('css/admin/dashboard.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/pages.css') }}">
@@ -15,21 +16,12 @@
 <body>
 
 <div class="layout">
-
-    {{-- Sidebar --}}
     @include('partials.sidebar')
-
-    {{-- Main --}}
     <main class="main">
-
-        {{-- Topbar --}}
         @include('partials.topbar')
-
-        {{-- Page Content --}}
         <div class="page-body">
             @yield('content')
         </div>
-
     </main>
 </div>
 

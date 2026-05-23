@@ -1,0 +1,148 @@
+@extends('layouts.ccis')
+@section('title', 'My Reports')
+@section('page-title', 'Reports')
+
+@section('content')
+
+{{-- Summary Cards --}}
+<div class="ccis-stat-grid" style="margin-bottom:20px">
+    <div class="ccis-stat-card blue">
+        <div class="ccis-stat-icon"><i class="fas fa-inbox"></i></div>
+        <div><div class="ccis-stat-label">Total Requests</div><div class="ccis-stat-value">{{ $summary['total'] }}</div></div>
+    </div>
+    <div class="ccis-stat-card green">
+        <div class="ccis-stat-icon"><i class="fas fa-circle-check"></i></div>
+        <div><div class="ccis-stat-label">Approved</div><div class="ccis-stat-value">{{ $summary['approved'] }}</div></div>
+    </div>
+    <div class="ccis-stat-card amber">
+        <div class="ccis-stat-icon"><i class="fas fa-clock"></i></div>
+        <div><div class="ccis-stat-label">Pending</div><div class="ccis-stat-value">{{ $summary['pending'] }}</div></div>
+    </div>
+    <div class="ccis-stat-card red">
+        <div class="ccis-stat-icon"><i class="fas fa-circle-xmark"></i></div>
+        <div><div class="ccis-stat-label">Disapproved</div><div class="ccis-stat-value">{{ $summary['disapproved'] }}</div></div>
+    </div>
+</div>
+
+{{-- Filter --}}
+<div class="ccis-card" style="margin-bottom:20px">
+    <div class="ccis-card-title" style="margin-bottom:14px">
+        <i class="fas fa-filter"></i> Filter Report
+    </div>
+    <form method="GET" action="{{ route('ccis.reports.index') }}">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+            <div class="ccis-form-group" style="margin:0;min-width:160px">
+                <label>Status</label>
+                <select name="status" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="approved"     {{ $status === 'approved'     ? 'selected' : '' }}>Approved</option>
+                    <option value="pending"      {{ $status === 'pending'      ? 'selected' : '' }}>Pending</option>
+                    <option value="disapproved"  {{ $status === 'disapproved'  ? 'selected' : '' }}>Disapproved</option>
+                    <option value="cancelled"    {{ $status === 'cancelled'    ? 'selected' : '' }}>Cancelled</option>
+                </select>
+            </div>
+            <div class="ccis-form-group" style="margin:0">
+                <label>Date From</label>
+                <input type="date" name="date_from" value="{{ $dateFrom }}"
+                       style="padding:8px 12px;border:1.5px solid var(--ccis-border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px">
+            </div>
+            <div class="ccis-form-group" style="margin:0">
+                <label>Date To</label>
+                <input type="date" name="date_to" value="{{ $dateTo }}"
+                       style="padding:8px 12px;border:1.5px solid var(--ccis-border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px">
+            </div>
+            <button type="submit" class="ccis-btn ccis-btn-primary">
+                <i class="fas fa-filter"></i> Apply
+            </button>
+            <a href="{{ route('ccis.reports.index') }}" class="ccis-btn ccis-btn-ghost">
+                <i class="fas fa-rotate-left"></i> Reset
+            </a>
+        </div>
+    </form>
+</div>
+
+{{-- Report Table --}}
+<div class="ccis-card">
+    <div class="ccis-card-header">
+        <div class="ccis-card-title">
+            <i class="fas fa-chart-bar"></i> Request History Report
+        </div>
+        <div style="display:flex;gap:10px">
+            <div class="ccis-search">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="text" id="rptSearch" placeholder="Search...">
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+        <div style="padding:12px 18px;background:var(--ccis-light);border:1px solid #BBF7D0;border-radius:10px;font-size:13px">
+            <i class="fas fa-boxes-stacked" style="color:var(--ccis-primary)"></i>
+            <strong style="margin-left:6px">Total Items Approved:</strong> {{ $summary['total_qty'] }} units
+        </div>
+        <div style="padding:12px 18px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;font-size:13px">
+            <i class="fas fa-calendar" style="color:#C2410C"></i>
+            <strong style="margin-left:6px">Report Period:</strong>
+            {{ $dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('M d, Y') : 'All time' }}
+            {{ $dateTo ? '— ' . \Carbon\Carbon::parse($dateTo)->format('M d, Y') : '' }}
+        </div>
+    </div>
+
+    <div class="ccis-table-wrapper">
+        <table class="ccis-table" id="rptTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Qty Requested</th>
+                    <th>Qty Approved</th>
+                    <th>Unit</th>
+                    <th>Purpose</th>
+                    <th>Date Submitted</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($requests as $i => $req)
+                <tr>
+                    <td>{{ $i + 1 }}</td>
+                    <td style="font-weight:600">{{ $req->item_description }}</td>
+                    <td>{{ $req->category }}</td>
+                    <td>{{ $req->quantity_requested }}</td>
+                    <td>
+                        @if($req->quantity_approved)
+                            <strong style="color:var(--ccis-primary)">{{ $req->quantity_approved }}</strong>
+                        @else —
+                        @endif
+                    </td>
+                    <td>{{ $req->unit }}</td>
+                    <td style="max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="{{ $req->purpose }}">{{ $req->purpose }}</td>
+                    <td>{{ $req->created_at->format('M d, Y') }}</td>
+                    <td><span class="ccis-status {{ $req->status }}">{{ $req->status_label }}</span></td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="9" class="ccis-empty-row">
+                        <i class="fas fa-chart-bar" style="font-size:24px;opacity:0.3;display:block;margin-bottom:8px"></i>
+                        No records found.
+                    </td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+document.getElementById('rptSearch')?.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#rptTable tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+});
+</script>
+@endpush
+
+@endsection

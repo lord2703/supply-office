@@ -67,4 +67,20 @@ class InventoryController extends Controller
         }
         return back()->with('error', 'Stock is already at 0.');
     }
+
+    public function liveData()
+    {
+        $items = \App\Models\InventoryItem::orderBy('category')->orderBy('name')->get();
+        return response()->json([
+            'total'    => $items->count(),
+            'in_stock' => $items->where('quantity', '>', 0)->count(),
+            'low'      => $items->filter(fn($i) => $i->quantity > 0 && $i->quantity <= $i->reorder_level)->count(),
+            'out'      => $items->where('quantity', 0)->count(),
+            'items'    => $items->map(fn($i) => [
+                'id'       => $i->id,
+                'quantity' => $i->quantity,
+                'status'   => $i->quantity == 0 ? 'out' : ($i->quantity <= $i->reorder_level ? 'low' : 'in'),
+            ]),
+        ]);
+    }
 }

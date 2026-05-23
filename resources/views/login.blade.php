@@ -15,9 +15,9 @@
     <div class="overlay"></div>
 
     <div class="login-wrapper">
-
         <div class="login-card">
 
+            {{-- Brand --}}
             <div class="brand">
                 <div class="brand-icon">
                     <i class="fas fa-boxes-stacked"></i>
@@ -47,28 +47,29 @@
                 </div>
             @endif
 
-            {{-- Posts to login.post route --}}
             <form method="POST" action="{{ route('login.post') }}" id="loginForm" novalidate>
                 @csrf
 
-                <div class="form-group" id="emailGroup">
-                    <label for="email">Email Address</label>
+                {{-- Username --}}
+                <div class="form-group" id="usernameGroup">
+                    <label for="username">Username</label>
                     <div class="input-wrapper">
-                        <i class="fas fa-envelope input-icon"></i>
+                        <i class="fas fa-user input-icon"></i>
                         <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            value="{{ old('email') }}"
-                            placeholder="you@ua-tlmc.edu.ph"
-                            autocomplete="email"
+                            type="text"
+                            id="username"
+                            name="username"
+                            value="{{ old('username') }}"
+                            placeholder="Enter your username"
+                            autocomplete="username"
                             required
                         >
                         <span class="input-focus-bar"></span>
                     </div>
-                    <span class="field-error" id="emailError"></span>
+                    <span class="field-error" id="usernameError"></span>
                 </div>
 
+                {{-- Password --}}
                 <div class="form-group" id="passwordGroup">
                     <label for="password">Password</label>
                     <div class="input-wrapper">
@@ -112,21 +113,6 @@
             </p>
 
         </div>
-
-        <div class="side-panel">
-            <div class="side-content">
-                <div class="side-icon"><i class="fas fa-chart-line"></i></div>
-                <h3>Supply Management System</h3>
-                <p>Real-time inventory tracking, smart stock monitoring, and instant report generation — all in one place.</p>
-                <ul class="feature-list">
-                    <li><i class="fas fa-check-circle"></i> Real-time stock tracking</li>
-                    <li><i class="fas fa-check-circle"></i> Stock-in / Stock-out logs</li>
-                    <li><i class="fas fa-check-circle"></i> Automated report generation</li>
-                    <li><i class="fas fa-check-circle"></i> Role-based access control</li>
-                </ul>
-            </div>
-        </div>
-
     </div>
 
     <script src="{{ asset('js/login.js') }}"></script>

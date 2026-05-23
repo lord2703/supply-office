@@ -234,11 +234,19 @@
 /* ── Inventory Layout ───────────────────────────────── */
 .inv-layout {
     display: grid;
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     gap: 20px;
     align-items: start;
+    max-width: 100%;
 }
 
+.inv-main,
+.inv-side {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* ── Form Actions ───────────────────────────────────── */
 .form-actions {
     display: flex;
     gap: 10px;
@@ -696,10 +704,141 @@
 .role-badge.admin { background: rgba(245,197,24,0.12); color: #92700A; }
 .role-badge.ppmp  { background: rgba(59,130,246,0.12); color: #1D4ED8; }
 
+/* ── Modal ───────────────────────────────────────────── */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-card {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    overflow: hidden;
+    animation: modalIn 0.2s ease;
+}
+
+@keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+    to   { opacity: 1; transform: scale(1)    translateY(0);     }
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+}
+
+.modal-header h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.modal-header h3 i { color: var(--gold); }
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 15px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 5px 8px;
+    border-radius: 7px;
+    line-height: 1;
+    transition: all 0.15s;
+}
+
+.modal-close:hover { background: #F0F2F7; color: var(--text); }
+
+.modal-body {
+    padding: 20px 22px;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    background: #FAFBFC;
+}
+
+/* ── Filter Select ───────────────────────────────────── */
+.filter-select {
+    padding: 8px 32px 8px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    font-weight: 500;
+}
+
+.filter-select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245,197,24,0.12);
+}
+.stat-card-link {
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    text-decoration: none;
+    display: block;
+}
+
+.stat-card-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.stat-card-link.active-filter {
+    outline: 2.5px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* ── View All Button ────────────────────────────────── */
+.btn-view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--blue);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.btn-view-all:hover { color: #1D4ED8; }
+
 /* ── Responsive ─────────────────────────────────────── */
 @media (max-width: 900px) {
-    .inv-layout      { grid-template-columns: 1fr; }
-    .txn-form-grid   { grid-template-columns: 1fr; }
+    .inv-layout        { grid-template-columns: 1fr; }
+    .txn-form-grid     { grid-template-columns: 1fr; }
     .profile-form-grid { grid-template-columns: 1fr; }
-    .profile-header  { flex-wrap: wrap; }
+    .profile-header    { flex-wrap: wrap; }
 }

@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class ItemRequest extends Model
+{
+    protected $fillable = [
+        'requester_id', 'inventory_item_id', 'department_id',
+        'item_description', 'category', 'unit',
+        'quantity_requested', 'quantity_approved',
+        'purpose', 'needed_date', 'remarks',
+        'status', 'handled_by', 'ppmp_message', 'handled_at',
+    ];
+
+    protected $casts = [
+        'needed_date' => 'date',
+        'handled_at'  => 'datetime',
+    ];
+
+    public function requester()     { return $this->belongsTo(User::class, 'requester_id'); }
+    public function handler()       { return $this->belongsTo(User::class, 'handled_by'); }
+    public function inventoryItem() { return $this->belongsTo(InventoryItem::class); }
+    public function department()    { return $this->belongsTo(Department::class); }
+    public function messages()      { return $this->hasMany(RequestMessage::class)->orderBy('created_at'); }
+
+    public function isPending()        { return $this->status === 'pending'; }
+    public function isPartialOffered() { return $this->status === 'partial_offered'; }
+    public function isApproved()       { return $this->status === 'approved'; }
+    public function isDisapproved()    { return $this->status === 'disapproved'; }
+    public function isCancelled()      { return $this->status === 'cancelled'; }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return match($this->status) {
+            'pending'         => 'Pending',
+            'reviewing'       => 'Under Review',
+            'approved'        => 'Approved',
+            'partial_offered' => 'Partial Offer',
+            'partial_agreed'  => 'Partial Agreed',
+            'disapproved'     => 'Disapproved',
+            'cancelled'       => 'Cancelled',
+            default           => ucfirst($this->status),
+        };
+    }
+}

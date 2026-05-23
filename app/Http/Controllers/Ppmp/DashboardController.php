@@ -3,13 +3,47 @@
 namespace App\Http\Controllers\Ppmp;
 
 use App\Http\Controllers\Controller;
-use App\Models\Ppmp;
 use App\Models\PurchaseRequest;
+use App\Models\PurchaseOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
+    // ── PPMP User Dashboard ───────────────────────────
+    public function dashboard()
+    {
+        // PR stats
+        $totalPr     = PurchaseRequest::count();
+        $prPending   = PurchaseRequest::where('status', 'pending')->count();
+        $prApproved  = PurchaseRequest::where('status', 'approved')->count();
+        $prRejected  = PurchaseRequest::where('status', 'rejected')->count();
+
+        // PO stats
+        $totalPo     = PurchaseOrder::count();
+        $poPending   = PurchaseOrder::where('status', 'pending')->count();
+        $poDelivered = PurchaseOrder::where('status', 'delivered')->count();
+
+        // Quarter monitoring of PRs
+        $quarterSummary = [];
+        foreach (['Q1', 'Q2', 'Q3', 'Q4'] as $q) {
+            $quarterSummary[$q] = [
+                'count' => PurchaseRequest::where('quarter', $q)->count(),
+                'cost'  => PurchaseRequest::where('quarter', $q)->sum('estimated_cost'),
+            ];
+        }
+
+        // Recent PRs
+        $recentPrs = PurchaseRequest::with('creator')->latest()->limit(5)->get();
+
+        return view('ppmp.dashboard', compact(
+            'totalPr', 'prPending', 'prApproved', 'prRejected',
+            'totalPo', 'poPending', 'poDelivered',
+            'quarterSummary', 'recentPrs'
+        ));
+    }
+
+    // ── Procurement Plan (PPMP) List ──────────────────
     public function index()
     {
         $ppmps = Ppmp::latest()->paginate(15);
@@ -19,9 +53,8 @@ class DashboardController extends Controller
         $pending    = Ppmp::where('status', 'pending')->count();
         $rejected   = Ppmp::where('status', 'rejected')->count();
 
-        // Quarter summary
         $quarterSummary = [];
-        foreach (['Q1','Q2','Q3','Q4'] as $q) {
+        foreach (['Q1', 'Q2', 'Q3', 'Q4'] as $q) {
             $quarterSummary[$q] = [
                 'count' => Ppmp::where('quarter', $q)->count(),
                 'cost'  => Ppmp::where('quarter', $q)->sum('estimated_cost'),
@@ -51,7 +84,7 @@ class DashboardController extends Controller
         $data['status']     = 'pending';
         Ppmp::create($data);
 
-        return back()->with('success', 'PPMP item added successfully.');
+        return back()->with('success', 'Procurement plan item added successfully.');
     }
 
     public function update(Request $request, Ppmp $ppmp)
@@ -68,13 +101,13 @@ class DashboardController extends Controller
         ]);
 
         $ppmp->update($data);
-        return back()->with('success', 'PPMP item updated successfully.');
+        return back()->with('success', 'Procurement plan item updated successfully.');
     }
 
     public function destroy(Ppmp $ppmp)
     {
         $ppmp->delete();
-        return back()->with('success', 'PPMP item deleted.');
+        return back()->with('success', 'Procurement plan item deleted.');
     }
 
     public function approve(Ppmp $ppmp)
@@ -96,7 +129,7 @@ class DashboardController extends Controller
     public function generatePr(Ppmp $ppmp)
     {
         if ($ppmp->status !== 'approved') {
-            return back()->with('error', 'Only approved PPMP items can generate a PR.');
+            return back()->with('error', 'Only approved items can generate a PR.');
         }
 
         if ($ppmp->pr_generated) {
@@ -116,10 +149,7 @@ class DashboardController extends Controller
             'created_by'       => Auth::id(),
         ]);
 
-        $ppmp->update([
-            'pr_generated' => true,
-            'status'       => 'processing',
-        ]);
+        $ppmp->update(['pr_generated' => true, 'status' => 'processing']);
 
         return back()->with('success', "PR generated for '{$ppmp->item_description}'.");
     }

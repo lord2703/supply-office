@@ -26,19 +26,20 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
-    // ── Helpers ──────────────────────────────────────
-    public function isAdmin(): bool
+    // ── Role Helpers ──────────────────────────────────
+    public function isAdmin(): bool  { return $this->role === 'admin'; }
+    public function isPpmp(): bool   { return $this->role === 'ppmp'; }
+    public function isCcis(): bool   { return $this->role === 'ccis'; }
+    public function isActive(): bool { return $this->status === 'active'; }
+
+    // ── Relationships ─────────────────────────────────
+    public function itemRequests()
     {
-        return $this->role === 'admin';
+        return $this->hasMany(ItemRequest::class, 'requester_id');
     }
 
-    public function isPpmp(): bool
+    public function notifications()
     {
-        return $this->role === 'ppmp';
-    }
-
-    public function isActive(): bool
-    {
-        return $this->status === 'active';
+        return $this->hasMany(Notification::class);
     }
 }

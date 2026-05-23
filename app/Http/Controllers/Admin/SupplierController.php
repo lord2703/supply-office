@@ -8,9 +8,12 @@ use Illuminate\Http\Request;
 
 class SupplierController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $suppliers = Supplier::latest()->paginate(15);
+        $q         = $request->get('search');
+        $suppliers = Supplier::when($q, fn($query) => $query->where('name', 'like', "%$q%"))
+                        ->latest()->paginate(15);
+
         return view('admin.suppliers', compact('suppliers'));
     }
 
@@ -19,11 +22,12 @@ class SupplierController extends Controller
         $data = $request->validate([
             'name'           => 'required|string|max:255',
             'contact_person' => 'nullable|string|max:255',
-            'email'          => 'nullable|email',
-            'phone'          => 'nullable|string|max:20',
-            'address'        => 'nullable|string',
+            'email'          => 'nullable|email|max:255',
+            'phone'          => 'nullable|string|max:50',
+            'address'        => 'nullable|string|max:500',
             'status'         => 'required|in:active,inactive',
         ]);
+
         Supplier::create($data);
         return back()->with('success', 'Supplier added successfully.');
     }
@@ -33,11 +37,12 @@ class SupplierController extends Controller
         $data = $request->validate([
             'name'           => 'required|string|max:255',
             'contact_person' => 'nullable|string|max:255',
-            'email'          => 'nullable|email',
-            'phone'          => 'nullable|string|max:20',
-            'address'        => 'nullable|string',
+            'email'          => 'nullable|email|max:255',
+            'phone'          => 'nullable|string|max:50',
+            'address'        => 'nullable|string|max:500',
             'status'         => 'required|in:active,inactive',
         ]);
+
         $supplier->update($data);
         return back()->with('success', 'Supplier updated successfully.');
     }
@@ -45,6 +50,6 @@ class SupplierController extends Controller
     public function destroy(Supplier $supplier)
     {
         $supplier->delete();
-        return back()->with('success', 'Supplier deleted.');
+        return back()->with('success', 'Supplier deleted successfully.');
     }
 }

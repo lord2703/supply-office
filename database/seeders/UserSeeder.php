@@ -10,26 +10,35 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin / Supply Officer
         User::updateOrCreate(
-            ['email' => 'admin@supply-office.com'],
+            ['email' => 'admin@gmail.com'],
             [
-                'name'     => 'Supply Officer',
-                'email'    => 'admin@supply-office.com',
-                'password' => Hash::make('admin1234'),
+                'name'     => 'admin',
+                'email'    => 'admin@gmail.com',
+                'password' => Hash::make('password'),
                 'role'     => 'admin',
                 'status'   => 'active',
             ]
         );
 
-        // PPMP User
         User::updateOrCreate(
-            ['email' => 'ppmp@supply-office.com'],
+            ['email' => 'ppmp@gmail.com'],
             [
-                'name'     => 'PPMP Personnel',
-                'email'    => 'ppmp@supply-office.com',
-                'password' => Hash::make('ppmp1234'),
+                'name'     => 'ppmp',
+                'email'    => 'ppmp@gmail.com',
+                'password' => Hash::make('password'),
                 'role'     => 'ppmp',
+                'status'   => 'active',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'ccis@gmail.com'],
+            [
+                'name'     => 'ccis',
+                'email'    => 'ccis@gmail.com',
+                'password' => Hash::make('password'),
+                'role'     => 'ccis',
                 'status'   => 'active',
             ]
         );
