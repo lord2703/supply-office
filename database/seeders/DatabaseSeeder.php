@@ -12,17 +12,29 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // ── Users ────────────────────────────────────
-        User::updateOrCreate(['email' => 'admin@supply-office.com'], [
-            'name' => 'Supply Officer', 'password' => Hash::make('admin1234'),
-            'role' => 'admin', 'status' => 'active',
-        ]);
-        User::updateOrCreate(['email' => 'ppmp@supply-office.com'], [
-            'name' => 'PPMP Personnel', 'password' => Hash::make('ppmp1234'),
-            'role' => 'ppmp', 'status' => 'active',
+        // ── Users ────────────────────────────────────────────
+        User::updateOrCreate(['email' => 'admin@gmail.com'], [
+            'name'     => 'admin',
+            'password' => Hash::make('password'),
+            'role'     => 'admin',
+            'status'   => 'active',
         ]);
 
-        // ── Departments ───────────────────────────────
+        User::updateOrCreate(['email' => 'ppmp@gmail.com'], [
+            'name'     => 'ppmp',
+            'password' => Hash::make('password'),
+            'role'     => 'ppmp',
+            'status'   => 'active',
+        ]);
+
+        User::updateOrCreate(['email' => 'ccis@gmail.com'], [
+            'name'     => 'ccis',
+            'password' => Hash::make('password'),
+            'role'     => 'ccis',
+            'status'   => 'active',
+        ]);
+
+        // ── Departments ───────────────────────────────────────
         $depts = [
             ['name' => 'Registrar',   'description' => 'Registrar Office'],
             ['name' => 'Accounting',  'description' => 'Accounting Office'],
@@ -35,7 +47,7 @@ class DatabaseSeeder extends Seeder
         ];
         foreach ($depts as $d) Department::updateOrCreate(['name' => $d['name']], $d);
 
-        // ── Inventory Items ───────────────────────────
+        // ── Inventory Items ───────────────────────────────────
         $items = [
             ['name' => 'A4 Bond Paper',    'category' => 'Stationery',  'unit' => 'reams', 'quantity' => 100, 'reorder_level' => 20],
             ['name' => 'Ballpen (Blue)',    'category' => 'Stationery',  'unit' => 'pcs',   'quantity' => 200, 'reorder_level' => 50],
