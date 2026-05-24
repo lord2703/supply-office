@@ -114,12 +114,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::put('/settings/users/{user}',      [UserManagementController::class, 'update'])->name('settings.users.update');
         Route::delete('/settings/users/{user}',   [UserManagementController::class, 'destroy'])->name('settings.users.destroy');
 
-        // Admin-only PO actions
-        Route::post('/po/{po}/approve',           [PurchaseOrderController::class, 'approve'])->name('po.approve');
-        Route::post('/po/{po}/process',           [PurchaseOrderController::class, 'process'])->name('po.process');
-        Route::post('/po/{po}/deliver',           [PurchaseOrderController::class, 'deliver'])->name('po.deliver');
-        Route::post('/po/{po}/generate-iar',      [PurchaseOrderController::class, 'generateIar'])->name('po.generate-iar');
-        Route::post('/po/{po}/cancel',            [PurchaseOrderController::class, 'cancel'])->name('po.cancel');
+        // PO lifecycle actions — moved to shared group below
 
         // Supply Requests — Admin stock verification view
         Route::get('/supply-requests',            [DeptRequestController::class, 'adminIndex'])->name('supply-requests.index');
@@ -173,8 +168,12 @@ Route::middleware(['auth', 'role:admin,ppmp'])
         Route::get('/pr',               [PrController::class, 'index'])->name('pr.index');
         Route::post('/pr',              [PrController::class, 'store'])->name('pr.store');
         Route::get('/pr/{pr}/print',    [PrController::class, 'printView'])->name('pr.print');
-        // ✅ FIX: destroy moved here so PPMP can also delete PR
-        Route::delete('/pr/{pr}',       [PrController::class, 'destroy'])->name('pr.destroy');
+        // Purchase Order lifecycle — both roles can manage
+        Route::post('/po/{po}/process',      [PurchaseOrderController::class, 'process'])->name('po.process');
+        Route::post('/po/{po}/deliver',      [PurchaseOrderController::class, 'deliver'])->name('po.deliver');
+        Route::post('/po/{po}/cancel',       [PurchaseOrderController::class, 'cancel'])->name('po.cancel');
+        Route::post('/po/{po}/generate-iar', [PurchaseOrderController::class, 'generateIar'])->name('po.generate-iar');
+        Route::delete('/pr/{pr}',            [PrController::class, 'destroy'])->name('pr.destroy');
 
         // Purchase Order — static routes BEFORE {po} wildcard
         Route::get('/po',               [PurchaseOrderController::class, 'index'])->name('po.index');

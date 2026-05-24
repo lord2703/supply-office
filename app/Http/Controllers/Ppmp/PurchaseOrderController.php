@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Ppmp;
 use App\Http\Controllers\Controller;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,27 +19,23 @@ class PurchaseOrderController extends Controller
         }
 
         $pos        = PurchaseOrder::with(['supplier', 'creator'])->latest()->paginate(15);
-
-        // Suppliers only needed by Admin (to assign when approving)
-        $suppliers  = Auth::user()->isAdmin()
-                        ? Supplier::where('status', 'active')->orderBy('name')->get()
-                        : collect();
+        $suppliers  = Supplier::where('status', 'active')->orderBy('name')->get();
 
         $totalPo    = PurchaseOrder::count();
         $pending    = PurchaseOrder::where('status', 'pending')->count();
-        $approved   = PurchaseOrder::where('status', 'approved')->count();
         $processing = PurchaseOrder::where('status', 'processing')->count();
         $delivered  = PurchaseOrder::where('status', 'delivered')->count();
         $cancelled  = PurchaseOrder::where('status', 'cancelled')->count();
 
         return view('ppmp.purchase-order', compact(
             'pos', 'suppliers', 'printPo',
-            'totalPo', 'pending', 'approved',
-            'processing', 'delivered', 'cancelled'
+            'totalPo', 'pending', 'processing', 'delivered', 'cancelled'
         ));
     }
 
-    // ── PPMP: Create PO (no supplier — Admin assigns later) ──
+    // ── Create PO — no approval needed ───────────────
+    // Either PPMP or Admin creates the PO, assigns supplier,
+    // prints it, then processes directly.
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -47,6 +44,8 @@ class PurchaseOrderController extends Controller
             'unit'             => 'required|string',
             'quantity'         => 'required|integer|min:1',
             'unit_cost'        => 'required|numeric|min:0',
+            'supplier_id'      => 'nullable|exists:suppliers,id',
+            'delivery_terms'   => 'nullable|string|max:255',
             'remarks'          => 'nullable|string',
         ]);
 
@@ -56,44 +55,14 @@ class PurchaseOrderController extends Controller
 
         PurchaseOrder::create($data);
 
-        \App\Models\Notification::notifyAdmins(
-            type:    'po_processing',
-            title:   'New Purchase Order Submitted',
-            message: Auth::user()->name . ' submitted a PO for "' . $data['item_description'] . '".',
-            link:    '/admin/po'
-        );
-
-        return back()->with('success', 'Purchase Order submitted. The Supply Office will review and assign a supplier.');
+        return back()->with('success', 'Purchase Order created. Print it and process when ready.');
     }
 
-    // ── Admin: Approve + assign supplier ─────────────
-    public function approve(Request $request, PurchaseOrder $po)
-    {
-        $request->validate([
-            'supplier_id' => 'required|exists:suppliers,id',
-            'unit_cost'   => 'nullable|numeric|min:0',
-        ]);
-
-        $unitCost  = $request->unit_cost ?? ($po->total_cost / max($po->quantity, 1));
-        $totalCost = $unitCost * $po->quantity;
-
-        $po->update([
-            'status'      => 'approved',
-            'supplier_id' => $request->supplier_id,
-            'unit_cost'   => $unitCost,
-            'total_cost'  => $totalCost,
-            'approved_by' => Auth::id(),
-            'approved_at' => now(),
-        ]);
-
-        return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' approved and supplier assigned.');
-    }
-
-    // ── Admin: Mark as Processing ─────────────────────
+    // ── Mark as Processing ────────────────────────────
     public function process(PurchaseOrder $po)
     {
-        if ($po->status !== 'approved') {
-            return back()->with('error', 'Only approved POs can be marked as processing.');
+        if (!in_array($po->status, ['pending', 'approved'])) {
+            return back()->with('error', 'Only pending POs can be marked as processing.');
         }
 
         $po->update([
@@ -104,13 +73,11 @@ class PurchaseOrderController extends Controller
         return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' is now processing.');
     }
 
-    // ── Admin: Mark as Delivered (with signatory) ─────
+    // ── Mark as Delivered ─────────────────────────────
     public function deliver(Request $request, PurchaseOrder $po)
     {
         $request->validate([
             'signatory' => 'required|string|max:255',
-        ], [
-            'signatory.required' => 'Signatory name is required.',
         ]);
 
         if ($po->status !== 'processing') {
@@ -126,42 +93,46 @@ class PurchaseOrderController extends Controller
         return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' marked as delivered.');
     }
 
-    // ── Admin: Cancel ─────────────────────────────────
+    // ── Cancel ────────────────────────────────────────
     public function cancel(PurchaseOrder $po)
     {
-        if (!in_array($po->status, ['pending', 'approved'])) {
-            return back()->with('error', 'Only pending or approved POs can be cancelled.');
+        if (!in_array($po->status, ['pending', 'approved', 'processing'])) {
+            return back()->with('error', 'This PO cannot be cancelled.');
         }
 
         $po->update(['status' => 'cancelled']);
         return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' cancelled.');
     }
 
-    // ── Admin: Generate IAR ───────────────────────────
+    // ── Generate IAR ──────────────────────────────────
     public function generateIar(PurchaseOrder $po)
     {
         if ($po->status !== 'delivered') {
             return back()->with('error', 'Only delivered POs can generate an IAR.');
         }
+
         if ($po->iar_generated) {
             return back()->with('error', 'IAR already generated for this PO.');
         }
 
         \App\Models\Iar::create([
-            'purchase_order_id'  => $po->id,
-            'supplier_id'        => $po->supplier_id,
-            'item_description'   => $po->item_description,
-            'quantity_delivered' => $po->quantity,
-            'status'             => 'for_inspection',
-            'created_by'         => Auth::id(),
+            'purchase_order_id' => $po->id,
+            'item_description'  => $po->item_description,
+            'quantity_received' => $po->quantity,
+            'unit'              => $po->unit,
+            'status'            => 'for_inspection',
+            'created_by'        => Auth::id(),
         ]);
 
         $po->update(['iar_generated' => true]);
+
         return back()->with('success', 'IAR generated for PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . '.');
     }
 
-    public function printView(PurchaseOrder $po)
+    // ── Print view ────────────────────────────────────
+    public function printView(Request $request, PurchaseOrder $po)
     {
-        return view('ppmp.po-print', compact('po'));
+        $po->load(['supplier', 'creator', 'approver']);
+        return view('ppmp.print-po', ['printPo' => $po]);
     }
 }
