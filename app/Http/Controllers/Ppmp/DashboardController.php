@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Ppmp;
 
 use App\Http\Controllers\Controller;
+use App\Models\Ppmp;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseOrder;
 use Illuminate\Http\Request;
@@ -13,18 +14,15 @@ class DashboardController extends Controller
     // ── PPMP User Dashboard ───────────────────────────
     public function dashboard()
     {
-        // PR stats
         $totalPr     = PurchaseRequest::count();
         $prPending   = PurchaseRequest::where('status', 'pending')->count();
         $prApproved  = PurchaseRequest::where('status', 'approved')->count();
         $prRejected  = PurchaseRequest::where('status', 'rejected')->count();
 
-        // PO stats
         $totalPo     = PurchaseOrder::count();
         $poPending   = PurchaseOrder::where('status', 'pending')->count();
         $poDelivered = PurchaseOrder::where('status', 'delivered')->count();
 
-        // Quarter monitoring of PRs
         $quarterSummary = [];
         foreach (['Q1', 'Q2', 'Q3', 'Q4'] as $q) {
             $quarterSummary[$q] = [
@@ -33,7 +31,6 @@ class DashboardController extends Controller
             ];
         }
 
-        // Recent PRs
         $recentPrs = PurchaseRequest::with('creator')->latest()->limit(5)->get();
 
         return view('ppmp.dashboard', compact(
@@ -43,11 +40,10 @@ class DashboardController extends Controller
         ));
     }
 
-    // ── Procurement Plan (PPMP) List ──────────────────
+    // ── Procurement Plan List ─────────────────────────
     public function index()
     {
-        $ppmps = Ppmp::latest()->paginate(15);
-
+        $ppmps      = Ppmp::latest()->paginate(15);
         $totalItems = Ppmp::count();
         $approved   = Ppmp::where('status', 'approved')->count();
         $pending    = Ppmp::where('status', 'pending')->count();
@@ -67,6 +63,19 @@ class DashboardController extends Controller
         ));
     }
 
+    // ── Print PPMP Procurement Plan ───────────────────
+    public function printView(Request $request)
+    {
+        $fiscalYear = $request->get('year', date('Y'));
+        $ppmps = Ppmp::where('fiscal_year', $fiscalYear)
+            ->orderByRaw("FIELD(quarter,'Q1','Q2','Q3','Q4')")
+            ->orderBy('item_description')
+            ->get();
+
+        return view('ppmp.print-ppmp', compact('ppmps', 'fiscalYear'));
+    }
+
+    // ── Store new PPMP item ───────────────────────────
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -87,6 +96,7 @@ class DashboardController extends Controller
         return back()->with('success', 'Procurement plan item added successfully.');
     }
 
+    // ── Update PPMP item ──────────────────────────────
     public function update(Request $request, Ppmp $ppmp)
     {
         $data = $request->validate([
@@ -104,12 +114,14 @@ class DashboardController extends Controller
         return back()->with('success', 'Procurement plan item updated successfully.');
     }
 
+    // ── Delete PPMP item ──────────────────────────────
     public function destroy(Ppmp $ppmp)
     {
         $ppmp->delete();
         return back()->with('success', 'Procurement plan item deleted.');
     }
 
+    // ── Approve PPMP item ─────────────────────────────
     public function approve(Ppmp $ppmp)
     {
         $ppmp->update([
@@ -120,12 +132,14 @@ class DashboardController extends Controller
         return back()->with('success', "'{$ppmp->item_description}' approved.");
     }
 
+    // ── Reject PPMP item ──────────────────────────────
     public function reject(Ppmp $ppmp)
     {
         $ppmp->update(['status' => 'rejected']);
         return back()->with('success', "'{$ppmp->item_description}' rejected.");
     }
 
+    // ── Generate PR from PPMP item ────────────────────
     public function generatePr(Ppmp $ppmp)
     {
         if ($ppmp->status !== 'approved') {
@@ -145,7 +159,7 @@ class DashboardController extends Controller
             'estimated_cost'   => $ppmp->estimated_cost,
             'quarter'          => $ppmp->quarter,
             'fiscal_year'      => $ppmp->fiscal_year,
-            'status'           => 'pending',
+            'status'           => 'approved',
             'created_by'       => Auth::id(),
         ]);
 

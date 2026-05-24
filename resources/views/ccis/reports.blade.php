@@ -35,10 +35,10 @@
                 <label>Status</label>
                 <select name="status" class="filter-select">
                     <option value="">All Status</option>
-                    <option value="approved"     {{ $status === 'approved'     ? 'selected' : '' }}>Approved</option>
-                    <option value="pending"      {{ $status === 'pending'      ? 'selected' : '' }}>Pending</option>
-                    <option value="disapproved"  {{ $status === 'disapproved'  ? 'selected' : '' }}>Disapproved</option>
-                    <option value="cancelled"    {{ $status === 'cancelled'    ? 'selected' : '' }}>Cancelled</option>
+                    <option value="approved"    {{ $status === 'approved'    ? 'selected' : '' }}>Approved</option>
+                    <option value="pending"     {{ $status === 'pending'     ? 'selected' : '' }}>Pending</option>
+                    <option value="disapproved" {{ $status === 'disapproved' ? 'selected' : '' }}>Disapproved</option>
+                    <option value="cancelled"   {{ $status === 'cancelled'   ? 'selected' : '' }}>Cancelled</option>
                 </select>
             </div>
             <div class="ccis-form-group" style="margin:0">
@@ -67,11 +67,17 @@
         <div class="ccis-card-title">
             <i class="fas fa-chart-bar"></i> Request History Report
         </div>
-        <div style="display:flex;gap:10px">
+        <div style="display:flex;gap:10px;align-items:center">
             <div class="ccis-search">
                 <i class="fas fa-magnifying-glass"></i>
                 <input type="text" id="rptSearch" placeholder="Search...">
             </div>
+            {{-- ✅ Print Button --}}
+            <button type="button"
+                    onclick="printReport()"
+                    style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:#F8F9FC;border:1.5px solid var(--ccis-border,#E5E7EB);border-radius:10px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;white-space:nowrap;font-family:'Inter',sans-serif">
+                <i class="fas fa-print"></i> Print
+            </button>
         </div>
     </div>
 
@@ -117,7 +123,8 @@
                         @endif
                     </td>
                     <td>{{ $req->unit }}</td>
-                    <td style="max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="{{ $req->purpose }}">{{ $req->purpose }}</td>
+                    <td style="max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"
+                        title="{{ $req->purpose }}">{{ $req->purpose }}</td>
                     <td>{{ $req->created_at->format('M d, Y') }}</td>
                     <td><span class="ccis-status {{ $req->status }}">{{ $req->status_label }}</span></td>
                 </tr>
@@ -142,6 +149,45 @@ document.getElementById('rptSearch')?.addEventListener('input', function() {
         row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
     });
 });
+
+function printReport() {
+    const rows = Array.from(document.querySelectorAll('#rptTable tbody tr'))
+                      .filter(r => r.style.display !== 'none');
+    const period = `{{ $dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('M d, Y') : 'All time' }}`
+                 + `{{ $dateTo ? ' — ' . \Carbon\Carbon::parse($dateTo)->format('M d, Y') : '' }}`;
+
+    let body = `<html><head><title>CCIS Request Report</title><style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:Arial,sans-serif;font-size:11px;padding:24px 32px;color:#111}
+        h1{font-size:13px;font-weight:800;text-transform:uppercase;text-align:center;letter-spacing:0.5px}
+        h2{font-size:12px;font-weight:700;text-transform:uppercase;text-align:center;margin:4px 0 2px}
+        .sub{text-align:center;font-size:11px;color:#555;margin-bottom:12px}
+        .meta{display:flex;justify-content:space-between;margin-bottom:10px;font-size:11px;background:#f8f9fc;border:1px solid #e5e7eb;border-radius:4px;padding:8px 12px}
+        table{width:100%;border-collapse:collapse;margin-top:8px}
+        th{background:#1e293b;color:#fff;padding:6px 8px;font-size:10px;text-transform:uppercase;text-align:left}
+        td{padding:6px 8px;border-bottom:1px solid #e5e7eb;font-size:11px}
+        tr:nth-child(even) td{background:#f8f9fc}
+        .ft{text-align:center;margin-top:14px;font-size:10px;color:#94a3b8;border-top:1px solid #e5e7eb;padding-top:8px}
+    </style></head><body>`;
+
+    body += `<h1>University of Antique — Tario-Lim Memorial Campus</h1>`;
+    body += `<h2>CCIS Department — Supply Request Report</h2>`;
+    body += `<div class="sub">Generated: ${new Date().toLocaleString()}</div>`;
+    body += `<div class="meta"><span><strong>Requested By:</strong> {{ Auth::user()->name }}</span><span><strong>Period:</strong> ${period}</span><span><strong>Total Records:</strong> ${rows.length}</span></div>`;
+    body += `<table><thead><tr><th>#</th><th>Item</th><th>Category</th><th>Qty Req.</th><th>Qty Approved</th><th>Unit</th><th>Purpose</th><th>Date</th><th>Status</th></tr></thead><tbody>`;
+
+    rows.forEach((r, i) => {
+        const c = r.querySelectorAll('td');
+        body += `<tr>${Array.from(c).map((td, idx) => `<td>${idx === 0 ? i + 1 : td.innerText}</td>`).join('')}</tr>`;
+    });
+
+    body += `</tbody></table><div class="ft">Supply Office · University of Antique – TLMC · Printed: ${new Date().toLocaleString()}</div></body></html>`;
+
+    const w = window.open('', '_blank');
+    w.document.write(body);
+    w.document.close();
+    w.onload = () => w.print();
+}
 </script>
 @endpush
 

@@ -124,10 +124,19 @@
                                 </button>
                             </form>
 
+                            @if($inStock > 0)
                             <button class="btn-action btn-partial-act"
                                     onclick="openPartialModal({{ $req->id }}, '{{ addslashes($req->item_description) }}', {{ $req->quantity_requested }}, '{{ $req->unit }}', {{ $inStock }})">
                                 <i class="fas fa-scale-balanced"></i> Partial
                             </button>
+                            @else
+                            <button class="btn-action btn-partial-act"
+                                    disabled
+                                    title="Cannot send partial — 0 stock available"
+                                    style="opacity:0.4;cursor:not-allowed">
+                                <i class="fas fa-scale-balanced"></i> Partial
+                            </button>
+                            @endif
 
                             <button class="btn-action btn-disapprove-act"
                                     onclick="openNoStockModal({{ $req->id }}, '{{ addslashes($req->item_description) }}')">

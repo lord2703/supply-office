@@ -44,16 +44,6 @@
     </div>
 </div>
 
-{{-- Flow guide --}}
-<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px 18px;margin-bottom:20px;font-size:13px;color:#1D4ED8;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-    <i class="fas fa-info-circle"></i>
-    <strong>PR Flow:</strong>
-    Create PR →
-    <strong>Print &amp; sign</strong> (Finance Office + Campus Director) →
-    <strong>Canvas / Bidding</strong> (choose supplier) →
-    <strong>Create PO</strong>
-</div>
-
 {{-- PR Table --}}
 <div class="section-card">
     <div class="section-header">
@@ -258,12 +248,6 @@
                     <textarea name="remarks" rows="3"
                               placeholder="Optional notes...">{{ old('remarks') }}</textarea>
                 </div>
-
-                <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:9px;padding:10px 14px;font-size:12.5px;color:#1D4ED8">
-                    <i class="fas fa-info-circle"></i>
-                    After creating, print this PR and have it signed by the Finance Office and Campus Director before proceeding to canvas/bidding.
-                </div>
-
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn-cancel-edit"

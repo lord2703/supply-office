@@ -64,62 +64,46 @@
         </a>
     </div>
 
-    {{-- PR & PO Summary Cards --}}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px">
-
-        <div class="section-card">
-            <div class="section-title-row" style="margin-bottom:16px">
-                <i class="fas fa-file-invoice" style="color:var(--blue)"></i>
-                <h3>Purchase Requests</h3>
-                <a href="{{ route('admin.pr.index') }}" class="btn-view-all" style="margin-left:auto;font-size:12px">
-                    View All <i class="fas fa-arrow-right"></i>
-                </a>
+    {{-- PO Stats --}}
+    <p style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:10px;">PURCHASE ORDERS</p>
+    <div class="stat-grid" style="margin-bottom:24px">
+        <a href="{{ route('admin.po.index') }}" class="stat-card stat-blue stat-card-link">
+            <div class="stat-icon"><i class="fas fa-file-contract"></i></div>
+            <div class="stat-info">
+                <span class="stat-label">Total PO</span>
+                <span class="stat-value">{{ $totalPo }}</span>
             </div>
-            <div style="display:flex;gap:12px">
-                <div style="flex:1;text-align:center;padding:14px;background:#F0F9FF;border-radius:10px">
-                    <div style="font-size:24px;font-weight:800;color:var(--blue)">{{ $totalPr }}</div>
-                    <div style="font-size:12px;color:var(--muted)">Total</div>
-                </div>
-                <div style="flex:1;text-align:center;padding:14px;background:#FFFBEB;border-radius:10px">
-                    <div style="font-size:24px;font-weight:800;color:var(--amber)">{{ $prPending }}</div>
-                    <div style="font-size:12px;color:var(--muted)">Pending</div>
-                </div>
-                <div style="flex:1;text-align:center;padding:14px;background:#F0FDF4;border-radius:10px">
-                    <div style="font-size:24px;font-weight:800;color:var(--green)">{{ $prApproved }}</div>
-                    <div style="font-size:12px;color:var(--muted)">Approved</div>
-                </div>
+            <div class="stat-bg-icon"><i class="fas fa-file-contract"></i></div>
+        </a>
+        <a href="{{ route('admin.po.index') }}" class="stat-card stat-amber stat-card-link">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-info">
+                <span class="stat-label">Pending</span>
+                <span class="stat-value">{{ $poPending }}</span>
             </div>
-        </div>
-
-        <div class="section-card">
-            <div class="section-title-row" style="margin-bottom:16px">
-                <i class="fas fa-file-contract" style="color:var(--green)"></i>
-                <h3>Purchase Orders</h3>
-                <a href="{{ route('admin.po.index') }}" class="btn-view-all" style="margin-left:auto;font-size:12px">
-                    View All <i class="fas fa-arrow-right"></i>
-                </a>
+            <div class="stat-bg-icon"><i class="fas fa-clock"></i></div>
+        </a>
+        <a href="{{ route('admin.po.index') }}" class="stat-card stat-green stat-card-link">
+            <div class="stat-icon"><i class="fas fa-truck"></i></div>
+            <div class="stat-info">
+                <span class="stat-label">Delivered</span>
+                <span class="stat-value">{{ $poDelivered }}</span>
             </div>
-            <div style="display:flex;gap:12px">
-                <div style="flex:1;text-align:center;padding:14px;background:#F0F9FF;border-radius:10px">
-                    <div style="font-size:24px;font-weight:800;color:var(--blue)">{{ $totalPo }}</div>
-                    <div style="font-size:12px;color:var(--muted)">Total</div>
-                </div>
-                <div style="flex:1;text-align:center;padding:14px;background:#FFFBEB;border-radius:10px">
-                    <div style="font-size:24px;font-weight:800;color:var(--amber)">{{ $poPending }}</div>
-                    <div style="font-size:12px;color:var(--muted)">Pending</div>
-                </div>
-                <div style="flex:1;text-align:center;padding:14px;background:#F0FDF4;border-radius:10px">
-                    <div style="font-size:24px;font-weight:800;color:var(--green)">{{ $poDelivered }}</div>
-                    <div style="font-size:12px;color:var(--muted)">Delivered</div>
-                </div>
+            <div class="stat-bg-icon"><i class="fas fa-truck"></i></div>
+        </a>
+        <a href="{{ route('admin.ppmp.index') }}" class="stat-card stat-blue stat-card-link">
+            <div class="stat-icon"><i class="fas fa-file-lines"></i></div>
+            <div class="stat-info">
+                <span class="stat-label">PPMP Plan</span>
+                <span class="stat-value">View</span>
             </div>
-        </div>
-
+            <div class="stat-bg-icon"><i class="fas fa-file-lines"></i></div>
+        </a>
     </div>
 
-    {{-- Quarter Summary + Recent Plans --}}
-    <div style="display:grid;grid-template-columns:300px 1fr;gap:20px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
 
+        {{-- Quarter Summary --}}
         <div class="section-card">
             <div class="section-title-row" style="margin-bottom:16px">
                 <i class="fas fa-calendar-days" style="color:var(--gold)"></i>
@@ -139,6 +123,7 @@
             @endforeach
         </div>
 
+        {{-- Recent Purchase Requests --}}
         <div class="section-card">
             <div class="section-title-row" style="margin-bottom:16px">
                 <i class="fas fa-clock-rotate-left" style="color:var(--blue)"></i>
@@ -253,6 +238,12 @@
                             <i class="fas fa-magnifying-glass"></i>
                             <input type="text" id="searchInput" placeholder="Search items...">
                         </div>
+                        {{-- ✅ Print PPMP button --}}
+                        <a href="{{ route('admin.ppmp.print', ['year' => date('Y')]) }}"
+                           target="_blank"
+                           style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:#F8F9FC;border:1.5px solid var(--border,#E5E7EB);border-radius:10px;font-size:13px;font-weight:600;color:#374151;text-decoration:none;white-space:nowrap">
+                            <i class="fas fa-print"></i> Print PPMP
+                        </a>
                     </div>
                 </div>
 
@@ -322,23 +313,21 @@
                                             @endif
 
                                             <button class="btn-edit" title="Edit"
-                                                    onclick="PPMPForm.openEdit({{ $ppmp }})">
+                                                    onclick="PPMPForm.edit({
+                                                        id: {{ $ppmp->id }},
+                                                        item_description: '{{ addslashes($ppmp->item_description) }}',
+                                                        category: '{{ $ppmp->category }}',
+                                                        unit: '{{ $ppmp->unit }}',
+                                                        quantity: {{ $ppmp->quantity }},
+                                                        estimated_cost: {{ $ppmp->estimated_cost }},
+                                                        quarter: '{{ $ppmp->quarter }}',
+                                                        fiscal_year: {{ $ppmp->fiscal_year }},
+                                                        remarks: '{{ addslashes($ppmp->remarks ?? '') }}'
+                                                    })">
                                                 <i class="fas fa-pen"></i>
                                             </button>
-                                            <form method="POST" action="{{ route('admin.ppmp.destroy', $ppmp->id) }}"
-                                                  onsubmit="return confirm('Delete this item?')">
-                                                @csrf @method('DELETE')
-                                                <button type="submit" class="btn-delete" title="Delete">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
-                                        @else
-                                            {{-- PPMP: can edit/delete their own pending items --}}
-                                            @if($ppmp->status === 'pending')
-                                            <button class="btn-edit" title="Edit"
-                                                    onclick="PPMPForm.openEdit({{ $ppmp }})">
-                                                <i class="fas fa-pen"></i>
-                                            </button>
+
+                                            @if(in_array($ppmp->status, ['pending','rejected']))
                                             <form method="POST" action="{{ route('admin.ppmp.destroy', $ppmp->id) }}"
                                                   onsubmit="return confirm('Delete this item?')">
                                                 @csrf @method('DELETE')
@@ -399,8 +388,8 @@
                     </div>
                     <div class="form-group">
                         <label>Category <span class="req">*</span></label>
-                        <select name="category" id="fieldCategory" required>
-                            <option value="">Select Category</option>
+                        <select name="category" id="fieldCat" required>
+                            <option value="">Select category...</option>
                             <option value="Stationery">Stationery</option>
                             <option value="Furniture">Furniture</option>
                             <option value="Cleaning">Cleaning</option>
@@ -408,26 +397,24 @@
                             <option value="Others">Others</option>
                         </select>
                     </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Unit <span class="req">*</span></label>
-                            <select name="unit" id="fieldUnit" required>
-                                <option value="">Unit</option>
-                                <option value="pcs">pcs</option>
-                                <option value="reams">reams</option>
-                                <option value="boxes">boxes</option>
-                                <option value="sets">sets</option>
-                                <option value="units">units</option>
-                                <option value="liters">liters</option>
-                                <option value="bottles">bottles</option>
-                                <option value="packs">packs</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Quantity <span class="req">*</span></label>
-                            <input type="number" name="quantity" id="fieldQty"
-                                   placeholder="0" min="1" required>
-                        </div>
+                    <div class="form-group">
+                        <label>Unit <span class="req">*</span></label>
+                        <select name="unit" id="fieldUnit" required>
+                            <option value="">Select unit...</option>
+                            <option value="pcs">pcs</option>
+                            <option value="reams">reams</option>
+                            <option value="boxes">boxes</option>
+                            <option value="sets">sets</option>
+                            <option value="units">units</option>
+                            <option value="liters">liters</option>
+                            <option value="bottles">bottles</option>
+                            <option value="packs">packs</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity <span class="req">*</span></label>
+                        <input type="number" name="quantity" id="fieldQty"
+                               placeholder="0" min="1" required>
                     </div>
                     <div class="form-group">
                         <label>Estimated Cost (₱) <span class="req">*</span></label>
@@ -470,7 +457,7 @@
                 </form>
             </div>
 
-            {{-- Quarter Summary — both roles --}}
+            {{-- Quarter Summary --}}
             <div class="section-card quarter-summary-card">
                 <div class="section-title-row" style="margin-bottom:14px">
                     <i class="fas fa-chart-pie"></i>

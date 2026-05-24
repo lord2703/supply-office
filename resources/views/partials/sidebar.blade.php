@@ -116,6 +116,19 @@
             <div class="sidebar-divider" style="margin:8px 0 6px"></div>
             <p class="nav-label">PROCUREMENT</p>
 
+            <a href="{{ route('admin.ppmp.index') }}"
+               class="nav-item {{ request()->routeIs('admin.ppmp.index') ? 'active' : '' }}">
+                <div class="nav-icon"><i class="fas fa-file-lines"></i></div>
+                <span class="nav-title">Procurement Plan</span>
+            </a>
+
+            <a href="{{ route('admin.ppmp.print', ['year' => date('Y')]) }}"
+               target="_blank"
+               class="nav-item {{ request()->routeIs('admin.ppmp.print') ? 'active' : '' }}">
+                <div class="nav-icon"><i class="fas fa-print"></i></div>
+                <span class="nav-title">Print PPMP</span>
+            </a>
+
             <a href="{{ route('admin.pr.index') }}"
                class="nav-item {{ request()->routeIs('admin.pr*') ? 'active' : '' }}">
                 <div class="nav-icon"><i class="fas fa-file-invoice"></i></div>
@@ -160,6 +173,14 @@
 
     {{-- Footer --}}
     <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="su-avatar">
+                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+            </div>
+            <div class="su-info">
+                <span class="su-name">{{ Auth::user()->name }}</span>
+            </div>
+        </div>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="btn-logout">

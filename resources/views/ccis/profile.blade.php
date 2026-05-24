@@ -4,142 +4,153 @@
 
 @section('content')
 
-<div class="profile-layout">
-    <div class="section-card profile-card">
+<div style="max-width:680px">
+
+    <div class="ccis-card">
 
         {{-- Avatar Row --}}
-        <div class="profile-header">
-            <div class="profile-avatar">
+        <div style="display:flex;align-items:center;gap:20px;margin-bottom:24px;flex-wrap:wrap">
+            <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--ccis-primary),var(--ccis-primary-dark));display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;flex-shrink:0;box-shadow:0 4px 16px rgba(22,163,74,0.3)">
                 <i class="fas fa-user"></i>
             </div>
-            <div class="profile-info">
-                <h2>{{ Auth::user()->name }}</h2>
-                <p>{{ Auth::user()->email }}</p>
-                <span class="role-chip">
-                    <i class="fas fa-id-badge"></i>
-                    CCIS Department
+            <div style="flex:1">
+                <h2 style="font-size:20px;font-weight:700;color:var(--ccis-text);margin-bottom:4px">{{ Auth::user()->name }}</h2>
+                <p style="font-size:13px;color:var(--ccis-muted);margin-bottom:8px">{{ Auth::user()->email }}</p>
+                <span style="display:inline-flex;align-items:center;gap:6px;background:var(--ccis-light);border:1px solid #BBF7D0;color:var(--ccis-primary-dark);font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px">
+                    <i class="fas fa-id-badge"></i> CCIS Department
                 </span>
             </div>
-            <button class="btn-edit-profile" onclick="toggleEdit()">
+            <button onclick="toggleEdit()"
+                    style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#fff;border:1.5px solid var(--ccis-border);border-radius:10px;font-size:13px;font-weight:600;color:var(--ccis-text);cursor:pointer;font-family:'Inter',sans-serif;transition:border-color 0.2s">
                 <i class="fas fa-pen"></i> Edit Profile
             </button>
         </div>
 
-        <div class="profile-divider"></div>
+        <div class="ccis-divider" style="margin:0 0 20px"></div>
 
         @if(session('success'))
-            <div class="alert-success-msg">
-                <i class="fas fa-circle-check"></i> {{ session('success') }}
-            </div>
+        <div class="ccis-alert-success" style="margin-bottom:16px">
+            <i class="fas fa-circle-check"></i> {{ session('success') }}
+        </div>
         @endif
         @if($errors->any())
-            <div class="alert-error-msg">
-                <i class="fas fa-circle-exclamation"></i> {{ $errors->first() }}
-            </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:10px;background:#FEE2E2;border:1px solid #FECACA;color:#DC2626;font-size:13px;margin-bottom:16px">
+            <i class="fas fa-circle-exclamation"></i> {{ $errors->first() }}
+        </div>
         @endif
 
         {{-- Profile Form --}}
         <form method="POST" action="{{ route('ccis.profile.update') }}" id="profileForm">
             @csrf @method('PUT')
-            <div class="profile-form-grid">
-                <div class="form-group">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                <div class="ccis-form-group" style="margin:0">
                     <label>Full Name</label>
                     <input type="text" name="name"
                            value="{{ Auth::user()->name }}"
-                           id="profileName" readonly>
+                           id="profileName" readonly class="ccis-readonly">
                 </div>
-                <div class="form-group">
+                <div class="ccis-form-group" style="margin:0">
                     <label>Email Address</label>
                     <input type="email" name="email"
                            value="{{ Auth::user()->email }}"
-                           id="profileEmail" readonly>
+                           id="profileEmail" readonly class="ccis-readonly">
                 </div>
-                <div class="form-group">
+                <div class="ccis-form-group" style="margin:0">
                     <label>Role</label>
-                    <input type="text" value="CCIS Department"
-                           readonly class="input-readonly">
+                    <input type="text" value="CCIS Department" readonly class="ccis-readonly">
                 </div>
-                <div class="form-group">
+                <div class="ccis-form-group" style="margin:0">
                     <label>Account Status</label>
-                    <input type="text" value="{{ ucfirst(Auth::user()->status) }}"
-                           readonly class="input-readonly">
+                    <input type="text" value="{{ ucfirst(Auth::user()->status) }}" readonly class="ccis-readonly">
                 </div>
             </div>
-            <div class="profile-save-row" id="saveRow" style="display:none">
-                <button type="button" class="btn-cancel-edit" onclick="toggleEdit()">
+            <div id="saveRow" style="display:none;gap:10px;justify-content:flex-end;margin-top:8px">
+                <button type="button" onclick="toggleEdit()" class="ccis-btn ccis-btn-ghost">
                     <i class="fas fa-xmark"></i> Cancel
                 </button>
-                <button type="submit" class="btn-save-profile">
+                <button type="submit" class="ccis-btn ccis-btn-primary">
                     <i class="fas fa-floppy-disk"></i> Save Changes
                 </button>
             </div>
         </form>
 
-        <div class="profile-divider"></div>
+        <div class="ccis-divider" style="margin:20px 0"></div>
 
         {{-- Security Settings --}}
-        <h3 class="section-sub-title">Security Settings</h3>
+        <h3 style="font-size:14px;font-weight:700;color:var(--ccis-text);margin-bottom:12px">Security Settings</h3>
 
-        <button type="button" class="security-row" onclick="openPasswordModal()">
-            <div class="security-row-left">
-                <div class="security-icon"><i class="fas fa-lock"></i></div>
-                <div>
-                    <span class="security-title">Change Password</span>
-                    <span class="security-desc">Update your account password</span>
+        <button type="button" onclick="openPasswordModal()"
+                style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#FAFBFC;border:1.5px solid var(--ccis-border);border-radius:12px;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color 0.2s">
+            <div style="display:flex;align-items:center;gap:14px">
+                <div style="width:38px;height:38px;border-radius:10px;background:var(--ccis-light);border:1px solid #BBF7D0;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--ccis-primary)">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div style="text-align:left">
+                    <span style="display:block;font-size:14px;font-weight:600;color:var(--ccis-text)">Change Password</span>
+                    <span style="display:block;font-size:12px;color:var(--ccis-muted);margin-top:2px">Update your account password</span>
                 </div>
             </div>
-            <i class="fas fa-chevron-right"></i>
+            <i class="fas fa-chevron-right" style="color:var(--ccis-muted);font-size:13px"></i>
         </button>
 
     </div>
 </div>
 
 {{-- Change Password Modal --}}
-<div class="modal-overlay" id="passwordModal" style="display:none">
-    <div class="modal-card">
-        <div class="modal-header">
-            <h3><i class="fas fa-lock"></i> Change Password</h3>
-            <button type="button" class="modal-close" onclick="closePasswordModal()">
+<div class="ccis-modal" id="passwordModal" style="display:none">
+    <div class="ccis-modal-card" style="max-width:440px">
+        <div class="ccis-modal-header">
+            <span><i class="fas fa-lock"></i> Change Password</span>
+            <button class="ccis-modal-close" onclick="closePasswordModal()">
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
         <form method="POST" action="{{ route('ccis.profile.password.update') }}">
             @csrf @method('PUT')
-            <div class="modal-body">
-                <div class="form-group">
-                    <label>Current Password <span class="req">*</span></label>
-                    <div class="pw-field-wrapper">
+            <div class="ccis-modal-body">
+                <div class="ccis-form-group">
+                    <label>Current Password <span class="ccis-req">*</span></label>
+                    <div style="position:relative;display:flex;align-items:center">
                         <input type="password" name="current_password" id="currentPw"
-                               placeholder="Enter current password" required>
-                        <button type="button" class="pw-eye" onclick="togglePw('currentPw', this)">
+                               placeholder="Enter current password" required
+                               style="padding-right:42px !important">
+                        <button type="button" onclick="togglePw('currentPw',this)"
+                                style="position:absolute;right:12px;background:none;border:none;cursor:pointer;color:var(--ccis-muted);font-size:14px;padding:4px">
                             <i class="fas fa-eye"></i>
                         </button>
                     </div>
+                    @error('current_password')
+                    <span style="font-size:12px;color:#DC2626;margin-top:4px;display:block">{{ $message }}</span>
+                    @enderror
                 </div>
-                <div class="form-group">
-                    <label>New Password <span class="req">*</span></label>
-                    <div class="pw-field-wrapper">
+                <div class="ccis-form-group">
+                    <label>New Password <span class="ccis-req">*</span></label>
+                    <div style="position:relative;display:flex;align-items:center">
                         <input type="password" name="password" id="newPw"
-                               placeholder="At least 8 characters" required>
-                        <button type="button" class="pw-eye" onclick="togglePw('newPw', this)">
+                               placeholder="At least 8 characters" required
+                               style="padding-right:42px !important">
+                        <button type="button" onclick="togglePw('newPw',this)"
+                                style="position:absolute;right:12px;background:none;border:none;cursor:pointer;color:var(--ccis-muted);font-size:14px;padding:4px">
                             <i class="fas fa-eye"></i>
                         </button>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Confirm New Password <span class="req">*</span></label>
-                    <div class="pw-field-wrapper">
+                <div class="ccis-form-group">
+                    <label>Confirm New Password <span class="ccis-req">*</span></label>
+                    <div style="position:relative;display:flex;align-items:center">
                         <input type="password" name="password_confirmation" id="confirmPw"
-                               placeholder="Repeat new password" required>
-                        <button type="button" class="pw-eye" onclick="togglePw('confirmPw', this)">
+                               placeholder="Repeat new password" required
+                               style="padding-right:42px !important">
+                        <button type="button" onclick="togglePw('confirmPw',this)"
+                                style="position:absolute;right:12px;background:none;border:none;cursor:pointer;color:var(--ccis-muted);font-size:14px;padding:4px">
                             <i class="fas fa-eye"></i>
                         </button>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel-edit" onclick="closePasswordModal()">Cancel</button>
-                <button type="submit" class="btn-save-profile">
+            <div class="ccis-modal-footer">
+                <button type="button" class="ccis-btn ccis-btn-ghost" onclick="closePasswordModal()">Cancel</button>
+                <button type="submit" class="ccis-btn ccis-btn-primary">
                     <i class="fas fa-floppy-disk"></i> Update Password
                 </button>
             </div>
@@ -156,7 +167,7 @@ function toggleEdit() {
     fields.forEach(id => {
         const el = document.getElementById(id);
         el.readOnly = editing;
-        el.classList.toggle('input-readonly', editing);
+        el.classList.toggle('ccis-readonly', editing);
     });
     saveRow.style.display = editing ? 'none' : 'flex';
 }
@@ -168,9 +179,12 @@ function togglePw(id, btn) {
     input.type     = input.type === 'password' ? 'text' : 'password';
     icon.className = input.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
 }
-document.querySelectorAll('.modal-overlay').forEach(el => {
+document.querySelectorAll('.ccis-modal').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });
+@if($errors->has('current_password'))
+document.addEventListener('DOMContentLoaded', () => openPasswordModal());
+@endif
 </script>
 @endpush
 

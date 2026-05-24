@@ -72,67 +72,72 @@ Route::middleware(['auth', 'role:admin'])
 
         // Dashboard
         Route::get('/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
+        Route::get('/live-data', [AdminDashboard::class, 'liveData'])->name('live-data');
 
-        // Inventory (no +/- routes — removed)
-        Route::get('/inventory/live',       [InventoryController::class, 'liveData'])->name('inventory.live');
-        Route::get('/inventory',            [InventoryController::class, 'index'])->name('inventory.index');
-        Route::post('/inventory',           [InventoryController::class, 'store'])->name('inventory.store');
-        Route::put('/inventory/{item}',     [InventoryController::class, 'update'])->name('inventory.update');
-        Route::delete('/inventory/{item}',  [InventoryController::class, 'destroy'])->name('inventory.destroy');
+        // Inventory
+        Route::get('/inventory',                  [InventoryController::class, 'index'])->name('inventory.index');
+        Route::post('/inventory',                 [InventoryController::class, 'store'])->name('inventory.store');
+        Route::put('/inventory/{item}',           [InventoryController::class, 'update'])->name('inventory.update');
+        Route::delete('/inventory/{item}',        [InventoryController::class, 'destroy'])->name('inventory.destroy');
+        Route::get('/inventory/live',             [InventoryController::class, 'liveData'])->name('inventory.live');
 
         // Transactions
-        Route::get('/transactions/live',        [TransactionController::class, 'liveData'])->name('transactions.live');
-        Route::get('/transactions/print',       [TransactionController::class, 'printView'])->name('transactions.print');
-        Route::get('/transactions/export',      [TransactionController::class, 'export'])->name('transactions.export');
-        Route::get('/transactions',             [TransactionController::class, 'index'])->name('transactions.index');
-        Route::post('/transactions',            [TransactionController::class, 'store'])->name('transactions.store');
-        Route::delete('/transactions/{txn}',    [TransactionController::class, 'destroy'])->name('transactions.destroy');
+        Route::get('/transactions',               [TransactionController::class, 'index'])->name('transactions.index');
+        Route::post('/transactions',              [TransactionController::class, 'store'])->name('transactions.store');
+        Route::get('/transactions/print',         [TransactionController::class, 'printView'])->name('transactions.print');
+        Route::get('/transactions/export',        [TransactionController::class, 'export'])->name('transactions.export');
+        Route::get('/transactions/live',          [TransactionController::class, 'liveData'])->name('transactions.live');
 
         // Suppliers
-        Route::get('/suppliers',                [SupplierController::class, 'index'])->name('suppliers.index');
-        Route::post('/suppliers',               [SupplierController::class, 'store'])->name('suppliers.store');
-        Route::put('/suppliers/{supplier}',     [SupplierController::class, 'update'])->name('suppliers.update');
-        Route::delete('/suppliers/{supplier}',  [SupplierController::class, 'destroy'])->name('suppliers.destroy');
+        Route::get('/suppliers',                  [SupplierController::class, 'index'])->name('suppliers.index');
+        Route::post('/suppliers',                 [SupplierController::class, 'store'])->name('suppliers.store');
+        Route::put('/suppliers/{supplier}',       [SupplierController::class, 'update'])->name('suppliers.update');
+        Route::delete('/suppliers/{supplier}',    [SupplierController::class, 'destroy'])->name('suppliers.destroy');
 
         // Departments
-        Route::get('/departments',                 [DepartmentController::class, 'index'])->name('departments.index');
-        Route::post('/departments',                [DepartmentController::class, 'store'])->name('departments.store');
-        Route::put('/departments/{department}',    [DepartmentController::class, 'update'])->name('departments.update');
-        Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
+        Route::get('/departments',                [DepartmentController::class, 'index'])->name('departments.index');
+        Route::post('/departments',               [DepartmentController::class, 'store'])->name('departments.store');
+        Route::put('/departments/{department}',   [DepartmentController::class, 'update'])->name('departments.update');
+        Route::delete('/departments/{department}',[DepartmentController::class, 'destroy'])->name('departments.destroy');
 
         // Reports
-        Route::get('/reports/print', [ReportController::class, 'printView'])->name('reports.print');
-        Route::get('/reports',       [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/print',              [ReportController::class, 'printView'])->name('reports.print');
+        Route::get('/reports/export',             [ReportController::class, 'export'])->name('reports.export');
+        Route::get('/reports',                    [ReportController::class, 'index'])->name('reports.index');
 
         // Settings
-        Route::get('/settings',                 [SettingsController::class, 'index'])->name('settings.index');
-        Route::put('/settings',                 [SettingsController::class, 'update'])->name('settings.update');
-        Route::put('/settings/prices',          [SettingsController::class, 'updatePrices'])->name('settings.prices.update');
-        Route::get('/settings/users',           [UserManagementController::class, 'index'])->name('settings.users.index');
-        Route::post('/settings/users',          [UserManagementController::class, 'store'])->name('settings.users.store');
-        Route::put('/settings/users/{user}',    [UserManagementController::class, 'update'])->name('settings.users.update');
-        Route::delete('/settings/users/{user}', [UserManagementController::class, 'destroy'])->name('settings.users.destroy');
-
-        // Admin-only PR actions
-        Route::post('/pr/{pr}/approve',      [PrController::class, 'approve'])->name('pr.approve');
-        Route::post('/pr/{pr}/reject',       [PrController::class, 'reject'])->name('pr.reject');
-        Route::post('/pr/{pr}/generate-po',  [PrController::class, 'generatePo'])->name('pr.generate-po');
-        Route::delete('/pr/{pr}',            [PrController::class, 'destroy'])->name('pr.destroy');
+        Route::get('/settings',                   [SettingsController::class, 'index'])->name('settings.index');
+        Route::put('/settings',                   [SettingsController::class, 'update'])->name('settings.update');
+        Route::put('/settings/prices',            [SettingsController::class, 'updatePrices'])->name('settings.prices.update');
+        Route::get('/settings/users',             [UserManagementController::class, 'index'])->name('settings.users.index');
+        Route::post('/settings/users',            [UserManagementController::class, 'store'])->name('settings.users.store');
+        Route::put('/settings/users/{user}',      [UserManagementController::class, 'update'])->name('settings.users.update');
+        Route::delete('/settings/users/{user}',   [UserManagementController::class, 'destroy'])->name('settings.users.destroy');
 
         // Admin-only PO actions
-        Route::post('/po/{po}/approve',      [PurchaseOrderController::class, 'approve'])->name('po.approve');
-        Route::post('/po/{po}/process',      [PurchaseOrderController::class, 'process'])->name('po.process');
-        Route::post('/po/{po}/deliver',      [PurchaseOrderController::class, 'deliver'])->name('po.deliver');
-        Route::post('/po/{po}/generate-iar', [PurchaseOrderController::class, 'generateIar'])->name('po.generate-iar');
-        Route::post('/po/{po}/cancel',       [PurchaseOrderController::class, 'cancel'])->name('po.cancel');
+        Route::post('/po/{po}/approve',           [PurchaseOrderController::class, 'approve'])->name('po.approve');
+        Route::post('/po/{po}/process',           [PurchaseOrderController::class, 'process'])->name('po.process');
+        Route::post('/po/{po}/deliver',           [PurchaseOrderController::class, 'deliver'])->name('po.deliver');
+        Route::post('/po/{po}/generate-iar',      [PurchaseOrderController::class, 'generateIar'])->name('po.generate-iar');
+        Route::post('/po/{po}/cancel',            [PurchaseOrderController::class, 'cancel'])->name('po.cancel');
 
-        // Supply Requests — Admin's dedicated view for stock verification
-        Route::get('/supply-requests', [DeptRequestController::class, 'adminIndex'])->name('supply-requests.index');
+        // Supply Requests — Admin stock verification view
+        Route::get('/supply-requests',            [DeptRequestController::class, 'adminIndex'])->name('supply-requests.index');
 
-        // Admin dept-request actions (Supply Office responds to PPMP-forwarded requests)
+        // Admin dept-request actions
         Route::post('/dept-requests/{req}/admin-approve',    [DeptRequestController::class, 'adminApprove'])->name('dept-requests.admin-approve');
         Route::post('/dept-requests/{req}/admin-partial',    [DeptRequestController::class, 'adminPartial'])->name('dept-requests.admin-partial');
         Route::post('/dept-requests/{req}/admin-disapprove', [DeptRequestController::class, 'adminDisapprove'])->name('dept-requests.admin-disapprove');
+
+        // Profile
+        Route::get('/profile',          [ProfileController::class, 'index'])->name('profile.index');
+        Route::put('/profile',          [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
+        // Notifications
+        Route::get('/notifications/fetch',          [NotificationController::class, 'fetch'])->name('notifications.fetch');
+        Route::post('/notifications/{n}/read',      [NotificationController::class, 'markRead'])->name('notifications.read');
+        Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
     });
 
 /* ══════════════════════════════════════════════════════
@@ -154,20 +159,23 @@ Route::middleware(['auth', 'role:admin,ppmp'])
         Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
 
         // PPMP Dashboard & Procurement Plan
-        Route::get('/ppmp/dashboard',       [PpmpDashboard::class, 'dashboard'])->name('ppmp.dashboard');
-        Route::get('/ppmp',                 [PpmpDashboard::class, 'index'])->name('ppmp.index');
-        Route::post('/ppmp',                [PpmpDashboard::class, 'store'])->name('ppmp.store');
-        Route::put('/ppmp/{ppmp}',          [PpmpDashboard::class, 'update'])->name('ppmp.update');
-        Route::delete('/ppmp/{ppmp}',       [PpmpDashboard::class, 'destroy'])->name('ppmp.destroy');
+        Route::get('/ppmp/dashboard',           [PpmpDashboard::class, 'dashboard'])->name('ppmp.dashboard');
+        Route::get('/ppmp',                     [PpmpDashboard::class, 'index'])->name('ppmp.index');
+        Route::post('/ppmp',                    [PpmpDashboard::class, 'store'])->name('ppmp.store');
+        Route::put('/ppmp/{ppmp}',              [PpmpDashboard::class, 'update'])->name('ppmp.update');
+        Route::delete('/ppmp/{ppmp}',           [PpmpDashboard::class, 'destroy'])->name('ppmp.destroy');
         Route::post('/ppmp/{ppmp}/approve',     [PpmpDashboard::class, 'approve'])->name('ppmp.approve');
         Route::post('/ppmp/{ppmp}/reject',      [PpmpDashboard::class, 'reject'])->name('ppmp.reject');
         Route::post('/ppmp/{ppmp}/generate-pr', [PpmpDashboard::class, 'generatePr'])->name('ppmp.generate-pr');
+        Route::get('/ppmp/print', [PpmpDashboard::class, 'printView'])->name('ppmp.print');
 
         // Purchase Request — static routes BEFORE {pr} wildcard
         Route::get('/pr/live',          [PrController::class, 'liveData'])->name('pr.live');
         Route::get('/pr',               [PrController::class, 'index'])->name('pr.index');
         Route::post('/pr',              [PrController::class, 'store'])->name('pr.store');
         Route::get('/pr/{pr}/print',    [PrController::class, 'printView'])->name('pr.print');
+        // ✅ FIX: destroy moved here so PPMP can also delete PR
+        Route::delete('/pr/{pr}',       [PrController::class, 'destroy'])->name('pr.destroy');
 
         // Purchase Order — static routes BEFORE {po} wildcard
         Route::get('/po',               [PurchaseOrderController::class, 'index'])->name('po.index');

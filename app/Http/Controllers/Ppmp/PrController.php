@@ -59,7 +59,7 @@ class PrController extends Controller
 
         PurchaseRequest::create($data);
 
-        return back()->with('success', 'Purchase Request created. Please print and have it signed by the Finance Office and Campus Director.');
+        return back()->with('success', 'Purchase Request created.');
     }
 
     // ── Live data for stat cards ──────────────────────
