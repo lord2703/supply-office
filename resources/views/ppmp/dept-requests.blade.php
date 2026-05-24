@@ -153,16 +153,6 @@
     </div>
 </div>
 
-{{-- Flow Guide --}}
-<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#1D4ED8;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-    <i class="fas fa-info-circle"></i>
-    <strong>Flow:</strong>
-    CCIS submits request →
-    <strong>PPMP</strong> reviews &amp; forwards to Supply Office →
-    <strong>Supply Office</strong> checks stock &amp; responds →
-    <strong>PPMP</strong> relays decision to CCIS
-</div>
-
 {{-- Requests Table --}}
 <div class="section-card">
     <div class="section-header">

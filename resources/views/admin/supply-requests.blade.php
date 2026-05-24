@@ -32,14 +32,6 @@
     </div>
 </div>
 
-{{-- Info Banner --}}
-<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#1D4ED8;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-    <i class="fas fa-info-circle" style="flex-shrink:0"></i>
-    <span>These requests were forwarded by <strong>PPMP</strong> for stock verification.
-    Check your inventory and respond: <strong>Approve</strong> if stock is sufficient,
-    <strong>Partial</strong> if limited, or <strong>No Stock</strong> if unavailable.</span>
-</div>
-
 {{-- Requests Table --}}
 <div class="section-card">
     <div class="section-header">
