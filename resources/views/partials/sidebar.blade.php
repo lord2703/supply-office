@@ -116,18 +116,6 @@
             <div class="sidebar-divider" style="margin:8px 0 6px"></div>
             <p class="nav-label">PROCUREMENT</p>
 
-            <a href="{{ route('admin.ppmp.index') }}"
-               class="nav-item {{ request()->routeIs('admin.ppmp.index') ? 'active' : '' }}">
-                <div class="nav-icon"><i class="fas fa-file-lines"></i></div>
-                <span class="nav-title">Procurement Plan</span>
-            </a>
-
-            <a href="{{ route('admin.ppmp.report') }}"
-               class="nav-item {{ request()->routeIs('admin.ppmp.report') ? 'active' : '' }}">
-                <div class="nav-icon"><i class="fas fa-chart-bar"></i></div>
-                <span class="nav-title">PPMP Report</span>
-            </a>
-
             <a href="{{ route('admin.pr.index') }}"
                class="nav-item {{ request()->routeIs('admin.pr*') ? 'active' : '' }}">
                 <div class="nav-icon"><i class="fas fa-file-invoice"></i></div>

@@ -167,8 +167,6 @@ Route::middleware(['auth', 'role:admin,ppmp'])
         Route::post('/ppmp/{ppmp}/approve',     [PpmpDashboard::class, 'approve'])->name('ppmp.approve');
         Route::post('/ppmp/{ppmp}/reject',      [PpmpDashboard::class, 'reject'])->name('ppmp.reject');
         Route::post('/ppmp/{ppmp}/generate-pr', [PpmpDashboard::class, 'generatePr'])->name('ppmp.generate-pr');
-        Route::get('/ppmp/print', [PpmpDashboard::class, 'printView'])->name('ppmp.print');
-        Route::get('/ppmp/report', [PpmpDashboard::class, 'reportView'])->name('ppmp.report');
 
         // Purchase Request — static routes BEFORE {pr} wildcard
         Route::get('/pr/live',          [PrController::class, 'liveData'])->name('pr.live');
