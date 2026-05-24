@@ -2,12 +2,8 @@
 
     {{-- Brand --}}
     <div class="sidebar-brand">
-        <div class="brand-icon">
-            @if(Auth::user()->isAdmin())
-                <i class="fas fa-boxes-stacked"></i>
-            @else
-                <i class="fas fa-file-invoice"></i>
-            @endif
+        <div class="brand-icon" style="background:#fff;padding:3px;overflow:hidden;">
+            <img src="{{ asset('images/ua-logo.png') }}" alt="UA Logo" style="width:100%;height:100%;object-fit:contain;border-radius:5px;">
         </div>
         <div class="brand-text">
             @if(Auth::user()->isAdmin())
@@ -73,7 +69,6 @@
                 <span class="nav-title">Purchase Order</span>
             </a>
 
-            {{-- Supply Requests — Admin's stock verification queue --}}
             <a href="{{ route('admin.supply-requests.index') }}"
                class="nav-item {{ request()->routeIs('admin.supply-requests*') ? 'active' : '' }}">
                 <div class="nav-icon"><i class="fas fa-boxes-stacked"></i></div>
@@ -155,7 +150,7 @@
 
             <a href="{{ route('admin.profile.index') }}"
                class="nav-item {{ request()->routeIs('admin.profile*') ? 'active' : '' }}">
-                <div class="nav-icon"><i class="fas fa-user-gear"></i></div>
+                <div class="nav-icon"><i class="fas fa-user-circle"></i></div>
                 <span class="nav-title">Profile</span>
             </a>
 
@@ -163,13 +158,12 @@
 
     </nav>
 
-    {{-- Footer: logout only (user info shown in topbar) --}}
+    {{-- Footer --}}
     <div class="sidebar-footer">
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="btn-logout">
-                <i class="fas fa-right-from-bracket"></i>
-                <span>Log Out</span>
+                <i class="fas fa-right-from-bracket"></i> Logout
             </button>
         </form>
     </div>

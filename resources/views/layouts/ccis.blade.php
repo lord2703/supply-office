@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'CCIS Portal') — UA-TLMC</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -18,7 +19,10 @@
     {{-- ── Sidebar ─────────────────────────────────── --}}
     <aside class="ccis-sidebar" id="ccisSidebar">
         <div class="ccis-brand">
-            <div class="ccis-brand-icon"><i class="fas fa-laptop-code"></i></div>
+            {{-- UA Logo replacing the old laptop-code icon --}}
+            <div class="ccis-brand-icon" style="background:#fff;padding:4px;overflow:hidden;">
+                <img src="{{ asset('images/ua-logo.png') }}" alt="UA Logo" style="width:100%;height:100%;object-fit:contain;">
+            </div>
             <div>
                 <span class="ccis-brand-name">CCIS Portal</span>
                 <span class="ccis-brand-sub">UA - TLMC</span>
@@ -224,12 +228,11 @@ document.addEventListener('DOMContentLoaded', function() {
             notifDropdown.style.display = 'none';
     });
 
-    // ── Poll notifications every 10 seconds ────────────
+    // Poll notifications every 10 seconds
     fetchNotifs();
     setInterval(fetchNotifs, 10000);
 
-    // ── Live page-data polling ─────────────────────────
-    // Pages set window.livePollUrl and window.onLiveData(data)
+    // Live page-data polling
     if (window.livePollUrl && typeof window.onLiveData === 'function') {
         function pollPageData() {
             fetch(window.livePollUrl, {

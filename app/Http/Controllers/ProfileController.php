@@ -12,10 +12,12 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        // Return view based on role
-        return $user->isAdmin()
-            ? view('admin.profile')
-            : view('ppmp.profile');
+        return match ($user->role) {
+            'admin' => view('admin.profile'),
+            'ppmp'  => view('ppmp.profile'),
+            'ccis'  => view('ccis.profile'),
+            default => view('admin.profile'),
+        };
     }
 
     public function update(Request $request)

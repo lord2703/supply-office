@@ -49,7 +49,6 @@
             </div>
             <div class="topbar-user-info">
                 <span class="topbar-name">{{ Auth::user()->name }}</span>
-                <span class="topbar-role">{{ ucfirst(Auth::user()->role) }}</span>
             </div>
             <form method="POST" action="{{ route('logout') }}" style="margin:0">
                 @csrf

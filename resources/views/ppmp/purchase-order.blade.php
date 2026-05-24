@@ -26,6 +26,9 @@
         @endif
         <div><span>Status:</span> {{ ucfirst($printPo->status) }}</div>
         <div><span>Prepared By:</span> {{ $printPo->creator->name ?? '—' }}</div>
+        @if($printPo->delivery_terms)
+        <div><span>Delivery Terms:</span> {{ $printPo->delivery_terms }}</div>
+        @endif
         @if($printPo->signatory)
         <div><span>Received By:</span> {{ $printPo->signatory }}</div>
         @endif
@@ -136,12 +139,11 @@
                 <i class="fas fa-magnifying-glass"></i>
                 <input type="text" id="searchInput" placeholder="Search PO...">
             </div>
-            @if(!Auth::user()->isAdmin())
+            {{-- ✅ FIX: Both PPMP and Admin can create PO --}}
             <button class="btn-add" style="padding:9px 18px;white-space:nowrap"
                     onclick="document.getElementById('createPoModal').style.display='flex'">
                 <i class="fas fa-plus"></i> Create PO
             </button>
-            @endif
         </div>
     </div>
 
@@ -250,7 +252,6 @@
                 </tr>
                 @empty
                 <tr>
-                    {{-- colspan adjusts based on role --}}
                     <td colspan="{{ Auth::user()->isAdmin() ? 9 : 8 }}" class="empty-row">
                         <i class="fas fa-file-contract"></i> No purchase orders yet.
                     </td>
@@ -265,8 +266,8 @@
     @endif
 </div>
 
-{{-- ══ CREATE PO MODAL — PPMP only (no supplier field) ═ --}}
-@if(!Auth::user()->isAdmin())
+{{-- ══ CREATE PO MODAL — PPMP and Admin ════════════════ --}}
+@if(Auth::user()->isPpmp() || Auth::user()->isAdmin())
 <div class="modal-overlay" id="createPoModal" style="display:none">
     <div class="modal-card" style="max-width:520px;width:95%">
         <div class="modal-header">
@@ -333,15 +334,32 @@
                     </div>
                 </div>
 
+                {{-- ✅ NEW: Delivery Terms field --}}
+                <div class="form-group">
+                    <label>Delivery Terms</label>
+                    <select name="delivery_terms">
+                        <option value="">Select delivery terms...</option>
+                        <option value="FOB Destination">FOB Destination</option>
+                        <option value="FOB Origin">FOB Origin</option>
+                        <option value="Within 30 days">Within 30 days</option>
+                        <option value="Within 60 days">Within 60 days</option>
+                        <option value="Upon Order">Upon Order</option>
+                        <option value="As Scheduled">As Scheduled</option>
+                    </select>
+                </div>
+
                 <div class="form-group">
                     <label>Remarks</label>
                     <textarea name="remarks" rows="2" placeholder="Optional notes..."></textarea>
                 </div>
 
-                {{-- Info note for PPMP --}}
                 <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:9px;padding:10px 14px;font-size:12.5px;color:#1D4ED8">
                     <i class="fas fa-info-circle"></i>
-                    The Supply Office (Admin) will review this PO and assign a supplier upon approval.
+                    @if(Auth::user()->isPpmp())
+                        The Supply Office (Admin) will review this PO and assign a supplier upon approval.
+                    @else
+                        This PO will be pending until a supplier is assigned during approval.
+                    @endif
                 </div>
 
             </div>

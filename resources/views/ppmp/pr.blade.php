@@ -71,7 +71,9 @@
                 <i class="fas fa-magnifying-glass"></i>
                 <input type="text" id="searchInput" placeholder="Search PR...">
             </div>
-            @if(Auth::user()->isPpmp())
+
+            {{-- ✅ FIX: Both PPMP and Admin can create PR --}}
+            @if(Auth::user()->isPpmp() || Auth::user()->isAdmin())
             <button class="btn-add" style="white-space:nowrap"
                     onclick="document.getElementById('prModal').style.display='flex'">
                 <i class="fas fa-plus"></i> New Request
@@ -117,7 +119,6 @@
                     <th>Action</th>
                 </tr>
             </thead>
-            {{-- NOTE: colspan below adjusted to 9 since print col removed --}}
             <tbody>
                 @forelse($prs as $pr)
                 <tr data-status="{{ $pr->status }}" data-quarter="{{ $pr->quarter }}">
@@ -168,8 +169,6 @@
                                     </button>
                                 </form>
                             @endif
-
-                            {{-- Print button removed from action column — now at top next to search --}}
                         </div>
                     </td>
                 </tr>
@@ -189,8 +188,8 @@
     @endif
 </div>
 
-{{-- New PR Modal (PPMP only) --}}
-@if(Auth::user()->isPpmp())
+{{-- ✅ FIX: New PR Modal — PPMP and Admin --}}
+@if(Auth::user()->isPpmp() || Auth::user()->isAdmin())
 <div class="modal-overlay" id="prModal" style="display:none">
     <div class="modal-card" style="max-width:500px;width:95%">
         <div class="modal-header">
@@ -238,35 +237,34 @@
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label>Quantity <span class="req">*</span></label>
-                    <input type="number" name="quantity" required min="1"
-                           placeholder="Enter quantity"
-                           value="{{ old('quantity') }}"
-                           style="pointer-events:auto">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Quantity <span class="req">*</span></label>
+                        <input type="number" name="quantity" required min="1"
+                               placeholder="0" value="{{ old('quantity') }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Estimated Cost (₱) <span class="req">*</span></label>
+                        <input type="number" name="estimated_cost" required min="0" step="0.01"
+                               placeholder="0.00" value="{{ old('estimated_cost') }}">
+                    </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Est. Cost (₱) <span class="req">*</span></label>
-                        <input type="number" name="estimated_cost" required min="0" step="0.01"
-                               value="{{ old('estimated_cost') }}" placeholder="0.00">
-                    </div>
-                    <div class="form-group">
                         <label>Quarter <span class="req">*</span></label>
                         <select name="quarter" required>
-                            <option value="">Select...</option>
+                            <option value="">Quarter</option>
                             @foreach(['Q1','Q2','Q3','Q4'] as $q)
                             <option value="{{ $q }}" {{ old('quarter') === $q ? 'selected' : '' }}>{{ $q }}</option>
                             @endforeach
                         </select>
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Fiscal Year <span class="req">*</span></label>
-                    <input type="number" name="fiscal_year" required min="2020"
-                           value="{{ old('fiscal_year', date('Y')) }}" placeholder="{{ date('Y') }}">
+                    <div class="form-group">
+                        <label>Fiscal Year <span class="req">*</span></label>
+                        <input type="number" name="fiscal_year" required min="2020"
+                               value="{{ old('fiscal_year', date('Y')) }}" placeholder="{{ date('Y') }}">
+                    </div>
                 </div>
 
                 <div class="form-group">
