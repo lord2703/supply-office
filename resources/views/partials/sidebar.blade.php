@@ -122,11 +122,10 @@
                 <span class="nav-title">Procurement Plan</span>
             </a>
 
-            <a href="{{ route('admin.ppmp.print', ['year' => date('Y')]) }}"
-               target="_blank"
-               class="nav-item {{ request()->routeIs('admin.ppmp.print') ? 'active' : '' }}">
-                <div class="nav-icon"><i class="fas fa-print"></i></div>
-                <span class="nav-title">Print PPMP</span>
+            <a href="{{ route('admin.ppmp.report') }}"
+               class="nav-item {{ request()->routeIs('admin.ppmp.report') ? 'active' : '' }}">
+                <div class="nav-icon"><i class="fas fa-chart-bar"></i></div>
+                <span class="nav-title">PPMP Report</span>
             </a>
 
             <a href="{{ route('admin.pr.index') }}"

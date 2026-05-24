@@ -63,14 +63,49 @@ class DashboardController extends Controller
         ));
     }
 
+    // ── PPMP Report Page ──────────────────────────────
+    public function reportView(Request $request)
+    {
+        $fiscalYear      = $request->get('year', date('Y'));
+        $selectedQuarter = $request->get('quarter', '');
+        $selectedStatus  = $request->get('status', '');
+
+        $query = Ppmp::where('fiscal_year', $fiscalYear)
+            ->orderByRaw("FIELD(quarter,'Q1','Q2','Q3','Q4')")
+            ->orderBy('item_description');
+
+        if ($selectedQuarter) $query->where('quarter', $selectedQuarter);
+        if ($selectedStatus)  $query->where('status', $selectedStatus);
+
+        $ppmps = $query->get();
+
+        // Available fiscal years for the dropdown
+        $years = Ppmp::selectRaw('DISTINCT fiscal_year')
+            ->orderBy('fiscal_year', 'desc')
+            ->pluck('fiscal_year')
+            ->toArray();
+        if (!in_array((int) date('Y'), $years)) array_unshift($years, (int) date('Y'));
+
+        return view('ppmp.report-ppmp', compact(
+            'ppmps', 'fiscalYear', 'selectedQuarter', 'selectedStatus', 'years'
+        ));
+    }
+
     // ── Print PPMP Procurement Plan ───────────────────
     public function printView(Request $request)
     {
-        $fiscalYear = $request->get('year', date('Y'));
-        $ppmps = Ppmp::where('fiscal_year', $fiscalYear)
+        $fiscalYear      = $request->get('year', date('Y'));
+        $selectedQuarter = $request->get('quarter', '');
+        $selectedStatus  = $request->get('status', '');
+
+        $query = Ppmp::where('fiscal_year', $fiscalYear)
             ->orderByRaw("FIELD(quarter,'Q1','Q2','Q3','Q4')")
-            ->orderBy('item_description')
-            ->get();
+            ->orderBy('item_description');
+
+        if ($selectedQuarter) $query->where('quarter', $selectedQuarter);
+        if ($selectedStatus)  $query->where('status', $selectedStatus);
+
+        $ppmps = $query->get();
 
         return view('ppmp.print-ppmp', compact('ppmps', 'fiscalYear'));
     }
