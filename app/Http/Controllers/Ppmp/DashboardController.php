@@ -66,7 +66,15 @@ class DashboardController extends Controller
     // ── PPMP Report Page ──────────────────────────────
     public function reportView(Request $request)
     {
-        $fiscalYear      = $request->get('year', date('Y'));
+        // Available fiscal years — always show years that have data
+        $years = Ppmp::selectRaw('DISTINCT fiscal_year')
+            ->orderBy('fiscal_year', 'desc')
+            ->pluck('fiscal_year')
+            ->toArray();
+        if (empty($years)) $years = [(int) date('Y')];
+
+        // Default to the most recent year that has data
+        $fiscalYear      = (int) $request->get('year', $years[0]);
         $selectedQuarter = $request->get('quarter', '');
         $selectedStatus  = $request->get('status', '');
 
@@ -78,13 +86,6 @@ class DashboardController extends Controller
         if ($selectedStatus)  $query->where('status', $selectedStatus);
 
         $ppmps = $query->get();
-
-        // Available fiscal years for the dropdown
-        $years = Ppmp::selectRaw('DISTINCT fiscal_year')
-            ->orderBy('fiscal_year', 'desc')
-            ->pluck('fiscal_year')
-            ->toArray();
-        if (!in_array((int) date('Y'), $years)) array_unshift($years, (int) date('Y'));
 
         return view('ppmp.report-ppmp', compact(
             'ppmps', 'fiscalYear', 'selectedQuarter', 'selectedStatus', 'years'
