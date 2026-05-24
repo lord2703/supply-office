@@ -87,6 +87,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/transactions/print',         [TransactionController::class, 'printView'])->name('transactions.print');
         Route::get('/transactions/export',        [TransactionController::class, 'export'])->name('transactions.export');
         Route::get('/transactions/live',          [TransactionController::class, 'liveData'])->name('transactions.live');
+        Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
 
         // Suppliers
         Route::get('/suppliers',                  [SupplierController::class, 'index'])->name('suppliers.index');
