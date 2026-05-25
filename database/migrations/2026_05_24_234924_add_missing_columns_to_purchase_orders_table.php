@@ -9,19 +9,32 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('purchase_orders', function (Blueprint $table) {
-            $table->string('delivery_terms')->nullable()->after('remarks');
-            $table->timestamp('processing_at')->nullable()->after('remarks');
-            $table->timestamp('delivered_at')->nullable()->after('processing_at');
-            $table->string('signatory')->nullable()->after('delivered_at');
-            $table->unsignedBigInteger('approved_by')->nullable()->after('signatory');
-            $table->timestamp('approved_at')->nullable()->after('approved_by');
+            if (!Schema::hasColumn('purchase_orders', 'delivery_terms'))
+                $table->string('delivery_terms')->nullable()->after('remarks');
+            if (!Schema::hasColumn('purchase_orders', 'processing_at'))
+                $table->timestamp('processing_at')->nullable();
+            if (!Schema::hasColumn('purchase_orders', 'delivered_at'))
+                $table->timestamp('delivered_at')->nullable();
+            if (!Schema::hasColumn('purchase_orders', 'signatory'))
+                $table->string('signatory')->nullable();
+            if (!Schema::hasColumn('purchase_orders', 'approved_by'))
+                $table->unsignedBigInteger('approved_by')->nullable();
+            if (!Schema::hasColumn('purchase_orders', 'approved_at'))
+                $table->timestamp('approved_at')->nullable();
         });
     }
 
     public function down(): void
     {
         Schema::table('purchase_orders', function (Blueprint $table) {
-            $table->dropColumn(['delivery_terms','processing_at','delivered_at','signatory','approved_by','approved_at']);
+            $table->dropColumn(array_filter([
+                Schema::hasColumn('purchase_orders', 'delivery_terms') ? 'delivery_terms' : null,
+                Schema::hasColumn('purchase_orders', 'processing_at')  ? 'processing_at'  : null,
+                Schema::hasColumn('purchase_orders', 'delivered_at')   ? 'delivered_at'   : null,
+                Schema::hasColumn('purchase_orders', 'signatory')      ? 'signatory'      : null,
+                Schema::hasColumn('purchase_orders', 'approved_by')    ? 'approved_by'    : null,
+                Schema::hasColumn('purchase_orders', 'approved_at')    ? 'approved_at'    : null,
+            ]));
         });
     }
 };
