@@ -1,8 +1,26 @@
-@extends('layouts.admin')
-@section('title', 'Dashboard')
-@section('page-title', 'Dashboard Management')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
+    <title>Dashboard — UA-TLMC</title>
+    <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/dashboard.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
 
-@section('content')
+<div class="layout">
+    @include('admin.partials.sidebar')
+    <main class="main">
+        @include('admin.partials.topbar', ['pageTitle' => 'Dashboard Management'])
+        <div class="page-body">
 
 {{-- Welcome --}}
 <div class="welcome-bar">
@@ -120,66 +138,10 @@
     </div>
 </div>
 
-@endsection
+        </div>
+    </main>
+</div>
 
-@push('scripts')
-<script>
-// Count-up animation
-document.querySelectorAll('.stat-value[data-count]').forEach(el => {
-    const target = parseInt(el.dataset.count, 10);
-    let current = 0;
-    const step = Math.ceil(target / 60);
-    const timer = setInterval(() => {
-        current = Math.min(current + step, target);
-        el.textContent = current.toLocaleString();
-        if (current >= target) clearInterval(timer);
-    }, 16);
-});
-
-// Bar Chart
-new Chart(document.getElementById('barChart'), {
-    type: 'bar',
-    data: {
-        labels: {!! json_encode($categoryData->pluck('category')) !!},
-        datasets: [{
-            label: 'Stock',
-            data: {!! json_encode($categoryData->pluck('total')) !!},
-            backgroundColor: ['rgba(59,130,246,.8)','rgba(34,197,94,.8)','rgba(245,158,11,.8)','rgba(168,85,247,.8)','rgba(239,68,68,.8)'],
-            borderRadius: 8, borderSkipped: false,
-        }]
-    },
-    options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-            x: { grid: { display: false }, ticks: { color: '#6B7280' }, border: { display: false } },
-            y: { grid: { color: '#F3F4F6' }, ticks: { color: '#6B7280' }, border: { display: false } }
-        }
-    }
-});
-
-// Line Chart
-new Chart(document.getElementById('lineChart'), {
-    type: 'line',
-    data: {
-        labels: {!! json_encode($trendData->pluck('date')) !!},
-        datasets: [{
-            label: 'Stock Out',
-            data: {!! json_encode($trendData->pluck('total')) !!},
-            borderColor: '#3B82F6', backgroundColor: 'rgba(59,130,246,.08)',
-            borderWidth: 2.5, pointBackgroundColor: '#3B82F6',
-            pointBorderColor: '#fff', pointBorderWidth: 2,
-            pointRadius: 5, fill: true, tension: 0.4,
-        }]
-    },
-    options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-            x: { grid: { display: false }, ticks: { color: '#6B7280' }, border: { display: false } },
-            y: { grid: { color: '#F3F4F6' }, ticks: { color: '#6B7280' }, border: { display: false } }
-        }
-    }
-});
-</script>
-@endpush
+<script src="{{ asset('js/admin/dashboard.js') }}"></script>
+</body>
+</html>

@@ -71,12 +71,12 @@ class ReportController extends Controller
                 ? optional(\App\Models\Department::find($deptFilter))->name
                 : 'All Departments';
 
-            return view('admin.report-iur-print', compact('transactions', 'deptName', 'dateFrom', 'dateTo'));
+            return view('admin.prints.report-iur-print', compact('transactions', 'deptName', 'dateFrom', 'dateTo'));
         }
 
         // Default: Inventory Report
         $items = InventoryItem::orderBy('category')->orderBy('name')->get();
-        return view('admin.report-print', compact('items'));
+        return view('admin.prints.report-print', compact('items'));
     }
 
     public function export(Request $request)

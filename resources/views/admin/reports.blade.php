@@ -1,8 +1,26 @@
-@extends('layouts.admin')
-@section('title', 'Reports')
-@section('page-title', 'Reports')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
+    <title>Reports — UA-TLMC</title>
+    <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/reports.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
 
-@section('content')
+<div class="layout">
+    @include('admin.partials.sidebar')
+    <main class="main">
+        @include('admin.partials.topbar', ['pageTitle' => 'Reports'])
+        <div class="page-body">
 
 {{-- Tab Navigation --}}
 <div class="report-tabs" style="margin-bottom:20px">
@@ -230,74 +248,10 @@
     </div>
 </div>
 
-@push('scripts')
-<script>
-// ── Tab switch ────────────────────────────────────────
-function switchTab(tab, btn) {
-    document.getElementById('tab-inventory').style.display = tab === 'inventory' ? '' : 'none';
-    document.getElementById('tab-iur').style.display       = tab === 'iur'       ? '' : 'none';
-    document.querySelectorAll('.report-tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-}
+        </div>
+    </main>
+</div>
 
-// ── Auto-switch to IUR if filter was applied ──────────
-@if(request('tab') === 'iur' || request('dept') || request('date_from'))
-document.addEventListener('DOMContentLoaded', function() {
-    switchTab('iur', document.querySelectorAll('.report-tab')[1]);
-});
-@endif
-
-// ── Inventory filters ─────────────────────────────────
-const search   = document.getElementById('reportSearch');
-const catFil   = document.getElementById('categoryFilter');
-const statFil  = document.getElementById('statusFilter');
-
-function applyInventoryFilter() {
-    const q    = search?.value.toLowerCase() || '';
-    const cat  = catFil?.value  || '';
-    const stat = statFil?.value || '';
-    document.querySelectorAll('#reportTable tbody tr').forEach(row => {
-        const matchQ    = row.textContent.toLowerCase().includes(q);
-        const matchCat  = !cat  || row.dataset.category === cat;
-        const matchStat = !stat || row.dataset.status   === stat;
-        row.style.display = matchQ && matchCat && matchStat ? '' : 'none';
-    });
-}
-
-search?.addEventListener('input',  applyInventoryFilter);
-catFil?.addEventListener('change', applyInventoryFilter);
-statFil?.addEventListener('change',applyInventoryFilter);
-
-// ── IUR search ────────────────────────────────────────
-document.getElementById('iurSearch')?.addEventListener('input', function() {
-    const q = this.value.toLowerCase();
-    document.querySelectorAll('#iurTable tbody tr').forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
-});
-</script>
-<style>
-.report-tabs { display:flex; gap:10px; }
-.report-tab {
-    padding: 10px 20px;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    background: #F8F9FC;
-    font-size: 13.5px;
-    font-weight: 600;
-    font-family: 'Inter', sans-serif;
-    color: var(--muted);
-    cursor: pointer;
-    display: flex; align-items: center; gap: 8px;
-    transition: all 0.2s;
-}
-.report-tab:hover { background: #F0F2F7; color: var(--text); }
-.report-tab.active {
-    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-    color: #000;
-    border-color: var(--gold);
-}
-</style>
-@endpush
-
-@endsection
+<script src="{{ asset('js/admin/reports.js') }}"></script>
+</body>
+</html>

@@ -74,7 +74,7 @@ class TransactionController extends Controller
     public function printView()
     {
         $transactions = Transaction::with(['inventoryItem', 'department'])->latest()->get();
-        return view('admin.transaction-print', compact('transactions'));
+        return view('admin.prints.transaction-print', compact('transactions'));
     }
 
     public function export()

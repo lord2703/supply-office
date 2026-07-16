@@ -1,0 +1,65 @@
+    <aside class="ccis-sidebar" id="ccisSidebar">
+        <div class="ccis-brand">
+            {{-- UA Logo replacing the old laptop-code icon --}}
+            <div class="ccis-brand-icon" style="background:#fff;padding:4px;overflow:hidden;">
+                <img src="{{ asset('images/ua-logo.png') }}" alt="UA Logo" style="width:100%;height:100%;object-fit:contain;">
+            </div>
+            <div>
+                <span class="ccis-brand-name">CCIS Portal</span>
+                <span class="ccis-brand-sub">UA - TLMC</span>
+            </div>
+        </div>
+
+        <div class="ccis-divider"></div>
+
+        <nav class="ccis-nav">
+            <p class="ccis-nav-label">MAIN MENU</p>
+
+            <a href="{{ route('ccis.dashboard') }}"
+               class="ccis-nav-item {{ request()->routeIs('ccis.dashboard') ? 'active' : '' }}">
+                <div class="ccis-nav-icon"><i class="fas fa-gauge-high"></i></div>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ route('ccis.requests.index') }}"
+               class="ccis-nav-item {{ request()->routeIs('ccis.requests*') ? 'active' : '' }}">
+                <div class="ccis-nav-icon"><i class="fas fa-inbox"></i></div>
+                <span>My Requests</span>
+                @php $pendingCount = \App\Models\ItemRequest::where('requester_id', Auth::id())->whereIn('status',['pending','reviewing','partial_offered'])->count(); @endphp
+                @if($pendingCount > 0)
+                <span class="ccis-badge">{{ $pendingCount }}</span>
+                @endif
+            </a>
+
+            <a href="{{ route('ccis.reports.index') }}"
+               class="ccis-nav-item {{ request()->routeIs('ccis.reports*') ? 'active' : '' }}">
+                <div class="ccis-nav-icon"><i class="fas fa-chart-bar"></i></div>
+                <span>Reports</span>
+            </a>
+
+            <div class="ccis-divider" style="margin:8px 0 6px"></div>
+            <p class="ccis-nav-label">ACCOUNT</p>
+
+            <a href="{{ route('ccis.profile') }}"
+               class="ccis-nav-item {{ request()->routeIs('ccis.profile') ? 'active' : '' }}">
+                <div class="ccis-nav-icon"><i class="fas fa-user-circle"></i></div>
+                <span>Profile</span>
+            </a>
+        </nav>
+
+        <div class="ccis-sidebar-footer">
+            <div class="ccis-user">
+                <div class="ccis-user-avatar"><i class="fas fa-user"></i></div>
+                <div class="ccis-user-info">
+                    <span class="ccis-user-name">{{ Auth::user()->name }}</span>
+                    <span class="ccis-user-role">CCIS Department</span>
+                </div>
+            </div>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="ccis-logout">
+                    <i class="fas fa-right-from-bracket"></i> Log Out
+                </button>
+            </form>
+        </div>
+    </aside>

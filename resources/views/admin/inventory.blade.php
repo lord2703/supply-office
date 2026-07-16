@@ -1,8 +1,25 @@
-@extends('layouts.admin')
-@section('title', 'Inventory')
-@section('page-title', 'Inventory')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
+    <title>Inventory — UA-TLMC</title>
+    <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/inventory.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
 
-@section('content')
+<div class="layout">
+    @include('admin.partials.sidebar')
+    <main class="main">
+        @include('admin.partials.topbar', ['pageTitle' => 'Inventory'])
+        <div class="page-body">
 
 @if(session('success'))
     <div class="alert-success-msg"><i class="fas fa-circle-check"></i> {{ session('success') }}</div>
@@ -162,40 +179,13 @@
 
 </div>
 
-@push('scripts')
+        </div>
+    </main>
+</div>
+
 <script>
-function openEdit(item) {
-    document.getElementById('formTitle').textContent    = 'Edit Item';
-    document.getElementById('formMethod').value         = 'PUT';
-    document.getElementById('fieldName').value          = item.name;
-    document.getElementById('fieldCategory').value      = item.category;
-    document.getElementById('fieldUnit').value          = item.unit;
-    document.getElementById('fieldQty').value           = item.quantity;
-    document.getElementById('fieldReorder').value       = item.reorder_level;
-    document.getElementById('submitLabel').textContent  = 'Update Item';
-    document.getElementById('submitBtn').className      = 'btn-add btn-update';
-    document.getElementById('cancelEdit').style.display = 'flex';
-    document.getElementById('itemForm').action          = '/admin/inventory/' + item.id;
-    document.getElementById('itemFormCard').scrollIntoView({ behavior: 'smooth' });
-}
-
-function resetForm() {
-    document.getElementById('formTitle').textContent    = 'Add New Item';
-    document.getElementById('formMethod').value         = 'POST';
-    document.getElementById('itemForm').reset();
-    document.getElementById('itemForm').action          = '{{ route("admin.inventory.store") }}';
-    document.getElementById('submitLabel').textContent  = 'Add Item';
-    document.getElementById('submitBtn').className      = 'btn-add';
-    document.getElementById('cancelEdit').style.display = 'none';
-}
-
-document.getElementById('searchInput').addEventListener('input', function () {
-    const q = this.value.toLowerCase();
-    document.querySelectorAll('#inventoryTable tbody tr').forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
-});
+window.PAGE_CONFIG = { storeUrl: '{{ route("admin.inventory.store") }}' };
 </script>
-@endpush
-
-@endsection
+<script src="{{ asset('js/admin/inventory.js') }}"></script>
+</body>
+</html>

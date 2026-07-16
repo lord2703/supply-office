@@ -1,5 +1,4 @@
 <?php
-// ── FILE 1: app/Http/Controllers/Ccis/DashboardController.php ──
 
 namespace App\Http\Controllers\Ccis;
 
@@ -15,9 +14,9 @@ class DashboardController extends Controller
         $uid = Auth::id();
 
         $total       = ItemRequest::where('requester_id', $uid)->count();
-        $pending     = ItemRequest::where('requester_id', $uid)->whereIn('status', ['pending','reviewing','partial_offered','partial_agreed'])->count();
+        $pending     = ItemRequest::where('requester_id', $uid)->whereIn('status', ['pending', 'partial_offered'])->count();
         $approved    = ItemRequest::where('requester_id', $uid)->where('status', 'approved')->count();
-        $disapproved = ItemRequest::where('requester_id', $uid)->whereIn('status', ['disapproved','cancelled'])->count();
+        $disapproved = ItemRequest::where('requester_id', $uid)->whereIn('status', ['disapproved', 'cancelled'])->count();
 
         $recentRequests = ItemRequest::where('requester_id', $uid)
             ->with(['inventoryItem', 'messages'])

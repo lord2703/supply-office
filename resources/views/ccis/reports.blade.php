@@ -1,8 +1,25 @@
-@extends('layouts.ccis')
-@section('title', 'My Reports')
-@section('page-title', 'Reports')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
+    <title>My Reports — UA-TLMC</title>
+    <link rel="stylesheet" href="{{ asset('css/ccis/partials/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ccis/partials/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ccis/reports.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
 
-@section('content')
+<div class="ccis-layout">
+    @include('ccis.partials.sidebar')
+    <main class="ccis-main">
+        @include('ccis.partials.topbar', ['pageTitle' => 'Reports'])
+        <div class="ccis-page-body">
 
 {{-- Summary Cards --}}
 <div class="ccis-stat-grid" style="margin-bottom:20px">
@@ -72,7 +89,6 @@
                 <i class="fas fa-magnifying-glass"></i>
                 <input type="text" id="rptSearch" placeholder="Search...">
             </div>
-            {{-- ✅ Print Button --}}
             <button type="button"
                     onclick="printReport()"
                     style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:#F8F9FC;border:1.5px solid var(--ccis-border,#E5E7EB);border-radius:10px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;white-space:nowrap;font-family:'Inter',sans-serif">
@@ -141,54 +157,16 @@
     </div>
 </div>
 
-@push('scripts')
+        </div>
+    </main>
+</div>
+
 <script>
-document.getElementById('rptSearch')?.addEventListener('input', function() {
-    const q = this.value.toLowerCase();
-    document.querySelectorAll('#rptTable tbody tr').forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
-});
-
-function printReport() {
-    const rows = Array.from(document.querySelectorAll('#rptTable tbody tr'))
-                      .filter(r => r.style.display !== 'none');
-    const period = `{{ $dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('M d, Y') : 'All time' }}`
-                 + `{{ $dateTo ? ' — ' . \Carbon\Carbon::parse($dateTo)->format('M d, Y') : '' }}`;
-
-    let body = `<html><head><title>CCIS Request Report</title><style>
-        *{margin:0;padding:0;box-sizing:border-box}
-        body{font-family:Arial,sans-serif;font-size:11px;padding:24px 32px;color:#111}
-        h1{font-size:13px;font-weight:800;text-transform:uppercase;text-align:center;letter-spacing:0.5px}
-        h2{font-size:12px;font-weight:700;text-transform:uppercase;text-align:center;margin:4px 0 2px}
-        .sub{text-align:center;font-size:11px;color:#555;margin-bottom:12px}
-        .meta{display:flex;justify-content:space-between;margin-bottom:10px;font-size:11px;background:#f8f9fc;border:1px solid #e5e7eb;border-radius:4px;padding:8px 12px}
-        table{width:100%;border-collapse:collapse;margin-top:8px}
-        th{background:#1e293b;color:#fff;padding:6px 8px;font-size:10px;text-transform:uppercase;text-align:left}
-        td{padding:6px 8px;border-bottom:1px solid #e5e7eb;font-size:11px}
-        tr:nth-child(even) td{background:#f8f9fc}
-        .ft{text-align:center;margin-top:14px;font-size:10px;color:#94a3b8;border-top:1px solid #e5e7eb;padding-top:8px}
-    </style></head><body>`;
-
-    body += `<h1>University of Antique — Tario-Lim Memorial Campus</h1>`;
-    body += `<h2>CCIS Department — Supply Request Report</h2>`;
-    body += `<div class="sub">Generated: ${new Date().toLocaleString()}</div>`;
-    body += `<div class="meta"><span><strong>Requested By:</strong> {{ Auth::user()->name }}</span><span><strong>Period:</strong> ${period}</span><span><strong>Total Records:</strong> ${rows.length}</span></div>`;
-    body += `<table><thead><tr><th>#</th><th>Item</th><th>Category</th><th>Qty Req.</th><th>Qty Approved</th><th>Unit</th><th>Purpose</th><th>Date</th><th>Status</th></tr></thead><tbody>`;
-
-    rows.forEach((r, i) => {
-        const c = r.querySelectorAll('td');
-        body += `<tr>${Array.from(c).map((td, idx) => `<td>${idx === 0 ? i + 1 : td.innerText}</td>`).join('')}</tr>`;
-    });
-
-    body += `</tbody></table><div class="ft">Supply Office · University of Antique – TLMC · Printed: ${new Date().toLocaleString()}</div></body></html>`;
-
-    const w = window.open('', '_blank');
-    w.document.write(body);
-    w.document.close();
-    w.onload = () => w.print();
-}
+window.PAGE_CONFIG = {
+    userName: '{{ Auth::user()->name }}',
+    period: '{{ $dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('M d, Y') : 'All time' }}{{ $dateTo ? ' \u2014 ' . \Carbon\Carbon::parse($dateTo)->format('M d, Y') : '' }}'
+};
 </script>
-@endpush
-
-@endsection
+<script src="{{ asset('js/ccis/reports.js') }}"></script>
+</body>
+</html>

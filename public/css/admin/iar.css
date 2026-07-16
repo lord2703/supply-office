@@ -1,0 +1,193 @@
+/* ============================================================
+   Supply Office — IAR Page Styles
+   public/css/admin/iar.css
+   ============================================================ */
+@import url('shared.css');
+
+/* IAR-specific overrides or additions go here */-e 
+/* ── Shared procurement components (folded in, no external shared.css) ── */
+
+/* ============================================================
+   Supply Office — Procurement Shared Styles (PR, PO, IAR, RIS)
+   public/css/admin/shared.css
+   Included by pr.css, purchase-order.css, iar.css, ris.css
+   ============================================================ */
+
+/* ── Filters ────────────────────────────────────────── */
+.proc-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-select {
+    padding: 8px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    background: #F8F9FC;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.filter-select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245,197,24,0.10);
+}
+
+/* ── ID Badges ──────────────────────────────────────── */
+.pr-id {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(59,130,246,0.08);
+    color: #1D4ED8;
+    white-space: nowrap;
+    font-family: monospace;
+}
+
+.quarter-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(59,130,246,0.10);
+    color: #1D4ED8;
+    white-space: nowrap;
+}
+
+/* ── Status Badges ──────────────────────────────────── */
+.proc-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.proc-status.pending        { background: rgba(245,158,11,0.12); color: #B45309; }
+.proc-status.approved       { background: rgba(34,197,94,0.12);  color: #16A34A; }
+.proc-status.rejected       { background: rgba(239,68,68,0.12);  color: #DC2626; }
+.proc-status.processing     { background: rgba(59,130,246,0.12); color: #1D4ED8; }
+.proc-status.completed      { background: rgba(107,114,128,0.12);color: #374151; }
+.proc-status.delivered      { background: rgba(34,197,94,0.12);  color: #16A34A; }
+.proc-status.cancelled      { background: rgba(239,68,68,0.12);  color: #DC2626; }
+.proc-status.for_inspection { background: rgba(245,158,11,0.12); color: #B45309; }
+.proc-status.accepted       { background: rgba(34,197,94,0.12);  color: #16A34A; }
+.proc-status.partial        { background: rgba(59,130,246,0.12); color: #1D4ED8; }
+.proc-status.issued         { background: rgba(34,197,94,0.12);  color: #16A34A; }
+.proc-status.denied         { background: rgba(239,68,68,0.12);  color: #DC2626; }
+
+/* ── Action Buttons ─────────────────────────────────── */
+.btn-approve {
+    width: 30px; height: 30px;
+    background: rgba(34,197,94,0.10);
+    border: 1px solid rgba(34,197,94,0.22);
+    border-radius: 7px; color: #16A34A;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 12px; transition: all 0.2s;
+}
+.btn-approve:hover { background: rgba(34,197,94,0.22); }
+
+.btn-reject {
+    width: 30px; height: 30px;
+    background: rgba(239,68,68,0.10);
+    border: 1px solid rgba(239,68,68,0.22);
+    border-radius: 7px; color: #DC2626;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 12px; transition: all 0.2s;
+}
+.btn-reject:hover { background: rgba(239,68,68,0.22); }
+
+.btn-pr {
+    width: 30px; height: 30px;
+    background: rgba(245,197,24,0.10);
+    border: 1px solid rgba(245,197,24,0.22);
+    border-radius: 7px; color: #92700A;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 12px; transition: all 0.2s;
+}
+.btn-pr:hover { background: rgba(245,197,24,0.22); }
+
+/* ── Modal ──────────────────────────────────────────── */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.modal-card {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: slideUp 0.25s ease;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.modal-header h3 i { color: var(--gold); }
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 16px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+.modal-close:hover { background: #F3F4F6; color: var(--text); }
+
+.modal-body  { padding: 20px 22px; }
+.modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}

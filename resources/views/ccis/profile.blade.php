@@ -1,8 +1,25 @@
-@extends('layouts.ccis')
-@section('title', 'Profile')
-@section('page-title', 'Profile')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
+    <title>Profile — UA-TLMC</title>
+    <link rel="stylesheet" href="{{ asset('css/ccis/partials/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ccis/partials/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ccis/profile.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
 
-@section('content')
+<div class="ccis-layout">
+    @include('ccis.partials.sidebar')
+    <main class="ccis-main">
+        @include('ccis.partials.topbar', ['pageTitle' => 'Profile'])
+        <div class="ccis-page-body">
 
 <div style="max-width:680px">
 
@@ -158,34 +175,15 @@
     </div>
 </div>
 
-@push('scripts')
+        </div>
+    </main>
+</div>
+
+<script src="{{ asset('js/ccis/profile.js') }}"></script>
 <script>
-function toggleEdit() {
-    const fields  = ['profileName', 'profileEmail'];
-    const saveRow = document.getElementById('saveRow');
-    const editing = saveRow.style.display === 'flex';
-    fields.forEach(id => {
-        const el = document.getElementById(id);
-        el.readOnly = editing;
-        el.classList.toggle('ccis-readonly', editing);
-    });
-    saveRow.style.display = editing ? 'none' : 'flex';
-}
-function openPasswordModal()  { document.getElementById('passwordModal').style.display = 'flex'; }
-function closePasswordModal() { document.getElementById('passwordModal').style.display = 'none'; }
-function togglePw(id, btn) {
-    const input = document.getElementById(id);
-    const icon  = btn.querySelector('i');
-    input.type     = input.type === 'password' ? 'text' : 'password';
-    icon.className = input.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
-}
-document.querySelectorAll('.ccis-modal').forEach(el => {
-    el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
-});
 @if($errors->has('current_password'))
 document.addEventListener('DOMContentLoaded', () => openPasswordModal());
 @endif
 </script>
-@endpush
-
-@endsection
+</body>
+</html>

@@ -13,13 +13,12 @@ use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserManagementController;
-use App\Http\Controllers\Admin\NotificationController;
-
-// PPMP Controllers
-use App\Http\Controllers\Ppmp\DashboardController       as PpmpDashboard;
-use App\Http\Controllers\Ppmp\PrController;
-use App\Http\Controllers\Ppmp\PurchaseOrderController;
-use App\Http\Controllers\Ppmp\DeptRequestController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Admin\PrController;
+use App\Http\Controllers\Admin\PurchaseOrderController;
+use App\Http\Controllers\Admin\DeptRequestController;
+use App\Http\Controllers\Admin\IarController;
+use App\Http\Controllers\Admin\RisController;
 
 // CCIS Controllers
 use App\Http\Controllers\Ccis\DashboardController       as CcisDashboard;
@@ -34,8 +33,17 @@ Route::get('/login',   [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login',  [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::middleware('auth')->get('/ccis',       fn() => redirect()->route('ccis.dashboard'));
-Route::middleware('auth')->get('/admin/ppmp', fn() => redirect()->route('admin.ppmp.dashboard'));
+Route::middleware('auth')->get('/ccis', fn() => redirect()->route('ccis.dashboard'));
+
+/* ══════════════════════════════════════════════════════
+   NOTIFICATIONS — shared by admin and ccis alike
+   (scoped internally by Auth::id(), not by role)
+══════════════════════════════════════════════════════ */
+Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/fetch',          [NotificationController::class, 'fetch'])->name('fetch');
+    Route::post('/{notification}/read', [NotificationController::class, 'markRead'])->name('read');
+    Route::post('/mark-all-read', [NotificationController::class, 'markAllRead'])->name('markAllRead');
+});
 
 /* ══════════════════════════════════════════════════════
    CCIS ONLY
@@ -63,7 +71,9 @@ Route::middleware(['auth', 'role:ccis'])
     });
 
 /* ══════════════════════════════════════════════════════
-   ADMIN ONLY
+   ADMIN ONLY — now covers Purchase Requests, Purchase Orders,
+   IAR/RIS, and Department Requests, formerly split off under a
+   separate ppmp role/portal
 ══════════════════════════════════════════════════════ */
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
@@ -79,7 +89,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/inventory',                 [InventoryController::class, 'store'])->name('inventory.store');
         Route::put('/inventory/{item}',           [InventoryController::class, 'update'])->name('inventory.update');
         Route::delete('/inventory/{item}',        [InventoryController::class, 'destroy'])->name('inventory.destroy');
-        Route::get('/inventory/live',             [InventoryController::class, 'liveData'])->name('inventory.live');
+        Route::get('/inventory/live',              [InventoryController::class, 'liveData'])->name('inventory.live');
 
         // Transactions
         Route::get('/transactions',               [TransactionController::class, 'index'])->name('transactions.index');
@@ -115,82 +125,44 @@ Route::middleware(['auth', 'role:admin'])
         Route::put('/settings/users/{user}',      [UserManagementController::class, 'update'])->name('settings.users.update');
         Route::delete('/settings/users/{user}',   [UserManagementController::class, 'destroy'])->name('settings.users.destroy');
 
-        // PO lifecycle actions — moved to shared group below
-
-        // Supply Requests — Admin stock verification view
-        Route::get('/supply-requests',            [DeptRequestController::class, 'adminIndex'])->name('supply-requests.index');
-
-        // Admin dept-request actions
-        Route::post('/dept-requests/{req}/admin-approve',    [DeptRequestController::class, 'adminApprove'])->name('dept-requests.admin-approve');
-        Route::post('/dept-requests/{req}/admin-partial',    [DeptRequestController::class, 'adminPartial'])->name('dept-requests.admin-partial');
-        Route::post('/dept-requests/{req}/admin-disapprove', [DeptRequestController::class, 'adminDisapprove'])->name('dept-requests.admin-disapprove');
-
         // Profile
         Route::get('/profile',          [ProfileController::class, 'index'])->name('profile.index');
         Route::put('/profile',          [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
-
-        // Notifications
-        Route::get('/notifications/fetch',          [NotificationController::class, 'fetch'])->name('notifications.fetch');
-        Route::post('/notifications/{n}/read',      [NotificationController::class, 'markRead'])->name('notifications.read');
-        Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
-    });
-
-/* ══════════════════════════════════════════════════════
-   SHARED — Admin + PPMP
-══════════════════════════════════════════════════════ */
-Route::middleware(['auth', 'role:admin,ppmp'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-
-        // Profile
-        Route::get('/profile',          [ProfileController::class, 'index'])->name('profile.index');
-        Route::put('/profile',          [ProfileController::class, 'update'])->name('profile.update');
-        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
-
-        // Notifications
-        Route::get('/notifications/fetch',          [NotificationController::class, 'fetch'])->name('notifications.fetch');
-        Route::post('/notifications/{n}/read',      [NotificationController::class, 'markRead'])->name('notifications.read');
-        Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
-
-        // PPMP Dashboard & Procurement Plan
-        Route::get('/ppmp/dashboard',           [PpmpDashboard::class, 'dashboard'])->name('ppmp.dashboard');
-        Route::get('/ppmp',                     [PpmpDashboard::class, 'index'])->name('ppmp.index');
-        Route::post('/ppmp',                    [PpmpDashboard::class, 'store'])->name('ppmp.store');
-        Route::put('/ppmp/{ppmp}',              [PpmpDashboard::class, 'update'])->name('ppmp.update');
-        Route::delete('/ppmp/{ppmp}',           [PpmpDashboard::class, 'destroy'])->name('ppmp.destroy');
-        Route::post('/ppmp/{ppmp}/approve',     [PpmpDashboard::class, 'approve'])->name('ppmp.approve');
-        Route::post('/ppmp/{ppmp}/reject',      [PpmpDashboard::class, 'reject'])->name('ppmp.reject');
-        Route::post('/ppmp/{ppmp}/generate-pr', [PpmpDashboard::class, 'generatePr'])->name('ppmp.generate-pr');
 
         // Purchase Request — static routes BEFORE {pr} wildcard
         Route::get('/pr/live',          [PrController::class, 'liveData'])->name('pr.live');
         Route::get('/pr',               [PrController::class, 'index'])->name('pr.index');
         Route::post('/pr',              [PrController::class, 'store'])->name('pr.store');
         Route::get('/pr/{pr}/print',    [PrController::class, 'printView'])->name('pr.print');
-        // Purchase Order lifecycle — both roles can manage
+        Route::delete('/pr/{pr}',       [PrController::class, 'destroy'])->name('pr.destroy');
+
+        // Purchase Order
+        Route::get('/po',               [PurchaseOrderController::class, 'index'])->name('po.index');
+        Route::post('/po',              [PurchaseOrderController::class, 'store'])->name('po.store');
+        Route::get('/po/{po}/print',    [PurchaseOrderController::class, 'printView'])->name('po.print');
         Route::post('/po/{po}/process',      [PurchaseOrderController::class, 'process'])->name('po.process');
         Route::post('/po/{po}/deliver',      [PurchaseOrderController::class, 'deliver'])->name('po.deliver');
         Route::post('/po/{po}/cancel',       [PurchaseOrderController::class, 'cancel'])->name('po.cancel');
         Route::post('/po/{po}/generate-iar', [PurchaseOrderController::class, 'generateIar'])->name('po.generate-iar');
-        Route::delete('/pr/{pr}',            [PrController::class, 'destroy'])->name('pr.destroy');
 
-        // Purchase Order — static routes BEFORE {po} wildcard
-        Route::get('/po',               [PurchaseOrderController::class, 'index'])->name('po.index');
-        Route::post('/po',              [PurchaseOrderController::class, 'store'])->name('po.store');
-        Route::get('/po/{po}/print',    [PurchaseOrderController::class, 'printView'])->name('po.print');
+        // IAR — inspection & acceptance
+        Route::get('/iar',                [IarController::class, 'index'])->name('iar.index');
+        Route::post('/iar/{iar}/accept',  [IarController::class, 'accept'])->name('iar.accept');
+        Route::post('/iar/{iar}/reject',  [IarController::class, 'reject'])->name('iar.reject');
 
-        // Department Requests — static routes BEFORE {req} wildcard
-        Route::get('/dept-requests/live',                   [DeptRequestController::class, 'liveData'])->name('dept-requests.live');
-        Route::get('/dept-requests',                        [DeptRequestController::class, 'index'])->name('dept-requests.index');
+        // RIS — requisition & issue slips
+        Route::get('/ris',              [RisController::class, 'index'])->name('ris.index');
+        Route::post('/ris',             [RisController::class, 'store'])->name('ris.store');
+        Route::post('/ris/{ris}/issue', [RisController::class, 'issue'])->name('ris.issue');
+        Route::post('/ris/{ris}/deny',  [RisController::class, 'deny'])->name('ris.deny');
 
-        // PPMP dept-request actions
-        Route::post('/dept-requests/{req}/send-to-admin',  [DeptRequestController::class, 'sendToAdmin'])->name('dept-requests.send-to-admin');
+        // Department Requests (from CCIS) — static routes BEFORE {req} wildcard
+        Route::get('/dept-requests/live',                 [DeptRequestController::class, 'liveData'])->name('dept-requests.live');
+        Route::get('/dept-requests',                       [DeptRequestController::class, 'index'])->name('dept-requests.index');
         Route::post('/dept-requests/{req}/approve',        [DeptRequestController::class, 'approve'])->name('dept-requests.approve');
         Route::post('/dept-requests/{req}/partial',        [DeptRequestController::class, 'partial'])->name('dept-requests.partial');
         Route::post('/dept-requests/{req}/disapprove',     [DeptRequestController::class, 'disapprove'])->name('dept-requests.disapprove');
-        Route::post('/dept-requests/{req}/final-approve',  [DeptRequestController::class, 'finalApprove'])->name('dept-requests.final-approve');
         Route::post('/dept-requests/{req}/message',        [DeptRequestController::class, 'message'])->name('dept-requests.message');
         Route::get('/dept-requests/{req}/messages',        [DeptRequestController::class, 'getMessages'])->name('dept-requests.messages');
     });

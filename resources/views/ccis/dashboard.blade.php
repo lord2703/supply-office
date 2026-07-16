@@ -1,8 +1,25 @@
-@extends('layouts.ccis')
-@section('title', 'CCIS Dashboard')
-@section('page-title', 'Dashboard')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
+    <title>CCIS Dashboard — UA-TLMC</title>
+    <link rel="stylesheet" href="{{ asset('css/ccis/partials/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ccis/partials/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ccis/dashboard.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
 
-@section('content')
+<div class="ccis-layout">
+    @include('ccis.partials.sidebar')
+    <main class="ccis-main">
+        @include('ccis.partials.topbar', ['pageTitle' => 'Dashboard'])
+        <div class="ccis-page-body">
 
 {{-- Welcome --}}
 <div style="background:linear-gradient(135deg,#14532d,#15803D);border-radius:14px;padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
@@ -147,4 +164,9 @@
 
 </div>
 
-@endsection
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

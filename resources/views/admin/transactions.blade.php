@@ -1,8 +1,25 @@
-@extends('layouts.admin')
-@section('title', 'Transactions')
-@section('page-title', 'Transactions')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
+    <title>Transactions — UA-TLMC</title>
+    <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/transactions.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
 
-@section('content')
+<div class="layout">
+    @include('admin.partials.sidebar')
+    <main class="main">
+        @include('admin.partials.topbar', ['pageTitle' => 'Transactions'])
+        <div class="page-body">
 
 {{-- Stats --}}
 <div class="stat-grid" style="margin-bottom:20px">
@@ -205,45 +222,13 @@
     </div>
 </div>
 
-@push('scripts')
+        </div>
+    </main>
+</div>
+
 <script>
-// ── Live polling ──────────────────────────────────────
-window.livePollUrl = '{{ route("admin.transactions.live") }}';
-window.onLiveData  = function(data) {
-    document.querySelectorAll('[data-stat="total"]').forEach(el => el.textContent = data.total);
-    document.querySelectorAll('[data-stat="today"]').forEach(el => el.textContent = data.today);
-    document.querySelectorAll('[data-stat="issued"]').forEach(el => el.textContent = data.total_issued);
-};
-
-// ── Stock helper ──────────────────────────────────────
-function updateStock(sel) {
-    const opt  = sel.options[sel.selectedIndex];
-    const qty  = opt.dataset.qty  || 0;
-    const unit = opt.dataset.unit || '';
-    const info = document.getElementById('stockInfo');
-    if (sel.value) {
-        document.getElementById('availStock').textContent = qty;
-        document.getElementById('availUnit').textContent  = unit;
-        document.getElementById('txnQty').max             = qty;
-        info.style.display = '';
-    } else {
-        info.style.display = 'none';
-    }
-}
-
-// ── Search ────────────────────────────────────────────
-document.getElementById('txnSearch').addEventListener('input', function() {
-    const q = this.value.toLowerCase();
-    document.querySelectorAll('#txnTable tbody tr').forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
-});
-
-// ── Open modal if validation failed ──────────────────
-@if($errors->any())
-    document.getElementById('recordModal').style.display = 'flex';
-@endif
+window.PAGE_CONFIG = { liveUrl: '{{ route("admin.transactions.live") }}' };
 </script>
-@endpush
-
-@endsection
+<script src="{{ asset('js/admin/transactions.js') }}"></script>
+</body>
+</html>

@@ -1,8 +1,25 @@
-@extends('layouts.admin')
-@section('title', 'Suppliers')
-@section('page-title', 'Suppliers')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
+    <title>Suppliers — UA-TLMC</title>
+    <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/suppliers.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
 
-@section('content')
+<div class="layout">
+    @include('admin.partials.sidebar')
+    <main class="main">
+        @include('admin.partials.topbar', ['pageTitle' => 'Suppliers'])
+        <div class="page-body">
 
 {{-- Stats --}}
 <div class="stat-grid" style="margin-bottom:20px">
@@ -200,43 +217,13 @@
 
 </div>
 
-@push('scripts')
+        </div>
+    </main>
+</div>
+
 <script>
-// ── Search ────────────────────────────────────────────
-document.getElementById('supplierSearch')?.addEventListener('input', function() {
-    const q = this.value.toLowerCase();
-    document.querySelectorAll('#supplierTable tbody tr').forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
-});
-
-// ── Edit ──────────────────────────────────────────────
-function openEdit(supplier) {
-    document.getElementById('formTitle').textContent   = 'Edit Supplier';
-    document.getElementById('formMethod').value        = 'PUT';
-    document.getElementById('supplierForm').action     = '/admin/suppliers/' + supplier.id;
-    document.getElementById('fieldName').value         = supplier.name;
-    document.getElementById('fieldContact').value      = supplier.contact_person ?? '';
-    document.getElementById('fieldEmail').value        = supplier.email ?? '';
-    document.getElementById('fieldPhone').value        = supplier.phone ?? '';
-    document.getElementById('fieldAddress').value      = supplier.address ?? '';
-    document.getElementById('fieldStatus').value       = supplier.status;
-    document.getElementById('submitLabel').textContent = 'Update Supplier';
-    document.getElementById('submitBtn').className     = 'btn-add btn-update';
-    document.getElementById('cancelEdit').style.display = 'flex';
-    document.getElementById('supplierFormCard').scrollIntoView({ behavior: 'smooth' });
-}
-
-function resetForm() {
-    document.getElementById('formTitle').textContent   = 'Add Supplier';
-    document.getElementById('formMethod').value        = 'POST';
-    document.getElementById('supplierForm').action     = '{{ route("admin.suppliers.store") }}';
-    document.getElementById('supplierForm').reset();
-    document.getElementById('submitLabel').textContent = 'Add Supplier';
-    document.getElementById('submitBtn').className     = 'btn-add';
-    document.getElementById('cancelEdit').style.display = 'none';
-}
+window.PAGE_CONFIG = { storeUrl: '{{ route("admin.suppliers.store") }}' };
 </script>
-@endpush
-
-@endsection
+<script src="{{ asset('js/admin/suppliers.js') }}"></script>
+</body>
+</html>
