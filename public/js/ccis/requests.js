@@ -94,7 +94,7 @@ document.getElementById('reqSearch')?.addEventListener('input', function () {
 });
 
 // ── Live polling ──────────────────────────────────────
-window.livePollUrl = 'window.PAGE_CONFIG.liveUrl';
+window.livePollUrl = window.PAGE_CONFIG.liveUrl;
 window.onLiveData  = function(data) {
     document.querySelectorAll('[data-stat="total"]').forEach(el      => el.textContent = data.total);
     document.querySelectorAll('[data-stat="pending"]').forEach(el    => el.textContent = data.pending);
@@ -122,8 +122,8 @@ document.querySelectorAll('.ccis-modal').forEach(m => {
 });
 
 // ── Auto-open modal if validation errors ──────────────
-@if($errors->any())
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('newRequestModal').style.display = 'flex';
-});
-@endif
+if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('newRequestModal').style.display = 'flex';
+    });
+}

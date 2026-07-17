@@ -1,9 +1,15 @@
 /* ============================================================
    Supply Office — Login Page Scripts
    public/js/login.js
+
+   Sections:
+   1. Password toggle
+   2. Client-side validation
+   3. Input focus label highlight
    ============================================================ */
 
-/* ── Password Toggle ───────────────────────────────────────── */
+
+/* ── 1. Password Toggle ────────────────────────────────────── */
 (function () {
     const toggleBtn  = document.getElementById('togglePw');
     const pwInput    = document.getElementById('password');
@@ -17,11 +23,12 @@
         toggleIcon.className = isHidden
             ? 'fas fa-eye-slash'
             : 'fas fa-eye';
+        toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
     });
 })();
 
 
-/* ── Client-Side Validation ────────────────────────────────── */
+/* ── 2. Client-Side Validation ─────────────────────────────── */
 (function () {
     const form            = document.getElementById('loginForm');
     const loginBtn        = document.getElementById('loginBtn');
@@ -41,7 +48,7 @@
         const input = group.querySelector('input');
         if (input) {
             input.style.borderColor = 'var(--error)';
-            input.style.boxShadow   = '0 0 0 3px rgba(255,92,92,0.18)';
+            input.style.boxShadow   = '0 0 0 3px rgba(217,105,92,0.12)';
         }
     }
 
@@ -56,7 +63,6 @@
         }
     }
 
-    // Live clear on input
     usernameInput?.addEventListener('input', () => clearError(usernameGroup, usernameError));
     pwInput?.addEventListener('input',       () => clearError(pwGroup, pwError));
 
@@ -66,7 +72,6 @@
         const usernameVal = usernameInput?.value.trim() || '';
         const pwVal       = pwInput?.value || '';
 
-        // Validate username
         if (!usernameVal) {
             setError(usernameGroup, usernameError, 'Username is required.');
             valid = false;
@@ -74,7 +79,6 @@
             clearError(usernameGroup, usernameError);
         }
 
-        // Validate password
         if (!pwVal) {
             setError(pwGroup, pwError, 'Password is required.');
             valid = false;
@@ -90,7 +94,6 @@
             return;
         }
 
-        // Show loading state
         if (loginBtn) {
             loginBtn.classList.add('loading');
             loginBtn.disabled = true;
@@ -99,7 +102,7 @@
 })();
 
 
-/* ── Input Focus Animation ─────────────────────────────────── */
+/* ── 3. Input Focus Label Highlight ────────────────────────── */
 (function () {
     document.querySelectorAll('.input-wrapper input').forEach(input => {
         input.addEventListener('focus', () => {

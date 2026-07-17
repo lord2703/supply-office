@@ -351,7 +351,10 @@
 </div>
 
 <script>
-window.PAGE_CONFIG = { liveUrl: '{{ route("ccis.requests.live") }}' };
+window.PAGE_CONFIG = {
+    liveUrl: '{{ route("ccis.requests.live") }}',
+    hasValidationErrors: @json($errors->any())
+};
 </script>
 <script src="{{ asset('js/ccis/requests.js') }}"></script>
 </body>
