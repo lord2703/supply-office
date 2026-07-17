@@ -20,13 +20,6 @@ class DatabaseSeeder extends Seeder
             'status'   => 'active',
         ]);
 
-        User::updateOrCreate(['email' => 'ppmp@gmail.com'], [
-            'name'     => 'ppmp',
-            'password' => Hash::make('password'),
-            'role'     => 'ppmp',
-            'status'   => 'active',
-        ]);
-
         User::updateOrCreate(['email' => 'ccis@gmail.com'], [
             'name'     => 'ccis',
             'password' => Hash::make('password'),

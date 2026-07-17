@@ -61,7 +61,6 @@ class AuthController extends Controller
     {
         return match ($role) {
             'admin' => redirect()->route('admin.dashboard'),
-            'ppmp'  => redirect()->route('admin.ppmp.dashboard'),
             'ccis'  => redirect()->route('ccis.dashboard'),
             default => redirect()->route('login'),
         };

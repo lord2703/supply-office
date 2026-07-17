@@ -115,7 +115,7 @@ class RequestController extends Controller
             'status'           => 'pending',
         ]);
 
-        User::where('role', 'ppmp')->where('status', 'active')->get()
+        User::where('role', 'admin')->where('status', 'active')->get()
             ->each(fn($u) => Notification::notifyUser(
                 userId:  $u->id,
                 type:    'pr_submitted',
@@ -125,7 +125,7 @@ class RequestController extends Controller
                 link:    '/admin/dept-requests'
             ));
 
-        return back()->with('success', 'Request submitted. PPMP will review it shortly.');
+        return back()->with('success', 'Request submitted. The Supply Office will review it shortly.');
     }
 
     // ── CCIS agrees to partial offer ──────────────────
@@ -145,7 +145,7 @@ class RequestController extends Controller
             'sender_role'     => 'ccis',
         ]);
 
-        User::where('role', 'ppmp')->get()->each(fn($u) =>
+        User::where('role', 'admin')->get()->each(fn($u) =>
             Notification::notifyUser(
                 userId:  $u->id,
                 type:    'pr_approved',
@@ -157,7 +157,7 @@ class RequestController extends Controller
             )
         );
 
-        return back()->with('success', 'You agreed to the partial offer. PPMP will process your request.');
+        return back()->with('success', 'You agreed to the partial offer. The Supply Office will process your request.');
     }
 
     // ── CCIS disagrees ────────────────────────────────
@@ -178,7 +178,7 @@ class RequestController extends Controller
             'sender_role'     => 'ccis',
         ]);
 
-        User::where('role', 'ppmp')->get()->each(fn($u) =>
+        User::where('role', 'admin')->get()->each(fn($u) =>
             Notification::notifyUser(
                 userId:  $u->id,
                 type:    'pr_rejected',
@@ -208,7 +208,7 @@ class RequestController extends Controller
             'sender_role'     => 'ccis',
         ]);
 
-        User::where('role', 'ppmp')->get()->each(fn($u) =>
+        User::where('role', 'admin')->get()->each(fn($u) =>
             Notification::notifyUser(
                 userId:  $u->id,
                 type:    'pr_submitted',
@@ -221,18 +221,17 @@ class RequestController extends Controller
         return response()->json(['success' => true]);
     }
 
-    // ── Get messages — CCIS only sees ccis + ppmp messages
-    // Admin ↔ PPMP internal messages are hidden from CCIS
+    // ── Get messages — CCIS sees the ccis <-> admin conversation
+    // (the "PPMP office" this used to say was merged into admin)
     public function getMessages(ItemRequest $req)
     {
         if ($req->requester_id !== Auth::id()) {
             return response()->json([], 403);
         }
 
-        // Filter: only show messages relevant to CCIS (ccis ↔ ppmp conversation)
-        // Admin messages are internal and must NOT be visible to CCIS
+        // Filter: only show messages relevant to CCIS (ccis <-> admin conversation)
         $messages = $req->messages
-            ->whereIn('sender_role', ['ccis', 'ppmp'])
+            ->whereIn('sender_role', ['ccis', 'admin'])
             ->values();
 
         return response()->json(
@@ -240,7 +239,7 @@ class RequestController extends Controller
                 'id'          => $m->id,
                 'message'     => $m->message,
                 'sender_role' => $m->sender_role,
-                'sender_name' => $m->sender_role === 'ppmp' ? 'PPMP Office' : ($m->sender->name ?? 'You'),
+                'sender_name' => $m->sender_role === 'admin' ? 'Supply Office' : ($m->sender->name ?? 'You'),
                 'time'        => $m->created_at->diffForHumans(),
             ])
         );

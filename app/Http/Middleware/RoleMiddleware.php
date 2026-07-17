@@ -11,7 +11,7 @@ class RoleMiddleware
 {
     /**
      * Handle an incoming request.
-     * Usage: ->middleware('role:admin')  or  ->middleware('role:ppmp')
+     * Usage: ->middleware('role:admin')  or  ->middleware('role:ccis')
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
@@ -27,7 +27,7 @@ class RoleMiddleware
                 ->withErrors(['email' => 'Your account has been deactivated.']);
         }
 
-        // Flatten roles — handles both 'admin,ppmp' and separate args
+        // Flatten roles — handles both 'admin,ccis' and separate args
         $allowed = [];
         foreach ($roles as $role) {
             foreach (explode(',', $role) as $r) {

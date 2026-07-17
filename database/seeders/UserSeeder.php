@@ -22,17 +22,6 @@ class UserSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'ppmp@gmail.com'],
-            [
-                'name'     => 'ppmp',
-                'email'    => 'ppmp@gmail.com',
-                'password' => Hash::make('password'),
-                'role'     => 'ppmp',
-                'status'   => 'active',
-            ]
-        );
-
-        User::updateOrCreate(
             ['email' => 'ccis@gmail.com'],
             [
                 'name'     => 'ccis',

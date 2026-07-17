@@ -126,7 +126,6 @@
                                     @php
                                         $roleColors = [
                                             'admin' => 'background:rgba(245,197,24,0.12);color:#92700A',
-                                            'ppmp'  => 'background:rgba(59,130,246,0.12);color:#1D4ED8',
                                             'ccis'  => 'background:rgba(22,163,74,0.12);color:#15803D',
                                         ];
                                         $rc = $roleColors[$user->role] ?? 'background:#F1F5F9;color:#64748B';
@@ -187,7 +186,7 @@
                     <div class="form-group">
                         <label>Username <span class="req">*</span></label>
                         <input type="text" name="name" id="uFieldName"
-                               placeholder="e.g., admin, ppmp, ccis" required>
+                               placeholder="e.g., admin, ccis" required>
                     </div>
                     <div class="form-group">
                         <label>Email Address <span class="req">*</span></label>
@@ -198,7 +197,6 @@
                         <label>Role <span class="req">*</span></label>
                         <select name="role" id="uFieldRole" required>
                             <option value="admin">Admin (Supply Officer)</option>
-                            <option value="ppmp">PPMP</option>
                             <option value="ccis">CCIS</option>
                         </select>
                     </div>

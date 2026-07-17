@@ -65,7 +65,7 @@ class LiveDataController extends Controller
         ]);
     }
 
-    // ── Live dept requests (PPMP portal) ──────────────
+    // ── Live dept requests (admin portal) ──────────────
     public function deptRequests()
     {
         $requests = ItemRequest::with(['requester', 'inventoryItem', 'department'])
@@ -93,7 +93,7 @@ class LiveDataController extends Controller
         ]);
     }
 
-    // ── Live purchase requests (Admin + PPMP) ─────────
+    // ── Live purchase requests (Admin) ─────────
     public function purchaseRequests()
     {
         $prs = PurchaseRequest::with(['creator', 'approver'])->latest()->limit(50)->get();
