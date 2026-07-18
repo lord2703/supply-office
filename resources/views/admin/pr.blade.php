@@ -86,7 +86,7 @@
             {{-- Admin creates the PR --}}
             @if(Auth::user()->isAdmin())
             <button class="btn-new" style="white-space:nowrap"
-                    onclick="document.getElementById('prModal').style.display='flex'">
+                    onclick="openNewPrModal()">
                 <i class="fas fa-plus"></i> New Request
             </button>
             @endif
@@ -180,7 +180,7 @@
 {{-- New PR Modal — Admin --}}
 @if(Auth::user()->isAdmin())
 <div class="modal-overlay" id="prModal" style="display:none">
-    <div class="modal-card" style="max-width:500px;width:95%">
+    <div class="modal-card" style="max-width:560px;width:95%">
         <div class="modal-header">
             <h3><i class="fas fa-file-invoice"></i> New Purchase Request</h3>
             <button type="button" class="modal-close"
@@ -188,56 +188,30 @@
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" action="{{ route('admin.pr.store') }}">
+        <form method="POST" action="{{ route('admin.pr.store') }}" id="newPrForm" onsubmit="return prepNewPrSubmit()">
             @csrf
             <div class="modal-body">
 
-                <div class="form-group">
-                    <label for="fieldItemDesc">Item / Description <span class="req">*</span></label>
-                    <input type="text" name="item_description" id="fieldItemDesc" autocomplete="off" required
-                           placeholder="e.g., Bond Paper A4"
-                           value="{{ old('item_description') }}">
+                <label style="font-size:12.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:8px">
+                    Items <span class="req">*</span>
+                </label>
+
+                <div class="form-group item-search-wrap" style="margin-bottom:10px">
+                    <input type="text" id="itemSearchInput" autocomplete="off"
+                           placeholder="Type an item name to search, then click it to add...">
+                    <div class="item-search-dropdown" id="itemSearchResults" style="display:none"></div>
                 </div>
 
-                <div class="form-group">
-                    <label for="fieldCategory">Category <span class="req">*</span></label>
-                    <select name="category" id="fieldCategory" required>
-                        <option value="">Select category...</option>
-                        <option value="Stationery"  {{ old('category') === 'Stationery'  ? 'selected' : '' }}>Stationery</option>
-                        <option value="Furniture"   {{ old('category') === 'Furniture'   ? 'selected' : '' }}>Furniture</option>
-                        <option value="Cleaning"    {{ old('category') === 'Cleaning'    ? 'selected' : '' }}>Cleaning</option>
-                        <option value="Electronics" {{ old('category') === 'Electronics' ? 'selected' : '' }}>Electronics</option>
-                        <option value="Others"      {{ old('category') === 'Others'      ? 'selected' : '' }}>Others</option>
-                    </select>
+                <div id="selectedItemsList">
+                    <div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search the catalog above.</div>
                 </div>
 
-                <div class="form-group">
-                    <label for="fieldUnit">Unit <span class="req">*</span></label>
-                    <select name="unit" id="fieldUnit" required>
-                        <option value="">Select unit...</option>
-                        <option value="pcs"     {{ old('unit') === 'pcs'     ? 'selected' : '' }}>pcs</option>
-                        <option value="reams"   {{ old('unit') === 'reams'   ? 'selected' : '' }}>reams</option>
-                        <option value="boxes"   {{ old('unit') === 'boxes'   ? 'selected' : '' }}>boxes</option>
-                        <option value="sets"    {{ old('unit') === 'sets'    ? 'selected' : '' }}>sets</option>
-                        <option value="units"   {{ old('unit') === 'units'   ? 'selected' : '' }}>units</option>
-                        <option value="liters"  {{ old('unit') === 'liters'  ? 'selected' : '' }}>liters</option>
-                        <option value="bottles" {{ old('unit') === 'bottles' ? 'selected' : '' }}>bottles</option>
-                        <option value="packs"   {{ old('unit') === 'packs'   ? 'selected' : '' }}>packs</option>
-                    </select>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="fieldQuantity">Quantity <span class="req">*</span></label>
-                        <input type="number" name="quantity" id="fieldQuantity" autocomplete="off" required min="1"
-                               placeholder="0" value="{{ old('quantity') }}">
-                    </div>
-                    <div class="form-group">
-                        <label for="fieldEstCost">Estimated Cost (₱) <span class="req">*</span></label>
-                        <input type="number" name="estimated_cost" id="fieldEstCost" autocomplete="off" required min="0" step="0.01"
-                               placeholder="0.00" value="{{ old('estimated_cost') }}">
-                    </div>
-                </div>
+                <script>
+                    window.PR_ITEM_CATALOG = @json($items->map(fn($i) => [
+                        'id' => $i->id, 'name' => $i->name, 'category' => $i->category,
+                        'unit' => $i->unit, 'unitPrice' => (float) $i->unit_price,
+                    ]));
+                </script>
 
                 <div class="form-row">
                     <div class="form-group">

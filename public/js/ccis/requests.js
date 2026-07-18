@@ -1,29 +1,12 @@
 /* public/js/ccis/requests.js — extracted from requests.blade.php inline script */
 
 let currentThreadId = null;
-let itemLineCounter  = 0;
+let itemTempIdSeq    = 0;
 
-// ── Fill item info on select / reveal custom-item fields (per line) ──
-function fillItemInfo(sel) {
-    const line         = sel.closest('.ccis-item-line');
-    const opt          = sel.options[sel.selectedIndex];
-    const infoBox      = line.querySelector('.line-item-info');
-    const customFields = line.querySelector('.line-custom-fields');
-
-    if (sel.value === '__custom__') {
-        infoBox.style.display      = 'none';
-        customFields.style.display = 'block';
-        return;
-    }
-    customFields.style.display = 'none';
-
-    if (sel.value) {
-        line.querySelector('.line-item-category').textContent = opt.dataset.category || '—';
-        line.querySelector('.line-item-unit').textContent     = opt.dataset.unit      || '—';
-        infoBox.style.display = 'block';
-    } else {
-        infoBox.style.display = 'none';
-    }
+function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
 }
 
 // ── Reveal new-Activity fields when "+ Create a new Activity Design" is picked ──
@@ -32,73 +15,114 @@ function toggleNewActivityFields(sel) {
         sel.value === '__new__' ? 'block' : 'none';
 }
 
-// ── Repeatable item lines ──────────────────────────────
-function addItemLine() {
-    const tpl  = document.getElementById('itemLineTemplate');
-    const html = tpl.innerHTML.replaceAll('__INDEX__', itemLineCounter++);
-    const wrap = document.createElement('div');
-    wrap.innerHTML = html.trim();
-    document.getElementById('itemLines').appendChild(wrap.firstElementChild);
-    updateLineRemoveButtons();
+// ── Item search-and-click-to-add widget ──────────────
+// Typing filters the catalog live; clicking a result adds it to the running
+// list below, clears the search box, and refocuses it so the next item can
+// be searched for immediately — repeat as many times as needed. Typing
+// something with no catalog match offers adding it as a brand-new item.
+const itemSearchInput   = document.getElementById('itemSearchInput');
+const itemSearchResults = document.getElementById('itemSearchResults');
+
+itemSearchInput?.addEventListener('input', function () {
+    const q = this.value.trim().toLowerCase();
+    if (!q) { itemSearchResults.style.display = 'none'; return; }
+
+    const catalog = window.CCIS_ITEM_CATALOG || [];
+    const matches = catalog.filter(it => it.name.toLowerCase().includes(q)).slice(0, 8);
+
+    let html = matches.map(it => `
+        <div class="item-search-result" onclick="addCatalogItem(${it.id}, '${escapeHtml(it.name).replace(/'/g, "\\'")}', '${escapeHtml(it.category).replace(/'/g, "\\'")}', '${escapeHtml(it.unit).replace(/'/g, "\\'")}')">
+            <span>${escapeHtml(it.name)}</span>
+            <span class="item-search-meta">${escapeHtml(it.category)} · ${escapeHtml(it.unit)}</span>
+        </div>`).join('');
+
+    // No exact/near match — offer to add the typed text as a brand-new item.
+    const exactMatch = catalog.some(it => it.name.toLowerCase() === q);
+    if (!exactMatch) {
+        html += `<div class="item-search-result item-search-add-new" onclick="addCustomItemPrompt('${escapeHtml(this.value.trim()).replace(/'/g, "\\'")}')">
+            <span><i class="fas fa-plus"></i> Add "${escapeHtml(this.value.trim())}" as a new item</span>
+        </div>`;
+    }
+
+    itemSearchResults.innerHTML   = html || '<div style="padding:12px 14px;font-size:12.5px;color:#94a3b8">No matches.</div>';
+    itemSearchResults.style.display = 'block';
+});
+
+document.addEventListener('click', e => {
+    if (itemSearchResults && !itemSearchResults.contains(e.target) && e.target !== itemSearchInput) {
+        itemSearchResults.style.display = 'none';
+    }
+});
+
+function resetItemSearchBox() {
+    itemSearchInput.value = '';
+    itemSearchResults.style.display = 'none';
+    itemSearchInput.focus();
 }
 
-function removeItemLine(btn) {
-    btn.closest('.ccis-item-line').remove();
-    updateLineRemoveButtons();
+function addCatalogItem(id, name, category, unit) {
+    // Prevent adding the same catalog item twice — just point at the existing row instead.
+    const existing = document.querySelector(`.selected-item-row[data-inv-id="${id}"]`);
+    if (existing) {
+        existing.querySelector('.sir-qty')?.focus();
+        resetItemSearchBox();
+        return;
+    }
+    addSelectedItemRow({ type: 'catalog', id, name, category, unit });
+    resetItemSearchBox();
 }
 
-// Only show the remove (trash) button once there's more than one line —
-// a lone item line can't be removed, since a request needs at least one.
-function updateLineRemoveButtons() {
-    const lines = document.querySelectorAll('#itemLines .ccis-item-line');
-    lines.forEach(line => {
-        line.querySelector('.line-remove-btn').style.display = lines.length > 1 ? 'flex' : 'none';
-    });
+function addCustomItemPrompt(name) {
+    addSelectedItemRow({ type: 'custom', name, category: '', unit: '' });
+    resetItemSearchBox();
 }
 
-// Resets the form to a single blank item line each time it's opened fresh.
+function addSelectedItemRow(it) {
+    document.getElementById('selectedItemsEmpty')?.remove();
+
+    const tempId = itemTempIdSeq++;
+    const row = document.createElement('div');
+    row.className   = 'selected-item-row';
+    row.dataset.tempId = tempId;
+    if (it.type === 'catalog') row.dataset.invId = it.id;
+
+    row.innerHTML = it.type === 'catalog' ? `
+        <input type="hidden" name="items[${tempId}][inventory_item_id]" value="${it.id}">
+        <div class="sir-name">${escapeHtml(it.name)}<span class="sir-meta">${escapeHtml(it.category)} · ${escapeHtml(it.unit)}</span></div>
+        <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" required>
+        <button type="button" class="sir-remove" onclick="removeSelectedItemRow(this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
+    ` : `
+        <input type="hidden" name="items[${tempId}][custom_item_name]" value="${escapeHtml(it.name)}">
+        <div class="sir-name">${escapeHtml(it.name)} <span style="color:#94a3b8;font-weight:400;font-size:11px">(new)</span></div>
+        <input type="text" class="sir-unit-input" name="items[${tempId}][custom_item_unit]" placeholder="Unit *" required>
+        <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" required>
+        <button type="button" class="sir-remove" onclick="removeSelectedItemRow(this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
+    `;
+
+    document.getElementById('selectedItemsList').appendChild(row);
+}
+
+function removeSelectedItemRow(btn) {
+    btn.closest('.selected-item-row').remove();
+    const list = document.getElementById('selectedItemsList');
+    if (!list.querySelector('.selected-item-row')) {
+        list.innerHTML = '<div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search above.</div>';
+    }
+}
+
+// Resets the form to an empty item list each time it's opened fresh.
 function openNewRequestModal() {
-    const container = document.getElementById('itemLines');
-    if (container.children.length === 0) {
-        addItemLine();
-    }
+    document.getElementById('selectedItemsList').innerHTML =
+        '<div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search above.</div>';
     document.getElementById('newRequestModal').style.display = 'flex';
+    setTimeout(() => itemSearchInput?.focus(), 50);
 }
 
-// ── Clean up sentinel select values before the New Request form submits ──
-// The "+ Item not in the list..." and "+ Create a new Activity Design..." options
-// use placeholder values (__custom__ / __new__) purely to trigger the UI reveal.
-// If submitted as-is they'd hit the server as literal strings and fail the
-// exists:inventory_items,id / exists:activities,id validation — so clear them
-// to an empty value right before submit, and require the matching typed fields.
+// ── Final check before the New Request form submits ───
 function prepNewRequestSubmit() {
-    const lines = document.querySelectorAll('#itemLines .ccis-item-line');
-    if (lines.length === 0) {
-        alert('Please add at least one item.');
+    if (!document.querySelector('#selectedItemsList .selected-item-row')) {
+        alert('Please add at least one item — search above and click a result to add it.');
         return false;
-    }
-
-    for (const line of lines) {
-        const itemSel      = line.querySelector('.line-item-select');
-        const customName   = line.querySelector('input[name*="[custom_item_name]"]');
-        const customUnit   = line.querySelector('input[name*="[custom_item_unit]"]');
-        const qtyInput     = line.querySelector('input[name*="[quantity_requested]"]');
-
-        if (itemSel.value === '__custom__') {
-            itemSel.value = '';
-            if (!customName.value.trim() || !customUnit.value.trim()) {
-                alert('Please enter both a name and a unit for each new item.');
-                return false;
-            }
-        } else if (!itemSel.value) {
-            alert('Please select an item, or choose "+ Item not in the list..." to type one, for every item line.');
-            return false;
-        }
-
-        if (!qtyInput.value || Number(qtyInput.value) < 1) {
-            alert('Please enter a quantity for every item.');
-            return false;
-        }
     }
 
     const activitySel = document.getElementById('reqActivitySelect');

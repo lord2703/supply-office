@@ -273,72 +273,21 @@
                     Items <span class="ccis-req">*</span>
                 </label>
 
-                <div id="itemLines"></div>
+                <div class="ccis-form-group item-search-wrap" style="margin-bottom:10px">
+                    <input type="text" id="itemSearchInput" autocomplete="off"
+                           placeholder="Type an item name to search, then click it to add...">
+                    <div class="item-search-dropdown" id="itemSearchResults" style="display:none"></div>
+                </div>
 
-                <button type="button" class="ccis-btn ccis-btn-outline ccis-btn-sm" onclick="addItemLine()" style="margin-bottom:16px">
-                    <i class="fas fa-plus"></i> Add Another Item
-                </button>
+                <div id="selectedItemsList">
+                    <div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search above.</div>
+                </div>
 
-                {{-- Blueprint for each item line — cloned by JS, with __INDEX__ swapped
-                     for the real line number. Kept out of the tab order / form
-                     submission via <template> (browsers never render or submit
-                     the contents of a <template> tag). --}}
-                <template id="itemLineTemplate">
-                    <div class="ccis-item-line" style="border:1px solid var(--ccis-border);border-radius:10px;padding:14px;margin-bottom:12px;position:relative">
-                        <button type="button" class="line-remove-btn" onclick="removeItemLine(this)"
-                                style="position:absolute;top:10px;right:10px;background:#FEE2E2;color:#DC2626;border:none;
-                                       width:26px;height:26px;border-radius:7px;cursor:pointer;display:none">
-                            <i class="fas fa-trash" style="font-size:11px"></i>
-                        </button>
-
-                        <div class="ccis-form-group">
-                            <label>Item <span class="ccis-req">*</span></label>
-                            <select name="items[__INDEX__][inventory_item_id]" class="line-item-select" onchange="fillItemInfo(this)">
-                                <option value="">Select an item...</option>
-                                @foreach($items as $item)
-                                <option value="{{ $item->id }}" data-category="{{ $item->category }}" data-unit="{{ $item->unit }}">
-                                    {{ $item->name }}
-                                </option>
-                                @endforeach
-                                <option value="__custom__">+ Item not in the list...</option>
-                            </select>
-                        </div>
-
-                        <div class="line-item-info" style="display:none;margin-bottom:10px">
-                            <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;font-size:12.5px;color:#15803D">
-                                <i class="fas fa-tag"></i>
-                                Category: <strong class="line-item-category"></strong>
-                                &nbsp;|&nbsp; Unit: <strong class="line-item-unit"></strong>
-                            </div>
-                        </div>
-
-                        <div class="line-custom-fields" style="display:none">
-                            <div class="ccis-form-group">
-                                <label>New Item Name <span class="ccis-req">*</span></label>
-                                <input type="text" name="items[__INDEX__][custom_item_name]" autocomplete="off"
-                                       placeholder="e.g. Tarpaulin (6x8 ft)">
-                            </div>
-                            <div class="ccis-form-row">
-                                <div class="ccis-form-group">
-                                    <label>Unit <span class="ccis-req">*</span></label>
-                                    <input type="text" name="items[__INDEX__][custom_item_unit]" autocomplete="off"
-                                           placeholder="e.g. piece, pack, serve">
-                                </div>
-                                <div class="ccis-form-group">
-                                    <label>Category</label>
-                                    <input type="text" name="items[__INDEX__][custom_item_category]" autocomplete="off"
-                                           placeholder="Optional">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="ccis-form-group" style="margin-bottom:0">
-                            <label>Quantity Needed <span class="ccis-req">*</span></label>
-                            <input type="number" name="items[__INDEX__][quantity_requested]" autocomplete="off"
-                                   placeholder="0" min="1">
-                        </div>
-                    </div>
-                </template>
+                <script>
+                    window.CCIS_ITEM_CATALOG = @json($items->map(fn($i) => [
+                        'id' => $i->id, 'name' => $i->name, 'category' => $i->category, 'unit' => $i->unit,
+                    ]));
+                </script>
 
                 <div class="ccis-form-group">
                     <label for="reqPurpose">Purpose / Justification <span class="ccis-req">*</span></label>
