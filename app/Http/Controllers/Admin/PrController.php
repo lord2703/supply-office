@@ -38,28 +38,46 @@ class PrController extends Controller
         ));
     }
 
-    // ── Create PR — no approval needed ────────────────
+    // ── Create PR(s) — no approval needed ─────────────
     // PR is printed, signed by Finance Office + Campus Director,
     // then supplier is chosen (canvas/bidding) before creating a PO.
+    // One PR row is still created per item (unchanged downstream PO/IAR
+    // logic keeps working), but a single submission can now add several
+    // items at once via the catalog search-and-click widget.
     public function store(Request $request)
     {
         $data = $request->validate([
-            'item_description' => 'required|string|max:255',
-            'category'         => 'required|string',
-            'unit'             => 'required|string',
-            'quantity'         => 'required|integer|min:1',
-            'estimated_cost'   => 'required|numeric|min:0',
+            'items'                     => 'required|array|min:1',
+            'items.*.inventory_item_id' => 'required|exists:inventory_items,id',
+            'items.*.quantity'          => 'required|integer|min:1',
+            'items.*.unit_cost'         => 'required|numeric|min:0',
+
             'quarter'          => 'required|in:Q1,Q2,Q3,Q4',
             'fiscal_year'      => 'required|integer|min:2020',
             'remarks'          => 'nullable|string',
         ]);
 
-        $data['created_by'] = Auth::id();
-        $data['status']     = 'approved'; // Auto-approved — no separate sign-off needed
+        foreach ($data['items'] as $line) {
+            $item = \App\Models\InventoryItem::findOrFail($line['inventory_item_id']);
 
-        PurchaseRequest::create($data);
+            PurchaseRequest::create([
+                'item_description' => $item->name,
+                'category'         => $item->category,
+                'unit'             => $item->unit,
+                'quantity'         => $line['quantity'],
+                'estimated_cost'   => $line['unit_cost'] * $line['quantity'],
+                'quarter'          => $data['quarter'],
+                'fiscal_year'      => $data['fiscal_year'],
+                'remarks'          => $data['remarks'] ?? null,
+                'created_by'       => Auth::id(),
+                'status'           => 'approved', // Auto-approved — no separate sign-off needed
+            ]);
+        }
 
-        return back()->with('success', 'Purchase Request created.');
+        $count = count($data['items']);
+        return back()->with('success', $count > 1
+            ? "{$count} Purchase Requests created."
+            : 'Purchase Request created.');
     }
 
     // ── Live data for stat cards ──────────────────────

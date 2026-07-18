@@ -283,10 +283,13 @@
                     <div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search above.</div>
                 </div>
 
-                <script>
-                    window.CCIS_ITEM_CATALOG = @json($items->map(fn($i) => [
+                @php
+                    $ccisItemCatalog = $items->map(fn($i) => [
                         'id' => $i->id, 'name' => $i->name, 'category' => $i->category, 'unit' => $i->unit,
-                    ]));
+                    ]);
+                @endphp
+                <script>
+                    window.CCIS_ITEM_CATALOG = @json($ccisItemCatalog);
                 </script>
 
                 <div class="ccis-form-group">

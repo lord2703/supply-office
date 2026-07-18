@@ -206,11 +206,14 @@
                     <div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search the catalog above.</div>
                 </div>
 
-                <script>
-                    window.PR_ITEM_CATALOG = @json($items->map(fn($i) => [
+                @php
+                    $prItemCatalog = $items->map(fn($i) => [
                         'id' => $i->id, 'name' => $i->name, 'category' => $i->category,
                         'unit' => $i->unit, 'unitPrice' => (float) $i->unit_price,
-                    ]));
+                    ]);
+                @endphp
+                <script>
+                    window.PR_ITEM_CATALOG = @json($prItemCatalog);
                 </script>
 
                 <div class="form-row">
