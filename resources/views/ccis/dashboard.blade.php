@@ -22,12 +22,12 @@
         <div class="ccis-page-body">
 
 {{-- Welcome --}}
-<div style="background:linear-gradient(135deg,#14532d,#15803D);border-radius:14px;padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+<div class="ccis-welcome-banner">
     <div>
-        <h2 style="font-size:20px;font-weight:800;color:#fff;margin-bottom:4px">
-            Welcome back, {{ Auth::user()->name }}! 👋
+        <h2>
+            Welcome back, {{ Auth::user()->name }}! <i class="fas fa-hand" style="color:#bbf7d0;"></i>
         </h2>
-        <p style="font-size:13.5px;color:#bbf7d0">Here's your request overview for today.</p>
+        <p>Here's your request overview for today.</p>
     </div>
     <a href="{{ route('ccis.requests.index') }}" class="ccis-btn" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3)">
         <i class="fas fa-plus"></i> New Request
@@ -66,7 +66,7 @@
     </div>
 </div>
 
-<div style="display:grid;grid-template-columns:1fr 300px;gap:20px">
+<div class="ccis-dashboard-grid">
 
     {{-- Recent Requests --}}
     <div class="ccis-card">

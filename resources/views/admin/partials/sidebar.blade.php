@@ -1,3 +1,8 @@
+{{-- Mobile backdrop: dims the page and closes the drawer on tap.
+     Added because the drawer previously had no way to be dismissed
+     by tapping outside of it in a discoverable way on touch devices. --}}
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
 <aside class="sidebar" id="sidebar">
 
     {{-- Brand --}}

@@ -56,3 +56,4 @@
 
 
 <script src="{{ asset('js/admin/partials/topbar.js') }}"></script>
+<script src="{{ asset('js/admin/partials/sidebar.js') }}"></script>

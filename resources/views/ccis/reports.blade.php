@@ -49,8 +49,8 @@
     <form method="GET" action="{{ route('ccis.reports.index') }}">
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
             <div class="ccis-form-group" style="margin:0;min-width:160px">
-                <label>Status</label>
-                <select name="status" class="filter-select">
+                <label for="rptStatus">Status</label>
+                <select name="status" id="rptStatus" class="filter-select">
                     <option value="">All Status</option>
                     <option value="approved"    {{ $status === 'approved'    ? 'selected' : '' }}>Approved</option>
                     <option value="pending"     {{ $status === 'pending'     ? 'selected' : '' }}>Pending</option>
@@ -59,13 +59,13 @@
                 </select>
             </div>
             <div class="ccis-form-group" style="margin:0">
-                <label>Date From</label>
-                <input type="date" name="date_from" value="{{ $dateFrom }}"
+                <label for="rptDateFrom">Date From</label>
+                <input type="date" name="date_from" id="rptDateFrom" autocomplete="off" value="{{ $dateFrom }}"
                        style="padding:8px 12px;border:1.5px solid var(--ccis-border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px">
             </div>
             <div class="ccis-form-group" style="margin:0">
-                <label>Date To</label>
-                <input type="date" name="date_to" value="{{ $dateTo }}"
+                <label for="rptDateTo">Date To</label>
+                <input type="date" name="date_to" id="rptDateTo" autocomplete="off" value="{{ $dateTo }}"
                        style="padding:8px 12px;border:1.5px solid var(--ccis-border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px">
             </div>
             <button type="submit" class="ccis-btn ccis-btn-primary">
@@ -87,7 +87,7 @@
         <div style="display:flex;gap:10px;align-items:center">
             <div class="ccis-search">
                 <i class="fas fa-magnifying-glass"></i>
-                <input type="text" id="rptSearch" placeholder="Search...">
+                <input type="text" id="rptSearch" autocomplete="off" placeholder="Search...">
             </div>
             <button type="button"
                     onclick="printReport()"

@@ -15,9 +15,7 @@
     --shadow:      0 2px 14px rgba(80, 55, 30, 0.06);
     --transition:  0.25s ease;
 
-    /* Stat colors — brand duo for neutral stats, semantic for alerts */
     --brand:  #D9622B;
-    --blue:   #2563EB;
     --green:  #2E8C5D;
     --amber:  #D97706;
     --red:    #DC2626;
@@ -28,6 +26,7 @@ html, body {
     font-family: 'Inter', sans-serif;
     background: var(--main-bg);
     color: var(--text);
+    overflow-x: hidden;
 }
 
 .main {
@@ -53,14 +52,17 @@ html, body {
     overflow: visible; /* CRITICAL — do NOT use overflow:hidden here */
 }
 
-.topbar-left  { display:flex; align-items:center; gap:16px; }
-.topbar-right { display:flex; align-items:center; gap:20px; overflow:visible; }
+.topbar-left  { display:flex; align-items:center; gap:16px; min-width:0; flex:1 1 auto; overflow:hidden; }
+.topbar-right { display:flex; align-items:center; gap:20px; overflow:visible; flex-shrink:0; }
 
-/* Breadcrumb */
-.breadcrumb       { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--muted); }
-.breadcrumb-root  { font-family:'Plus Jakarta Sans','Inter',sans-serif; font-weight:700; color:var(--text); }
-.breadcrumb-sep   { font-size:10px; opacity:.4; }
-.breadcrumb-current { color:var(--muted); }
+/* Breadcrumb — min-width:0 lets this shrink inside the flex row instead
+   of forcing the topbar to overflow horizontally; the current-page label
+   truncates with an ellipsis rather than wrapping onto a second line
+   (which would break out of the topbar's fixed 64px height). */
+.breadcrumb       { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--muted); min-width:0; }
+.breadcrumb-root  { font-family:'Plus Jakarta Sans','Inter',sans-serif; font-weight:700; color:var(--text); flex-shrink:0; white-space:nowrap; }
+.breadcrumb-sep   { font-size:10px; opacity:.4; flex-shrink:0; }
+.breadcrumb-current { color:var(--muted); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
 /* Sidebar toggle (mobile) */
 .sidebar-toggle {
@@ -133,6 +135,7 @@ html, body {
     top: calc(100% + 10px);
     right: 0;
     width: 340px;
+    max-width: calc(100vw - 32px); /* keeps the panel on-screen on narrow phones instead of clipping off the right edge */
     background: #fff;
     border-radius: 14px;
     box-shadow: 0 10px 40px rgba(80,55,30,0.18);
@@ -193,4 +196,5 @@ html, body {
 
 @media (max-width: 480px) {
     .stat-grid { grid-template-columns: 1fr; }
-} 
+    .breadcrumb-root, .breadcrumb-sep { display: none; } /* "Supply Office /" dropped so long titles like "Inspection & Acceptance Reports" get the space */
+}

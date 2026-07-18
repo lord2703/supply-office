@@ -1,15 +1,3 @@
-/* ============================================================
-   Supply Office — Sidebar Navigation Styles
-   public/css/admin/partials/sidebar.css
-
-   Self-contained: only the sidebar itself lives here (nav items,
-   logout, brand row), but this file carries its own copy of the
-   design tokens so it works standalone. These token values MUST
-   match the copies in topbar.css and every page's own CSS file —
-   that agreement is what keeps the sidebar/topbar the same size
-   and color everywhere, not a shared file.
-   ============================================================ */
-
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -29,7 +17,6 @@
 
     /* Stat colors — brand duo for neutral stats, semantic for alerts */
     --brand:  #D9622B;
-    --blue:   #2563EB;
     --green:  #2E8C5D;
     --amber:  #D97706;
     --red:    #DC2626;
@@ -40,6 +27,25 @@ html, body {
     font-family: 'Inter', sans-serif;
     background: var(--main-bg);
     color: var(--text);
+    overflow-x: hidden; /* safety net: nothing on the page should force horizontal scroll on small screens */
+}
+
+/* Locks background scroll while the mobile drawer is open */
+body.sidebar-locked { overflow: hidden; }
+
+/* Mobile backdrop shown behind the open sidebar drawer */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(35, 28, 18, 0.45);
+    z-index: 99; /* just under .sidebar's z-index: 100 */
+    opacity: 0;
+    transition: opacity var(--transition);
+}
+.sidebar-overlay.show {
+    display: block;
+    opacity: 1;
 }
 
 .layout {
@@ -213,7 +219,30 @@ html, body {
 
 .btn-logout i     { font-size: 12px; }
 
+@media (max-width: 1024px) {
+    .stat-grid  { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 768px) {
-    .sidebar      { transform: translateX(-100%); }
-    .sidebar.open { transform: translateX(0); }
+    .sidebar         { transform: translateX(-100%); }
+    .sidebar.open    { transform: translateX(0); }
+    .main            { margin-left: 0; }
+    .sidebar-toggle  { display: flex; }
+    .inv-layout      { grid-template-columns: 1fr; }
+    .inv-side        { position: static; }
+    .stat-grid       { grid-template-columns: repeat(2, 1fr); }
+    .page-body       { padding: 16px; }
+    .topbar          { padding: 0 16px; }
+}
+
+@media (max-width: 480px) {
+    .stat-grid { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 769px) {
+    /* The overlay only ever makes sense once the sidebar becomes an
+       off-canvas drawer (<=768px). Guards against it lingering visible
+       if the window is resized up while "open". */
+    .sidebar-overlay { display: none !important; }
 }

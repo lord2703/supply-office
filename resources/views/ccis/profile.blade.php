@@ -59,26 +59,26 @@
         {{-- Profile Form --}}
         <form method="POST" action="{{ route('ccis.profile.update') }}" id="profileForm">
             @csrf @method('PUT')
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+            <div class="ccis-profile-grid">
                 <div class="ccis-form-group" style="margin:0">
-                    <label>Full Name</label>
-                    <input type="text" name="name"
+                    <label for="profileName">Full Name</label>
+                    <input type="text" name="name" autocomplete="off"
                            value="{{ Auth::user()->name }}"
                            id="profileName" readonly class="ccis-readonly">
                 </div>
                 <div class="ccis-form-group" style="margin:0">
-                    <label>Email Address</label>
-                    <input type="email" name="email"
+                    <label for="profileEmail">Email Address</label>
+                    <input type="email" name="email" autocomplete="off"
                            value="{{ Auth::user()->email }}"
                            id="profileEmail" readonly class="ccis-readonly">
                 </div>
                 <div class="ccis-form-group" style="margin:0">
-                    <label>Role</label>
-                    <input type="text" value="CCIS Department" readonly class="ccis-readonly">
+                    <label for="profileRole">Role</label>
+                    <input type="text" id="profileRole" autocomplete="off" value="CCIS Department" readonly class="ccis-readonly">
                 </div>
                 <div class="ccis-form-group" style="margin:0">
-                    <label>Account Status</label>
-                    <input type="text" value="{{ ucfirst(Auth::user()->status) }}" readonly class="ccis-readonly">
+                    <label for="profileStatus">Account Status</label>
+                    <input type="text" id="profileStatus" autocomplete="off" value="{{ ucfirst(Auth::user()->status) }}" readonly class="ccis-readonly">
                 </div>
             </div>
             <div id="saveRow" style="display:none;gap:10px;justify-content:flex-end;margin-top:8px">
@@ -126,9 +126,9 @@
             @csrf @method('PUT')
             <div class="ccis-modal-body">
                 <div class="ccis-form-group">
-                    <label>Current Password <span class="ccis-req">*</span></label>
+                    <label for="currentPw">Current Password <span class="ccis-req">*</span></label>
                     <div style="position:relative;display:flex;align-items:center">
-                        <input type="password" name="current_password" id="currentPw"
+                        <input type="password" name="current_password" id="currentPw" autocomplete="current-password"
                                placeholder="Enter current password" required
                                style="padding-right:42px !important">
                         <button type="button" onclick="togglePw('currentPw',this)"
@@ -141,9 +141,9 @@
                     @enderror
                 </div>
                 <div class="ccis-form-group">
-                    <label>New Password <span class="ccis-req">*</span></label>
+                    <label for="newPw">New Password <span class="ccis-req">*</span></label>
                     <div style="position:relative;display:flex;align-items:center">
-                        <input type="password" name="password" id="newPw"
+                        <input type="password" name="password" id="newPw" autocomplete="new-password"
                                placeholder="At least 8 characters" required
                                style="padding-right:42px !important">
                         <button type="button" onclick="togglePw('newPw',this)"
@@ -153,9 +153,9 @@
                     </div>
                 </div>
                 <div class="ccis-form-group">
-                    <label>Confirm New Password <span class="ccis-req">*</span></label>
+                    <label for="confirmPw">Confirm New Password <span class="ccis-req">*</span></label>
                     <div style="position:relative;display:flex;align-items:center">
-                        <input type="password" name="password_confirmation" id="confirmPw"
+                        <input type="password" name="password_confirmation" id="confirmPw" autocomplete="new-password"
                                placeholder="Repeat new password" required
                                style="padding-right:42px !important">
                         <button type="button" onclick="togglePw('confirmPw',this)"

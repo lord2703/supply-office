@@ -1,19 +1,11 @@
-/* public/js/ccis/partials/topbar.js — sidebar toggle, date, notifications, live-poll */
+/* public/js/ccis/partials/topbar.js — date, notifications, live-poll
+   (sidebar toggle now lives in sidebar.js) */
 
 document.addEventListener('DOMContentLoaded', function() {
 
     // Date
     document.getElementById('ccisDate').textContent = new Date().toLocaleDateString('en-US',{
         weekday:'short', year:'numeric', month:'long', day:'numeric'
-    });
-
-    // Sidebar toggle
-    const toggle  = document.getElementById('ccisToggle');
-    const sidebar = document.getElementById('ccisSidebar');
-    toggle?.addEventListener('click', () => sidebar.classList.toggle('open'));
-    document.addEventListener('click', e => {
-        if (!sidebar.contains(e.target) && !toggle.contains(e.target))
-            sidebar.classList.remove('open');
     });
 
     // Notifications

@@ -1,4 +1,4 @@
-    <aside class="ccis-sidebar" id="ccisSidebar">
+<aside class="ccis-sidebar" id="ccisSidebar">
         <div class="ccis-brand">
             {{-- UA Logo replacing the old laptop-code icon --}}
             <div class="ccis-brand-icon" style="background:#fff;padding:4px;overflow:hidden;">
@@ -63,3 +63,5 @@
             </form>
         </div>
     </aside>
+
+<script src="{{ asset('js/ccis/partials/sidebar.js') }}"></script>
