@@ -43,7 +43,7 @@ html, body {
 /* ── Stat Cards ─────────────────────────────────────── */
 .stat-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
 }
 
@@ -469,7 +469,7 @@ html, body {
 }
 
 .form-group textarea { resize: vertical; min-height: 80px; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .req { color: var(--red); margin-left: 2px; }
 
 .form-actions { display: flex; gap: 10px; margin-top: 6px; }
@@ -531,8 +531,8 @@ html, body {
 .btn-excel:hover { background: #256B48; }
 
 @media (max-width: 1024px) {
-    .stat-grid  { grid-template-columns: repeat(2, 1fr); }
-    .chart-grid { grid-template-columns: 1fr; }
+    .stat-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chart-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 768px) {
@@ -540,16 +540,16 @@ html, body {
     .sidebar.open    { transform: translateX(0); }
     .main            { margin-left: 0; }
     .sidebar-toggle  { display: flex; }
-    .inv-layout      { grid-template-columns: 1fr; }
+    .inv-layout      { grid-template-columns: minmax(0, 1fr); }
     .inv-side        { position: static; }
-    .stat-grid       { grid-template-columns: repeat(2, 1fr); }
+    .stat-grid       { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .page-body       { padding: 16px; }
     .topbar          { padding: 0 16px; }
 }
 
 @media (max-width: 480px) {
-    .stat-grid { grid-template-columns: 1fr; }
-    .form-row  { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: minmax(0, 1fr); }
+    .form-row  { grid-template-columns: minmax(0, 1fr); }
 }
 
 
@@ -631,7 +631,7 @@ html, body {
 
 .profile-form-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 12px 20px;
 }
 

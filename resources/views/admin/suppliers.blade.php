@@ -48,12 +48,12 @@
         <div class="stat-bg-icon"><i class="fas fa-circle-xmark"></i></div>
     </div>
     <div class="stat-card stat-amber">
-        <div class="stat-icon"><i class="fas fa-handshake"></i></div>
+        <div class="stat-icon"><i class="fas fa-file-circle-check"></i></div>
         <div class="stat-info">
             <span class="stat-label">With Orders</span>
             <span class="stat-value">{{ \App\Models\Supplier::has('purchaseOrders')->count() }}</span>
         </div>
-        <div class="stat-bg-icon"><i class="fas fa-handshake"></i></div>
+        <div class="stat-bg-icon"><i class="fas fa-file-circle-check"></i></div>
     </div>
 </div>
 

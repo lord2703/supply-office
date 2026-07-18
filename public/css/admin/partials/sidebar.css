@@ -227,6 +227,12 @@ body.sidebar-locked { overflow: hidden; }
 @media (max-width: 768px) {
     .sidebar         { transform: translateX(-100%); }
     .sidebar.open    { transform: translateX(0); }
+    /* The topbar is sticky and, at this width, spans the full viewport
+       width at z-index:200 (above the sidebar's z-index:100). Without
+       this, the drawer's own top 64px (its logo/brand row) render
+       underneath the topbar and get visually clipped the moment it
+       opens — the nav list appears to start abruptly with no header. */
+    .sidebar         { top: 64px; height: calc(100vh - 64px); min-height: calc(100vh - 64px); }
     .main            { margin-left: 0; }
     .sidebar-toggle  { display: flex; }
     .inv-layout      { grid-template-columns: 1fr; }

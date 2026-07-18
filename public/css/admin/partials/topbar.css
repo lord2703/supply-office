@@ -30,6 +30,7 @@ html, body {
 }
 
 .main {
+    min-width: 0; /* lets this flex item actually shrink to the viewport instead of being forced wide by content, which is what caused the page-wide horizontal overflow */
     margin-left: var(--sidebar-w);
     flex: 1;
     display: flex;
@@ -181,8 +182,8 @@ html, body {
 }
 
 @media (max-width: 1024px) {
-    .stat-grid  { grid-template-columns: repeat(2, 1fr); }
-    .chart-grid { grid-template-columns: 1fr; }
+    .stat-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chart-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width:768px) {
@@ -195,6 +196,6 @@ html, body {
 }
 
 @media (max-width: 480px) {
-    .stat-grid { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: minmax(0, 1fr); }
     .breadcrumb-root, .breadcrumb-sep { display: none; } /* "Supply Office /" dropped so long titles like "Inspection & Acceptance Reports" get the space */
 }

@@ -25,7 +25,7 @@
 {{-- Welcome --}}
 <div class="welcome-bar">
     <div>
-        <h2 class="welcome-text">Welcome back, {{ Auth::user()->name }}! <i class="fas fa-hand" style="color:var(--orange);"></i></h2>
+        <h2 class="welcome-text">Welcome back, {{ Auth::user()->name }}! <i class="fas fa-circle-check" style="color:var(--orange);"></i></h2>
         <p class="welcome-sub">Here's what's happening with your supply inventory today.</p>
     </div>
     <div class="welcome-badge">

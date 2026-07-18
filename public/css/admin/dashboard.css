@@ -64,7 +64,7 @@ html, body {
 
 .stat-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
 }
 
@@ -110,7 +110,7 @@ html, body {
 
 .chart-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 16px;
 }
 
@@ -197,8 +197,8 @@ html, body {
 .btn-view-all:hover { color: var(--orange-dark); }
 
 @media (max-width: 1024px) {
-    .stat-grid  { grid-template-columns: repeat(2, 1fr); }
-    .chart-grid { grid-template-columns: 1fr; }
+    .stat-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chart-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 768px) {
@@ -206,11 +206,11 @@ html, body {
     .sidebar.open    { transform: translateX(0); }
     .main            { margin-left: 0; }
     .sidebar-toggle  { display: flex; }
-    .stat-grid       { grid-template-columns: repeat(2, 1fr); }
+    .stat-grid       { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .page-body       { padding: 16px; }
     .topbar          { padding: 0 16px; }
 }
 
 @media (max-width: 480px) {
-    .stat-grid { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: minmax(0, 1fr); }
 }
