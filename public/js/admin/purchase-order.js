@@ -2,6 +2,7 @@
 
 function openDeliverModal(id, poNo) {
     document.getElementById('deliverPoNo').value  = poNo;
+    document.getElementById('deliverPoId').value  = id;
     document.getElementById('deliverForm').action = '/admin/po/' + id + '/deliver';
     document.getElementById('deliverModal').style.display = 'flex';
 }
@@ -34,3 +35,11 @@ document.getElementById('searchInput')?.addEventListener('input', function () {
 document.querySelectorAll('.modal-overlay').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });
+
+// ── Reopen the modal that actually failed validation ──
+if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
+    const modalId = window.PAGE_CONFIG.isDeliverError ? 'deliverModal' : 'createPoModal';
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById(modalId).style.display = 'flex';
+    });
+}

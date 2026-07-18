@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/departments.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -33,7 +33,7 @@
                 </div>
                 <div class="search-box">
                     <i class="fas fa-magnifying-glass"></i>
-                    <input type="text" id="searchInput" placeholder="Search departments...">
+                    <input type="text" id="searchInput" autocomplete="off" placeholder="Search departments...">
                 </div>
             </div>
 
@@ -115,14 +115,14 @@
                 <input type="hidden" name="_method" id="formMethod" value="POST">
 
                 <div class="form-group">
-                    <label>Department Name <span class="req">*</span></label>
-                    <input type="text" name="name" id="fieldName"
+                    <label for="fieldName">Department Name <span class="req">*</span></label>
+                    <input type="text" name="name" id="fieldName" autocomplete="off"
                            placeholder="e.g., Registrar" required
                            value="{{ old('name') }}">
                 </div>
                 <div class="form-group">
-                    <label>Description</label>
-                    <textarea name="description" id="fieldDesc" rows="3"
+                    <label for="fieldDesc">Description</label>
+                    <textarea name="description" id="fieldDesc" rows="3" autocomplete="off"
                               placeholder="Brief description...">{{ old('description') }}</textarea>
                 </div>
 
@@ -142,55 +142,13 @@
 
 </div>
 
-<script>
-const DeptForm = (() => {
-    const form       = document.getElementById('deptForm');
-    const formCard   = document.getElementById('deptFormCard');
-    const formTitle  = document.getElementById('formTitle');
-    const formMethod = document.getElementById('formMethod');
-    const cancelBtn  = document.getElementById('cancelEdit');
-    const submitBtn  = document.getElementById('submitBtn');
-    const submitLbl  = document.getElementById('submitLabel');
-    const fieldName  = document.getElementById('fieldName');
-    const fieldDesc  = document.getElementById('fieldDesc');
-
-    function openEdit(d) {
-        formTitle.textContent   = 'Edit Department';
-        formMethod.value        = 'PUT';
-        fieldName.value         = d.name;
-        fieldDesc.value         = d.description ?? '';
-        submitLbl.textContent   = 'Update Department';
-        submitBtn.className     = 'btn-add btn-update';
-        cancelBtn.style.display = 'flex';
-        form.action             = '/admin/departments/' + d.id;
-        formCard.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function reset() {
-        formTitle.textContent   = 'Add Department';
-        formMethod.value        = 'POST';
-        form.reset();
-        form.action             = '{{ route("admin.departments.store") }}';
-        submitLbl.textContent   = 'Add Department';
-        submitBtn.className     = 'btn-add';
-        cancelBtn.style.display = 'none';
-    }
-
-    return { openEdit, reset };
-})();
-
-document.getElementById('searchInput').addEventListener('input', function () {
-    const q = this.value.toLowerCase();
-    document.querySelectorAll('#deptTable tbody tr').forEach(r => {
-        r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
-});
-</script>
-
         </div>
     </main>
 </div>
 
+<script>
+window.PAGE_CONFIG = { storeUrl: '{{ route("admin.departments.store") }}' };
+</script>
 <script src="{{ asset('js/admin/departments.js') }}"></script>
 </body>
 </html>

@@ -33,8 +33,8 @@ document.getElementById('statusFilter') ?.addEventListener('change', applyFilter
 document.getElementById('quarterFilter')?.addEventListener('change', applyFilters);
 document.getElementById('searchInput')  ?.addEventListener('input',  applyFilters);
 
-@if($errors->any())
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('prModal').style.display = 'flex';
-});
-@endif
+if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('prModal').style.display = 'flex';
+    });
+}

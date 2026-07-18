@@ -50,12 +50,6 @@
             <div class="topbar-user-info">
                 <span class="topbar-name">{{ Auth::user()->name }}</span>
             </div>
-            <form method="POST" action="{{ route('logout') }}" style="margin:0">
-                @csrf
-                <button type="submit" class="topbar-logout" title="Logout">
-                    <i class="fas fa-right-from-bracket"></i>
-                </button>
-            </form>
         </div>
     </div>
 </header>

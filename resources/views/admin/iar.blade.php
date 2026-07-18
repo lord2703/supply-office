@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/iar.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -132,7 +132,7 @@
             </select>
             <div class="search-box">
                 <i class="fas fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" placeholder="Search IAR...">
+                <input type="text" id="searchInput" autocomplete="off" placeholder="Search IAR...">
             </div>
         </div>
     </div>
@@ -142,6 +142,9 @@
     @endif
     @if(session('error'))
         <div class="alert-error-msg"><i class="fas fa-circle-exclamation"></i> {{ session('error') }}</div>
+    @endif
+    @if($errors->any())
+        <div class="alert-error-msg"><i class="fas fa-circle-exclamation"></i> {{ $errors->first() }}</div>
     @endif
 
     <div class="table-wrapper">
@@ -224,34 +227,36 @@
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" id="acceptForm">
+        <form method="POST" id="acceptForm" action="{{ old('iar_id') ? route('admin.iar.accept', old('iar_id')) : '' }}">
             @csrf
+            <input type="hidden" name="iar_id" id="modalIarId" value="{{ old('iar_id') }}">
             <div class="modal-body">
                 <div class="form-group">
-                    <label>Item</label>
-                    <input type="text" id="modalItem" readonly class="input-readonly">
+                    <label for="modalItem">Item</label>
+                    <input type="text" id="modalItem" autocomplete="off" readonly class="input-readonly">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Qty Delivered</label>
-                        <input type="number" id="modalDelivered" readonly class="input-readonly">
+                        <label for="modalDelivered">Qty Delivered</label>
+                        <input type="number" id="modalDelivered" autocomplete="off" readonly class="input-readonly">
                     </div>
                     <div class="form-group">
-                        <label>Qty Accepted <span class="req">*</span></label>
-                        <input type="number" name="quantity_accepted" id="modalAccepted"
-                               min="1" required placeholder="0">
+                        <label for="modalAccepted">Qty Accepted <span class="req">*</span></label>
+                        <input type="number" name="quantity_accepted" id="modalAccepted" autocomplete="off"
+                               min="1" required placeholder="0" value="{{ old('quantity_accepted') }}">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Delivery Type</label>
-                    <select name="delivery_type">
-                        <option value="complete">Complete Delivery</option>
-                        <option value="partial">Partial Delivery</option>
+                    <label for="modalDeliveryType">Delivery Type</label>
+                    <select name="delivery_type" id="modalDeliveryType">
+                        <option value="complete" {{ old('delivery_type', 'complete') === 'complete' ? 'selected' : '' }}>Complete Delivery</option>
+                        <option value="partial"  {{ old('delivery_type') === 'partial' ? 'selected' : '' }}>Partial Delivery</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Remarks</label>
-                    <textarea name="remarks" rows="2" placeholder="Inspection notes..."></textarea>
+                    <label for="modalRemarks">Remarks</label>
+                    <textarea name="remarks" id="modalRemarks" rows="2" autocomplete="off"
+                              placeholder="Inspection notes...">{{ old('remarks') }}</textarea>
                 </div>
             </div>
             <div class="modal-footer">
@@ -270,6 +275,9 @@
     </main>
 </div>
 
+<script>
+window.PAGE_CONFIG = { hasValidationErrors: @json($errors->any()) };
+</script>
 <script src="{{ asset('js/admin/iar.js') }}"></script>
 </body>
-</html>
+</html> 

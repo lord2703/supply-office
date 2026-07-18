@@ -113,14 +113,6 @@
 
     {{-- Footer --}}
     <div class="sidebar-footer">
-        <div class="sidebar-user">
-            <div class="su-avatar">
-                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-            </div>
-            <div class="su-info">
-                <span class="su-name">{{ Auth::user()->name }}</span>
-            </div>
-        </div>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="btn-logout">

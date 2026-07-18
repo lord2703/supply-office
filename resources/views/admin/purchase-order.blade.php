@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/purchase-order.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -74,7 +74,7 @@
             </select>
             <div class="search-box">
                 <i class="fas fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" placeholder="Search PO...">
+                <input type="text" id="searchInput" autocomplete="off" placeholder="Search PO...">
             </div>
             <button class="btn-add" style="padding:9px 18px;white-space:nowrap"
                     onclick="document.getElementById('createPoModal').style.display='flex'">
@@ -88,6 +88,9 @@
     @endif
     @if(session('error'))
         <div class="alert-error-msg"><i class="fas fa-circle-exclamation"></i> {{ session('error') }}</div>
+    @endif
+    @if($errors->any())
+        <div class="alert-error-msg"><i class="fas fa-circle-exclamation"></i> {{ $errors->first() }}</div>
     @endif
 
     <div class="table-wrapper">
@@ -207,82 +210,84 @@
             <div class="modal-body">
 
                 <div class="form-group">
-                    <label>Item / Description <span class="req">*</span></label>
-                    <input type="text" name="item_description"
-                           placeholder="e.g., Printer, Bond Paper A4" required>
+                    <label for="fieldItemDesc">Item / Description <span class="req">*</span></label>
+                    <input type="text" name="item_description" id="fieldItemDesc" autocomplete="off"
+                           placeholder="e.g., Printer, Bond Paper A4" required
+                           value="{{ old('item_description') }}">
                 </div>
 
                 <div class="form-group">
-                    <label>Category <span class="req">*</span></label>
-                    <select name="category" required>
+                    <label for="fieldCategory">Category <span class="req">*</span></label>
+                    <select name="category" id="fieldCategory" required>
                         <option value="">Select category...</option>
-                        <option value="Stationery">Stationery</option>
-                        <option value="Furniture">Furniture</option>
-                        <option value="Cleaning">Cleaning</option>
-                        <option value="Electronics">Electronics</option>
-                        <option value="Others">Others</option>
+                        <option value="Stationery"  {{ old('category') === 'Stationery'  ? 'selected' : '' }}>Stationery</option>
+                        <option value="Furniture"   {{ old('category') === 'Furniture'   ? 'selected' : '' }}>Furniture</option>
+                        <option value="Cleaning"    {{ old('category') === 'Cleaning'    ? 'selected' : '' }}>Cleaning</option>
+                        <option value="Electronics" {{ old('category') === 'Electronics' ? 'selected' : '' }}>Electronics</option>
+                        <option value="Others"      {{ old('category') === 'Others'      ? 'selected' : '' }}>Others</option>
                     </select>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Unit <span class="req">*</span></label>
-                        <select name="unit" required>
+                        <label for="fieldUnit">Unit <span class="req">*</span></label>
+                        <select name="unit" id="fieldUnit" required>
                             <option value="">Select unit...</option>
-                            <option value="pcs">pcs</option>
-                            <option value="reams">reams</option>
-                            <option value="boxes">boxes</option>
-                            <option value="sets">sets</option>
-                            <option value="units">units</option>
-                            <option value="liters">liters</option>
-                            <option value="bottles">bottles</option>
-                            <option value="packs">packs</option>
+                            <option value="pcs"     {{ old('unit') === 'pcs'     ? 'selected' : '' }}>pcs</option>
+                            <option value="reams"   {{ old('unit') === 'reams'   ? 'selected' : '' }}>reams</option>
+                            <option value="boxes"   {{ old('unit') === 'boxes'   ? 'selected' : '' }}>boxes</option>
+                            <option value="sets"    {{ old('unit') === 'sets'    ? 'selected' : '' }}>sets</option>
+                            <option value="units"   {{ old('unit') === 'units'   ? 'selected' : '' }}>units</option>
+                            <option value="liters"  {{ old('unit') === 'liters'  ? 'selected' : '' }}>liters</option>
+                            <option value="bottles" {{ old('unit') === 'bottles' ? 'selected' : '' }}>bottles</option>
+                            <option value="packs"   {{ old('unit') === 'packs'   ? 'selected' : '' }}>packs</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Quantity <span class="req">*</span></label>
-                        <input type="number" name="quantity" id="poQty"
-                               placeholder="0" min="1" required>
+                        <label for="poQty">Quantity <span class="req">*</span></label>
+                        <input type="number" name="quantity" id="poQty" autocomplete="off"
+                               placeholder="0" min="1" required value="{{ old('quantity') }}">
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Unit Cost (₱) <span class="req">*</span></label>
-                        <input type="number" name="unit_cost" id="poUnitCost"
-                               placeholder="0.00" min="0" step="0.01" required>
+                        <label for="poUnitCost">Unit Cost (₱) <span class="req">*</span></label>
+                        <input type="number" name="unit_cost" id="poUnitCost" autocomplete="off"
+                               placeholder="0.00" min="0" step="0.01" required value="{{ old('unit_cost') }}">
                     </div>
                     <div class="form-group">
-                        <label>Total Cost (₱)</label>
-                        <input type="number" name="total_cost" id="poTotal"
+                        <label for="poTotal">Total Cost (₱)</label>
+                        <input type="number" name="total_cost" id="poTotal" autocomplete="off"
                                placeholder="Auto-computed" readonly class="input-readonly">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label>Supplier</label>
-                    <select name="supplier_id">
+                    <label for="fieldSupplier">Supplier</label>
+                    <select name="supplier_id" id="fieldSupplier">
                         <option value="">Select supplier (optional)...</option>
                         @foreach($suppliers as $sup)
-                        <option value="{{ $sup->id }}">{{ $sup->name }}</option>
+                        <option value="{{ $sup->id }}" {{ old('supplier_id') == $sup->id ? 'selected' : '' }}>{{ $sup->name }}</option>
                         @endforeach
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label>Delivery Terms</label>
-                    <select name="delivery_terms">
+                    <label for="fieldDeliveryTerms">Delivery Terms</label>
+                    <select name="delivery_terms" id="fieldDeliveryTerms">
                         <option value="">Select delivery terms...</option>
-                        <option value="Within 30 days">Within 30 days</option>
-                        <option value="Within 60 days">Within 60 days</option>
-                        <option value="Upon Order">Upon Order</option>
-                        <option value="As Scheduled">As Scheduled</option>
+                        <option value="Within 30 days" {{ old('delivery_terms') === 'Within 30 days' ? 'selected' : '' }}>Within 30 days</option>
+                        <option value="Within 60 days" {{ old('delivery_terms') === 'Within 60 days' ? 'selected' : '' }}>Within 60 days</option>
+                        <option value="Upon Order"      {{ old('delivery_terms') === 'Upon Order'     ? 'selected' : '' }}>Upon Order</option>
+                        <option value="As Scheduled"    {{ old('delivery_terms') === 'As Scheduled'   ? 'selected' : '' }}>As Scheduled</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label>Remarks</label>
-                    <textarea name="remarks" rows="2" placeholder="Optional notes..."></textarea>
+                    <label for="fieldPoRemarks">Remarks</label>
+                    <textarea name="remarks" id="fieldPoRemarks" rows="2" autocomplete="off"
+                              placeholder="Optional notes...">{{ old('remarks') }}</textarea>
                 </div>
 
             </div>
@@ -309,17 +314,19 @@
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" id="deliverForm">
+        <form method="POST" id="deliverForm" action="{{ old('po_id') ? route('admin.po.deliver', old('po_id')) : '' }}">
             @csrf
+            <input type="hidden" name="po_id" id="deliverPoId" value="{{ old('po_id') }}">
             <div class="modal-body">
                 <div class="form-group">
-                    <label>PO Number</label>
-                    <input type="text" id="deliverPoNo" readonly class="input-readonly">
+                    <label for="deliverPoNo">PO Number</label>
+                    <input type="text" id="deliverPoNo" autocomplete="off" readonly class="input-readonly">
                 </div>
                 <div class="form-group">
-                    <label>Received By (Signatory) <span class="req">*</span></label>
-                    <input type="text" name="signatory"
-                           placeholder="Full name of person who received the items" required>
+                    <label for="fieldSignatory">Received By (Signatory) <span class="req">*</span></label>
+                    <input type="text" name="signatory" id="fieldSignatory" autocomplete="off"
+                           placeholder="Full name of person who received the items" required
+                           value="{{ old('signatory') }}">
                     <small style="color:var(--muted);font-size:11.5px;margin-top:3px;display:block">
                         <i class="fas fa-info-circle"></i> This name will appear on the printed PO.
                     </small>
@@ -340,6 +347,12 @@
     </main>
 </div>
 
+<script>
+window.PAGE_CONFIG = {
+    hasValidationErrors: @json($errors->any()),
+    isDeliverError: @json($errors->has('signatory'))
+};
+</script>
 <script src="{{ asset('js/admin/purchase-order.js') }}"></script>
 </body>
 </html>

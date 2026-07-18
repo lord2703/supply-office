@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/pr.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -80,7 +80,7 @@
             </select>
             <div class="search-box">
                 <i class="fas fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" placeholder="Search PR...">
+                <input type="text" id="searchInput" autocomplete="off" placeholder="Search PR...">
             </div>
 
             {{-- Admin creates the PR --}}
@@ -193,15 +193,15 @@
             <div class="modal-body">
 
                 <div class="form-group">
-                    <label>Item / Description <span class="req">*</span></label>
-                    <input type="text" name="item_description" required
+                    <label for="fieldItemDesc">Item / Description <span class="req">*</span></label>
+                    <input type="text" name="item_description" id="fieldItemDesc" autocomplete="off" required
                            placeholder="e.g., Bond Paper A4"
                            value="{{ old('item_description') }}">
                 </div>
 
                 <div class="form-group">
-                    <label>Category <span class="req">*</span></label>
-                    <select name="category" required>
+                    <label for="fieldCategory">Category <span class="req">*</span></label>
+                    <select name="category" id="fieldCategory" required>
                         <option value="">Select category...</option>
                         <option value="Stationery"  {{ old('category') === 'Stationery'  ? 'selected' : '' }}>Stationery</option>
                         <option value="Furniture"   {{ old('category') === 'Furniture'   ? 'selected' : '' }}>Furniture</option>
@@ -212,8 +212,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Unit <span class="req">*</span></label>
-                    <select name="unit" required>
+                    <label for="fieldUnit">Unit <span class="req">*</span></label>
+                    <select name="unit" id="fieldUnit" required>
                         <option value="">Select unit...</option>
                         <option value="pcs"     {{ old('unit') === 'pcs'     ? 'selected' : '' }}>pcs</option>
                         <option value="reams"   {{ old('unit') === 'reams'   ? 'selected' : '' }}>reams</option>
@@ -228,21 +228,21 @@
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Quantity <span class="req">*</span></label>
-                        <input type="number" name="quantity" required min="1"
+                        <label for="fieldQuantity">Quantity <span class="req">*</span></label>
+                        <input type="number" name="quantity" id="fieldQuantity" autocomplete="off" required min="1"
                                placeholder="0" value="{{ old('quantity') }}">
                     </div>
                     <div class="form-group">
-                        <label>Estimated Cost (₱) <span class="req">*</span></label>
-                        <input type="number" name="estimated_cost" required min="0" step="0.01"
+                        <label for="fieldEstCost">Estimated Cost (₱) <span class="req">*</span></label>
+                        <input type="number" name="estimated_cost" id="fieldEstCost" autocomplete="off" required min="0" step="0.01"
                                placeholder="0.00" value="{{ old('estimated_cost') }}">
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Quarter <span class="req">*</span></label>
-                        <select name="quarter" required>
+                        <label for="fieldQuarter">Quarter <span class="req">*</span></label>
+                        <select name="quarter" id="fieldQuarter" required>
                             <option value="">Quarter</option>
                             @foreach(['Q1','Q2','Q3','Q4'] as $q)
                             <option value="{{ $q }}" {{ old('quarter') === $q ? 'selected' : '' }}>{{ $q }}</option>
@@ -250,15 +250,15 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Fiscal Year <span class="req">*</span></label>
-                        <input type="number" name="fiscal_year" required min="2020"
+                        <label for="fieldFiscalYear">Fiscal Year <span class="req">*</span></label>
+                        <input type="number" name="fiscal_year" id="fieldFiscalYear" autocomplete="off" required min="2020"
                                value="{{ old('fiscal_year', date('Y')) }}" placeholder="{{ date('Y') }}">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label>Remarks</label>
-                    <textarea name="remarks" rows="3"
+                    <label for="fieldRemarks">Remarks</label>
+                    <textarea name="remarks" id="fieldRemarks" rows="3" autocomplete="off"
                               placeholder="Optional notes...">{{ old('remarks') }}</textarea>
                 </div>
             </div>
@@ -281,7 +281,10 @@
 </div>
 
 <script>
-window.PAGE_CONFIG = { liveUrl: '{{ route("admin.pr.live") }}' };
+window.PAGE_CONFIG = {
+    liveUrl: '{{ route("admin.pr.live") }}',
+    hasValidationErrors: @json($errors->any())
+};
 </script>
 <script src="{{ asset('js/admin/pr.js') }}"></script>
 </body>
