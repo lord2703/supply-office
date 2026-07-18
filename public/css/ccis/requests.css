@@ -227,6 +227,66 @@ body {
 
 .ccis-form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 
+/* ── Item search-and-click-to-add widget ── */
+.item-search-wrap { position: relative; }
+
+.item-search-dropdown {
+    position: absolute;
+    top: calc(100% + 4px); left: 0; right: 0;
+    background: #fff;
+    border: 1px solid var(--ccis-border);
+    border-radius: 9px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 20;
+}
+
+.item-search-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    border-bottom: 1px solid #F1F5F9;
+}
+.item-search-result:last-child { border-bottom: none; }
+.item-search-result:hover { background: var(--ccis-light); }
+.item-search-result .item-search-meta { font-size: 11.5px; color: var(--ccis-muted); }
+
+.item-search-add-new {
+    color: var(--ccis-primary);
+    font-weight: 600;
+}
+
+.selected-item-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--ccis-border);
+    border-radius: 9px;
+    margin-bottom: 8px;
+    background: #FAFBFC;
+}
+.selected-item-row .sir-name { font-weight: 600; font-size: 13.5px; flex: 1; min-width: 0; }
+.selected-item-row .sir-meta { font-size: 11.5px; color: var(--ccis-muted); display: block; font-weight: 400; }
+.selected-item-row .sir-qty {
+    width: 70px; padding: 7px 8px; border: 1.5px solid var(--ccis-border);
+    border-radius: 7px; font-size: 13px; text-align: center; flex-shrink: 0;
+}
+.selected-item-row .sir-unit-input {
+    width: 90px; padding: 7px 8px; border: 1.5px solid var(--ccis-border);
+    border-radius: 7px; font-size: 12.5px; flex-shrink: 0;
+}
+.selected-item-row .sir-remove {
+    background: #FEE2E2; color: #DC2626; border: none; width: 28px; height: 28px;
+    border-radius: 7px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+}
+.selected-items-empty { font-size: 12.5px; color: #94a3b8; padding: 8px 2px; }
+
 .ccis-req { color: #dc2626; }
 
 .ccis-modal {

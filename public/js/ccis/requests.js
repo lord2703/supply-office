@@ -89,13 +89,13 @@ function addSelectedItemRow(it) {
     row.innerHTML = it.type === 'catalog' ? `
         <input type="hidden" name="items[${tempId}][inventory_item_id]" value="${it.id}">
         <div class="sir-name">${escapeHtml(it.name)}<span class="sir-meta">${escapeHtml(it.category)} · ${escapeHtml(it.unit)}</span></div>
-        <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" required>
+        <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
         <button type="button" class="sir-remove" onclick="removeSelectedItemRow(this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
     ` : `
         <input type="hidden" name="items[${tempId}][custom_item_name]" value="${escapeHtml(it.name)}">
         <div class="sir-name">${escapeHtml(it.name)} <span style="color:#94a3b8;font-weight:400;font-size:11px">(new)</span></div>
-        <input type="text" class="sir-unit-input" name="items[${tempId}][custom_item_unit]" placeholder="Unit *" required>
-        <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" required>
+        <input type="text" class="sir-unit-input" name="items[${tempId}][custom_item_unit]" placeholder="Unit *" aria-label="Unit for ${escapeHtml(it.name)}" required>
+        <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
         <button type="button" class="sir-remove" onclick="removeSelectedItemRow(this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
     `;
 

@@ -192,7 +192,7 @@
             @csrf
             <div class="modal-body">
 
-                <label style="font-size:12.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:8px">
+                <label for="itemSearchInput" style="font-size:12.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:8px">
                     Items <span class="req">*</span>
                 </label>
 

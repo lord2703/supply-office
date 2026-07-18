@@ -6,6 +6,7 @@
    1. Password toggle
    2. Client-side validation
    3. Input focus label highlight
+   4. Lockout countdown (server-driven)
    ============================================================ */
 
 
@@ -67,6 +68,12 @@
     pwInput?.addEventListener('input',       () => clearError(pwGroup, pwError));
 
     form.addEventListener('submit', function (e) {
+        // Blocked while a lockout countdown is running
+        if (form.dataset.lockedOut === '1') {
+            e.preventDefault();
+            return;
+        }
+
         let valid = true;
 
         const usernameVal = usernameInput?.value.trim() || '';
@@ -112,4 +119,48 @@
             input.closest('.form-group')?.querySelector('label')?.classList.remove('focused');
         });
     });
+})();
+
+
+/* ── 4. Lockout Countdown ──────────────────────────────────────
+   The server sends session('lockout_seconds') after too many
+   failed attempts. The blade form exposes it as:
+       <form ... data-lockout="{{ session('lockout_seconds', 0) }}">
+   While counting down, the Sign In button is disabled and shows
+   the remaining time. This is UX only — the server enforces the
+   real limit even if someone bypasses this script.
+   ────────────────────────────────────────────────────────────── */
+(function () {
+    const form     = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    if (!form || !loginBtn) return;
+
+    let remaining = parseInt(form.dataset.lockout || '0', 10);
+    if (!remaining || remaining <= 0) return;
+
+    const btnText  = loginBtn.querySelector('.btn-text');
+    const original = btnText ? btnText.textContent : 'Sign In';
+
+    form.dataset.lockedOut = '1';
+    loginBtn.disabled = true;
+
+    function fmt(s) {
+        if (s < 60) return s + 's';
+        const m = Math.floor(s / 60), r = s % 60;
+        return m + 'm ' + (r < 10 ? '0' : '') + r + 's';
+    }
+
+    function tick() {
+        if (remaining <= 0) {
+            form.dataset.lockedOut = '0';
+            loginBtn.disabled = false;
+            if (btnText) btnText.textContent = original;
+            return;
+        }
+        if (btnText) btnText.textContent = 'Wait ' + fmt(remaining);
+        remaining--;
+        setTimeout(tick, 1000);
+    }
+
+    tick();
 })();

@@ -107,8 +107,8 @@ function addPrCatalogItem(id) {
     row.innerHTML = `
         <input type="hidden" name="items[${tempId}][inventory_item_id]" value="${it.id}">
         <div class="sir-name">${escapeHtml(it.name)}<span class="sir-meta">${escapeHtml(it.category)} · ${escapeHtml(it.unit)}</span></div>
-        <input type="number" class="sir-qty" name="items[${tempId}][quantity]" min="1" placeholder="Qty" required>
-        <input type="number" class="sir-cost" name="items[${tempId}][unit_cost]" min="0" step="0.01" value="${Number(it.unitPrice).toFixed(2)}" required title="Unit cost — pre-filled from the catalog, editable">
+        <input type="number" class="sir-qty" name="items[${tempId}][quantity]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
+        <input type="number" class="sir-cost" name="items[${tempId}][unit_cost]" min="0" step="0.01" value="${Number(it.unitPrice).toFixed(2)}" required aria-label="Unit cost for ${escapeHtml(it.name)}" title="Unit cost — pre-filled from the catalog, editable">
         <button type="button" class="sir-remove" onclick="removePrItemRow(this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
     `;
 

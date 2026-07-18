@@ -269,7 +269,7 @@
 
                 <div class="ccis-divider" style="margin:14px 0"></div>
 
-                <label style="font-size:12.5px;font-weight:600;color:var(--ccis-muted);display:block;margin-bottom:8px">
+                <label for="itemSearchInput" style="font-size:12.5px;font-weight:600;color:var(--ccis-muted);display:block;margin-bottom:8px">
                     Items <span class="ccis-req">*</span>
                 </label>
 
