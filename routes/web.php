@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\RisController;
 use App\Http\Controllers\Ccis\DashboardController       as CcisDashboard;
 use App\Http\Controllers\Ccis\RequestController         as CcisRequestCtrl;
 use App\Http\Controllers\Ccis\ReportController          as CcisReport;
+use App\Http\Controllers\Ccis\InventoryController       as CcisInventory;
 
 /* ══════════════════════════════════════════════════════
    PUBLIC
@@ -54,6 +55,7 @@ Route::middleware(['auth', 'role:ccis'])
     ->group(function () {
         Route::get('/dashboard',                [CcisDashboard::class,   'index'])->name('dashboard');
         Route::get('/reports',                  [CcisReport::class,      'index'])->name('reports.index');
+        Route::get('/inventory',                [CcisInventory::class,   'index'])->name('inventory.index');
 
         // Static routes BEFORE wildcard {req}
         Route::get('/requests/live',            [CcisRequestCtrl::class, 'liveData'])->name('requests.live');

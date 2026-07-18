@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Ris;
 use App\Models\InventoryItem;
 use App\Models\Department;
+use App\Models\DepartmentInventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +72,11 @@ class RisController extends Controller
                 'issued_at'       => now(),
             ]);
             $item->decrement('quantity', $data['quantity_issued']);
+
+            // Credit the receiving department's own inventory — this is what
+            // makes the item show up in that department's "My Inventory" view,
+            // separate from the Supply Office's own central stock above.
+            DepartmentInventory::addStock($ris->department_id, $ris->inventory_item_id, $data['quantity_issued']);
         });
 
         return back()->with('success', 'Items issued and inventory updated.');

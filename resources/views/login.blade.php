@@ -12,6 +12,8 @@
 </head>
 <body>
 
+    <script src="{{ asset('js/browser-check.js') }}"></script>
+
     <div class="stage">
 
         {{-- LEFT — product panel --}}

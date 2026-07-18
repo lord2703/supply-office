@@ -30,9 +30,14 @@ body {
     overflow-x: hidden;
 }
 
+/* FIX: bare 1fr grid tracks have a hidden built-in minimum size equal
+   to their content's natural width, so they don't actually shrink
+   below that unless minmax(0, 1fr) is used — this was letting the
+   stat cards force the whole page wider than the viewport on narrow
+   screens. Applied throughout this file. */
 .ccis-stat-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
@@ -198,7 +203,7 @@ body {
    external media query could ever override it. */
 .ccis-dashboard-grid {
     display: grid;
-    grid-template-columns: 1fr 300px;
+    grid-template-columns: minmax(0, 1fr) 300px;
     gap: 20px;
 }
 
@@ -218,15 +223,15 @@ body {
 .ccis-welcome-banner p  { font-size: 13.5px; color: #bbf7d0; }
 
 /* ============================================================
-   RESPONSIVE — this file previously had no breakpoints at all.
+   RESPONSIVE
    ============================================================ */
 @media (max-width: 1024px) {
-    .ccis-stat-grid       { grid-template-columns: repeat(2, 1fr); }
-    .ccis-dashboard-grid  { grid-template-columns: 1fr; }
+    .ccis-stat-grid       { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ccis-dashboard-grid  { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 768px) {
-    .ccis-stat-grid    { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .ccis-stat-grid    { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .ccis-stat-card    { padding: 16px; gap: 12px; }
     .ccis-stat-value   { font-size: 22px; }
     .ccis-card         { padding: 16px; }
@@ -235,7 +240,7 @@ body {
 }
 
 @media (max-width: 480px) {
-    .ccis-stat-grid { grid-template-columns: 1fr; }
+    .ccis-stat-grid { grid-template-columns: minmax(0, 1fr); }
     .ccis-table thead th,
     .ccis-table tbody td { padding: 9px 10px; }
 }

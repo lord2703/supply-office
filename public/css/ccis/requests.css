@@ -32,7 +32,7 @@ body {
 
 .ccis-stat-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
@@ -225,6 +225,8 @@ body {
     background: #fff;
 }
 
+.ccis-form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+
 .ccis-req { color: #dc2626; }
 
 .ccis-modal {
@@ -311,12 +313,12 @@ body {
    so nothing here adapted below desktop width.
    ============================================================ */
 @media (max-width: 1024px) {
-    .ccis-stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .ccis-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 768px) {
     .ccis-page-body   { padding: 16px; }
-    .ccis-stat-grid   { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .ccis-stat-grid   { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .ccis-stat-card   { padding: 16px; gap: 12px; }
     .ccis-stat-value  { font-size: 22px; }
     .ccis-card        { padding: 16px; }
@@ -329,8 +331,9 @@ body {
 }
 
 @media (max-width: 480px) {
-    .ccis-stat-grid { grid-template-columns: 1fr; }
+    .ccis-stat-grid { grid-template-columns: minmax(0, 1fr); }
     .ccis-btn       { padding: 8px 14px; font-size: 12.5px; }
     .ccis-table thead th,
     .ccis-table tbody td { padding: 9px 10px; }
-}   
+    .ccis-form-row { grid-template-columns: minmax(0, 1fr); }
+}

@@ -25,6 +25,9 @@ body {
     overflow-x: hidden;
 }
 
+/* Locks background scroll while the mobile drawer is open */
+body.ccis-sidebar-locked { overflow: hidden; }
+
 .ccis-layout {
     display: flex;
     min-height: 100vh;
@@ -195,7 +198,43 @@ body {
 
 .ccis-logout:hover { background: rgba(239,68,68,0.25); color: #fff; }
 
+/* Mobile backdrop shown behind the open sidebar drawer.
+   FIX: there was previously no dimmed backdrop at all, so the drawer
+   had no obvious "tap outside to close" affordance on touch devices. */
+.ccis-sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 46, 22, 0.45);
+    z-index: 99; /* just under .ccis-sidebar's z-index: 100 */
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.ccis-sidebar-overlay.show {
+    display: block;
+    opacity: 1;
+}
+
 @media (max-width: 768px) {
     .ccis-sidebar      { transform: translateX(-100%); }
     .ccis-sidebar.open { transform: translateX(0); }
+    /* FIX: the ccis-topbar sits at z-index:50, below the sidebar's
+       z-index:100. Since both start at x:0 at this width (.ccis-main
+       has margin-left:0), the opened drawer was rendering directly on
+       top of the topbar's own hamburger button and breadcrumb — so
+       once open, there was no visible way to tap the toggle again to
+       close it (only the click-outside fallback on the sliver of page
+       still showing to the right of the 240px drawer). Starting the
+       drawer below the topbar avoids the overlap entirely. */
+    .ccis-sidebar {
+        top: 60px; /* matches .ccis-topbar's height */
+        height: calc(100vh - 60px);
+        min-height: calc(100vh - 60px);
+    }
+}
+
+@media (min-width: 769px) {
+    /* Guards against the overlay lingering visible if the window is
+       resized up past mobile width while the drawer is "open". */
+    .ccis-sidebar-overlay { display: none !important; }
 }

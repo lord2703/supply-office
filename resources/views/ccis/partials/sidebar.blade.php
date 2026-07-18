@@ -1,3 +1,8 @@
+{{-- Mobile backdrop: dims the page and closes the drawer on tap.
+     FIX: there was previously no way to dismiss the open drawer by
+     tapping outside of it in a discoverable way on touch devices. --}}
+<div class="ccis-sidebar-overlay" id="ccisSidebarOverlay"></div>
+
 <aside class="ccis-sidebar" id="ccisSidebar">
         <div class="ccis-brand">
             {{-- UA Logo replacing the old laptop-code icon --}}
@@ -29,6 +34,12 @@
                 @if($pendingCount > 0)
                 <span class="ccis-badge">{{ $pendingCount }}</span>
                 @endif
+            </a>
+
+            <a href="{{ route('ccis.inventory.index') }}"
+               class="ccis-nav-item {{ request()->routeIs('ccis.inventory*') ? 'active' : '' }}">
+                <div class="ccis-nav-icon"><i class="fas fa-boxes-stacked"></i></div>
+                <span>My Inventory</span>
             </a>
 
             <a href="{{ route('ccis.reports.index') }}"

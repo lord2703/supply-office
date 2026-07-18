@@ -30,9 +30,13 @@ body {
     overflow-x: hidden;
 }
 
+/* FIX: bare 1fr grid tracks don't actually shrink below their content's
+   natural width unless written as minmax(0, 1fr) — this was letting the
+   stat cards force the whole page wider than the viewport on narrow
+   screens. */
 .ccis-stat-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
@@ -184,10 +188,18 @@ body {
 }
 
 .ccis-btn-primary { background: var(--ccis-primary); color: #fff; }
-
 .ccis-btn-primary:hover { background: var(--ccis-primary-dark); }
 
 .ccis-btn-ghost { background: #F8FAFC; border: 1px solid var(--ccis-border); color: var(--ccis-muted); }
+
+.ccis-btn-outline {
+    background: var(--ccis-light);
+    border: 1.5px solid #BBF7D0;
+    color: var(--ccis-primary);
+}
+.ccis-btn-outline:hover { background: #dcfce7; }
+
+.ccis-btn-sm { padding: 6px 12px; font-size: 12px; }
 
 .ccis-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
 
@@ -247,14 +259,14 @@ body {
 }
 
 /* ============================================================
-   RESPONSIVE — this file previously had no breakpoints at all.
+   RESPONSIVE
    ============================================================ */
 @media (max-width: 1024px) {
-    .ccis-stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .ccis-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 768px) {
-    .ccis-stat-grid    { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .ccis-stat-grid    { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .ccis-stat-card    { padding: 16px; gap: 12px; }
     .ccis-stat-value   { font-size: 22px; }
     .ccis-card         { padding: 16px; }
@@ -263,7 +275,7 @@ body {
 }
 
 @media (max-width: 480px) {
-    .ccis-stat-grid { grid-template-columns: 1fr; }
+    .ccis-stat-grid { grid-template-columns: minmax(0, 1fr); }
     .ccis-table thead th,
     .ccis-table tbody td { padding: 9px 10px; }
 }

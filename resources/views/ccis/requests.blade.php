@@ -259,7 +259,7 @@
                               placeholder="Why do you need this item?">{{ old('purpose') }}</textarea>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div class="ccis-form-row">
                     <div class="ccis-form-group">
                         <label for="reqNeededDate">Needed By (Date)</label>
                         <input type="date" name="needed_date" id="reqNeededDate" autocomplete="off"
@@ -337,7 +337,7 @@
         </div>
         <div style="padding:14px;border-top:1px solid var(--ccis-border);display:flex;gap:8px">
             <input type="text" id="msgInput" autocomplete="off" placeholder="Type a message..."
-                   style="flex:1;padding:9px 14px;border:1.5px solid var(--ccis-border);border-radius:9px;font-size:13px;font-family:'Inter',sans-serif;outline:none;background:#fff">
+                   style="flex:1;min-width:0;padding:9px 14px;border:1.5px solid var(--ccis-border);border-radius:9px;font-size:13px;font-family:'Inter',sans-serif;outline:none;background:#fff">
             <button type="button" onclick="sendMessage()"
                     style="padding:9px 16px;background:var(--ccis-primary);color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:6px">
                 <i class="fas fa-paper-plane"></i> Send

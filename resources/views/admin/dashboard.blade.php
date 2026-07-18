@@ -16,6 +16,8 @@
 </head>
 <body>
 
+<script src="{{ asset('js/browser-check.js') }}"></script>
+
 <div class="layout">
     @include('admin.partials.sidebar')
     <main class="main">

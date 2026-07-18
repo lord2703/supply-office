@@ -39,27 +39,23 @@ body {
     margin-bottom: 20px;
 }
 
-.ccis-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 9px 18px;
-    border: none;
-    border-radius: 9px;
-    font-size: 13.5px;
-    font-weight: 600;
-    font-family: 'Inter', sans-serif;
-    cursor: pointer;
-    transition: all 0.2s;
-    text-decoration: none;
-    white-space: nowrap;
+.ccis-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+    margin: 4px 16px;
 }
 
-.ccis-btn-primary { background: var(--ccis-primary); color: #fff; }
-
-.ccis-btn-primary:hover { background: var(--ccis-primary-dark); }
-
-.ccis-btn-ghost { background: #F8FAFC; border: 1px solid var(--ccis-border); color: var(--ccis-muted); }
+.ccis-readonly {
+    width: 100%;
+    padding: 10px 13px;
+    border: 1.5px solid var(--ccis-border);
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-family: 'Inter', sans-serif;
+    color: var(--ccis-muted);
+    background: #F8FAFC;
+    cursor: not-allowed;
+}
 
 .ccis-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
 
@@ -93,8 +89,6 @@ body {
 
 .ccis-req { color: #dc2626; }
 
-.ccis-readonly { background: #F0F2F7 !important; color: var(--ccis-muted) !important; cursor: not-allowed; }
-
 .ccis-modal {
     position: fixed;
     inset: 0;
@@ -114,6 +108,11 @@ body {
     overflow: hidden;
     animation: ccisModalIn 0.2s ease;
     box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+@keyframes ccisModalIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 .ccis-modal-header {
@@ -152,19 +151,21 @@ body {
 }
 
 /* ── Profile info grid — was an inline style in the blade,
-   which meant no external media query could override it ── */
+   which meant no external media query could override it ──
+   FIX: bare 1fr tracks don't actually shrink below their content's
+   natural width unless written as minmax(0, 1fr). */
 .ccis-profile-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 16px;
     margin-bottom: 16px;
 }
 
 /* ============================================================
-   RESPONSIVE — this file previously had no breakpoints at all.
+   RESPONSIVE
    ============================================================ */
 @media (max-width: 640px) {
-    .ccis-profile-grid { grid-template-columns: 1fr; }
+    .ccis-profile-grid { grid-template-columns: minmax(0, 1fr); }
     .ccis-card         { padding: 16px; }
     .ccis-modal-card   { max-width: 100%; }
     .ccis-modal-body   { padding: 16px; }

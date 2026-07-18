@@ -15,6 +15,8 @@
 </head>
 <body>
 
+<script src="{{ asset('js/browser-check.js') }}"></script>
+
 <div class="ccis-layout">
     @include('ccis.partials.sidebar')
     <main class="ccis-main">
@@ -25,7 +27,11 @@
 <div class="ccis-welcome-banner">
     <div>
         <h2>
-            Welcome back, {{ Auth::user()->name }}! <i class="fas fa-hand" style="color:#bbf7d0;"></i>
+            {{-- FIX: fa-hand shares a Unicode codepoint with the standard waving-hand
+                 emoji, so some browsers render it in color instead of as a flat glyph.
+                 Swapped for fa-circle-check, which stays a plain Font Awesome-only icon
+                 like the rest of the icon set on this page. --}}
+            Welcome back, {{ Auth::user()->name }}! <i class="fas fa-circle-check" style="color:#bbf7d0;"></i>
         </h2>
         <p>Here's your request overview for today.</p>
     </div>
