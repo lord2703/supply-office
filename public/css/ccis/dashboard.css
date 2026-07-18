@@ -192,3 +192,50 @@ body {
 .ccis-btn-outline:hover { background: #dcfce7; }
 
 .ccis-btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* ── Dashboard content grid (Recent Requests + Notifications) ──
+   Previously an inline style in the blade file, which meant no
+   external media query could ever override it. */
+.ccis-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+}
+
+/* ── Welcome banner ──────────────────────────────────── */
+.ccis-welcome-banner {
+    background: linear-gradient(135deg, #14532d, #15803D);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.ccis-welcome-banner h2 { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+.ccis-welcome-banner p  { font-size: 13.5px; color: #bbf7d0; }
+
+/* ============================================================
+   RESPONSIVE — this file previously had no breakpoints at all.
+   ============================================================ */
+@media (max-width: 1024px) {
+    .ccis-stat-grid       { grid-template-columns: repeat(2, 1fr); }
+    .ccis-dashboard-grid  { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+    .ccis-stat-grid    { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .ccis-stat-card    { padding: 16px; gap: 12px; }
+    .ccis-stat-value   { font-size: 22px; }
+    .ccis-card         { padding: 16px; }
+    .ccis-card-header  { flex-direction: column; align-items: stretch; }
+    .ccis-welcome-banner { padding: 20px; }
+}
+
+@media (max-width: 480px) {
+    .ccis-stat-grid { grid-template-columns: 1fr; }
+    .ccis-table thead th,
+    .ccis-table tbody td { padding: 9px 10px; }
+}

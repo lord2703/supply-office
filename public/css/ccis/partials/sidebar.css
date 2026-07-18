@@ -195,20 +195,7 @@ body {
 
 .ccis-logout:hover { background: rgba(239,68,68,0.25); color: #fff; }
 
-@media (max-width: 1024px) {
-    .ccis-stat-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
 @media (max-width: 768px) {
-    .ccis-sidebar { transform: translateX(-100%); }
+    .ccis-sidebar      { transform: translateX(-100%); }
     .ccis-sidebar.open { transform: translateX(0); }
-    .ccis-main { margin-left: 0; }
-    .ccis-toggle { display: flex !important; }
-    .ccis-stat-grid { grid-template-columns: 1fr 1fr; }
-    .ccis-form-row { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 480px) {
-    .ccis-stat-grid { grid-template-columns: 1fr; }
-    .ccis-page-body { padding: 14px; }
 }

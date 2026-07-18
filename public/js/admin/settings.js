@@ -58,8 +58,8 @@ function updateTotal(input) {
         minimumFractionDigits: 2, maximumFractionDigits: 2
     });
 
-    input.style.borderColor = 'var(--gold)';
-    input.style.background  = '#FFFEF0';
+    input.style.borderColor = 'var(--orange)';
+    input.style.background  = '#FDF6F0';
 }
 
 // ════════════════════════════════════════════════════════
@@ -121,9 +121,9 @@ function updateTotal(input) {
             const isActive = p === page;
             const btn = makeBtn(p, false, () => { page = p; render(); });
             if (isActive) {
-                btn.style.background  = 'var(--gold, #F5C518)';
-                btn.style.color       = '#000';
-                btn.style.borderColor = 'var(--gold, #F5C518)';
+                btn.style.background  = 'var(--orange, #D9622B)';
+                btn.style.color       = '#fff';
+                btn.style.borderColor = 'var(--orange, #D9622B)';
                 btn.style.fontWeight  = '700';
             }
             btnWrap.appendChild(btn);

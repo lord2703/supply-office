@@ -305,3 +305,32 @@ body {
 }
 
 .ccis-pagination { margin-top: 16px; display: flex; justify-content: flex-end; }
+
+/* ============================================================
+   RESPONSIVE — this file previously had no breakpoints at all,
+   so nothing here adapted below desktop width.
+   ============================================================ */
+@media (max-width: 1024px) {
+    .ccis-stat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+    .ccis-page-body   { padding: 16px; }
+    .ccis-stat-grid   { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .ccis-stat-card   { padding: 16px; gap: 12px; }
+    .ccis-stat-value  { font-size: 22px; }
+    .ccis-card        { padding: 16px; }
+    .ccis-card-header { flex-direction: column; align-items: stretch; }
+    .ccis-search      { min-width: 0; width: 100%; }
+    .ccis-modal-card  { max-width: 100%; }
+    .ccis-modal-body  { padding: 16px; }
+    .ccis-modal-header,
+    .ccis-modal-footer { padding: 14px 16px; }
+}
+
+@media (max-width: 480px) {
+    .ccis-stat-grid { grid-template-columns: 1fr; }
+    .ccis-btn       { padding: 8px 14px; font-size: 12.5px; }
+    .ccis-table thead th,
+    .ccis-table tbody td { padding: 9px 10px; }
+}   

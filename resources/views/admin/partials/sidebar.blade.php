@@ -24,25 +24,25 @@
         </a>
 
         <a href="{{ route('admin.inventory.index') }}"
-           class="nav-item {{ request()->routeIs('admin.inventory*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-boxes"></i></div>
             <span class="nav-title">Inventory</span>
         </a>
 
         <a href="{{ route('admin.transactions.index') }}"
-           class="nav-item {{ request()->routeIs('admin.transactions*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.transactions.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-right-left"></i></div>
             <span class="nav-title">Transactions</span>
         </a>
 
         <a href="{{ route('admin.suppliers.index') }}"
-           class="nav-item {{ request()->routeIs('admin.suppliers*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.suppliers.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-truck"></i></div>
             <span class="nav-title">Suppliers</span>
         </a>
 
         <a href="{{ route('admin.departments.index') }}"
-           class="nav-item {{ request()->routeIs('admin.departments*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.departments.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-building"></i></div>
             <span class="nav-title">Departments</span>
         </a>
@@ -51,31 +51,31 @@
         <p class="nav-label">PROCUREMENT</p>
 
         <a href="{{ route('admin.pr.index') }}"
-           class="nav-item {{ request()->routeIs('admin.pr*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.pr.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-file-invoice"></i></div>
             <span class="nav-title">Purchase Request</span>
         </a>
 
         <a href="{{ route('admin.po.index') }}"
-           class="nav-item {{ request()->routeIs('admin.po*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.po.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-file-contract"></i></div>
             <span class="nav-title">Purchase Order</span>
         </a>
 
         <a href="{{ route('admin.iar.index') }}"
-           class="nav-item {{ request()->routeIs('admin.iar*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.iar.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-clipboard-check"></i></div>
             <span class="nav-title">Inspection (IAR)</span>
         </a>
 
         <a href="{{ route('admin.ris.index') }}"
-           class="nav-item {{ request()->routeIs('admin.ris*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.ris.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-dolly"></i></div>
             <span class="nav-title">Requisition (RIS)</span>
         </a>
 
         <a href="{{ route('admin.dept-requests.index') }}"
-           class="nav-item {{ request()->routeIs('admin.dept-requests*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.dept-requests.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-inbox"></i></div>
             <span class="nav-title">Dept. Requests</span>
             @php
@@ -92,19 +92,19 @@
         <p class="nav-label">REPORTS & ACCOUNT</p>
 
         <a href="{{ route('admin.reports.index') }}"
-           class="nav-item {{ request()->routeIs('admin.reports*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-chart-bar"></i></div>
             <span class="nav-title">Reports</span>
         </a>
 
         <a href="{{ route('admin.settings.index') }}"
-           class="nav-item {{ request()->routeIs('admin.settings*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-gear"></i></div>
             <span class="nav-title">Settings</span>
         </a>
 
         <a href="{{ route('admin.profile.index') }}"
-           class="nav-item {{ request()->routeIs('admin.profile*') ? 'active' : '' }}">
+           class="nav-item {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-user-gear"></i></div>
             <span class="nav-title">Profile</span>
         </a>

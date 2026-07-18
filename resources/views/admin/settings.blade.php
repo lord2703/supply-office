@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/settings.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -50,34 +50,34 @@
             <div class="settings-group">
                 <div class="settings-row">
                     <div class="settings-label">
-                        <span>System Name</span>
+                        <label for="fieldSystemName">System Name</label>
                         <small>Name displayed across the system</small>
                     </div>
-                    <input type="text" name="system_name"
+                    <input type="text" name="system_name" id="fieldSystemName" autocomplete="off"
                            value="{{ $settings['system_name'] ?? 'Supply Office' }}">
                 </div>
                 <div class="settings-row">
                     <div class="settings-label">
-                        <span>Institution</span>
+                        <label for="fieldInstitution">Institution</label>
                         <small>University or campus name</small>
                     </div>
-                    <input type="text" name="institution"
+                    <input type="text" name="institution" id="fieldInstitution" autocomplete="off"
                            value="{{ $settings['institution'] ?? 'University of Antique – TLMC' }}">
                 </div>
                 <div class="settings-row">
                     <div class="settings-label">
-                        <span>Low Stock Threshold</span>
+                        <label for="fieldLowStock">Low Stock Threshold</label>
                         <small>Default minimum before "Low Stock" triggers</small>
                     </div>
-                    <input type="number" name="low_stock_threshold" min="1" style="width:120px"
+                    <input type="number" name="low_stock_threshold" id="fieldLowStock" autocomplete="off" min="1" style="width:120px"
                            value="{{ $settings['low_stock_threshold'] ?? 10 }}">
                 </div>
                 <div class="settings-row">
                     <div class="settings-label">
-                        <span>Items Per Page</span>
+                        <label for="fieldPerPage">Items Per Page</label>
                         <small>Number of rows shown in tables</small>
                     </div>
-                    <select name="per_page">
+                    <select name="per_page" id="fieldPerPage">
                         @foreach([10,15,20,25,50] as $n)
                             <option value="{{ $n }}" {{ ($settings['per_page'] ?? 15) == $n ? 'selected' : '' }}>
                                 {{ $n }}
@@ -125,8 +125,8 @@
                                 <td>
                                     @php
                                         $roleColors = [
-                                            'admin' => 'background:rgba(245,197,24,0.12);color:#92700A',
-                                            'ccis'  => 'background:rgba(22,163,74,0.12);color:#15803D',
+                                            'admin' => 'background:rgba(217,98,43,0.12);color:#B84F1E',
+                                            'ccis'  => 'background:rgba(46,140,93,0.12);color:#1F6B45',
                                         ];
                                         $rc = $roleColors[$user->role] ?? 'background:#F1F5F9;color:#64748B';
                                     @endphp
@@ -136,6 +136,7 @@
                                 </td>
                                 <td>
                                     <span class="status-badge {{ $user->status === 'active' ? 'in' : 'out' }}">
+                                        <i class="fas {{ $user->status === 'active' ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
                                         {{ ucfirst($user->status) }}
                                     </span>
                                 </td>
@@ -184,40 +185,40 @@
                     <input type="hidden" name="_method" id="userFormMethod" value="POST">
 
                     <div class="form-group">
-                        <label>Username <span class="req">*</span></label>
-                        <input type="text" name="name" id="uFieldName"
+                        <label for="uFieldName">Username <span class="req">*</span></label>
+                        <input type="text" name="name" id="uFieldName" autocomplete="off"
                                placeholder="e.g., admin, ccis" required>
                     </div>
                     <div class="form-group">
-                        <label>Email Address <span class="req">*</span></label>
-                        <input type="email" name="email" id="uFieldEmail"
+                        <label for="uFieldEmail">Email Address <span class="req">*</span></label>
+                        <input type="email" name="email" id="uFieldEmail" autocomplete="off"
                                placeholder="user@ua-tlmc.edu.ph" required>
                     </div>
                     <div class="form-group">
-                        <label>Role <span class="req">*</span></label>
+                        <label for="uFieldRole">Role <span class="req">*</span></label>
                         <select name="role" id="uFieldRole" required>
                             <option value="admin">Admin (Supply Officer)</option>
                             <option value="ccis">CCIS</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Status <span class="req">*</span></label>
+                        <label for="uFieldStatus">Status <span class="req">*</span></label>
                         <select name="status" id="uFieldStatus" required>
                             <option value="active">Active</option>
                             <option value="inactive">Inactive</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Password
+                        <label for="uFieldPw">Password
                             <span id="pwRequired" class="req">*</span>
                             <small id="pwNote" style="display:none;color:var(--muted)">(leave blank to keep)</small>
                         </label>
-                        <input type="password" name="password" id="uFieldPw"
+                        <input type="password" name="password" id="uFieldPw" autocomplete="new-password"
                                placeholder="Min. 8 characters" required>
                     </div>
                     <div class="form-group">
-                        <label>Confirm Password</label>
-                        <input type="password" name="password_confirmation"
+                        <label for="uFieldPwConfirm">Confirm Password</label>
+                        <input type="password" name="password_confirmation" id="uFieldPwConfirm" autocomplete="new-password"
                                placeholder="Repeat password">
                     </div>
 
@@ -247,7 +248,7 @@
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
                 <div class="search-box">
                     <i class="fas fa-magnifying-glass"></i>
-                    <input type="text" id="priceSearch" placeholder="Search items..."
+                    <input type="text" id="priceSearch" autocomplete="off" placeholder="Search items..."
                            oninput="priceFilterAndPage()">
                 </div>
                 <select class="filter-select" id="priceCatFilter" onchange="priceFilterAndPage()">
@@ -262,7 +263,7 @@
         </div>
 
         <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
-            <i class="fas fa-info-circle" style="color:var(--gold)"></i>
+            <i class="fas fa-info-circle" style="color:var(--orange)"></i>
             Set the official unit price for each item. These prices are used as reference for procurement planning and total inventory valuation.
         </p>
 
@@ -313,6 +314,7 @@
                                            min="0" step="0.01"
                                            placeholder="0.00"
                                            class="price-input"
+                                           autocomplete="off"
                                            data-id="{{ $item->id }}"
                                            data-qty="{{ $item->quantity }}"
                                            oninput="updateTotal(this)"
@@ -344,7 +346,7 @@
 
             {{-- Grand Total + Save --}}
             @php $totalValue = $items->sum(fn($i) => $i->unit_price * $i->quantity); @endphp
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding:16px 20px;background:linear-gradient(135deg,#FFF8DC,#FFFBEB);border:1px solid rgba(245,197,24,0.3);border-radius:12px;flex-wrap:wrap;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding:16px 20px;background:linear-gradient(135deg,#FDF1EA,#FBE8DA);border:1px solid rgba(217,98,43,0.3);border-radius:12px;flex-wrap:wrap;gap:12px">
                 <div>
                     <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:0.8px;margin-bottom:4px">TOTAL INVENTORY VALUE</div>
                     <div id="grandTotal" style="font-size:24px;font-weight:800;color:var(--text)">

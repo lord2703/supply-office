@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/reports.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -59,7 +59,7 @@
         <div class="report-filters">
             <div class="search-box">
                 <i class="fas fa-magnifying-glass"></i>
-                <input type="text" id="reportSearch" placeholder="Search items...">
+                <input type="text" id="reportSearch" autocomplete="off" placeholder="Search items...">
             </div>
             <select id="categoryFilter" class="filter-select">
                 <option value="">All Categories</option>
@@ -105,7 +105,12 @@
                         <td>{{ $item->unit }}</td>
                         <td>{{ $item->quantity }}</td>
                         <td>{{ $item->reorder_level }}</td>
-                        <td><span class="status-badge {{ $cls }}">{{ $status }}</span></td>
+                        <td>
+                            <span class="status-badge {{ $cls }}">
+                                <i class="fas {{ $cls === 'in' ? 'fa-circle-check' : ($cls === 'low' ? 'fa-triangle-exclamation' : 'fa-circle-xmark') }}"></i>
+                                {{ $status }}
+                            </span>
+                        </td>
                     </tr>
                     @empty
                     <tr>
@@ -131,8 +136,8 @@
             <input type="hidden" name="tab" value="iur">
             <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
                 <div class="form-group" style="margin:0;min-width:200px">
-                    <label>Department</label>
-                    <select name="dept" class="filter-select">
+                    <label for="iurDept">Department</label>
+                    <select name="dept" id="iurDept" class="filter-select">
                         <option value="">All Departments</option>
                         @foreach($departments as $dept)
                         <option value="{{ $dept->id }}" {{ $deptFilter == $dept->id ? 'selected' : '' }}>
@@ -142,13 +147,13 @@
                     </select>
                 </div>
                 <div class="form-group" style="margin:0">
-                    <label>Date From</label>
-                    <input type="date" name="date_from" value="{{ $dateFrom }}"
+                    <label for="iurDateFrom">Date From</label>
+                    <input type="date" name="date_from" id="iurDateFrom" value="{{ $dateFrom }}"
                            style="padding:8px 12px;border:1.5px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px">
                 </div>
                 <div class="form-group" style="margin:0">
-                    <label>Date To</label>
-                    <input type="date" name="date_to" value="{{ $dateTo }}"
+                    <label for="iurDateTo">Date To</label>
+                    <input type="date" name="date_to" id="iurDateTo" value="{{ $dateTo }}"
                            style="padding:8px 12px;border:1.5px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px">
                 </div>
                 <button type="submit" class="btn-add" style="padding:9px 18px;margin-bottom:0">
@@ -167,7 +172,7 @@
         @foreach($iurSummary as $deptName => $data)
         <div class="section-card" style="padding:16px">
             <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px">
-                <i class="fas fa-building" style="color:var(--gold)"></i> {{ $deptName }}
+                <i class="fas fa-building" style="color:var(--orange)"></i> {{ $deptName }}
             </div>
             <div style="font-size:22px;font-weight:800;color:var(--text)">{{ $data['total_qty'] }}</div>
             <div style="font-size:12px;color:var(--muted)">items issued ({{ $data['total_transactions'] }} txns)</div>
@@ -202,7 +207,7 @@
 
         <div class="search-box" style="margin-bottom:14px;max-width:280px">
             <i class="fas fa-magnifying-glass"></i>
-            <input type="text" id="iurSearch" placeholder="Search IUR...">
+            <input type="text" id="iurSearch" autocomplete="off" placeholder="Search IUR...">
         </div>
 
         <div class="table-wrapper">
@@ -252,6 +257,11 @@
     </main>
 </div>
 
+<script>
+window.PAGE_CONFIG = {
+    showIur: @json(request('tab') === 'iur' || request('dept') || request('date_from'))
+};
+</script>
 <script src="{{ asset('js/admin/reports.js') }}"></script>
 </body>
 </html>

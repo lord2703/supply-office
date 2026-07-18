@@ -9,11 +9,11 @@ function switchTab(tab, btn) {
 }
 
 // ── Auto-switch to IUR if filter was applied ──────────
-@if(request('tab') === 'iur' || request('dept') || request('date_from'))
-document.addEventListener('DOMContentLoaded', function() {
-    switchTab('iur', document.querySelectorAll('.report-tab')[1]);
-});
-@endif
+if (window.PAGE_CONFIG && window.PAGE_CONFIG.showIur) {
+    document.addEventListener('DOMContentLoaded', function() {
+        switchTab('iur', document.querySelectorAll('.report-tab')[1]);
+    });
+}
 
 // ── Inventory filters ─────────────────────────────────
 const search   = document.getElementById('reportSearch');

@@ -150,3 +150,24 @@ body {
     background: #DCFCE7; border: 1px solid #BBF7D0;
     border-radius: 9px; color: #15803D; font-size: 13px; font-weight: 500;
 }
+
+/* ── Profile info grid — was an inline style in the blade,
+   which meant no external media query could override it ── */
+.ccis-profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+/* ============================================================
+   RESPONSIVE — this file previously had no breakpoints at all.
+   ============================================================ */
+@media (max-width: 640px) {
+    .ccis-profile-grid { grid-template-columns: 1fr; }
+    .ccis-card         { padding: 16px; }
+    .ccis-modal-card   { max-width: 100%; }
+    .ccis-modal-body   { padding: 16px; }
+    .ccis-modal-header,
+    .ccis-modal-footer { padding: 14px 16px; }
+}

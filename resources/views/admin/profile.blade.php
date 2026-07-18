@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/profile.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -60,25 +60,25 @@
             @csrf @method('PUT')
             <div class="profile-form-grid">
                 <div class="form-group">
-                    <label>Name</label>
-                    <input type="text" name="name"
+                    <label for="profileName">Name</label>
+                    <input type="text" name="name" autocomplete="off"
                            value="{{ Auth::user()->name }}"
                            id="profileName" readonly>
                 </div>
                 <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" name="email"
+                    <label for="profileEmail">Email Address</label>
+                    <input type="email" name="email" autocomplete="off"
                            value="{{ Auth::user()->email }}"
                            id="profileEmail" readonly>
                 </div>
                 <div class="form-group">
-                    <label>Role &amp; Permission</label>
-                    <input type="text" value="{{ ucfirst(Auth::user()->role) }}"
+                    <label for="profileRole">Role &amp; Permission</label>
+                    <input type="text" id="profileRole" autocomplete="off" value="{{ ucfirst(Auth::user()->role) }}"
                            readonly class="input-readonly">
                 </div>
                 <div class="form-group">
-                    <label>Account Status</label>
-                    <input type="text" value="{{ ucfirst(Auth::user()->status) }}"
+                    <label for="profileStatus">Account Status</label>
+                    <input type="text" id="profileStatus" autocomplete="off" value="{{ ucfirst(Auth::user()->status) }}"
                            readonly class="input-readonly">
                 </div>
             </div>
@@ -125,9 +125,9 @@
             @csrf @method('PUT')
             <div class="modal-body">
                 <div class="form-group">
-                    <label>Current Password <span class="req">*</span></label>
+                    <label for="currentPw">Current Password <span class="req">*</span></label>
                     <div class="pw-field-wrapper">
-                        <input type="password" name="current_password" id="currentPw"
+                        <input type="password" name="current_password" id="currentPw" autocomplete="current-password"
                                placeholder="Enter current password" required>
                         <button type="button" class="pw-eye" onclick="togglePw('currentPw', this)">
                             <i class="fas fa-eye"></i>
@@ -135,9 +135,9 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>New Password <span class="req">*</span></label>
+                    <label for="newPw">New Password <span class="req">*</span></label>
                     <div class="pw-field-wrapper">
-                        <input type="password" name="password" id="newPw"
+                        <input type="password" name="password" id="newPw" autocomplete="new-password"
                                placeholder="At least 8 characters" required>
                         <button type="button" class="pw-eye" onclick="togglePw('newPw', this)">
                             <i class="fas fa-eye"></i>
@@ -145,9 +145,9 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Confirm New Password <span class="req">*</span></label>
+                    <label for="confirmPw">Confirm New Password <span class="req">*</span></label>
                     <div class="pw-field-wrapper">
-                        <input type="password" name="password_confirmation" id="confirmPw"
+                        <input type="password" name="password_confirmation" id="confirmPw" autocomplete="new-password"
                                placeholder="Repeat new password" required>
                         <button type="button" class="pw-eye" onclick="togglePw('confirmPw', this)">
                             <i class="fas fa-eye"></i>
@@ -171,6 +171,11 @@
     </main>
 </div>
 
+<script>
+window.PAGE_CONFIG = {
+    hasPasswordErrors: @json($errors->has('current_password') || $errors->has('password'))
+};
+</script>
 <script src="{{ asset('js/admin/profile.js') }}"></script>
 </body>
 </html>

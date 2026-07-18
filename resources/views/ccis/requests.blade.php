@@ -62,7 +62,7 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap">
             <div class="ccis-search">
                 <i class="fas fa-magnifying-glass"></i>
-                <input type="text" id="reqSearch" placeholder="Search requests...">
+                <input type="text" id="reqSearch" autocomplete="off" placeholder="Search requests...">
             </div>
             <button class="ccis-btn ccis-btn-primary"
                     onclick="document.getElementById('newRequestModal').style.display='flex'">
@@ -222,7 +222,7 @@
             <div class="ccis-modal-body">
 
                 <div class="ccis-form-group">
-                    <label>Item <span class="ccis-req">*</span></label>
+                    <label for="reqItemSelect">Item <span class="ccis-req">*</span></label>
                     <select name="inventory_item_id" id="reqItemSelect" required
                             onchange="fillItemInfo(this)">
                         <option value="">Select an item...</option>
@@ -246,29 +246,29 @@
                 </div>
 
                 <div class="ccis-form-group">
-                    <label>Quantity Needed <span class="ccis-req">*</span></label>
-                    <input type="number" name="quantity_requested" id="reqQty"
+                    <label for="reqQty">Quantity Needed <span class="ccis-req">*</span></label>
+                    <input type="number" name="quantity_requested" id="reqQty" autocomplete="off"
                            placeholder="0" min="1" required
                            value="{{ old('quantity_requested') }}"
                            style="pointer-events:auto">
                 </div>
 
                 <div class="ccis-form-group">
-                    <label>Purpose / Justification <span class="ccis-req">*</span></label>
-                    <textarea name="purpose" rows="2" required
+                    <label for="reqPurpose">Purpose / Justification <span class="ccis-req">*</span></label>
+                    <textarea name="purpose" id="reqPurpose" rows="2" required autocomplete="off"
                               placeholder="Why do you need this item?">{{ old('purpose') }}</textarea>
                 </div>
 
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
                     <div class="ccis-form-group">
-                        <label>Needed By (Date)</label>
-                        <input type="date" name="needed_date"
+                        <label for="reqNeededDate">Needed By (Date)</label>
+                        <input type="date" name="needed_date" id="reqNeededDate" autocomplete="off"
                                value="{{ old('needed_date') }}"
                                min="{{ date('Y-m-d', strtotime('+1 day')) }}">
                     </div>
                     <div class="ccis-form-group">
-                        <label>Remarks</label>
-                        <input type="text" name="remarks"
+                        <label for="reqRemarks">Remarks</label>
+                        <input type="text" name="remarks" id="reqRemarks" autocomplete="off"
                                placeholder="Optional" value="{{ old('remarks') }}">
                     </div>
                 </div>
@@ -304,8 +304,8 @@
                      style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#C2410C">
                 </div>
                 <div class="ccis-form-group">
-                    <label>Reason for declining <span class="ccis-req">*</span></label>
-                    <textarea name="reason" rows="3" required
+                    <label for="disagreeReason">Reason for declining <span class="ccis-req">*</span></label>
+                    <textarea name="reason" id="disagreeReason" rows="3" required autocomplete="off"
                               placeholder="Please explain why you cannot accept the partial offer..."></textarea>
                 </div>
             </div>
@@ -336,7 +336,7 @@
             </div>
         </div>
         <div style="padding:14px;border-top:1px solid var(--ccis-border);display:flex;gap:8px">
-            <input type="text" id="msgInput" placeholder="Type a message..."
+            <input type="text" id="msgInput" autocomplete="off" placeholder="Type a message..."
                    style="flex:1;padding:9px 14px;border:1.5px solid var(--ccis-border);border-radius:9px;font-size:13px;font-family:'Inter',sans-serif;outline:none;background:#fff">
             <button type="button" onclick="sendMessage()"
                     style="padding:9px 16px;background:var(--ccis-primary);color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:6px">

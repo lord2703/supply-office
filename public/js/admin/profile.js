@@ -36,6 +36,6 @@ function togglePw(id, btn) {
 }
 
 // Auto-open modal if password errors exist
-@if($errors->has('current_password') || $errors->has('password'))
+if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasPasswordErrors) {
     document.addEventListener('DOMContentLoaded', () => openPasswordModal());
-@endif
+}

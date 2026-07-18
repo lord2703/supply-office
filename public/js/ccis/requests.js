@@ -53,7 +53,7 @@ function loadThread(id) {
                 <div style="max-width:82%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;
                     ${isMe
                         ? 'background:#DCFCE7;border:1px solid #BBF7D0;border-bottom-right-radius:3px;color:#14532D;'
-                        : 'background:#FFF8DC;border:1px solid #F5C518;border-bottom-left-radius:3px;color:#713F12;'}">
+                        : 'background:#F1F5F9;border:1px solid #E2E8F0;border-bottom-left-radius:3px;color:#334155;'}">
                     ${m.message}
                 </div>
             </div>`;
