@@ -65,7 +65,7 @@
                 <input type="text" id="reqSearch" autocomplete="off" placeholder="Search requests...">
             </div>
             <button class="ccis-btn ccis-btn-primary"
-                    onclick="document.getElementById('newRequestModal').style.display='flex'">
+                    onclick="openNewRequestModal()">
                 <i class="fas fa-plus"></i> New Request
             </button>
         </div>
@@ -87,6 +87,7 @@
                 <tr>
                     <th>#</th>
                     <th>Item</th>
+                    <th>Activity</th>
                     <th>Qty Requested</th>
                     <th>Qty Approved</th>
                     <th>Needed By</th>
@@ -121,7 +122,18 @@
                 @endphp
                 <tr>
                     <td style="color:#94a3b8;font-size:12px">{{ $loop->iteration }}</td>
-                    <td style="font-weight:600">{{ $req->item_description }}</td>
+                    <td style="font-weight:600">{{ $req->item_description }}
+                        @if($req->is_custom_item)
+                        <span title="Not yet in the item catalog" style="color:#94a3b8;font-weight:400;font-size:11px">(new)</span>
+                        @endif
+                    </td>
+                    <td>
+                        @if($req->activity)
+                            <span class="ccis-status" style="background:#F3E8FF;color:#7E22CE">{{ $req->activity->name }}</span>
+                        @else
+                            <span style="color:#94a3b8">—</span>
+                        @endif
+                    </td>
                     <td>{{ $req->quantity_requested }} {{ $req->unit }}</td>
                     <td>
                         @if($req->quantity_approved)
@@ -188,11 +200,11 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="ccis-empty-row">
+                    <td colspan="8" class="ccis-empty-row">
                         <i class="fas fa-inbox" style="font-size:24px;opacity:0.3;display:block;margin-bottom:8px"></i>
                         No requests yet.
                         <button class="ccis-btn ccis-btn-primary ccis-btn-sm" style="margin-left:10px"
-                                onclick="document.getElementById('newRequestModal').style.display='flex'">
+                                onclick="openNewRequestModal()">
                             <i class="fas fa-plus"></i> Submit your first request
                         </button>
                     </td>
@@ -217,41 +229,116 @@
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" action="{{ route('ccis.requests.store') }}">
+        <form method="POST" action="{{ route('ccis.requests.store') }}" id="newRequestForm"
+              onsubmit="return prepNewRequestSubmit()">
             @csrf
             <div class="ccis-modal-body">
 
                 <div class="ccis-form-group">
-                    <label for="reqItemSelect">Item <span class="ccis-req">*</span></label>
-                    <select name="inventory_item_id" id="reqItemSelect" required
-                            onchange="fillItemInfo(this)">
-                        <option value="">Select an item...</option>
-                        @foreach($items as $item)
-                        <option value="{{ $item->id }}"
-                                data-category="{{ $item->category }}"
-                                data-unit="{{ $item->unit }}"
-                                {{ old('inventory_item_id') == $item->id ? 'selected' : '' }}>
-                            {{ $item->name }}
+                    <label for="reqActivitySelect">Activity Design <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
+                    <select name="activity_id" id="reqActivitySelect" onchange="toggleNewActivityFields(this)">
+                        <option value="">— No activity (standalone request) —</option>
+                        @foreach($activities as $activity)
+                        <option value="{{ $activity->id }}" {{ old('activity_id') == $activity->id ? 'selected' : '' }}>
+                            {{ $activity->name }}{{ $activity->activity_type ? ' — '.$activity->activity_type : '' }}
                         </option>
                         @endforeach
+                        <option value="__new__" {{ old('new_activity_name') ? 'selected' : '' }}>+ Create a new Activity Design...</option>
                     </select>
                 </div>
 
-                <div class="ccis-form-group" id="reqItemInfo" style="display:none">
-                    <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:10px 14px;font-size:13px;color:#15803D">
-                        <i class="fas fa-tag"></i>
-                        Category: <strong id="reqItemCategory"></strong>
-                        &nbsp;|&nbsp; Unit: <strong id="reqItemUnit"></strong>
+                <div id="newActivityFields" style="display:none">
+                    <div class="ccis-form-row">
+                        <div class="ccis-form-group">
+                            <label for="newActivityName">Activity Name <span class="ccis-req">*</span></label>
+                            <input type="text" name="new_activity_name" id="newActivityName" autocomplete="off"
+                                   placeholder="e.g. PasUpAl 2026, CCIS Day" value="{{ old('new_activity_name') }}">
+                        </div>
+                        <div class="ccis-form-group">
+                            <label for="newActivityType">Type of Activity</label>
+                            <input type="text" name="new_activity_type" id="newActivityType" autocomplete="off"
+                                   placeholder="e.g. Institutional Celebration" value="{{ old('new_activity_type') }}">
+                        </div>
+                    </div>
+                    <div class="ccis-form-group">
+                        <label for="newActivityDate">Activity Date</label>
+                        <input type="date" name="new_activity_date" id="newActivityDate" autocomplete="off"
+                               value="{{ old('new_activity_date') }}">
                     </div>
                 </div>
 
-                <div class="ccis-form-group">
-                    <label for="reqQty">Quantity Needed <span class="ccis-req">*</span></label>
-                    <input type="number" name="quantity_requested" id="reqQty" autocomplete="off"
-                           placeholder="0" min="1" required
-                           value="{{ old('quantity_requested') }}"
-                           style="pointer-events:auto">
-                </div>
+                <div class="ccis-divider" style="margin:14px 0"></div>
+
+                <label style="font-size:12.5px;font-weight:600;color:var(--ccis-muted);display:block;margin-bottom:8px">
+                    Items <span class="ccis-req">*</span>
+                </label>
+
+                <div id="itemLines"></div>
+
+                <button type="button" class="ccis-btn ccis-btn-outline ccis-btn-sm" onclick="addItemLine()" style="margin-bottom:16px">
+                    <i class="fas fa-plus"></i> Add Another Item
+                </button>
+
+                {{-- Blueprint for each item line — cloned by JS, with __INDEX__ swapped
+                     for the real line number. Kept out of the tab order / form
+                     submission via <template> (browsers never render or submit
+                     the contents of a <template> tag). --}}
+                <template id="itemLineTemplate">
+                    <div class="ccis-item-line" style="border:1px solid var(--ccis-border);border-radius:10px;padding:14px;margin-bottom:12px;position:relative">
+                        <button type="button" class="line-remove-btn" onclick="removeItemLine(this)"
+                                style="position:absolute;top:10px;right:10px;background:#FEE2E2;color:#DC2626;border:none;
+                                       width:26px;height:26px;border-radius:7px;cursor:pointer;display:none">
+                            <i class="fas fa-trash" style="font-size:11px"></i>
+                        </button>
+
+                        <div class="ccis-form-group">
+                            <label>Item <span class="ccis-req">*</span></label>
+                            <select name="items[__INDEX__][inventory_item_id]" class="line-item-select" onchange="fillItemInfo(this)">
+                                <option value="">Select an item...</option>
+                                @foreach($items as $item)
+                                <option value="{{ $item->id }}" data-category="{{ $item->category }}" data-unit="{{ $item->unit }}">
+                                    {{ $item->name }}
+                                </option>
+                                @endforeach
+                                <option value="__custom__">+ Item not in the list...</option>
+                            </select>
+                        </div>
+
+                        <div class="line-item-info" style="display:none;margin-bottom:10px">
+                            <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:8px 12px;font-size:12.5px;color:#15803D">
+                                <i class="fas fa-tag"></i>
+                                Category: <strong class="line-item-category"></strong>
+                                &nbsp;|&nbsp; Unit: <strong class="line-item-unit"></strong>
+                            </div>
+                        </div>
+
+                        <div class="line-custom-fields" style="display:none">
+                            <div class="ccis-form-group">
+                                <label>New Item Name <span class="ccis-req">*</span></label>
+                                <input type="text" name="items[__INDEX__][custom_item_name]" autocomplete="off"
+                                       placeholder="e.g. Tarpaulin (6x8 ft)">
+                            </div>
+                            <div class="ccis-form-row">
+                                <div class="ccis-form-group">
+                                    <label>Unit <span class="ccis-req">*</span></label>
+                                    <input type="text" name="items[__INDEX__][custom_item_unit]" autocomplete="off"
+                                           placeholder="e.g. piece, pack, serve">
+                                </div>
+                                <div class="ccis-form-group">
+                                    <label>Category</label>
+                                    <input type="text" name="items[__INDEX__][custom_item_category]" autocomplete="off"
+                                           placeholder="Optional">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ccis-form-group" style="margin-bottom:0">
+                            <label>Quantity Needed <span class="ccis-req">*</span></label>
+                            <input type="number" name="items[__INDEX__][quantity_requested]" autocomplete="off"
+                                   placeholder="0" min="1">
+                        </div>
+                    </div>
+                </template>
 
                 <div class="ccis-form-group">
                     <label for="reqPurpose">Purpose / Justification <span class="ccis-req">*</span></label>

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class ItemRequest extends Model
 {
     protected $fillable = [
-        'requester_id', 'inventory_item_id', 'department_id',
+        'requester_id', 'inventory_item_id', 'department_id', 'activity_id', 'is_custom_item',
         'item_description', 'category', 'unit',
         'quantity_requested', 'quantity_approved',
         'purpose', 'needed_date', 'remarks',
@@ -15,14 +15,16 @@ class ItemRequest extends Model
     ];
 
     protected $casts = [
-        'needed_date' => 'date',
-        'handled_at'  => 'datetime',
+        'needed_date'    => 'date',
+        'handled_at'     => 'datetime',
+        'is_custom_item' => 'boolean',
     ];
 
     public function requester()     { return $this->belongsTo(User::class, 'requester_id'); }
     public function handler()       { return $this->belongsTo(User::class, 'handled_by'); }
     public function inventoryItem() { return $this->belongsTo(InventoryItem::class); }
     public function department()    { return $this->belongsTo(Department::class); }
+    public function activity()      { return $this->belongsTo(Activity::class); }
     public function messages()      { return $this->hasMany(RequestMessage::class)->orderBy('created_at'); }
 
     public function isPending()        { return $this->status === 'pending'; }

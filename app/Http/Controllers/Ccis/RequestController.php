@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Ccis;
 
 use App\Http\Controllers\Controller;
+use App\Models\Activity;
 use App\Models\Department;
 use App\Models\InventoryItem;
 use App\Models\ItemRequest;
@@ -45,13 +46,26 @@ class RequestController extends Controller
         };
     }
 
+    // Same pattern as Ccis\InventoryController — CCIS has no per-user
+    // department_id column yet, so every CCIS user acts on behalf of the
+    // single seeded "CCIS" department row.
+    private function departmentId(): ?int
+    {
+        return Auth::user()->department_id
+            ?? Department::where('name', 'CCIS')->value('id');
+    }
+
     public function index()
     {
         $requests = ItemRequest::where('requester_id', Auth::id())
-            ->with(['inventoryItem', 'department', 'messages'])
+            ->with(['inventoryItem', 'department', 'activity', 'messages'])
             ->latest()->paginate(15);
 
         $items = InventoryItem::orderBy('name')->get(['id', 'name', 'category', 'unit']);
+
+        $activities = Activity::where('department_id', $this->departmentId())
+            ->withCount('itemRequests')
+            ->latest()->get();
 
         $total       = ItemRequest::where('requester_id', Auth::id())->count();
         $pending     = ItemRequest::where('requester_id', Auth::id())
@@ -61,7 +75,7 @@ class RequestController extends Controller
                            ->whereIn('status', ['disapproved', 'cancelled'])->count();
 
         return view('ccis.requests', compact(
-            'requests', 'items',
+            'requests', 'items', 'activities',
             'total', 'pending', 'approved', 'disapproved'
         ));
     }
@@ -88,44 +102,98 @@ class RequestController extends Controller
         ]);
     }
 
-    // ── Submit new request ────────────────────────────
+    // ── Submit new request (one or more items at once) ─
     public function store(Request $request)
     {
         $data = $request->validate([
-            'inventory_item_id'  => 'required|exists:inventory_items,id',
-            'quantity_requested' => 'required|integer|min:1',
+            'items'                          => 'required|array|min:1',
+            'items.*.inventory_item_id'      => 'nullable|exists:inventory_items,id|required_without:items.*.custom_item_name',
+            'items.*.custom_item_name'       => 'nullable|string|max:255|required_without:items.*.inventory_item_id',
+            'items.*.custom_item_unit'       => 'nullable|string|max:50|required_with:items.*.custom_item_name',
+            'items.*.custom_item_category'   => 'nullable|string|max:100',
+            'items.*.quantity_requested'     => 'required|integer|min:1',
+
             'purpose'            => 'required|string|max:500',
             'needed_date'        => 'nullable|date|after:today',
             'remarks'            => 'nullable|string|max:500',
+
+            // Activity Design: pick an existing one, create a new one inline, or leave it standalone — all optional.
+            'activity_id'        => 'nullable|exists:activities,id',
+            'new_activity_name'  => 'nullable|string|max:255',
+            'new_activity_type'  => 'nullable|string|max:255',
+            'new_activity_date'  => 'nullable|date',
         ]);
 
-        $item = InventoryItem::findOrFail($data['inventory_item_id']);
+        $departmentId = $this->departmentId();
 
-        // Auto-set department from the user's department_id
-        $departmentId = Auth::user()->department_id
-            ?? Department::where('name', 'CCIS')->value('id');
+        // Resolve the Activity once — existing, brand-new, or none — shared by every item line below.
+        $activityId = $data['activity_id'] ?? null;
+        if (empty($activityId) && !empty($data['new_activity_name'])) {
+            $activity = Activity::create([
+                'department_id' => $departmentId,
+                'created_by'    => Auth::id(),
+                'name'          => $data['new_activity_name'],
+                'activity_type' => $data['new_activity_type'] ?? null,
+                'activity_date' => $data['new_activity_date'] ?? null,
+            ]);
+            $activityId = $activity->id;
+        }
 
-        ItemRequest::create([
-            ...$data,
-            'department_id'    => $departmentId,
-            'requester_id'     => Auth::id(),
-            'item_description' => $item->name,
-            'category'         => $item->category,
-            'unit'             => $item->unit,
-            'status'           => 'pending',
-        ]);
+        $itemNames = [];
+
+        foreach ($data['items'] as $line) {
+            if (!empty($line['inventory_item_id'])) {
+                $item            = InventoryItem::findOrFail($line['inventory_item_id']);
+                $itemDescription = $item->name;
+                $itemCategory    = $item->category;
+                $itemUnit        = $item->unit;
+                $isCustom        = false;
+                $inventoryItemId = $item->id;
+            } else {
+                $itemDescription = $line['custom_item_name'];
+                $itemCategory    = $line['custom_item_category'] ?? 'Uncategorized';
+                $itemUnit        = $line['custom_item_unit'];
+                $isCustom        = true;
+                $inventoryItemId = null;
+            }
+
+            ItemRequest::create([
+                'department_id'      => $departmentId,
+                'activity_id'        => $activityId,
+                'requester_id'       => Auth::id(),
+                'inventory_item_id'  => $inventoryItemId,
+                'is_custom_item'     => $isCustom,
+                'item_description'   => $itemDescription,
+                'category'           => $itemCategory,
+                'unit'               => $itemUnit,
+                'quantity_requested' => $line['quantity_requested'],
+                'purpose'            => $data['purpose'],
+                'needed_date'        => $data['needed_date'] ?? null,
+                'remarks'            => $data['remarks'] ?? null,
+                'status'             => 'pending',
+            ]);
+
+            $itemNames[] = $itemDescription;
+        }
+
+        $summary = count($itemNames) === 1
+            ? '"' . $itemNames[0] . '"'
+            : count($itemNames) . ' items (' . implode(', ', array_slice($itemNames, 0, 3))
+              . (count($itemNames) > 3 ? ', ...' : '') . ')';
 
         User::where('role', 'admin')->where('status', 'active')->get()
             ->each(fn($u) => Notification::notifyUser(
                 userId:  $u->id,
                 type:    'pr_submitted',
                 title:   'New Department Request',
-                message: Auth::user()->name . ' requested "' . $item->name . '" — '
-                         . $data['quantity_requested'] . ' ' . $item->unit . '.',
+                message: Auth::user()->name . ' requested ' . $summary . '.',
                 link:    '/admin/dept-requests'
             ));
 
-        return back()->with('success', 'Request submitted. The Supply Office will review it shortly.');
+        $count = count($itemNames);
+        return back()->with('success', $count > 1
+            ? "Request submitted with {$count} items. The Supply Office will review it shortly."
+            : 'Request submitted. The Supply Office will review it shortly.');
     }
 
     // ── CCIS agrees to partial offer ──────────────────

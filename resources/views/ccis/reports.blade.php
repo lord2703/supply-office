@@ -15,6 +15,8 @@
 </head>
 <body>
 
+<script src="{{ asset('js/browser-check.js') }}"></script>
+
 <div class="ccis-layout">
     @include('ccis.partials.sidebar')
     <main class="ccis-main">
@@ -56,6 +58,18 @@
                     <option value="pending"     {{ $status === 'pending'     ? 'selected' : '' }}>Pending</option>
                     <option value="disapproved" {{ $status === 'disapproved' ? 'selected' : '' }}>Disapproved</option>
                     <option value="cancelled"   {{ $status === 'cancelled'   ? 'selected' : '' }}>Cancelled</option>
+                </select>
+            </div>
+            {{-- Activity filter — new, ties reports to a specific Activity Design --}}
+            <div class="ccis-form-group" style="margin:0;min-width:180px">
+                <label for="rptActivity">Activity</label>
+                <select name="activity_id" id="rptActivity" class="filter-select">
+                    <option value="">All Activities</option>
+                    @foreach($activities as $activity)
+                    <option value="{{ $activity->id }}" {{ (string)$activityId === (string)$activity->id ? 'selected' : '' }}>
+                        {{ $activity->name }}
+                    </option>
+                    @endforeach
                 </select>
             </div>
             <div class="ccis-form-group" style="margin:0">
@@ -116,6 +130,7 @@
                 <tr>
                     <th>#</th>
                     <th>Item</th>
+                    <th>Activity</th>
                     <th>Category</th>
                     <th>Qty Requested</th>
                     <th>Qty Approved</th>
@@ -130,6 +145,7 @@
                 <tr>
                     <td>{{ $i + 1 }}</td>
                     <td style="font-weight:600">{{ $req->item_description }}</td>
+                    <td>{{ $req->activity->name ?? '—' }}</td>
                     <td>{{ $req->category }}</td>
                     <td>{{ $req->quantity_requested }}</td>
                     <td>
@@ -146,7 +162,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="ccis-empty-row">
+                    <td colspan="10" class="ccis-empty-row">
                         <i class="fas fa-chart-bar" style="font-size:24px;opacity:0.3;display:block;margin-bottom:8px"></i>
                         No records found.
                     </td>
@@ -164,7 +180,7 @@
 <script>
 window.PAGE_CONFIG = {
     userName: '{{ Auth::user()->name }}',
-    period: '{{ $dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('M d, Y') : 'All time' }}{{ $dateTo ? ' \u2014 ' . \Carbon\Carbon::parse($dateTo)->format('M d, Y') : '' }}'
+    period: '{{ $dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('M d, Y') : 'All time' }}{{ $dateTo ? " \u2014 " . \Carbon\Carbon::parse($dateTo)->format('M d, Y') : '' }}'
 };
 </script>
 <script src="{{ asset('js/ccis/reports.js') }}"></script>
