@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/dashboard.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -25,7 +25,7 @@
 {{-- Welcome --}}
 <div class="welcome-bar">
     <div>
-        <h2 class="welcome-text">Welcome back, {{ Auth::user()->name }}! 👋</h2>
+        <h2 class="welcome-text">Welcome back, {{ Auth::user()->name }}! <i class="fas fa-hand" style="color:var(--orange);"></i></h2>
         <p class="welcome-sub">Here's what's happening with your supply inventory today.</p>
     </div>
     <div class="welcome-badge">
@@ -142,6 +142,14 @@
     </main>
 </div>
 
+<script>
+window.DASHBOARD_DATA = {
+    categoryLabels: @json($categoryData->pluck('category')),
+    categoryTotals: @json($categoryData->pluck('total')),
+    trendLabels:    @json($trendData->pluck('date')),
+    trendTotals:    @json($trendData->pluck('total')),
+};
+</script>
 <script src="{{ asset('js/admin/dashboard.js') }}"></script>
 </body>
 </html>

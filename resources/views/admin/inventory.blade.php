@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/inventory.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -40,7 +40,7 @@
                 </div>
                 <div class="search-box">
                     <i class="fas fa-magnifying-glass"></i>
-                    <input type="text" id="searchInput" placeholder="Search items...">
+                    <input type="text" id="searchInput" autocomplete="off" placeholder="Search items...">
                 </div>
             </div>
 
@@ -129,36 +129,36 @@
                 <input type="hidden" name="_method" id="formMethod" value="POST">
 
                 <div class="form-group">
-                    <label>Item Name <span class="req">*</span></label>
-                    <input type="text" name="name" id="fieldName"
+                    <label for="fieldName">Item Name <span class="req">*</span></label>
+                    <input type="text" name="name" id="fieldName" autocomplete="off"
                            placeholder="e.g., Bond Paper" required
                            value="{{ old('name') }}">
                 </div>
 
                 <div class="form-group">
-                    <label>Category <span class="req">*</span></label>
-                    <input type="text" name="category" id="fieldCategory"
+                    <label for="fieldCategory">Category <span class="req">*</span></label>
+                    <input type="text" name="category" id="fieldCategory" autocomplete="off"
                            placeholder="e.g., Paper, Ink, Equipment" required
                            value="{{ old('category') }}">
                 </div>
 
                 <div class="form-group">
-                    <label>Unit <span class="req">*</span></label>
-                    <input type="text" name="unit" id="fieldUnit"
+                    <label for="fieldUnit">Unit <span class="req">*</span></label>
+                    <input type="text" name="unit" id="fieldUnit" autocomplete="off"
                            placeholder="e.g., ream, box, piece" required
                            value="{{ old('unit') }}">
                 </div>
 
                 <div class="form-group">
-                    <label>Initial Quantity <span class="req">*</span></label>
-                    <input type="number" name="quantity" id="fieldQty"
+                    <label for="fieldQty">Initial Quantity <span class="req">*</span></label>
+                    <input type="number" name="quantity" id="fieldQty" autocomplete="off"
                            placeholder="0" min="0" required
                            value="{{ old('quantity', 0) }}">
                 </div>
 
                 <div class="form-group">
-                    <label>Reorder Level <span class="req">*</span></label>
-                    <input type="number" name="reorder_level" id="fieldReorder"
+                    <label for="fieldReorder">Reorder Level <span class="req">*</span></label>
+                    <input type="number" name="reorder_level" id="fieldReorder" autocomplete="off"
                            placeholder="10" min="1" required
                            value="{{ old('reorder_level', 10) }}">
                 </div>
@@ -188,4 +188,4 @@ window.PAGE_CONFIG = { storeUrl: '{{ route("admin.inventory.store") }}' };
 </script>
 <script src="{{ asset('js/admin/inventory.js') }}"></script>
 </body>
-</html>
+</html> 

@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/suppliers.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -69,7 +69,7 @@
                 </div>
                 <div class="search-box">
                     <i class="fas fa-magnifying-glass"></i>
-                    <input type="text" id="supplierSearch" placeholder="Search suppliers...">
+                    <input type="text" id="supplierSearch" autocomplete="off" placeholder="Search suppliers...">
                 </div>
             </div>
 
@@ -105,6 +105,7 @@
                             <td>{{ $supplier->address ?? '—' }}</td>
                             <td>
                                 <span class="status-badge {{ $supplier->status === 'active' ? 'in' : 'out' }}">
+                                    <i class="fas {{ $supplier->status === 'active' ? 'fa-circle-check' : 'fa-circle-xmark' }}"></i>
                                     {{ ucfirst($supplier->status) }}
                                 </span>
                             </td>
@@ -160,41 +161,41 @@
                 <input type="hidden" name="_method" id="formMethod" value="POST">
 
                 <div class="form-group">
-                    <label>Supplier Name <span class="req">*</span></label>
-                    <input type="text" name="name" id="fieldName"
+                    <label for="fieldName">Supplier Name <span class="req">*</span></label>
+                    <input type="text" name="name" id="fieldName" autocomplete="off"
                            placeholder="e.g., ABC Supplies Inc." required
                            value="{{ old('name') }}">
                 </div>
 
                 <div class="form-group">
-                    <label>Contact Person</label>
-                    <input type="text" name="contact_person" id="fieldContact"
+                    <label for="fieldContact">Contact Person</label>
+                    <input type="text" name="contact_person" id="fieldContact" autocomplete="off"
                            placeholder="Full name"
                            value="{{ old('contact_person') }}">
                 </div>
 
                 <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" name="email" id="fieldEmail"
+                    <label for="fieldEmail">Email Address</label>
+                    <input type="email" name="email" id="fieldEmail" autocomplete="off"
                            placeholder="email@example.com"
                            value="{{ old('email') }}">
                 </div>
 
                 <div class="form-group">
-                    <label>Phone Number</label>
-                    <input type="text" name="phone" id="fieldPhone"
+                    <label for="fieldPhone">Phone Number</label>
+                    <input type="text" name="phone" id="fieldPhone" autocomplete="off"
                            placeholder="e.g., 09XX-XXX-XXXX"
                            value="{{ old('phone') }}">
                 </div>
 
                 <div class="form-group">
-                    <label>Address</label>
-                    <textarea name="address" id="fieldAddress" rows="2"
+                    <label for="fieldAddress">Address</label>
+                    <textarea name="address" id="fieldAddress" rows="2" autocomplete="off"
                               placeholder="Complete address">{{ old('address') }}</textarea>
                 </div>
 
                 <div class="form-group">
-                    <label>Status <span class="req">*</span></label>
+                    <label for="fieldStatus">Status <span class="req">*</span></label>
                     <select name="status" id="fieldStatus" required>
                         <option value="active"   {{ old('status','active') === 'active'   ? 'selected' : '' }}>Active</option>
                         <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>

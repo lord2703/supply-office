@@ -1,25 +1,25 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-    --gold:        #F5C518;
-    --gold-dark:   #D4A800;
-    --sidebar-bg:  #111318;
-    --sidebar-w:   210px;   /* ← reduced from 250px */
-    --main-bg:     #F0F2F7;
+    --orange:      #D9622B;
+    --orange-dark: #B84F1E;
+    --sidebar-bg:  #FDFBF7;
+    --sidebar-w:   210px;
+    --main-bg:     #F4F0E8;
     --card-bg:     #FFFFFF;
     --topbar-bg:   #FFFFFF;
-    --text:        #1A1D23;
-    --muted:       #6B7280;
-    --border:      #E5E7EB;
+    --text:        #221D15;
+    --muted:       #6E6759;
+    --border:      rgba(35, 28, 18, 0.10);
     --radius:      14px;
-    --shadow:      0 2px 12px rgba(0,0,0,0.07);
+    --shadow:      0 2px 14px rgba(80, 55, 30, 0.06);
     --transition:  0.25s ease;
 
-    /* Stat colors */
-    --blue:   #3B82F6;
-    --green:  #22C55E;
-    --amber:  #F59E0B;
-    --red:    #EF4444;
+    /* Stat colors — brand duo for neutral stats, semantic for alerts */
+    --brand:  #D9622B;
+    --green:  #2E8C5D;
+    --amber:  #D97706;
+    --red:    #DC2626;
 }
 
 html, body {
@@ -39,6 +39,7 @@ html, body {
     min-height: 100vh;
     height: 100vh;
     background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
     position: fixed;
@@ -48,20 +49,20 @@ html, body {
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255,255,255,0.1) transparent;
+    scrollbar-color: rgba(35,28,18,0.15) transparent;
 }
 
 .sidebar-brand {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 12px 8px;
+    padding: 14px 12px 10px;
     flex-shrink: 0;
 }
 
 .sidebar-divider {
     height: 1px;
-    background: rgba(255,255,255,0.07);
+    background: var(--border);
     margin: 0 12px 6px;
     flex-shrink: 0;
 }
@@ -69,22 +70,23 @@ html, body {
 .brand-icon {
     width: 32px;
     height: 32px;
-    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    background: #FFFFFF;
+    border: 1px solid var(--border);
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 14px;
-    color: #000;
     flex-shrink: 0;
 }
 
 .brand-text { display: flex; flex-direction: column; min-width: 0; }
 
 .brand-name {
-    font-size: 13px;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 13.5px;
     font-weight: 700;
-    color: #fff;
+    color: var(--text);
     letter-spacing: -0.2px;
     line-height: 1.2;
     white-space: nowrap;
@@ -94,14 +96,15 @@ html, body {
 
 .brand-campus {
     font-size: 10px;
-    color: rgba(255,255,255,0.4);
+    color: var(--muted);
     margin-top: 1px;
 }
 
 .nav-label {
     font-size: 9.5px;
     font-weight: 700;
-    color: rgba(255,255,255,0.25);
+    color: var(--muted);
+    opacity: 0.7;
     letter-spacing: 1px;
     padding: 0 14px 5px;
 }
@@ -121,7 +124,7 @@ html, body {
     padding: 8px 10px;
     border-radius: 9px;
     text-decoration: none;
-    color: rgba(255,255,255,0.5);
+    color: var(--muted);
     transition: all var(--transition);
     border: 1px solid transparent;
     min-height: 38px;
@@ -131,7 +134,7 @@ html, body {
     width: 28px;
     height: 28px;
     border-radius: 7px;
-    background: rgba(255,255,255,0.05);
+    background: rgba(35,28,18,0.04);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -143,31 +146,32 @@ html, body {
 .nav-title {
     font-size: 12.5px;
     font-weight: 600;
-    color: rgba(255,255,255,0.7);
+    color: var(--text);
+    opacity: 0.8;
     line-height: 1.2;
-    transition: color var(--transition);
+    transition: color var(--transition), opacity var(--transition);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .nav-item:hover {
-    background: rgba(255,255,255,0.05);
-    border-color: rgba(255,255,255,0.06);
+    background: rgba(35,28,18,0.035);
+    border-color: var(--border);
 }
 
-.nav-item:hover .nav-title { color: #fff; }
+.nav-item:hover .nav-title { opacity: 1; }
 
-.nav-item:hover .nav-icon  { background: rgba(255,255,255,0.09); }
+.nav-item:hover .nav-icon  { background: rgba(35,28,18,0.07); }
 
 .nav-item.active {
-    background: linear-gradient(135deg, rgba(245,197,24,0.16), rgba(245,197,24,0.07));
-    border-color: rgba(245,197,24,0.22);
+    background: rgba(217, 98, 43, 0.10);
+    border-color: rgba(217, 98, 43, 0.22);
 }
 
-.nav-item.active .nav-icon  { background: rgba(245,197,24,0.18); color: var(--gold); }
+.nav-item.active .nav-icon  { background: rgba(217, 98, 43, 0.16); color: var(--orange); }
 
-.nav-item.active .nav-title { color: var(--gold); }
+.nav-item.active .nav-title { color: var(--orange); opacity: 1; }
 
 .sidebar-footer {
     padding: 6px 8px 10px;
@@ -179,22 +183,23 @@ html, body {
     align-items: center;
     gap: 8px;
     padding: 6px 8px;
-    background: rgba(255,255,255,0.04);
+    background: rgba(35,28,18,0.03);
     border-radius: 9px;
     margin-bottom: 5px;
-    border: 1px solid rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
 }
 
 .su-avatar {
     width: 28px;
     height: 28px;
-    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    background: linear-gradient(135deg, var(--orange), var(--orange-dark));
     border-radius: 7px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 11px;
-    color: #000;
+    font-weight: 700;
+    color: #FFFBF6;
     flex-shrink: 0;
 }
 
@@ -203,7 +208,7 @@ html, body {
 .su-name {
     font-size: 12px;
     font-weight: 600;
-    color: #fff;
+    color: var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -211,7 +216,7 @@ html, body {
 
 .su-role {
     font-size: 10px;
-    color: rgba(255,255,255,0.35);
+    color: var(--muted);
     text-transform: capitalize;
 }
 
@@ -222,10 +227,10 @@ html, body {
     justify-content: center;
     gap: 7px;
     padding: 8px 12px;
-    background: rgba(239,68,68,0.10);
-    border: 1px solid rgba(239,68,68,0.18);
+    background: rgba(220,38,38,0.08);
+    border: 1px solid rgba(220,38,38,0.18);
     border-radius: 9px;
-    color: #EF4444;
+    color: var(--red);
     font-size: 12px;
     font-weight: 600;
     font-family: 'Inter', sans-serif;
@@ -233,7 +238,7 @@ html, body {
     transition: all var(--transition);
 }
 
-.btn-logout:hover { background: rgba(239,68,68,0.22); border-color: rgba(239,68,68,0.35); }
+.btn-logout:hover { background: rgba(220,38,38,0.14); border-color: rgba(220,38,38,0.3); }
 
 .btn-logout i     { font-size: 12px; }
 

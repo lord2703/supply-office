@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/transactions.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -70,7 +70,7 @@
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
             <div class="search-box">
                 <i class="fas fa-magnifying-glass"></i>
-                <input type="text" id="txnSearch" placeholder="Search transactions...">
+                <input type="text" id="txnSearch" autocomplete="off" placeholder="Search transactions...">
             </div>
             <a href="{{ route('admin.transactions.print') }}" target="_blank" class="btn-print">
                 <i class="fas fa-print"></i> Print
@@ -161,7 +161,7 @@
             @csrf
             <div class="modal-body">
                 <div class="form-group">
-                    <label>Item <span class="req">*</span></label>
+                    <label for="txnItem">Item <span class="req">*</span></label>
                     <select name="inventory_item_id" id="txnItem" required onchange="updateStock(this)">
                         <option value="">Select Item...</option>
                         @foreach($items as $item)
@@ -181,8 +181,8 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Department <span class="req">*</span></label>
-                    <select name="department_id" required>
+                    <label for="txnDept">Department <span class="req">*</span></label>
+                    <select name="department_id" id="txnDept" required>
                         <option value="">Select Department...</option>
                         @foreach($departments as $dept)
                         <option value="{{ $dept->id }}" {{ old('department_id') == $dept->id ? 'selected' : '' }}>
@@ -192,20 +192,20 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Quantity <span class="req">*</span></label>
-                    <input type="number" name="quantity" id="txnQty"
+                    <label for="txnQty">Quantity <span class="req">*</span></label>
+                    <input type="number" name="quantity" id="txnQty" autocomplete="off"
                            min="1" required placeholder="0"
                            value="{{ old('quantity') }}">
                 </div>
                 <div class="form-group">
-                    <label>Recipient <span class="req">*</span></label>
-                    <input type="text" name="recipient" required
-                           placeholder="Full name of recipient"
+                    <label for="txnRecipient">Recipient <span class="req">*</span></label>
+                    <input type="text" name="recipient" id="txnRecipient" autocomplete="off"
+                           required placeholder="Full name of recipient"
                            value="{{ old('recipient') }}">
                 </div>
                 <div class="form-group">
-                    <label>Remarks</label>
-                    <textarea name="remarks" rows="2"
+                    <label for="txnRemarks">Remarks</label>
+                    <textarea name="remarks" id="txnRemarks" rows="2"
                               placeholder="Optional notes...">{{ old('remarks') }}</textarea>
                 </div>
             </div>
@@ -227,7 +227,10 @@
 </div>
 
 <script>
-window.PAGE_CONFIG = { liveUrl: '{{ route("admin.transactions.live") }}' };
+window.PAGE_CONFIG = {
+    liveUrl: '{{ route("admin.transactions.live") }}',
+    hasValidationErrors: @json($errors->any())
+};
 </script>
 <script src="{{ asset('js/admin/transactions.js') }}"></script>
 </body>

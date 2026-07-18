@@ -16,11 +16,11 @@ document.querySelectorAll('.stat-value[data-count]').forEach(el => {
 new Chart(document.getElementById('barChart'), {
     type: 'bar',
     data: {
-        labels: {!! json_encode($categoryData->pluck('category')) !!},
+        labels: window.DASHBOARD_DATA.categoryLabels,
         datasets: [{
             label: 'Stock',
-            data: {!! json_encode($categoryData->pluck('total')) !!},
-            backgroundColor: ['rgba(59,130,246,.8)','rgba(34,197,94,.8)','rgba(245,158,11,.8)','rgba(168,85,247,.8)','rgba(239,68,68,.8)'],
+            data: window.DASHBOARD_DATA.categoryTotals,
+            backgroundColor: ['rgba(217,98,43,.85)','rgba(46,140,93,.85)','rgba(217,119,6,.85)','rgba(124,109,196,.85)','rgba(220,38,38,.85)'],
             borderRadius: 8, borderSkipped: false,
         }]
     },
@@ -28,8 +28,8 @@ new Chart(document.getElementById('barChart'), {
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-            x: { grid: { display: false }, ticks: { color: '#6B7280' }, border: { display: false } },
-            y: { grid: { color: '#F3F4F6' }, ticks: { color: '#6B7280' }, border: { display: false } }
+            x: { grid: { display: false }, ticks: { color: '#6E6759' }, border: { display: false } },
+            y: { grid: { color: '#F0EBE1' }, ticks: { color: '#6E6759' }, border: { display: false } }
         }
     }
 });
@@ -38,12 +38,12 @@ new Chart(document.getElementById('barChart'), {
 new Chart(document.getElementById('lineChart'), {
     type: 'line',
     data: {
-        labels: {!! json_encode($trendData->pluck('date')) !!},
+        labels: window.DASHBOARD_DATA.trendLabels,
         datasets: [{
             label: 'Stock Out',
-            data: {!! json_encode($trendData->pluck('total')) !!},
-            borderColor: '#3B82F6', backgroundColor: 'rgba(59,130,246,.08)',
-            borderWidth: 2.5, pointBackgroundColor: '#3B82F6',
+            data: window.DASHBOARD_DATA.trendTotals,
+            borderColor: '#D9622B', backgroundColor: 'rgba(217,98,43,.08)',
+            borderWidth: 2.5, pointBackgroundColor: '#D9622B',
             pointBorderColor: '#fff', pointBorderWidth: 2,
             pointRadius: 5, fill: true, tension: 0.4,
         }]
@@ -52,8 +52,8 @@ new Chart(document.getElementById('lineChart'), {
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-            x: { grid: { display: false }, ticks: { color: '#6B7280' }, border: { display: false } },
-            y: { grid: { color: '#F3F4F6' }, ticks: { color: '#6B7280' }, border: { display: false } }
+            x: { grid: { display: false }, ticks: { color: '#6E6759' }, border: { display: false } },
+            y: { grid: { color: '#F0EBE1' }, ticks: { color: '#6E6759' }, border: { display: false } }
         }
     }
 });

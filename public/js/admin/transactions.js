@@ -33,6 +33,6 @@ document.getElementById('txnSearch').addEventListener('input', function() {
 });
 
 // ── Open modal if validation failed ──────────────────
-@if($errors->any())
+if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
     document.getElementById('recordModal').style.display = 'flex';
-@endif
+}

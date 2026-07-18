@@ -82,7 +82,7 @@
                 $deptPending = \App\Models\ItemRequest::where('status', 'pending')->count();
             @endphp
             @if($deptPending > 0)
-            <span style="margin-left:auto;background:#EF4444;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;line-height:1.4">
+            <span style="margin-left:auto;background:#DC2626;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;line-height:1.4">
                 {{ $deptPending }}
             </span>
             @endif
