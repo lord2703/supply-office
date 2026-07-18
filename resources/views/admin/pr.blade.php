@@ -85,7 +85,7 @@
 
             {{-- Admin creates the PR --}}
             @if(Auth::user()->isAdmin())
-            <button class="btn-add" style="white-space:nowrap"
+            <button class="btn-new" style="white-space:nowrap"
                     onclick="document.getElementById('prModal').style.display='flex'">
                 <i class="fas fa-plus"></i> New Request
             </button>

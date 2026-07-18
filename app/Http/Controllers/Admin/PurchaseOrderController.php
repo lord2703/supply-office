@@ -115,12 +115,12 @@ class PurchaseOrderController extends Controller
         }
 
         \App\Models\Iar::create([
-            'purchase_order_id' => $po->id,
-            'item_description'  => $po->item_description,
-            'quantity_received' => $po->quantity,
-            'unit'              => $po->unit,
-            'status'            => 'for_inspection',
-            'created_by'        => Auth::id(),
+            'purchase_order_id'  => $po->id,
+            'supplier_id'        => $po->supplier_id,
+            'item_description'   => $po->item_description,
+            'quantity_delivered' => $po->quantity,
+            'status'             => 'for_inspection',
+            'created_by'         => Auth::id(),
         ]);
 
         $po->update(['iar_generated' => true]);

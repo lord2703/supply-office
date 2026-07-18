@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/ris.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -138,7 +138,7 @@
                     </select>
                     <div class="search-box">
                         <i class="fas fa-magnifying-glass"></i>
-                        <input type="text" id="searchInput" placeholder="Search RIS...">
+                        <input type="text" id="searchInput" autocomplete="off" placeholder="Search RIS...">
                     </div>
                 </div>
             </div>
@@ -239,46 +239,47 @@
             <form method="POST" action="{{ route('admin.ris.store') }}">
                 @csrf
                 <div class="form-group">
-                    <label>Item <span class="req">*</span></label>
+                    <label for="risItem">Item <span class="req">*</span></label>
                     <select name="inventory_item_id" id="risItem" required>
                         <option value="">Select Item...</option>
                         @foreach($items as $item)
                         <option value="{{ $item->id }}"
                                 data-stock="{{ $item->quantity }}"
-                                data-unit="{{ $item->unit }}">
+                                data-unit="{{ $item->unit }}"
+                                {{ old('inventory_item_id') == $item->id ? 'selected' : '' }}>
                             {{ $item->name }} ({{ $item->quantity }} {{ $item->unit }} available)
                         </option>
                         @endforeach
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Available Stock</label>
-                    <input type="text" id="availableStock" readonly
+                    <label for="availableStock">Available Stock</label>
+                    <input type="text" id="availableStock" autocomplete="off" readonly
                            placeholder="Select item first" class="input-readonly">
                 </div>
                 <div class="form-group">
-                    <label>Quantity Requested <span class="req">*</span></label>
-                    <input type="number" name="quantity_requested" id="risQty"
-                           placeholder="0" min="1" required>
+                    <label for="risQty">Quantity Requested <span class="req">*</span></label>
+                    <input type="number" name="quantity_requested" id="risQty" autocomplete="off"
+                           placeholder="0" min="1" required value="{{ old('quantity_requested') }}">
                 </div>
                 <div class="form-group">
-                    <label>Department <span class="req">*</span></label>
-                    <select name="department_id" required>
+                    <label for="risDept">Department <span class="req">*</span></label>
+                    <select name="department_id" id="risDept" required>
                         <option value="">Select Department...</option>
                         @foreach($departments as $dept)
-                        <option value="{{ $dept->id }}">{{ $dept->name }}</option>
+                        <option value="{{ $dept->id }}" {{ old('department_id') == $dept->id ? 'selected' : '' }}>{{ $dept->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Purpose <span class="req">*</span></label>
-                    <textarea name="purpose" rows="2"
-                              placeholder="Purpose of requisition..." required></textarea>
+                    <label for="risPurpose">Purpose <span class="req">*</span></label>
+                    <textarea name="purpose" id="risPurpose" rows="2" autocomplete="off"
+                              placeholder="Purpose of requisition..." required>{{ old('purpose') }}</textarea>
                 </div>
                 <div class="form-group">
-                    <label>Remarks</label>
-                    <textarea name="remarks" rows="2"
-                              placeholder="Additional notes..."></textarea>
+                    <label for="risRemarks">Remarks</label>
+                    <textarea name="remarks" id="risRemarks" rows="2" autocomplete="off"
+                              placeholder="Additional notes...">{{ old('remarks') }}</textarea>
                 </div>
 
                 <div class="form-actions">
@@ -302,27 +303,29 @@
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" id="issueForm">
+        <form method="POST" id="issueForm" action="{{ old('ris_id') ? route('admin.ris.issue', old('ris_id')) : '' }}">
             @csrf
+            <input type="hidden" name="ris_id" id="issueRisId" value="{{ old('ris_id') }}">
             <div class="modal-body">
                 <div class="form-group">
-                    <label>Item</label>
-                    <input type="text" id="issueItem" readonly class="input-readonly">
+                    <label for="issueItem">Item</label>
+                    <input type="text" id="issueItem" autocomplete="off" readonly class="input-readonly">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Qty Requested</label>
-                        <input type="number" id="issueRequested" readonly class="input-readonly">
+                        <label for="issueRequested">Qty Requested</label>
+                        <input type="number" id="issueRequested" autocomplete="off" readonly class="input-readonly">
                     </div>
                     <div class="form-group">
-                        <label>Qty to Issue <span class="req">*</span></label>
-                        <input type="number" name="quantity_issued" id="issueQty"
-                               min="1" required placeholder="0">
+                        <label for="issueQty">Qty to Issue <span class="req">*</span></label>
+                        <input type="number" name="quantity_issued" id="issueQty" autocomplete="off"
+                               min="1" required placeholder="0" value="{{ old('quantity_issued') }}">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Remarks</label>
-                    <textarea name="remarks" rows="2" placeholder="Issue notes..."></textarea>
+                    <label for="issueRemarks">Remarks</label>
+                    <textarea name="remarks" id="issueRemarks" rows="2" autocomplete="off"
+                              placeholder="Issue notes...">{{ old('remarks') }}</textarea>
                 </div>
             </div>
             <div class="modal-footer">
@@ -341,6 +344,12 @@
     </main>
 </div>
 
+<script>
+window.PAGE_CONFIG = {
+    hasValidationErrors: @json($errors->any()),
+    isIssueError: @json($errors->has('quantity_issued'))
+};
+</script>
 <script src="{{ asset('js/admin/ris.js') }}"></script>
 </body>
 </html>

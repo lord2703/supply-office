@@ -280,4 +280,4 @@ window.PAGE_CONFIG = { hasValidationErrors: @json($errors->any()) };
 </script>
 <script src="{{ asset('js/admin/iar.js') }}"></script>
 </body>
-</html> 
+</html>

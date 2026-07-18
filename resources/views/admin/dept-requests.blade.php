@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/dept-requests.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -75,7 +75,7 @@
             </select>
             <div class="search-box">
                 <i class="fas fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" placeholder="Search requests...">
+                <input type="text" id="searchInput" autocomplete="off" placeholder="Search requests...">
             </div>
         </div>
     </div>
@@ -85,6 +85,9 @@
     @endif
     @if(session('error'))
         <div class="alert-error-msg"><i class="fas fa-circle-exclamation"></i> {{ session('error') }}</div>
+    @endif
+    @if($errors->any())
+        <div class="alert-error-msg"><i class="fas fa-circle-exclamation"></i> {{ $errors->first() }}</div>
     @endif
 
     <div class="table-wrapper">
@@ -200,21 +203,22 @@
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" id="partialForm">
+        <form method="POST" id="partialForm" action="{{ old('partial_req_id') ? route('admin.dept-requests.partial', old('partial_req_id')) : '' }}">
             @csrf
+            <input type="hidden" name="partial_req_id" id="partialReqId" value="{{ old('partial_req_id') }}">
             <div class="modal-body">
                 <div id="partialInfo"
                      style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#C2410C;line-height:1.6">
                 </div>
                 <div class="form-group">
-                    <label>Quantity Available <span class="req">*</span></label>
-                    <input type="number" name="quantity_available" id="partialQty" min="1" required
-                           placeholder="How many can be provided?">
+                    <label for="partialQty">Quantity Available <span class="req">*</span></label>
+                    <input type="number" name="quantity_available" id="partialQty" autocomplete="off" min="1" required
+                           placeholder="How many can be provided?" value="{{ old('quantity_available') }}">
                 </div>
                 <div class="form-group">
-                    <label>Message to CCIS</label>
-                    <textarea name="message" rows="2"
-                              placeholder="e.g., Only 20 reams left in stock"></textarea>
+                    <label for="partialMessage">Message to CCIS</label>
+                    <textarea name="message" id="partialMessage" rows="2" autocomplete="off"
+                              placeholder="e.g., Only 20 reams left in stock">{{ old('message') }}</textarea>
                 </div>
             </div>
             <div class="modal-footer">
@@ -245,8 +249,8 @@
                      style="background:#FEE2E2;border:1px solid #FCA5A5;border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#991B1B;line-height:1.6">
                 </div>
                 <div class="form-group">
-                    <label>Reason (optional)</label>
-                    <textarea name="message" rows="2"
+                    <label for="disapproveMessage">Reason (optional)</label>
+                    <textarea name="message" id="disapproveMessage" rows="2" autocomplete="off"
                               placeholder="e.g., Item is out of stock until next delivery"></textarea>
                 </div>
             </div>
@@ -283,10 +287,10 @@
         {{-- Role legend --}}
         <div style="display:flex;gap:8px;padding:10px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap">
             <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#64748b">
-                <span style="width:10px;height:10px;border-radius:3px;background:#EFF6FF;border:1px solid #BFDBFE;display:inline-block"></span> Supply Office
+                <span style="width:10px;height:10px;border-radius:3px;background:#FDF1EA;border:1px solid #F0C9AE;display:inline-block"></span> Supply Office
             </span>
             <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#64748b">
-                <span style="width:10px;height:10px;border-radius:3px;background:#F0FDF4;border:1px solid #BBF7D0;display:inline-block"></span> CCIS
+                <span style="width:10px;height:10px;border-radius:3px;background:#EDF6F1;border:1px solid #BEDDCC;display:inline-block"></span> CCIS
             </span>
         </div>
 
@@ -312,7 +316,10 @@
 </div>
 
 <script>
-window.PAGE_CONFIG = { liveUrl: '{{ route("admin.dept-requests.live") }}' };
+window.PAGE_CONFIG = {
+    liveUrl: '{{ route("admin.dept-requests.live") }}',
+    hasValidationErrors: @json($errors->any())
+};
 </script>
 <script src="{{ asset('js/admin/dept-requests.js') }}"></script>
 </body>

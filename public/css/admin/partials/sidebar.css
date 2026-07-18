@@ -1,3 +1,15 @@
+/* ============================================================
+   Supply Office — Sidebar Navigation Styles
+   public/css/admin/partials/sidebar.css
+
+   Self-contained: only the sidebar itself lives here (nav items,
+   logout, brand row), but this file carries its own copy of the
+   design tokens so it works standalone. These token values MUST
+   match the copies in topbar.css and every page's own CSS file —
+   that agreement is what keeps the sidebar/topbar the same size
+   and color everywhere, not a shared file.
+   ============================================================ */
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -17,6 +29,7 @@
 
     /* Stat colors — brand duo for neutral stats, semantic for alerts */
     --brand:  #D9622B;
+    --blue:   #2563EB;
     --green:  #2E8C5D;
     --amber:  #D97706;
     --red:    #DC2626;
@@ -178,48 +191,6 @@ html, body {
     flex-shrink: 0;
 }
 
-.sidebar-user {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
-    background: rgba(35,28,18,0.03);
-    border-radius: 9px;
-    margin-bottom: 5px;
-    border: 1px solid var(--border);
-}
-
-.su-avatar {
-    width: 28px;
-    height: 28px;
-    background: linear-gradient(135deg, var(--orange), var(--orange-dark));
-    border-radius: 7px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 700;
-    color: #FFFBF6;
-    flex-shrink: 0;
-}
-
-.su-info { display: flex; flex-direction: column; min-width: 0; }
-
-.su-name {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.su-role {
-    font-size: 10px;
-    color: var(--muted);
-    text-transform: capitalize;
-}
-
 .btn-logout {
     width: 100%;
     display: flex;
@@ -242,23 +213,7 @@ html, body {
 
 .btn-logout i     { font-size: 12px; }
 
-@media (max-width: 1024px) {
-    .stat-grid  { grid-template-columns: repeat(2, 1fr); }
-    .chart-grid { grid-template-columns: 1fr; }
-}
-
 @media (max-width: 768px) {
-    .sidebar         { transform: translateX(-100%); }
-    .sidebar.open    { transform: translateX(0); }
-    .main            { margin-left: 0; }
-    .sidebar-toggle  { display: flex; }
-    .inv-layout      { grid-template-columns: 1fr; }
-    .inv-side        { position: static; }
-    .stat-grid       { grid-template-columns: repeat(2, 1fr); }
-    .page-body       { padding: 16px; }
-    .topbar          { padding: 0 16px; }
-}
-
-@media (max-width: 480px) {
-    .stat-grid { grid-template-columns: 1fr; }
+    .sidebar      { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
 }

@@ -76,7 +76,7 @@
                 <i class="fas fa-magnifying-glass"></i>
                 <input type="text" id="searchInput" autocomplete="off" placeholder="Search PO...">
             </div>
-            <button class="btn-add" style="padding:9px 18px;white-space:nowrap"
+            <button class="btn-new" style="padding:9px 18px;white-space:nowrap"
                     onclick="document.getElementById('createPoModal').style.display='flex'">
                 <i class="fas fa-plus"></i> Create PO
             </button>

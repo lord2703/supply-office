@@ -188,4 +188,4 @@ window.PAGE_CONFIG = { storeUrl: '{{ route("admin.inventory.store") }}' };
 </script>
 <script src="{{ asset('js/admin/inventory.js') }}"></script>
 </body>
-</html> 
+</html>

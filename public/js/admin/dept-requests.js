@@ -10,6 +10,7 @@ function openPartial(id, item, qty, unit, available) {
         ' &nbsp;·&nbsp; In Stock: <strong style="color:' + (available >= qty ? '#15803D' : '#DC2626') + '">' + available + ' ' + unit + '</strong>';
     document.getElementById('partialQty').max   = qty;
     document.getElementById('partialQty').value = Math.min(available, qty - 1 > 0 ? available : 1);
+    document.getElementById('partialReqId').value = id;
     document.getElementById('partialForm').action = '/admin/dept-requests/' + id + '/partial';
     document.getElementById('partialModal').style.display = 'flex';
 }
@@ -48,8 +49,8 @@ function loadThread(id) {
         }
 
         const roleMeta = {
-            admin: { bg: '#EFF6FF', border: '#BFDBFE', tag: '#1D4ED8', tagBg: '#DBEAFE', label: 'Supply Office' },
-            ccis:  { bg: '#F0FDF4', border: '#BBF7D0', tag: '#15803D', tagBg: '#DCFCE7', label: 'CCIS' },
+            admin: { bg: '#FDF1EA', border: '#F0C9AE', tag: '#B84F1E', tagBg: '#FBE3D3', label: 'Supply Office' },
+            ccis:  { bg: '#EDF6F1', border: '#BEDDCC', tag: '#1F6B45', tagBg: '#DCEFE4', label: 'CCIS' },
         };
 
         thread.innerHTML = msgs.map(m => {
@@ -121,6 +122,13 @@ document.getElementById('searchInput')?.addEventListener('input', function () {
 document.querySelectorAll('.modal-overlay').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });
+
+// ── Reopen the Partial modal if validation failed ─────
+if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('partialModal').style.display = 'flex';
+    });
+}
 
 // ── Stat polling ──────────────────────────────────────
 (function () {

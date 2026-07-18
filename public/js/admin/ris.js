@@ -11,6 +11,7 @@ const RISForm = (() => {
     function openIssue(r) {
         document.getElementById('issueItem').value      = r.inventory_item?.name ?? '—';
         document.getElementById('issueRequested').value = r.quantity_requested;
+        document.getElementById('issueRisId').value      = r.id;
         document.getElementById('issueQty').value       = '';
         document.getElementById('issueQty').max         = r.quantity_requested;
         form.action = '/admin/ris/' + r.id + '/issue';
@@ -68,3 +69,10 @@ const RISForm = (() => {
     search.addEventListener('input',  filter);
     status.addEventListener('change', filter);
 })();
+
+// ── Reopen the Issue modal if its validation failed ─────
+if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors && window.PAGE_CONFIG.isIssueError) {
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('issueModal').style.display = 'flex';
+    });
+}

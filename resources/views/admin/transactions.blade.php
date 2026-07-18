@@ -78,7 +78,7 @@
             <a href="{{ route('admin.transactions.export') }}" class="btn-excel">
                 <i class="fas fa-file-excel"></i> Export
             </a>
-            <button class="btn-add" style="padding:9px 18px;white-space:nowrap"
+            <button class="btn-new" style="padding:9px 18px;white-space:nowrap"
                     onclick="document.getElementById('recordModal').style.display='flex'">
                 <i class="fas fa-plus"></i> Record
             </button>
