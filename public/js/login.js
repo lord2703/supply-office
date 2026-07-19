@@ -123,12 +123,15 @@
 
 
 /* ── 4. Lockout Countdown ──────────────────────────────────────
-   The server sends session('lockout_seconds') after too many
+   The server flashes session('lockout_seconds') after too many
    failed attempts. The blade form exposes it as:
        <form ... data-lockout="{{ session('lockout_seconds', 0) }}">
-   While counting down, the Sign In button is disabled and shows
-   the remaining time. This is UX only — the server enforces the
-   real limit even if someone bypasses this script.
+
+   While counting down:
+     • the Sign In button is disabled and shows the remaining time
+     • the red error alert's "wait N seconds" text ticks down live
+   This is UX only — the server enforces the real limit even if
+   someone disables or edits this script.
    ────────────────────────────────────────────────────────────── */
 (function () {
     const form     = document.getElementById('loginForm');
@@ -140,6 +143,14 @@
 
     const btnText  = loginBtn.querySelector('.btn-text');
     const original = btnText ? btnText.textContent : 'Sign In';
+
+    // Find the error element that contains "wait N seconds" so we
+    // can tick its number down too. We search generically (no class
+    // name assumed) among leaf elements.
+    const waitRegex = /wait\s+\d+\s+seconds?/i;
+    const errEl = Array.from(document.querySelectorAll('span, p, div, li'))
+        .filter(el => el.children.length === 0 && waitRegex.test(el.textContent))
+        .pop() || null;
 
     form.dataset.lockedOut = '1';
     loginBtn.disabled = true;
@@ -155,9 +166,18 @@
             form.dataset.lockedOut = '0';
             loginBtn.disabled = false;
             if (btnText) btnText.textContent = original;
+            if (errEl) errEl.textContent = 'You can try signing in again now.';
             return;
         }
+
         if (btnText) btnText.textContent = 'Wait ' + fmt(remaining);
+        if (errEl) {
+            errEl.textContent = errEl.textContent.replace(
+                waitRegex,
+                'wait ' + remaining + ' second' + (remaining === 1 ? '' : 's')
+            );
+        }
+
         remaining--;
         setTimeout(tick, 1000);
     }

@@ -12,6 +12,7 @@ use App\Models\RequestMessage;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class RequestController extends Controller
 {
@@ -105,6 +106,9 @@ class RequestController extends Controller
     // ── Submit new request (one or more items at once) ─
     public function store(Request $request)
     {
+        // Resolve the department FIRST so validation can scope to it.
+        $departmentId = $this->departmentId();
+
         $data = $request->validate([
             'items'                          => 'required|array|min:1',
             'items.*.inventory_item_id'      => 'nullable|exists:inventory_items,id|required_without:items.*.custom_item_name',
@@ -117,14 +121,18 @@ class RequestController extends Controller
             'needed_date'        => 'nullable|date|after:today',
             'remarks'            => 'nullable|string|max:500',
 
-            // Activity Design: pick an existing one, create a new one inline, or leave it standalone — all optional.
-            'activity_id'        => 'nullable|exists:activities,id',
+            // Activity Design: pick an existing one, create a new one inline,
+            // or leave it standalone — all optional.
+            // SECURITY: the activity must belong to THIS department — a user
+            // cannot attach their request to another department's activity.
+            'activity_id'        => [
+                'nullable',
+                Rule::exists('activities', 'id')->where('department_id', $departmentId),
+            ],
             'new_activity_name'  => 'nullable|string|max:255',
             'new_activity_type'  => 'nullable|string|max:255',
             'new_activity_date'  => 'nullable|date',
         ]);
-
-        $departmentId = $this->departmentId();
 
         // Resolve the Activity once — existing, brand-new, or none — shared by every item line below.
         $activityId = $data['activity_id'] ?? null;

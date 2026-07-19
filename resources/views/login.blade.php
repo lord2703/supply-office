@@ -77,7 +77,7 @@
                 @if ($errors->any())
                     <div class="alert alert-error">
                         <i class="fas fa-circle-exclamation"></i>
-                        {{ $errors->first() }}
+                        <span class="alert-text">{{ $errors->first() }}</span>
                     </div>
                 @endif
 
@@ -88,7 +88,11 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('login.post') }}" id="loginForm" novalidate>
+                <form method="POST"
+                      action="{{ route('login.post') }}"
+                      id="loginForm"
+                      data-lockout="{{ session('lockout_seconds', 0) }}"
+                      novalidate>
                     @csrf
 
                     {{-- Username --}}
