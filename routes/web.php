@@ -161,12 +161,12 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/activity-designs/{activity}/approve', [ActivityDesignController::class, 'approve'])->name('activity-designs.approve');
         Route::post('/activity-designs/{activity}/reject',  [ActivityDesignController::class, 'reject'])->name('activity-designs.reject');
 
-        // Department Requests (from CCIS) — static routes BEFORE {req} wildcard
-        Route::get('/dept-requests/live',                 [DeptRequestController::class, 'liveData'])->name('dept-requests.live');
-        Route::get('/dept-requests',                       [DeptRequestController::class, 'index'])->name('dept-requests.index');
-        Route::post('/dept-requests/{req}/approve',        [DeptRequestController::class, 'approve'])->name('dept-requests.approve');
-        Route::post('/dept-requests/{req}/partial',        [DeptRequestController::class, 'partial'])->name('dept-requests.partial');
-        Route::post('/dept-requests/{req}/disapprove',     [DeptRequestController::class, 'disapprove'])->name('dept-requests.disapprove');
-        Route::post('/dept-requests/{req}/message',        [DeptRequestController::class, 'message'])->name('dept-requests.message');
-        Route::get('/dept-requests/{req}/messages',        [DeptRequestController::class, 'getMessages'])->name('dept-requests.messages');
+        // CCIS Requests — static routes BEFORE {req} wildcard
+        Route::get('/ccis-requests/live',                 [DeptRequestController::class, 'liveData'])->name('ccis-requests.live');
+        Route::get('/ccis-requests',                       [DeptRequestController::class, 'index'])->name('ccis-requests.index');
+        Route::post('/ccis-requests/{req}/approve',        [DeptRequestController::class, 'approve'])->name('ccis-requests.approve');
+        Route::post('/ccis-requests/{req}/partial',        [DeptRequestController::class, 'partial'])->name('ccis-requests.partial');
+        Route::post('/ccis-requests/{req}/disapprove',     [DeptRequestController::class, 'disapprove'])->name('ccis-requests.disapprove');
+        Route::post('/ccis-requests/{req}/message',        [DeptRequestController::class, 'message'])->name('ccis-requests.message');
+        Route::get('/ccis-requests/{req}/messages',        [DeptRequestController::class, 'getMessages'])->name('ccis-requests.messages');
     });

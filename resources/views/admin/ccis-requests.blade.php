@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
-    <title>Department Requests — UA-TLMC</title>
+    <title>CCIS Requests — UA-TLMC</title>
     <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/dept-requests.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/ccis-requests.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -18,7 +18,7 @@
 <div class="layout">
     @include('admin.partials.sidebar')
     <main class="main">
-        @include('admin.partials.topbar', ['pageTitle' => 'Department Requests'])
+        @include('admin.partials.topbar', ['pageTitle' => 'CCIS Requests'])
         <div class="page-body">
 
 {{-- Stat Cards --}}
@@ -62,7 +62,7 @@
     <div class="section-header">
         <div class="section-title-row">
             <i class="fas fa-inbox"></i>
-            <h3>Department Item Requests</h3>
+            <h3>CCIS Item Requests</h3>
         </div>
         <div style="display:flex;gap:10px;align-items:center">
             <select id="statusFilter" class="filter-select">
@@ -99,7 +99,7 @@
                     <th>Item</th>
                     <th>Qty Requested</th>
                     <th>Qty Approved</th>
-                    <th>Dept</th>
+                    <th>CCIS</th>
                     <th>Needed By</th>
                     <th>Status</th>
                     <th>Actions</th>
@@ -129,24 +129,20 @@
                             <span style="color:#94a3b8">—</span>
                         @endif
                     </td>
-                    <td>{{ $req->department->name ?? '—' }}</td>
-                    <td>{{ $req->needed_date ? $req->needed_date->format('M d, Y') : '—' }}</td>
+                    <td>{{ $req->department->name ?? 'CCIS' }}</td>
+                    <td>{{ $req->needed_date?->format('M d, Y') ?? '—' }}</td>
                     <td>
-                        <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;background:{{ $sc['bg'] }};color:{{ $sc['color'] }};white-space:nowrap"
-                              data-req-status="{{ $req->id }}">
-                            <span style="width:6px;height:6px;border-radius:50%;background:{{ $sc['dot'] }};flex-shrink:0"></span>
-                            {{ $sc['label'] }}
+                        <span class="status-pill" style="background:{{ $sc['bg'] }};color:{{ $sc['color'] }}">
+                            <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:{{ $sc['dot'] }};margin-right:5px"></span>{{ $sc['label'] }}
                         </span>
                     </td>
                     <td>
-                        <div class="action-btns" style="flex-wrap:nowrap">
-
-                            {{-- ══ ADMIN ACTIONS — single step, no hand-off ══ --}}
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
                             @if($req->status === 'pending')
-                                <form method="POST" action="{{ route('admin.dept-requests.approve', $req->id) }}" style="display:inline">
+                                <form method="POST" action="{{ route('admin.ccis-requests.approve', $req->id) }}"
+                                      onsubmit="return confirm('Approve this request in full? This will deduct from inventory.')">
                                     @csrf
-                                    <button type="submit" class="btn-action btn-approve-act"
-                                            onclick="return confirm('Approve {{ $req->quantity_requested }} {{ $req->unit }}? This will deduct from inventory.')">
+                                    <button class="btn-action btn-approve-act">
                                         <i class="fas fa-check"></i> Approve
                                     </button>
                                 </form>
@@ -173,14 +169,13 @@
                                 </span>
                                 @endif
                             </button>
-
                         </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
                     <td colspan="9" class="empty-row">
-                        <i class="fas fa-inbox"></i> No department requests yet.
+                        <i class="fas fa-inbox"></i> No CCIS requests yet.
                     </td>
                 </tr>
                 @endforelse
@@ -203,7 +198,7 @@
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" id="partialForm" action="{{ old('partial_req_id') ? route('admin.dept-requests.partial', old('partial_req_id')) : '' }}">
+        <form method="POST" id="partialForm" action="{{ old('partial_req_id') ? route('admin.ccis-requests.partial', old('partial_req_id')) : '' }}">
             @csrf
             <input type="hidden" name="partial_req_id" id="partialReqId" value="{{ old('partial_req_id') }}">
             <div class="modal-body">
@@ -317,10 +312,10 @@
 
 <script>
 window.PAGE_CONFIG = {
-    liveUrl: '{{ route("admin.dept-requests.live") }}',
+    liveUrl: '{{ route("admin.ccis-requests.live") }}',
     hasValidationErrors: @json($errors->any())
 };
 </script>
-<script src="{{ asset('js/admin/dept-requests.js') }}"></script>
+<script src="{{ asset('js/admin/ccis-requests.js') }}"></script>
 </body>
 </html>

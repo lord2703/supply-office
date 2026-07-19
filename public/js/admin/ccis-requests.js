@@ -1,4 +1,4 @@
-/* public/js/admin/dept-requests.js — extracted from dept-requests.blade.php inline script */
+/* public/js/admin/ccis-requests.js — CCIS Requests (admin side) */
 
 let currentThreadId = null;
 
@@ -11,14 +11,14 @@ function openPartial(id, item, qty, unit, available) {
     document.getElementById('partialQty').max   = qty;
     document.getElementById('partialQty').value = Math.min(available, qty - 1 > 0 ? available : 1);
     document.getElementById('partialReqId').value = id;
-    document.getElementById('partialForm').action = '/admin/dept-requests/' + id + '/partial';
+    document.getElementById('partialForm').action = '/admin/ccis-requests/' + id + '/partial';
     document.getElementById('partialModal').style.display = 'flex';
 }
 
 function openDisapprove(id, item) {
     document.getElementById('disapproveInfo').innerHTML =
         'You are about to disapprove the request for <strong>"' + item + '"</strong> due to no available stock.';
-    document.getElementById('disapproveForm').action = '/admin/dept-requests/' + id + '/disapprove';
+    document.getElementById('disapproveForm').action = '/admin/ccis-requests/' + id + '/disapprove';
     document.getElementById('disapproveModal').style.display = 'flex';
 }
 
@@ -32,7 +32,7 @@ function openThread(id) {
 }
 
 function loadThread(id) {
-    fetch('/admin/dept-requests/' + id + '/messages', {
+    fetch('/admin/ccis-requests/' + id + '/messages', {
         headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
     })
     .then(r => r.json())
@@ -43,71 +43,77 @@ function loadThread(id) {
             thread.innerHTML = `
                 <div style="text-align:center;padding:32px 20px">
                     <i class="fas fa-comment-slash" style="font-size:28px;color:#CBD5E1;display:block;margin-bottom:10px"></i>
-                    <p style="color:#94a3b8;font-size:13px">No messages yet. Start the conversation.</p>
+                    <p style="color:#94a3b8;font-size:13px">No messages yet. Start the conversation below.</p>
                 </div>`;
             return;
         }
 
-        const roleMeta = {
-            admin: { bg: '#FDF1EA', border: '#F0C9AE', tag: '#B84F1E', tagBg: '#FBE3D3', label: 'Supply Office' },
-            ccis:  { bg: '#EDF6F1', border: '#BEDDCC', tag: '#1F6B45', tagBg: '#DCEFE4', label: 'CCIS' },
-        };
-
         thread.innerHTML = msgs.map(m => {
-            const r = roleMeta[m.sender_role] || { bg: '#F3F4F6', border: '#E5E7EB', tag: '#374151', tagBg: '#F3F4F6', label: m.sender_role };
+            const isAdmin  = m.sender_role === 'admin';
+            const roleTag  = isAdmin
+                ? '<span class="msg-role-tag" style="background:#FDF1EA;color:#C2410C">Supply Office</span>'
+                : '<span class="msg-role-tag" style="background:#EDF6F1;color:#15803D">CCIS</span>';
+
             return `
-            <div class="msg-bubble-wrap">
-                <div class="msg-meta">
-                    <span class="msg-role-tag" style="background:${r.tagBg};color:${r.tag}">${r.label}</span>
-                    <span style="font-weight:600;color:#374151">${m.sender_name}</span>
-                    <span style="margin-left:auto">${m.time}</span>
-                </div>
-                <div class="msg-bubble ${m.sender_role}"
-                     style="background:${r.bg};border-color:${r.border}">
-                    ${m.message}
-                </div>
-            </div>`;
+                <div class="msg-bubble-wrap" style="align-items:${isAdmin ? 'flex-end' : 'flex-start'}">
+                    <div class="msg-meta">
+                        ${roleTag}
+                        <span>${m.sender_name || ''}</span>
+                        <span>&middot; ${m.time || ''}</span>
+                    </div>
+                    <div class="msg-bubble ${isAdmin ? 'admin' : 'ccis'}">${escapeHtml(m.message)}</div>
+                </div>`;
         }).join('');
 
         thread.scrollTop = thread.scrollHeight;
-    }).catch(() => {});
+    })
+    .catch(() => {
+        document.getElementById('msgThread').innerHTML =
+            '<div style="text-align:center;color:#DC2626;font-size:13px;padding:20px">Failed to load messages. Please try again.</div>';
+    });
 }
 
 function sendMessage() {
     const input = document.getElementById('msgInput');
-    const msg   = input.value.trim();
-    if (!msg || !currentThreadId) return;
+    const text  = input.value.trim();
+    if (!text || !currentThreadId) return;
 
-    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     input.disabled = true;
 
-    fetch('/admin/dept-requests/' + currentThreadId + '/message', {
+    fetch('/admin/ccis-requests/' + currentThreadId + '/message', {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': csrf,
-            'Accept': 'application/json'
+            'Content-Type':     'application/json',
+            'Accept':           'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN':     document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
         },
-        body: JSON.stringify({ message: msg })
+        body: JSON.stringify({ message: text }),
     })
+    .then(r => r.json())
     .then(() => {
-        input.value    = '';
-        input.disabled = false;
-        input.focus();
+        input.value = '';
         loadThread(currentThreadId);
     })
-    .catch(() => { input.disabled = false; });
+    .catch(() => alert('Failed to send message. Please try again.'))
+    .finally(() => { input.disabled = false; input.focus(); });
 }
 
-document.getElementById('msgInput')?.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str ?? '';
+    return div.innerHTML;
+}
+
+document.getElementById('msgInput')?.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
 });
 
-// ── Filters ───────────────────────────────────────────
+// ── Status filter ─────────────────────────────────────
 document.getElementById('statusFilter')?.addEventListener('change', function () {
     const val = this.value;
     document.querySelectorAll('#reqTable tbody tr').forEach(row => {
-        row.style.display = !val || row.dataset.status === val ? '' : 'none';
+        row.style.display = (!val || row.dataset.status === val) ? '' : 'none';
     });
 });
 

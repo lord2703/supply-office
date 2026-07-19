@@ -73,10 +73,10 @@
             <span class="nav-title">Requisition (RIS)</span>
         </a>
 
-        <a href="{{ route('admin.dept-requests.index') }}"
-           class="nav-item {{ request()->routeIs('admin.dept-requests.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.ccis-requests.index') }}"
+           class="nav-item {{ request()->routeIs('admin.ccis-requests.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-inbox"></i></div>
-            <span class="nav-title">Dept. Requests</span>
+            <span class="nav-title">CCIS Requests</span>
             @php
                 $deptPending = \App\Models\ItemRequest::where('status', 'pending')->count();
             @endphp
