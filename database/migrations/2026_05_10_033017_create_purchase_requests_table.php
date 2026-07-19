@@ -8,7 +8,7 @@ return new class extends Migration {
     public function up(): void {
         Schema::create('purchase_requests', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('ppmp_id')->nullable()->constrained('ppmps')->nullOnDelete();
+            $table->unsignedBigInteger('ppmp_id')->nullable();
             $table->string('item_description');
             $table->string('category');
             $table->string('unit');
