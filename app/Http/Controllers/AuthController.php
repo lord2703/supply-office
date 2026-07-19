@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\RateLimiter;
 use App\Models\LoginAttempt;
 use App\Models\Notification;
 use App\Models\User;
@@ -47,28 +46,26 @@ class AuthController extends Controller
             'password.min'      => 'Password must be at least 6 characters.',
         ]);
 
+        // SECURITY: keyed by IP ONLY — not username. If it were
+        // username+IP, an attacker could rotate through usernames
+        // (admin, ccis, test, ...) and never trip the counter, since
+        // each username would start its own count from zero. Keying
+        // by IP alone means it doesn't matter WHO they claim to be —
+        // the same attacker on the same connection gets locked out.
         $key = $this->throttleKey($request);
 
         /* ── 1. Currently locked out? ─────────────────────────── */
-        // locked_until is stored as a plain unix timestamp (integer),
-        // never as an object — objects don't survive every cache driver.
         $state = $this->getState($key);
 
         if ($state['locked_until'] > time()) {
             return $this->lockedResponse($request, $state['locked_until'] - time());
         }
 
-        /* ── 2. IP-wide safety net (stops username rotation) ──── */
-        $ipKey = 'login-ip:' . sha1($request->ip());
-        if (RateLimiter::tooManyAttempts($ipKey, 30)) {
-            return $this->lockedResponse($request, RateLimiter::availableIn($ipKey));
-        }
-
-        /* ── 3. Check credentials ─────────────────────────────── */
+        /* ── 2. Check credentials ─────────────────────────────── */
         $user = User::where('name', $request->username)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
-            $lockedNow = $this->recordFailure($request, $key, $state, $ipKey, $user);
+            $lockedNow = $this->recordFailure($request, $key, $state, $user);
 
             $this->logAttempt($request, $user, successful: false, lockedOut: $lockedNow);
 
@@ -90,9 +87,8 @@ class AuthController extends Controller
                 ->withErrors(['username' => 'Your account has been deactivated. Contact the administrator.']);
         }
 
-        /* ── 4. Success — clear counters, log in ──────────────── */
+        /* ── 3. Success — clear this IP's counter, log in ──────── */
         Cache::forget($key);
-        RateLimiter::clear($ipKey);
 
         $this->logAttempt($request, $user, successful: true, lockedOut: false);
 
@@ -111,18 +107,14 @@ class AuthController extends Controller
     }
 
     /* ══════════════════════════════════════════════════════════
-       Throttling helpers
+       Throttling helpers — all keyed by IP address alone
     ══════════════════════════════════════════════════════════ */
 
     private function throttleKey(Request $request): string
     {
-        return 'login:' . sha1(mb_strtolower($request->input('username', '')) . '|' . $request->ip());
+        return 'login-ip:' . sha1($request->ip());
     }
 
-    /**
-     * Read throttle state from cache, always returning safe
-     * plain values (ints only) even if the cache holds junk.
-     */
     private function getState(string $key): array
     {
         $raw = Cache::get($key);
@@ -138,8 +130,8 @@ class AuthController extends Controller
     }
 
     /**
-     * Count a failed attempt and, when a threshold is crossed,
-     * set an escalating lockout:
+     * Count a failed attempt from this IP and, when a threshold is
+     * crossed, set an escalating lockout:
      *   5 fails  → 30s
      *   8 fails  → 60s
      *   11 fails → 120s
@@ -147,10 +139,8 @@ class AuthController extends Controller
      *
      * Returns true if THIS failure triggered a new lockout.
      */
-    private function recordFailure(Request $request, string $key, array $state, string $ipKey, ?User $user): bool
+    private function recordFailure(Request $request, string $key, array $state, ?User $user): bool
     {
-        RateLimiter::hit($ipKey, 3600); // IP-wide counter, 1-hour window
-
         $state['fails']++;
         $lockedNow = false;
 
@@ -158,7 +148,7 @@ class AuthController extends Controller
         if ($overFirst >= 0 && $overFirst % self::LOCK_EVERY === 0) {
             $step    = intdiv($overFirst, self::LOCK_EVERY);
             $seconds = min(self::BASE_LOCK_SECONDS * (2 ** $step), self::MAX_LOCK_SECONDS);
-            $state['locked_until'] = time() + $seconds;   // plain integer timestamp
+            $state['locked_until'] = time() + $seconds;
             $lockedNow = true;
 
             $this->sendLockoutNotifications($request, $user, $state['fails'], $seconds);
@@ -170,8 +160,9 @@ class AuthController extends Controller
     }
 
     /**
-     * Alert all active admins, and the targeted user (if the
-     * username matches a real account), that a lockout occurred.
+     * Alert all active admins that an IP got locked out, and also
+     * alert the specific account being targeted (if the attempted
+     * username matched a real, non-admin user).
      */
     private function sendLockoutNotifications(Request $request, ?User $user, int $fails, int $seconds): void
     {
@@ -182,7 +173,7 @@ class AuthController extends Controller
         Notification::notifyAdmins(
             'security_alert',
             'Login lockout triggered',
-            "{$fails} failed login attempts for username \"{$username}\" from IP {$ip}. Locked out for {$wait}.",
+            "{$fails} failed login attempts from IP {$ip} (most recent username tried: \"{$username}\"). Locked out for {$wait}.",
         );
 
         if ($user && $user->role !== 'admin') {
@@ -190,7 +181,7 @@ class AuthController extends Controller
                 $user->id,
                 'security_alert',
                 'Failed login attempts on your account',
-                "There were {$fails} failed login attempts on your account from IP {$ip}. " .
+                "There were failed login attempts using your username from IP {$ip}. " .
                 "If this wasn't you, please change your password and inform the Supply Office.",
             );
         }
