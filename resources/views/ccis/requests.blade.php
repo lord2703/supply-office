@@ -57,16 +57,15 @@
 </div>
 
 {{-- ══════════════════════════════════════════════════════
-     ACTIVITY DESIGNS — proposal table + propose button
+     ACTIVITY DESIGNS — status view only. Creation now happens
+     from inside the "New Request" form below — not a separate
+     flow — so a request and its activity go in as ONE submission.
 ════════════════════════════════════════════════════════ --}}
 <div class="ccis-card" style="margin-bottom:20px">
     <div class="ccis-card-header">
         <div class="ccis-card-title">
             <i class="fas fa-clipboard-list"></i> Activity Designs
         </div>
-        <button class="ccis-btn ccis-btn-primary" style="background:#F97316" onclick="openProposeActivityModal()">
-            <i class="fas fa-plus"></i> Propose Activity Design
-        </button>
     </div>
 
     <div class="ccis-table-wrapper">
@@ -119,7 +118,7 @@
                 <tr>
                     <td colspan="8" class="ccis-empty-row">
                         <i class="fas fa-clipboard-list" style="font-size:24px;opacity:0.3;display:block;margin-bottom:8px"></i>
-                        No activity designs yet — propose your first one.
+                        No activity designs yet — create one from the "New Request" form below.
                     </td>
                 </tr>
                 @endforelse
@@ -173,8 +172,6 @@
             <tbody>
                 @forelse($requests as $req)
                 @php
-                    // Map internal statuses to CCIS-friendly labels
-                    // CCIS must never see admin-internal steps
                     $statusLabel = match($req->status) {
                         'pending', 'reviewing',
                         'sent_to_admin',
@@ -225,7 +222,6 @@
                                 @endif
                             </button>
 
-                            {{-- Agree / Decline only when partial is offered --}}
                             @if($req->status === 'partial_offered')
                             <form method="POST" action="{{ route('ccis.requests.agree', $req->id) }}"
                                   data-req-agree="{{ $req->id }}">
@@ -240,7 +236,6 @@
                                 <i class="fas fa-xmark"></i> Decline
                             </button>
                             @else
-                            {{-- Hidden — shown by JS when status changes to partial_offered --}}
                             <form method="POST" action="{{ route('ccis.requests.agree', $req->id) }}"
                                   data-req-agree="{{ $req->id }}" style="display:none">
                                 @csrf
@@ -282,51 +277,7 @@
     </main>
 </div>
 
-{{-- ══ PROPOSE ACTIVITY DESIGN MODAL ═══════════════════ --}}
-<div class="ccis-modal" id="proposeActivityModal" style="display:none">
-    <div class="ccis-modal-card">
-        <div class="ccis-modal-header">
-            <span><i class="fas fa-clipboard-list"></i> Propose Activity Design</span>
-            <button class="ccis-modal-close" onclick="closeProposeActivityModal()">
-                <i class="fas fa-xmark"></i>
-            </button>
-        </div>
-        <form method="POST" action="{{ route('ccis.activities.store') }}">
-            @csrf
-            <div class="ccis-modal-body">
-                <div class="ccis-form-group">
-                    <label for="proposeActivityName">Activity Name <span class="ccis-req">*</span></label>
-                    <input type="text" name="name" id="proposeActivityName" required maxlength="255"
-                           autocomplete="off" placeholder="e.g. PasUpAl 2026">
-                </div>
-                <div class="ccis-form-row">
-                    <div class="ccis-form-group">
-                        <label for="proposeActivityType">Activity Type</label>
-                        <input type="text" name="activity_type" id="proposeActivityType" maxlength="255"
-                               autocomplete="off" placeholder="e.g. Sports & Cultural Meet">
-                    </div>
-                    <div class="ccis-form-group">
-                        <label for="proposeActivityDate">Activity Date</label>
-                        <input type="date" name="activity_date" id="proposeActivityDate" autocomplete="off">
-                    </div>
-                </div>
-                <div class="ccis-form-group">
-                    <label for="proposeActivityDescription">What is this activity for? <span class="ccis-req">*</span></label>
-                    <textarea name="description" id="proposeActivityDescription" required maxlength="1000" rows="4"
-                              placeholder="Describe the purpose of this activity — the Supply Office will review this before approving."></textarea>
-                </div>
-            </div>
-            <div class="ccis-modal-footer">
-                <button type="button" class="ccis-btn ccis-btn-ghost" onclick="closeProposeActivityModal()">Cancel</button>
-                <button type="submit" class="ccis-btn ccis-btn-primary" style="background:#F97316">
-                    <i class="fas fa-paper-plane"></i> Submit for Review
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-
-{{-- ══ NEW REQUEST MODAL ═══════════════════════════════ --}}
+{{-- ══ NEW REQUEST MODAL — activity + items in ONE submission ═══ --}}
 <div class="ccis-modal" id="newRequestModal" style="display:none">
     <div class="ccis-modal-card">
         <div class="ccis-modal-header">
@@ -355,7 +306,13 @@
                     </select>
                 </div>
 
-                <div id="newActivityFields" style="display:none">
+                {{-- Shown only when "+ Create a new Activity Design..." is picked.
+                     This IS the proposal — submitted together with the items below
+                     as a single request, then reviewed by the Supply Office. --}}
+                <div id="newActivityFields" style="display:none;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:14px;margin-bottom:4px">
+                    <p style="font-size:12px;color:#C2410C;margin-bottom:10px">
+                        <i class="fas fa-circle-info"></i> This activity will be submitted for Supply Office review along with your items.
+                    </p>
                     <div class="ccis-form-row">
                         <div class="ccis-form-group">
                             <label for="newActivityName">Activity Name <span class="ccis-req">*</span></label>
@@ -372,6 +329,11 @@
                         <label for="newActivityDate">Activity Date</label>
                         <input type="date" name="new_activity_date" id="newActivityDate" autocomplete="off"
                                value="{{ old('new_activity_date') }}">
+                    </div>
+                    <div class="ccis-form-group">
+                        <label for="newActivityDescription">What is this activity for? <span class="ccis-req">*</span></label>
+                        <textarea name="new_activity_description" id="newActivityDescription" rows="3" autocomplete="off"
+                                  placeholder="Describe the purpose of this activity — the Supply Office will review this before approving.">{{ old('new_activity_description') }}</textarea>
                     </div>
                 </div>
 
@@ -482,6 +444,3 @@
 <script src="{{ asset('js/ccis/partials/sidebar.js') }}"></script>
 <script src="{{ asset('js/ccis/partials/topbar.js') }}"></script>
 <script src="{{ asset('js/ccis/requests.js') }}"></script>
-<script src="{{ asset('js/ccis/activity-designs.js') }}"></script>
-</body>
-</html>
