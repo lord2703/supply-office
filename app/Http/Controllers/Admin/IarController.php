@@ -15,10 +15,10 @@ class IarController extends Controller
     {
         $printIar = null;
         if ($request->print && $request->id) {
-            $printIar = Iar::with(['purchaseOrder','supplier','inspector'])->find($request->id);
+            $printIar = Iar::with(['purchaseOrder', 'inspector'])->find($request->id);
         }
 
-        $iars          = Iar::with(['purchaseOrder', 'supplier', 'inspector'])->latest()->paginate(15);
+        $iars          = Iar::with(['purchaseOrder', 'inspector'])->latest()->paginate(15);
         $totalIar      = Iar::count();
         $forInspection = Iar::where('status', 'for_inspection')->count();
         $accepted      = Iar::where('status', 'accepted')->count();

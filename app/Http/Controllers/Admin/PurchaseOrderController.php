@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PurchaseOrder;
-use App\Models\Supplier;
 use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,11 +14,10 @@ class PurchaseOrderController extends Controller
     {
         $printPo = null;
         if ($request->print && $request->id) {
-            $printPo = PurchaseOrder::with(['supplier', 'creator', 'approver'])->find($request->id);
+            $printPo = PurchaseOrder::with(['creator', 'approver'])->find($request->id);
         }
 
-        $pos        = PurchaseOrder::with(['supplier', 'creator'])->latest()->paginate(15);
-        $suppliers  = Supplier::where('status', 'active')->orderBy('name')->get();
+        $pos = PurchaseOrder::with(['creator'])->latest()->paginate(15);
 
         $totalPo    = PurchaseOrder::count();
         $pending    = PurchaseOrder::where('status', 'pending')->count();
@@ -28,13 +26,13 @@ class PurchaseOrderController extends Controller
         $cancelled  = PurchaseOrder::where('status', 'cancelled')->count();
 
         return view('admin.purchase-order', compact(
-            'pos', 'suppliers', 'printPo',
+            'pos', 'printPo',
             'totalPo', 'pending', 'processing', 'delivered', 'cancelled'
         ));
     }
 
     // ── Create PO — no approval needed ───────────────
-    // Admin creates the PO, assigns supplier, prints it, then processes directly.
+    // Admin creates the PO, prints it, then processes directly.
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -43,7 +41,6 @@ class PurchaseOrderController extends Controller
             'unit'             => 'required|string',
             'quantity'         => 'required|integer|min:1',
             'unit_cost'        => 'required|numeric|min:0',
-            'supplier_id'      => 'nullable|exists:suppliers,id',
             'delivery_terms'   => 'nullable|string|max:255',
             'remarks'          => 'nullable|string',
         ]);
@@ -116,7 +113,6 @@ class PurchaseOrderController extends Controller
 
         \App\Models\Iar::create([
             'purchase_order_id'  => $po->id,
-            'supplier_id'        => $po->supplier_id,
             'item_description'   => $po->item_description,
             'quantity_delivered' => $po->quantity,
             'status'             => 'for_inspection',
@@ -131,7 +127,7 @@ class PurchaseOrderController extends Controller
     // ── Print view ────────────────────────────────────
     public function printView(Request $request, PurchaseOrder $po)
     {
-        $po->load(['supplier', 'creator', 'approver']);
+        $po->load(['creator', 'approver']);
         return view('admin.prints.print-po', ['printPo' => $po]);
     }
 }

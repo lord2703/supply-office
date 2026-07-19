@@ -8,7 +8,6 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController      as AdminDashboard;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\TransactionController;
-use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -104,12 +103,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/transactions/export',        [TransactionController::class, 'export'])->name('transactions.export');
         Route::get('/transactions/live',          [TransactionController::class, 'liveData'])->name('transactions.live');
         Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
-
-        // Suppliers
-        Route::get('/suppliers',                  [SupplierController::class, 'index'])->name('suppliers.index');
-        Route::post('/suppliers',                 [SupplierController::class, 'store'])->name('suppliers.store');
-        Route::put('/suppliers/{supplier}',       [SupplierController::class, 'update'])->name('suppliers.update');
-        Route::delete('/suppliers/{supplier}',    [SupplierController::class, 'destroy'])->name('suppliers.destroy');
 
         // Departments
         Route::get('/departments',                [DepartmentController::class, 'index'])->name('departments.index');

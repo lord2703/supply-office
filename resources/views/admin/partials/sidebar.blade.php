@@ -40,12 +40,6 @@
             <span class="nav-title">Transactions</span>
         </a>
 
-        <a href="{{ route('admin.suppliers.index') }}"
-           class="nav-item {{ request()->routeIs('admin.suppliers.*') ? 'active' : '' }}">
-            <div class="nav-icon"><i class="fas fa-truck"></i></div>
-            <span class="nav-title">Suppliers</span>
-        </a>
-
         <a href="{{ route('admin.departments.index') }}"
            class="nav-item {{ request()->routeIs('admin.departments.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-building"></i></div>
@@ -93,8 +87,22 @@
             @endif
         </a>
 
+        <a href="{{ route('admin.activity-designs.index') }}"
+           class="nav-item {{ request()->routeIs('admin.activity-designs.*') ? 'active' : '' }}">
+            <div class="nav-icon"><i class="fas fa-clipboard-list"></i></div>
+            <span class="nav-title">Activity Designs</span>
+            @php
+                $adPending = \App\Models\Activity::where('status', 'pending')->count();
+            @endphp
+            @if($adPending > 0)
+            <span style="margin-left:auto;background:#DC2626;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;line-height:1.4">
+                {{ $adPending }}
+            </span>
+            @endif
+        </a>
+
         <div class="sidebar-divider" style="margin:8px 0 6px"></div>
-        <p class="nav-label">REPORTS & ACCOUNT</p>
+        <p class="nav-label">REPORTS &amp; ACCOUNT</p>
 
         <a href="{{ route('admin.reports.index') }}"
            class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
