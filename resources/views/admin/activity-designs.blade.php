@@ -88,7 +88,6 @@
                     <th>Activity Name</th>
                     <th>Type</th>
                     <th>Activity Date</th>
-                    <th>Department</th>
                     <th>Proposed By</th>
                     <th>Purpose / Description</th>
                     <th style="text-align:center">Linked Requests</th>
@@ -112,7 +111,6 @@
                     <td style="font-weight:600">{{ $act->name }}</td>
                     <td>{{ $act->activity_type ?? '—' }}</td>
                     <td>{{ $act->activity_date?->format('M d, Y') ?? '—' }}</td>
-                    <td>{{ $act->department->name ?? '—' }}</td>
                     <td>{{ $act->creator->name ?? '—' }}</td>
                     <td style="max-width:260px">
                         {{ $act->description ?: '—' }}
@@ -152,7 +150,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="11" style="text-align:center;padding:36px;color:#94a3b8">
+                    <td colspan="10" style="text-align:center;padding:36px;color:#94a3b8">
                         <i class="fas fa-clipboard-list" style="font-size:24px;opacity:.3;display:block;margin-bottom:8px"></i>
                         No activity design proposals yet.
                     </td>
