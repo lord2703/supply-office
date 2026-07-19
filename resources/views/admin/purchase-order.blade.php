@@ -100,7 +100,6 @@
                     <th>PO No.</th>
                     <th>Item / Description</th>
                     <th>Category</th>
-                    <th>Supplier</th>
                     <th>Qty</th>
                     <th>Total Cost</th>
                     <th>Date</th>
@@ -114,13 +113,6 @@
                     <td><span class="pr-id">PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}</span></td>
                     <td class="item-name-cell">{{ $po->item_description }}</td>
                     <td>{{ $po->category }}</td>
-                    <td>
-                        @if($po->supplier)
-                            {{ $po->supplier->name }}
-                        @else
-                            <span style="color:var(--muted);font-size:12px">No supplier</span>
-                        @endif
-                    </td>
                     <td>{{ $po->quantity }} {{ $po->unit }}</td>
                     <td>₱{{ number_format($po->total_cost, 2) }}</td>
                     <td>{{ $po->created_at->format('M d, Y') }}</td>
@@ -261,16 +253,6 @@
                         <input type="number" name="total_cost" id="poTotal" autocomplete="off"
                                placeholder="Auto-computed" readonly class="input-readonly">
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="fieldSupplier">Supplier</label>
-                    <select name="supplier_id" id="fieldSupplier">
-                        <option value="">Select supplier (optional)...</option>
-                        @foreach($suppliers as $sup)
-                        <option value="{{ $sup->id }}" {{ old('supplier_id') == $sup->id ? 'selected' : '' }}>{{ $sup->name }}</option>
-                        @endforeach
-                    </select>
                 </div>
 
                 <div class="form-group">

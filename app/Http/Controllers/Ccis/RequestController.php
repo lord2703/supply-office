@@ -157,9 +157,14 @@ class RequestController extends Controller
             'new_activity_name'  => 'nullable|string|max:255',
             'new_activity_type'  => 'nullable|string|max:255',
             'new_activity_date'  => 'nullable|date',
+            'new_activity_description' => 'nullable|string|max:1000|required_with:new_activity_name',
+        ], [
+            'new_activity_description.required_with' => 'Please describe what this activity is for — the Supply Office reviews this.',
         ]);
 
-        // Inline-created activities enter the same proposal workflow (pending).
+        // Inline-created activities enter the same proposal workflow (pending)
+        // — this IS the "propose an activity" step, folded into one submission
+        // together with the items, rather than a separate flow.
         $activityId = $data['activity_id'] ?? null;
         if (empty($activityId) && !empty($data['new_activity_name'])) {
             $activity = Activity::create([
@@ -168,9 +173,19 @@ class RequestController extends Controller
                 'name'          => $data['new_activity_name'],
                 'activity_type' => $data['new_activity_type'] ?? null,
                 'activity_date' => $data['new_activity_date'] ?? null,
+                'description'   => $data['new_activity_description'] ?? null,
                 'status'        => 'pending',
             ]);
             $activityId = $activity->id;
+
+            User::where('role', 'admin')->where('status', 'active')->get()
+                ->each(fn($u) => Notification::notifyUser(
+                    userId:  $u->id,
+                    type:    'pr_submitted',
+                    title:   'New Activity Design Proposal',
+                    message: Auth::user()->name . ' proposed the activity design "' . $activity->name . '" for review.',
+                    link:    '/admin/activity-designs'
+                ));
         }
 
         $itemNames = [];
@@ -221,7 +236,7 @@ class RequestController extends Controller
                 type:    'pr_submitted',
                 title:   'New Department Request',
                 message: Auth::user()->name . ' requested ' . $summary . '.',
-                link:    '/admin/ccis-requests'
+                link:    '/admin/dept-requests'
             ));
 
         $count = count($itemNames);
@@ -255,7 +270,7 @@ class RequestController extends Controller
                 message: Auth::user()->name . ' agreed to receive '
                          . $req->quantity_approved . ' ' . $req->unit
                          . ' of "' . $req->item_description . '".',
-                link:    '/admin/ccis-requests'
+                link:    '/admin/dept-requests'
             )
         );
 
@@ -287,7 +302,7 @@ class RequestController extends Controller
                 title:   'CCIS Declined Partial Offer',
                 message: Auth::user()->name . ' declined the partial offer for "'
                          . $req->item_description . '".',
-                link:    '/admin/ccis-requests'
+                link:    '/admin/dept-requests'
             )
         );
 
@@ -316,7 +331,7 @@ class RequestController extends Controller
                 type:    'pr_submitted',
                 title:   'New Message from CCIS',
                 message: Auth::user()->name . ' sent a message about "' . $req->item_description . '".',
-                link:    '/admin/ccis-requests'
+                link:    '/admin/dept-requests'
             )
         );
 

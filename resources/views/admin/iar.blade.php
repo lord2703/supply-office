@@ -33,7 +33,6 @@
         <div><span>IAR No.:</span> IAR-{{ str_pad($printIar->id, 4, '0', STR_PAD_LEFT) }}</div>
         <div><span>PO No.:</span> PO-{{ str_pad($printIar->purchaseOrder->id ?? 0, 4, '0', STR_PAD_LEFT) }}</div>
         <div><span>Date:</span> {{ $printIar->created_at->format('F d, Y') }}</div>
-        <div><span>Supplier:</span> {{ $printIar->supplier->name ?? '—' }}</div>
         <div><span>Status:</span> {{ ucfirst(str_replace('_',' ',$printIar->status)) }}</div>
         <div><span>Inspected By:</span> {{ $printIar->inspector->name ?? '—' }}</div>
     </div>
@@ -156,7 +155,6 @@
                     <th>Item / Description</th>
                     <th>Qty Delivered</th>
                     <th>Qty Accepted</th>
-                    <th>Supplier</th>
                     <th>Inspected By</th>
                     <th>Date</th>
                     <th>Status</th>
@@ -171,7 +169,6 @@
                     <td class="item-name-cell">{{ $iar->item_description }}</td>
                     <td>{{ $iar->quantity_delivered }}</td>
                     <td>{{ $iar->quantity_accepted ?? '—' }}</td>
-                    <td>{{ $iar->supplier->name ?? '—' }}</td>
                     <td>{{ $iar->inspector->name ?? '—' }}</td>
                     <td>{{ $iar->created_at->format('M d, Y') }}</td>
                     <td>
