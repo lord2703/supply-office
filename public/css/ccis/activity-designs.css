@@ -1,0 +1,31 @@
+
+/* ============================================================
+   Supply Office — Activity Designs (CCIS)
+   public/css/ccis/activity-designs.css
+   ============================================================ */
+
+.ad-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ad-badge .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.ad-remarks {
+    font-size: 12px;
+    color: #991B1B;
+    background: #FEF2F2;
+    border-left: 3px solid #EF4444;
+    padding: 6px 8px;
+    border-radius: 4px;
+}
