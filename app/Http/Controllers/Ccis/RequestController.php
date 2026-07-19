@@ -17,16 +17,15 @@ use Illuminate\Validation\Rule;
 class RequestController extends Controller
 {
     // ── Status label map (internal → CCIS-friendly) ───
-    // CCIS must never see admin-internal statuses
     private function ccisStatusLabel(string $status): string
     {
         return match($status) {
             'pending'           => 'Pending',
             'reviewing'         => 'In Review',
-            'sent_to_admin'     => 'Pending',       // hide internal step
-            'admin_approved'    => 'Pending',       // hide internal step
-            'admin_partial'     => 'Pending',       // hide internal step
-            'admin_disapproved' => 'Pending',       // hide internal step
+            'sent_to_admin'     => 'Pending',
+            'admin_approved'    => 'Pending',
+            'admin_partial'     => 'Pending',
+            'admin_disapproved' => 'Pending',
             'partial_offered'   => 'Partial Offered',
             'partial_agreed'    => 'Partial Agreed',
             'approved'          => 'Approved',
@@ -36,20 +35,16 @@ class RequestController extends Controller
         };
     }
 
-    // ── CSS class map for status badge ────────────────
     private function ccisStatusClass(string $status): string
     {
         return match($status) {
-            'approved'                                      => 'approved',
-            'partial_offered', 'partial_agreed'            => 'partial',
-            'disapproved', 'cancelled'                     => 'disapproved',
-            default                                        => 'pending',
+            'approved'                          => 'approved',
+            'partial_offered', 'partial_agreed' => 'partial',
+            'disapproved', 'cancelled'          => 'disapproved',
+            default                             => 'pending',
         };
     }
 
-    // Same pattern as Ccis\InventoryController — CCIS has no per-user
-    // department_id column yet, so every CCIS user acts on behalf of the
-    // single seeded "CCIS" department row.
     private function departmentId(): ?int
     {
         return Auth::user()->department_id
@@ -65,6 +60,7 @@ class RequestController extends Controller
         $items = InventoryItem::orderBy('name')->get(['id', 'name', 'category', 'unit']);
 
         $activities = Activity::where('department_id', $this->departmentId())
+            ->with('reviewer')
             ->withCount('itemRequests')
             ->latest()->get();
 
@@ -91,7 +87,6 @@ class RequestController extends Controller
             'requests' => $requests->map(fn($r) => [
                 'id'                => $r->id,
                 'status'            => $r->status,
-                // Use friendly label — never expose internal admin statuses
                 'status_label'      => $this->ccisStatusLabel($r->status),
                 'status_class'      => $this->ccisStatusClass($r->status),
                 'quantity_approved' => $r->quantity_approved,
@@ -103,10 +98,43 @@ class RequestController extends Controller
         ]);
     }
 
+    // ── Propose a new Activity Design (approval workflow) ──
+    public function storeActivity(Request $request)
+    {
+        $data = $request->validate([
+            'name'          => 'required|string|max:255',
+            'activity_type' => 'nullable|string|max:255',
+            'activity_date' => 'nullable|date',
+            'description'   => 'required|string|max:1000',
+        ], [
+            'description.required' => 'Please describe what this activity is for — the Supply Office reviews this.',
+        ]);
+
+        $activity = Activity::create([
+            'department_id' => $this->departmentId(),
+            'created_by'    => Auth::id(),
+            'name'          => $data['name'],
+            'activity_type' => $data['activity_type'] ?? null,
+            'activity_date' => $data['activity_date'] ?? null,
+            'description'   => $data['description'],
+            'status'        => 'pending',
+        ]);
+
+        User::where('role', 'admin')->where('status', 'active')->get()
+            ->each(fn($u) => Notification::notifyUser(
+                userId:  $u->id,
+                type:    'pr_submitted',
+                title:   'New Activity Design Proposal',
+                message: Auth::user()->name . ' proposed the activity design "' . $activity->name . '" for review.',
+                link:    '/admin/activity-designs'
+            ));
+
+        return back()->with('success', 'Activity design "' . $activity->name . '" submitted for Supply Office review.');
+    }
+
     // ── Submit new request (one or more items at once) ─
     public function store(Request $request)
     {
-        // Resolve the department FIRST so validation can scope to it.
         $departmentId = $this->departmentId();
 
         $data = $request->validate([
@@ -121,10 +149,7 @@ class RequestController extends Controller
             'needed_date'        => 'nullable|date|after:today',
             'remarks'            => 'nullable|string|max:500',
 
-            // Activity Design: pick an existing one, create a new one inline,
-            // or leave it standalone — all optional.
-            // SECURITY: the activity must belong to THIS department — a user
-            // cannot attach their request to another department's activity.
+            // SECURITY: activity must belong to THIS department.
             'activity_id'        => [
                 'nullable',
                 Rule::exists('activities', 'id')->where('department_id', $departmentId),
@@ -134,7 +159,7 @@ class RequestController extends Controller
             'new_activity_date'  => 'nullable|date',
         ]);
 
-        // Resolve the Activity once — existing, brand-new, or none — shared by every item line below.
+        // Inline-created activities enter the same proposal workflow (pending).
         $activityId = $data['activity_id'] ?? null;
         if (empty($activityId) && !empty($data['new_activity_name'])) {
             $activity = Activity::create([
@@ -143,6 +168,7 @@ class RequestController extends Controller
                 'name'          => $data['new_activity_name'],
                 'activity_type' => $data['new_activity_type'] ?? null,
                 'activity_date' => $data['new_activity_date'] ?? null,
+                'status'        => 'pending',
             ]);
             $activityId = $activity->id;
         }
@@ -297,15 +323,13 @@ class RequestController extends Controller
         return response()->json(['success' => true]);
     }
 
-    // ── Get messages — CCIS sees the ccis <-> admin conversation
-    // (the "PPMP office" this used to say was merged into admin)
+    // ── Get messages — CCIS ↔ Supply Office thread ────
     public function getMessages(ItemRequest $req)
     {
         if ($req->requester_id !== Auth::id()) {
             return response()->json([], 403);
         }
 
-        // Filter: only show messages relevant to CCIS (ccis <-> admin conversation)
         $messages = $req->messages
             ->whereIn('sender_role', ['ccis', 'admin'])
             ->values();

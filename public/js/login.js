@@ -7,6 +7,7 @@
    2. Client-side validation
    3. Input focus label highlight
    4. Lockout countdown (server-driven)
+   5. Auto-dismiss alerts
    ============================================================ */
 
 
@@ -144,9 +145,6 @@
     const btnText  = loginBtn.querySelector('.btn-text');
     const original = btnText ? btnText.textContent : 'Sign In';
 
-    // Find the error element that contains "wait N seconds" so we
-    // can tick its number down too. We search generically (no class
-    // name assumed) among leaf elements.
     const waitRegex = /wait\s+\d+\s+seconds?/i;
     const errEl = Array.from(document.querySelectorAll('span, p, div, li'))
         .filter(el => el.children.length === 0 && waitRegex.test(el.textContent))
@@ -183,4 +181,39 @@
     }
 
     tick();
+})();
+
+
+/* ── 5. Auto-Dismiss Alerts ────────────────────────────────────
+   Success alerts (e.g. "You have been logged out successfully.")
+   fade out after 3 seconds. Error alerts fade after 6 seconds —
+   EXCEPT during an active lockout, where the alert stays visible
+   because the countdown (section 4) is live-updating it.
+   ────────────────────────────────────────────────────────────── */
+(function () {
+    const form      = document.getElementById('loginForm');
+    const lockedOut = form && parseInt(form.dataset.lockout || '0', 10) > 0;
+
+    function dismiss(el, delayMs) {
+        setTimeout(() => {
+            el.style.transition = 'opacity .45s ease, max-height .45s ease, margin .45s ease, padding .45s ease';
+            el.style.overflow   = 'hidden';
+            el.style.maxHeight  = el.offsetHeight + 'px';
+            // Force a reflow so the transition starts from the measured height
+            void el.offsetHeight;
+            el.style.opacity    = '0';
+            el.style.maxHeight  = '0';
+            el.style.marginTop  = '0';
+            el.style.marginBottom = '0';
+            el.style.paddingTop = '0';
+            el.style.paddingBottom = '0';
+            setTimeout(() => el.remove(), 500);
+        }, delayMs);
+    }
+
+    document.querySelectorAll('.alert-success').forEach(el => dismiss(el, 3000));
+
+    if (!lockedOut) {
+        document.querySelectorAll('.alert-error').forEach(el => dismiss(el, 6000));
+    }
 })();

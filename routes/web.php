@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\PurchaseOrderController;
 use App\Http\Controllers\Admin\DeptRequestController;
 use App\Http\Controllers\Admin\IarController;
 use App\Http\Controllers\Admin\RisController;
+use App\Http\Controllers\Admin\ActivityDesignController;
 
 // CCIS Controllers
 use App\Http\Controllers\Ccis\DashboardController       as CcisDashboard;
@@ -56,6 +57,9 @@ Route::middleware(['auth', 'role:ccis'])
         Route::get('/dashboard',                [CcisDashboard::class,   'index'])->name('dashboard');
         Route::get('/reports',                  [CcisReport::class,      'index'])->name('reports.index');
         Route::get('/inventory',                [CcisInventory::class,   'index'])->name('inventory.index');
+
+        // Activity Designs — propose for Supply Office review
+        Route::post('/activities',              [CcisRequestCtrl::class, 'storeActivity'])->name('activities.store');
 
         // Static routes BEFORE wildcard {req}
         Route::get('/requests/live',            [CcisRequestCtrl::class, 'liveData'])->name('requests.live');
@@ -158,6 +162,11 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/ris',             [RisController::class, 'store'])->name('ris.store');
         Route::post('/ris/{ris}/issue', [RisController::class, 'issue'])->name('ris.issue');
         Route::post('/ris/{ris}/deny',  [RisController::class, 'deny'])->name('ris.deny');
+
+        // Activity Designs — proposal review (approve / reject with remarks)
+        Route::get('/activity-designs',                     [ActivityDesignController::class, 'index'])->name('activity-designs.index');
+        Route::post('/activity-designs/{activity}/approve', [ActivityDesignController::class, 'approve'])->name('activity-designs.approve');
+        Route::post('/activity-designs/{activity}/reject',  [ActivityDesignController::class, 'reject'])->name('activity-designs.reject');
 
         // Department Requests (from CCIS) — static routes BEFORE {req} wildcard
         Route::get('/dept-requests/live',                 [DeptRequestController::class, 'liveData'])->name('dept-requests.live');

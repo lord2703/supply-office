@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Activity;
+use App\Models\Notification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+// Save as: app/Http/Controllers/Admin/ActivityDesignController.php
+// Supply Office review of Activity Design proposals from departments.
+
+class ActivityDesignController extends Controller
+{
+    public function index()
+    {
+        $activities = Activity::with(['department', 'creator', 'reviewer'])
+            ->withCount('itemRequests')
+            ->orderByRaw("FIELD(status, 'pending', 'approved', 'rejected')")
+            ->latest()
+            ->paginate(20);
+
+        $counts = [
+            'total'    => Activity::count(),
+            'pending'  => Activity::where('status', 'pending')->count(),
+            'approved' => Activity::where('status', 'approved')->count(),
+            'rejected' => Activity::where('status', 'rejected')->count(),
+        ];
+
+        return view('admin.activity-designs', compact('activities') + $counts);
+    }
+
+    public function approve(Activity $activity)
+    {
+        if (!$activity->isPending()) {
+            return back()->with('error', 'This activity design has already been reviewed.');
+        }
+
+        $activity->update([
+            'status'      => 'approved',
+            'reviewed_by' => Auth::id(),
+            'reviewed_at' => now(),
+        ]);
+
+        Notification::notifyUser(
+            userId:  $activity->created_by,
+            type:    'pr_approved',
+            title:   'Activity Design Approved',
+            message: 'Your activity design "' . $activity->name . '" has been approved by the Supply Office.',
+            link:    '/ccis/requests'
+        );
+
+        return back()->with('success', 'Activity design "' . $activity->name . '" approved.');
+    }
+
+    public function reject(Request $request, Activity $activity)
+    {
+        // Remarks are REQUIRED when rejecting — the department deserves to know why.
+        $request->validate(
+            ['remarks' => 'required|string|min:5|max:1000'],
+            ['remarks.required' => 'Please state the reason for rejecting this activity design.',
+             'remarks.min'      => 'Please provide a meaningful reason (at least 5 characters).']
+        );
+
+        if (!$activity->isPending()) {
+            return back()->with('error', 'This activity design has already been reviewed.');
+        }
+
+        $activity->update([
+            'status'         => 'rejected',
+            'review_remarks' => $request->remarks,
+            'reviewed_by'    => Auth::id(),
+            'reviewed_at'    => now(),
+        ]);
+
+        Notification::notifyUser(
+            userId:  $activity->created_by,
+            type:    'pr_rejected',
+            title:   'Activity Design Rejected',
+            message: 'Your activity design "' . $activity->name . '" was rejected. Reason: ' . $request->remarks,
+            link:    '/ccis/requests'
+        );
+
+        return back()->with('success', 'Activity design "' . $activity->name . '" rejected with remarks.');
+    }
+}
