@@ -21,7 +21,7 @@ class DeptRequestController extends Controller
         $requests = ItemRequest::with(['requester', 'inventoryItem', 'department', 'messages'])
             ->latest()->paginate(15);
 
-        return view('admin.dept-requests', compact('requests') + $this->statCounts());
+        return view('admin.ccis-requests', compact('requests') + $this->statCounts());
     }
 
     // ── Live JSON for stat-card polling ───────────────

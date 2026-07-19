@@ -221,7 +221,7 @@ class RequestController extends Controller
                 type:    'pr_submitted',
                 title:   'New Department Request',
                 message: Auth::user()->name . ' requested ' . $summary . '.',
-                link:    '/admin/dept-requests'
+                link:    '/admin/ccis-requests'
             ));
 
         $count = count($itemNames);
@@ -255,7 +255,7 @@ class RequestController extends Controller
                 message: Auth::user()->name . ' agreed to receive '
                          . $req->quantity_approved . ' ' . $req->unit
                          . ' of "' . $req->item_description . '".',
-                link:    '/admin/dept-requests'
+                link:    '/admin/ccis-requests'
             )
         );
 
@@ -287,7 +287,7 @@ class RequestController extends Controller
                 title:   'CCIS Declined Partial Offer',
                 message: Auth::user()->name . ' declined the partial offer for "'
                          . $req->item_description . '".',
-                link:    '/admin/dept-requests'
+                link:    '/admin/ccis-requests'
             )
         );
 
@@ -316,7 +316,7 @@ class RequestController extends Controller
                 type:    'pr_submitted',
                 title:   'New Message from CCIS',
                 message: Auth::user()->name . ' sent a message about "' . $req->item_description . '".',
-                link:    '/admin/dept-requests'
+                link:    '/admin/ccis-requests'
             )
         );
 
