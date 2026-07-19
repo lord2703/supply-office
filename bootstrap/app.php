@@ -11,9 +11,21 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Trust Railway's edge proxy so $request->ip() returns the real
+        // visitor IP instead of Railway's rotating internal proxy address.
+        // Without this, every request can appear to come from a different
+        // IP, which breaks anything keyed by IP (like login lockout).
+        $middleware->trustProxies(at: '*');
+
         // Register the role middleware alias
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+        ]);
+
+        // Security headers (X-Frame-Options, X-Content-Type-Options, etc.)
+        // on every web response.
+        $middleware->web(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
