@@ -9,11 +9,14 @@
     <link rel="stylesheet" href="{{ asset('css/ccis/partials/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/ccis/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/ccis/requests.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ccis/activity-designs.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
+
+<script src="{{ asset('js/browser-check.js') }}"></script>
 
 <div class="ccis-layout">
     @include('ccis.partials.sidebar')
@@ -50,6 +53,78 @@
             <div class="ccis-stat-label">Disapproved</div>
             <div class="ccis-stat-value" data-stat="disapproved">{{ $disapproved }}</div>
         </div>
+    </div>
+</div>
+
+{{-- ══════════════════════════════════════════════════════
+     ACTIVITY DESIGNS — proposal table + propose button
+════════════════════════════════════════════════════════ --}}
+<div class="ccis-card" style="margin-bottom:20px">
+    <div class="ccis-card-header">
+        <div class="ccis-card-title">
+            <i class="fas fa-clipboard-list"></i> Activity Designs
+        </div>
+        <button class="ccis-btn ccis-btn-primary" style="background:#F97316" onclick="openProposeActivityModal()">
+            <i class="fas fa-plus"></i> Propose Activity Design
+        </button>
+    </div>
+
+    <div class="ccis-table-wrapper">
+        <table class="ccis-table" id="activityTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Activity Name</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>Purpose / Description</th>
+                    <th style="text-align:center">Linked Requests</th>
+                    <th>Status</th>
+                    <th>Supply Office Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($activities as $act)
+                @php
+                    $adBadge = match($act->status) {
+                        'pending'  => ['bg'=>'#FEF3C7','color'=>'#B45309','dot'=>'#F59E0B'],
+                        'approved' => ['bg'=>'#DCFCE7','color'=>'#15803D','dot'=>'#22C55E'],
+                        'rejected' => ['bg'=>'#FEE2E2','color'=>'#991B1B','dot'=>'#EF4444'],
+                        default    => ['bg'=>'#F3F4F6','color'=>'#6B7280','dot'=>'#9CA3AF'],
+                    };
+                @endphp
+                <tr>
+                    <td style="color:#94a3b8;font-size:12px">{{ $loop->iteration }}</td>
+                    <td style="font-weight:600">{{ $act->name }}</td>
+                    <td>{{ $act->activity_type ?? '—' }}</td>
+                    <td>{{ $act->activity_date?->format('M d, Y') ?? '—' }}</td>
+                    <td style="max-width:280px">{{ $act->description ?: '—' }}</td>
+                    <td style="text-align:center">{{ $act->item_requests_count }}</td>
+                    <td>
+                        <span class="ad-badge" style="background:{{ $adBadge['bg'] }};color:{{ $adBadge['color'] }}">
+                            <span class="dot" style="background:{{ $adBadge['dot'] }}"></span>{{ $act->status_label }}
+                        </span>
+                    </td>
+                    <td style="max-width:260px">
+                        @if($act->isRejected() && $act->review_remarks)
+                            <div class="ad-remarks">{{ $act->review_remarks }}</div>
+                        @elseif($act->isApproved())
+                            <span style="color:#15803D;font-size:12px"><i class="fas fa-check"></i> Approved{{ $act->reviewer ? ' by '.$act->reviewer->name : '' }}</span>
+                        @else
+                            <span style="color:#94a3b8;font-size:12px">Awaiting review</span>
+                        @endif
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="8" class="ccis-empty-row">
+                        <i class="fas fa-clipboard-list" style="font-size:24px;opacity:0.3;display:block;margin-bottom:8px"></i>
+                        No activity designs yet — propose your first one.
+                    </td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 </div>
 
@@ -114,51 +189,35 @@
                         default             => ucfirst(str_replace('_', ' ', $req->status)),
                     };
                     $statusClass = match($req->status) {
-                        'approved'                         => 'approved',
-                        'partial_offered', 'partial_agreed'=> 'partial',
-                        'disapproved', 'cancelled'         => 'disapproved',
-                        default                            => 'pending',
+                        'approved'                          => 'approved',
+                        'partial_offered', 'partial_agreed' => 'partial_offered',
+                        'disapproved', 'cancelled'          => 'disapproved',
+                        default                              => 'pending',
                     };
+                    $visibleMsgCount = $req->messages->whereIn('sender_role', ['ccis', 'admin'])->count();
                 @endphp
-                <tr>
+                <tr data-req-row="{{ $req->id }}">
                     <td style="color:#94a3b8;font-size:12px">{{ $loop->iteration }}</td>
-                    <td style="font-weight:600">{{ $req->item_description }}
-                        @if($req->is_custom_item)
-                        <span title="Not yet in the item catalog" style="color:#94a3b8;font-weight:400;font-size:11px">(new)</span>
-                        @endif
-                    </td>
-                    <td>
-                        @if($req->activity)
-                            <span class="ccis-status" style="background:#F3E8FF;color:#7E22CE">{{ $req->activity->name }}</span>
-                        @else
-                            <span style="color:#94a3b8">—</span>
-                        @endif
-                    </td>
+                    <td style="font-weight:600">{{ $req->item_description }}</td>
+                    <td>{{ $req->activity->name ?? '—' }}</td>
                     <td>{{ $req->quantity_requested }} {{ $req->unit }}</td>
                     <td>
                         @if($req->quantity_approved)
-                            <strong style="color:var(--ccis-primary)">{{ $req->quantity_approved }} {{ $req->unit }}</strong>
+                            <strong style="color:#16A34A">{{ $req->quantity_approved }} {{ $req->unit }}</strong>
                         @else
                             <span style="color:#94a3b8">—</span>
                         @endif
                     </td>
-                    <td>{{ $req->needed_date ? $req->needed_date->format('M d, Y') : '—' }}</td>
+                    <td>{{ $req->needed_date?->format('M d, Y') ?? '—' }}</td>
                     <td>
-                        {{-- FIX: friendly label only, no internal statuses exposed --}}
                         <span class="ccis-status {{ $statusClass }}" data-req-status="{{ $req->id }}">
                             {{ $statusLabel }}
                         </span>
                     </td>
                     <td>
-                        <div style="display:flex;gap:6px;align-items:center">
-                            {{-- Chat button — messages with the Supply Office --}}
-                            <button class="ccis-btn ccis-btn-ghost ccis-btn-sm"
-                                    onclick="openThread({{ $req->id }})" title="Messages">
-                                <i class="fas fa-message"></i>
-                                @php
-                                    // Count all messages in the thread
-                                    $visibleMsgCount = $req->messages->whereIn('sender_role', ['ccis', 'admin'])->count();
-                                @endphp
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            <button class="ccis-btn ccis-btn-ghost ccis-btn-sm" onclick="openThread({{ $req->id }})">
+                                <i class="fas fa-message"></i> Chat
                                 @if($visibleMsgCount > 0)
                                 <span style="background:#EF4444;color:#fff;padding:1px 5px;border-radius:10px;font-size:10px">
                                     {{ $visibleMsgCount }}
@@ -219,6 +278,54 @@
     @endif
 </div>
 
+        </div>
+    </main>
+</div>
+
+{{-- ══ PROPOSE ACTIVITY DESIGN MODAL ═══════════════════ --}}
+<div class="ccis-modal" id="proposeActivityModal" style="display:none">
+    <div class="ccis-modal-card">
+        <div class="ccis-modal-header">
+            <span><i class="fas fa-clipboard-list"></i> Propose Activity Design</span>
+            <button class="ccis-modal-close" onclick="closeProposeActivityModal()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" action="{{ route('ccis.activities.store') }}">
+            @csrf
+            <div class="ccis-modal-body">
+                <div class="ccis-form-group">
+                    <label for="proposeActivityName">Activity Name <span class="ccis-req">*</span></label>
+                    <input type="text" name="name" id="proposeActivityName" required maxlength="255"
+                           autocomplete="off" placeholder="e.g. PasUpAl 2026">
+                </div>
+                <div class="ccis-form-row">
+                    <div class="ccis-form-group">
+                        <label for="proposeActivityType">Activity Type</label>
+                        <input type="text" name="activity_type" id="proposeActivityType" maxlength="255"
+                               autocomplete="off" placeholder="e.g. Sports & Cultural Meet">
+                    </div>
+                    <div class="ccis-form-group">
+                        <label for="proposeActivityDate">Activity Date</label>
+                        <input type="date" name="activity_date" id="proposeActivityDate" autocomplete="off">
+                    </div>
+                </div>
+                <div class="ccis-form-group">
+                    <label for="proposeActivityDescription">What is this activity for? <span class="ccis-req">*</span></label>
+                    <textarea name="description" id="proposeActivityDescription" required maxlength="1000" rows="4"
+                              placeholder="Describe the purpose of this activity — the Supply Office will review this before approving."></textarea>
+                </div>
+            </div>
+            <div class="ccis-modal-footer">
+                <button type="button" class="ccis-btn ccis-btn-ghost" onclick="closeProposeActivityModal()">Cancel</button>
+                <button type="submit" class="ccis-btn ccis-btn-primary" style="background:#F97316">
+                    <i class="fas fa-paper-plane"></i> Submit for Review
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 {{-- ══ NEW REQUEST MODAL ═══════════════════════════════ --}}
 <div class="ccis-modal" id="newRequestModal" style="display:none">
     <div class="ccis-modal-card">
@@ -241,6 +348,7 @@
                         @foreach($activities as $activity)
                         <option value="{{ $activity->id }}" {{ old('activity_id') == $activity->id ? 'selected' : '' }}>
                             {{ $activity->name }}{{ $activity->activity_type ? ' — '.$activity->activity_type : '' }}
+                            @if($activity->isPending()) (pending review) @endif
                         </option>
                         @endforeach
                         <option value="__new__" {{ old('new_activity_name') ? 'selected' : '' }}>+ Create a new Activity Design...</option>
@@ -300,24 +408,19 @@
 
                 <div class="ccis-form-row">
                     <div class="ccis-form-group">
-                        <label for="reqNeededDate">Needed By (Date)</label>
-                        <input type="date" name="needed_date" id="reqNeededDate" autocomplete="off"
-                               value="{{ old('needed_date') }}"
-                               min="{{ date('Y-m-d', strtotime('+1 day')) }}">
+                        <label for="reqNeededDate">Needed By</label>
+                        <input type="date" name="needed_date" id="reqNeededDate" autocomplete="off" value="{{ old('needed_date') }}">
                     </div>
                     <div class="ccis-form-group">
                         <label for="reqRemarks">Remarks</label>
-                        <input type="text" name="remarks" id="reqRemarks" autocomplete="off"
-                               placeholder="Optional" value="{{ old('remarks') }}">
+                        <input type="text" name="remarks" id="reqRemarks" autocomplete="off" value="{{ old('remarks') }}">
                     </div>
                 </div>
 
             </div>
             <div class="ccis-modal-footer">
                 <button type="button" class="ccis-btn ccis-btn-ghost"
-                        onclick="document.getElementById('newRequestModal').style.display='none'">
-                    Cancel
-                </button>
+                        onclick="document.getElementById('newRequestModal').style.display='none'">Cancel</button>
                 <button type="submit" class="ccis-btn ccis-btn-primary">
                     <i class="fas fa-paper-plane"></i> Submit Request
                 </button>
@@ -326,75 +429,59 @@
     </div>
 </div>
 
-{{-- ══ DISAGREE MODAL ═══════════════════════════════════ --}}
+{{-- ══ DISAGREE MODAL ══════════════════════════════════ --}}
 <div class="ccis-modal" id="disagreeModal" style="display:none">
     <div class="ccis-modal-card" style="max-width:440px">
         <div class="ccis-modal-header">
-            <span><i class="fas fa-circle-xmark"></i> Decline Partial Offer</span>
-            <button class="ccis-modal-close"
-                    onclick="document.getElementById('disagreeModal').style.display='none'">
+            <span><i class="fas fa-circle-xmark" style="color:#DC2626"></i> Decline Partial Offer</span>
+            <button class="ccis-modal-close" onclick="document.getElementById('disagreeModal').style.display='none'">
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
         <form method="POST" id="disagreeForm">
             @csrf
             <div class="ccis-modal-body">
-                <div id="disagreeInfo"
-                     style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#C2410C">
-                </div>
+                <p id="disagreeInfo" style="font-size:13px;color:#475569;margin-bottom:12px"></p>
                 <div class="ccis-form-group">
-                    <label for="disagreeReason">Reason for declining <span class="ccis-req">*</span></label>
+                    <label for="disagreeReason">Reason <span class="ccis-req">*</span></label>
                     <textarea name="reason" id="disagreeReason" rows="3" required autocomplete="off"
-                              placeholder="Please explain why you cannot accept the partial offer..."></textarea>
+                              placeholder="Why can't you accept this offer?"></textarea>
                 </div>
             </div>
             <div class="ccis-modal-footer">
                 <button type="button" class="ccis-btn ccis-btn-ghost"
                         onclick="document.getElementById('disagreeModal').style.display='none'">Cancel</button>
                 <button type="submit" class="ccis-btn ccis-btn-danger">
-                    <i class="fas fa-circle-xmark"></i> Decline Offer
+                    <i class="fas fa-xmark"></i> Decline Request
                 </button>
             </div>
         </form>
     </div>
 </div>
 
-{{-- ══ THREAD MODAL — CCIS ↔ Supply Office ════════ --}}
+{{-- ══ MESSAGE THREAD MODAL ═══════════════════════════════ --}}
 <div class="ccis-modal" id="threadModal" style="display:none">
-    <div class="ccis-modal-card" style="max-width:500px">
+    <div class="ccis-modal-card" style="max-width:480px">
         <div class="ccis-modal-header">
-            <span><i class="fas fa-message"></i> Request Thread</span>
-            <button class="ccis-modal-close"
-                    onclick="document.getElementById('threadModal').style.display='none'">
+            <span><i class="fas fa-message"></i> Conversation</span>
+            <button class="ccis-modal-close" onclick="document.getElementById('threadModal').style.display='none'">
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <div class="ccis-modal-body">
-            <div id="msgThread"
-                 style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px">
-            </div>
-        </div>
-        <div style="padding:14px;border-top:1px solid var(--ccis-border);display:flex;gap:8px">
-            <input type="text" id="msgInput" autocomplete="off" placeholder="Type a message..."
-                   style="flex:1;min-width:0;padding:9px 14px;border:1.5px solid var(--ccis-border);border-radius:9px;font-size:13px;font-family:'Inter',sans-serif;outline:none;background:#fff">
-            <button type="button" onclick="sendMessage()"
-                    style="padding:9px 16px;background:var(--ccis-primary);color:#fff;border:none;border-radius:9px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:6px">
-                <i class="fas fa-paper-plane"></i> Send
+        <div class="ccis-modal-body" id="msgThread" style="max-height:340px;overflow-y:auto"></div>
+        <form onsubmit="return false" style="display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--ccis-border)">
+            <input type="text" id="msgInput" placeholder="Type a message..." autocomplete="off"
+                   style="flex:1;padding:9px 12px;border:1.5px solid var(--ccis-border);border-radius:9px;font-size:13px;font-family:inherit">
+            <button type="button" class="ccis-btn ccis-btn-primary ccis-btn-sm" onclick="sendThreadMessage()">
+                <i class="fas fa-paper-plane"></i>
             </button>
-        </div>
+        </form>
     </div>
 </div>
 
-        </div>
-    </main>
-</div>
-
-<script>
-window.PAGE_CONFIG = {
-    liveUrl: '{{ route("ccis.requests.live") }}',
-    hasValidationErrors: @json($errors->any())
-};
-</script>
+<script src="{{ asset('js/ccis/partials/sidebar.js') }}"></script>
+<script src="{{ asset('js/ccis/partials/topbar.js') }}"></script>
 <script src="{{ asset('js/ccis/requests.js') }}"></script>
+<script src="{{ asset('js/ccis/activity-designs.js') }}"></script>
 </body>
 </html>

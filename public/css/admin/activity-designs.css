@@ -1,0 +1,166 @@
+/* ============================================================
+   Supply Office — Activity Designs (Admin)
+   public/css/admin/activity-designs.css
+   ============================================================ */
+
+/* ── Excel-style grid ─────────────────────────────── */
+.excel-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #fff;
+}
+
+.excel-table th {
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    padding: 9px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: #475569;
+    text-align: left;
+    position: sticky;
+    top: 0;
+}
+
+.excel-table td {
+    border: 1px solid #E2E8F0;
+    padding: 9px 12px;
+    vertical-align: top;
+    color: #1E293B;
+}
+
+.excel-table tbody tr:nth-child(even) td { background: #FAFBFC; }
+.excel-table tbody tr:hover td { background: #F0F9FF; }
+
+/* ── Status badge ─────────────────────────────────── */
+.ad-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ad-badge .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+/* ── Rejection remarks callout ────────────────────── */
+.ad-remarks {
+    font-size: 12px;
+    color: #991B1B;
+    background: #FEF2F2;
+    border-left: 3px solid #EF4444;
+    padding: 6px 8px;
+    border-radius: 4px;
+    margin-top: 4px;
+}
+
+/* ── Reject modal ─────────────────────────────────── */
+.ad-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+}
+
+.ad-modal-card {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 460px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .25);
+    overflow: hidden;
+}
+
+.ad-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid #E2E8F0;
+    font-weight: 700;
+    color: #0F172A;
+}
+
+.ad-modal-body { padding: 18px; }
+
+.ad-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 18px;
+    border-top: 1px solid #E2E8F0;
+    background: #F8FAFC;
+}
+
+.ad-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ad-btn-ghost { background: #F1F5F9; color: #475569; }
+.ad-btn-danger { background: #DC2626; color: #fff; }
+
+.ad-textarea {
+    width: 100%;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 90px;
+}
+
+.ad-textarea:focus {
+    outline: none;
+    border-color: #DC2626;
+}
+
+/* ============================================================
+   Supply Office — Activity Designs (CCIS)
+   public/css/ccis/activity-designs.css
+   ============================================================ */
+
+.ad-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ad-badge .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.ad-remarks {
+    font-size: 12px;
+    color: #991B1B;
+    background: #FEF2F2;
+    border-left: 3px solid #EF4444;
+    padding: 6px 8px;
+    border-radius: 4px;
+}
