@@ -8,7 +8,7 @@
     <title>Activity Designs — UA-TLMC</title>
     <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/dept-requests.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/ccis-requests.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/activity-designs.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
