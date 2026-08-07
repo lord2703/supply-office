@@ -13,6 +13,18 @@ use Illuminate\Support\Facades\DB;
 
 class RisController extends Controller
 {
+    /**
+     * The system now serves CCIS only, so every RIS is scoped to the single
+     * CCIS department record instead of asking the user to pick one.
+     */
+    private function ccisDepartmentId(): int
+    {
+        return Department::firstOrCreate(
+            ['name' => 'CCIS'],
+            ['description' => 'College of Computing and Information Sciences']
+        )->id;
+    }
+
     public function index(Request $request)
     {
         $printRis = null;
@@ -26,11 +38,10 @@ class RisController extends Controller
         $issued      = Ris::where('status', 'issued')->count();
         $denied      = Ris::where('status', 'denied')->count();
         $items       = InventoryItem::where('quantity', '>', 0)->get();
-        $departments = Department::orderBy('name')->get();
 
         return view('admin.ris', compact(
             'ris', 'totalRis', 'pending', 'issued', 'denied',
-            'items', 'departments', 'printRis'
+            'items', 'printRis'
         ));
     }
 
@@ -38,14 +49,14 @@ class RisController extends Controller
     {
         $data = $request->validate([
             'inventory_item_id'  => 'required|exists:inventory_items,id',
-            'department_id'      => 'required|exists:departments,id',
             'quantity_requested' => 'required|integer|min:1',
             'purpose'            => 'required|string',
             'remarks'            => 'nullable|string',
         ]);
 
-        $data['requested_by'] = Auth::id();
-        $data['status']       = 'pending';
+        $data['department_id'] = $this->ccisDepartmentId();
+        $data['requested_by']  = Auth::id();
+        $data['status']        = 'pending';
         Ris::create($data);
 
         return back()->with('success', 'Requisition submitted successfully.');

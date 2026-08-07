@@ -32,7 +32,6 @@
     <div class="print-meta-grid">
         <div><span>RIS No.:</span> RIS-{{ str_pad($printRis->id, 4, '0', STR_PAD_LEFT) }}</div>
         <div><span>Date:</span> {{ $printRis->created_at->format('F d, Y') }}</div>
-        <div><span>Department:</span> {{ $printRis->department->name ?? '—' }}</div>
         <div><span>Requested By:</span> {{ $printRis->requestedBy->name ?? '—' }}</div>
         <div><span>Status:</span> {{ ucfirst($printRis->status) }}</div>
         <div><span>Issued By:</span> {{ $printRis->issuedBy->name ?? '—' }}</div>
@@ -158,7 +157,6 @@
                             <th>Item</th>
                             <th>Qty Requested</th>
                             <th>Qty Issued</th>
-                            <th>Department</th>
                             <th>Requested By</th>
                             <th>Purpose</th>
                             <th>Date</th>
@@ -173,7 +171,6 @@
                             <td class="item-name-cell">{{ $r->inventoryItem->name ?? '—' }}</td>
                             <td>{{ $r->quantity_requested }}</td>
                             <td>{{ $r->quantity_issued ?? '—' }}</td>
-                            <td>{{ $r->department->name ?? '—' }}</td>
                             <td>{{ $r->requestedBy->name ?? '—' }}</td>
                             <td>{{ $r->purpose ?? '—' }}</td>
                             <td>{{ $r->created_at->format('M d, Y') }}</td>
@@ -207,7 +204,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="10" class="empty-row">
+                            <td colspan="9" class="empty-row">
                                 <i class="fas fa-file-signature"></i> No RIS records yet.
                             </td>
                         </tr>
@@ -261,15 +258,6 @@
                     <label for="risQty">Quantity Requested <span class="req">*</span></label>
                     <input type="number" name="quantity_requested" id="risQty" autocomplete="off"
                            placeholder="0" min="1" required value="{{ old('quantity_requested') }}">
-                </div>
-                <div class="form-group">
-                    <label for="risDept">Department <span class="req">*</span></label>
-                    <select name="department_id" id="risDept" required>
-                        <option value="">Select Department...</option>
-                        @foreach($departments as $dept)
-                        <option value="{{ $dept->id }}" {{ old('department_id') == $dept->id ? 'selected' : '' }}>{{ $dept->name }}</option>
-                        @endforeach
-                    </select>
                 </div>
                 <div class="form-group">
                     <label for="risPurpose">Purpose <span class="req">*</span></label>

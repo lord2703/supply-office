@@ -39,7 +39,7 @@ class LiveDataController extends Controller
     // ── Live transactions (Supply Office) ─────────────
     public function transactions()
     {
-        $txns = Transaction::with(['inventoryItem', 'department', 'processor'])
+        $txns = Transaction::with(['inventoryItem', 'processor'])
                     ->latest()->limit(50)->get();
 
         return response()->json([
@@ -49,7 +49,6 @@ class LiveDataController extends Controller
                 'category'   => $t->inventoryItem->category ?? '—',
                 'unit'       => $t->inventoryItem->unit ?? '—',
                 'quantity'   => $t->quantity,
-                'department' => $t->department->name ?? '—',
                 'recipient'  => $t->recipient,
                 'processor'  => $t->processor->name ?? '—',
                 'remarks'    => $t->remarks ?? '—',

@@ -135,17 +135,6 @@
         <form method="GET" action="{{ route('admin.reports.index') }}#iur" id="iurFilterForm">
             <input type="hidden" name="tab" value="iur">
             <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
-                <div class="form-group" style="margin:0;min-width:200px">
-                    <label for="iurDept">Department</label>
-                    <select name="dept" id="iurDept" class="filter-select">
-                        <option value="">All Departments</option>
-                        @foreach($departments as $dept)
-                        <option value="{{ $dept->id }}" {{ $deptFilter == $dept->id ? 'selected' : '' }}>
-                            {{ $dept->name }}
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
                 <div class="form-group" style="margin:0">
                     <label for="iurDateFrom">Date From</label>
                     <input type="date" name="date_from" id="iurDateFrom" value="{{ $dateFrom }}"
@@ -166,21 +155,6 @@
         </form>
     </div>
 
-    {{-- IUR Summary by Department --}}
-    @if($iurSummary->count())
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px">
-        @foreach($iurSummary as $deptName => $data)
-        <div class="section-card" style="padding:16px">
-            <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px">
-                <i class="fas fa-building" style="color:var(--orange)"></i> {{ $deptName }}
-            </div>
-            <div style="font-size:22px;font-weight:800;color:var(--text)">{{ $data['total_qty'] }}</div>
-            <div style="font-size:12px;color:var(--muted)">items issued ({{ $data['total_transactions'] }} txns)</div>
-        </div>
-        @endforeach
-    </div>
-    @endif
-
     <div class="section-card">
         <div class="section-header">
             <div class="section-title-row">
@@ -188,11 +162,11 @@
                 <h3>Issue Utilization Report</h3>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <a href="{{ route('admin.reports.print', array_filter(['type' => 'iur', 'dept' => $deptFilter, 'date_from' => $dateFrom, 'date_to' => $dateTo])) }}"
+                <a href="{{ route('admin.reports.print', array_filter(['type' => 'iur', 'date_from' => $dateFrom, 'date_to' => $dateTo])) }}"
                    target="_blank" class="btn-print">
                     <i class="fas fa-print"></i> Print
                 </a>
-                <a href="{{ route('admin.reports.export', array_filter(['type' => 'iur', 'dept' => $deptFilter, 'date_from' => $dateFrom, 'date_to' => $dateTo])) }}"
+                <a href="{{ route('admin.reports.export', array_filter(['type' => 'iur', 'date_from' => $dateFrom, 'date_to' => $dateTo])) }}"
                    class="btn-excel">
                     <i class="fas fa-file-excel"></i> Export
                 </a>
@@ -220,7 +194,6 @@
                         <th>Category</th>
                         <th>Qty</th>
                         <th>Unit</th>
-                        <th>Department</th>
                         <th>Recipient</th>
                         <th>Processed By</th>
                         <th>Remarks</th>
@@ -235,14 +208,13 @@
                         <td>{{ $txn->inventoryItem->category ?? '—' }}</td>
                         <td>{{ $txn->quantity }}</td>
                         <td>{{ $txn->inventoryItem->unit ?? '—' }}</td>
-                        <td>{{ $txn->department->name ?? '—' }}</td>
                         <td>{{ $txn->recipient }}</td>
                         <td>{{ $txn->processor->name ?? '—' }}</td>
                         <td>{{ $txn->remarks ?? '—' }}</td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="10" class="empty-row">
+                        <td colspan="9" class="empty-row">
                             <i class="fas fa-file-export"></i> No records found.
                         </td>
                     </tr>
@@ -259,7 +231,7 @@
 
 <script>
 window.PAGE_CONFIG = {
-    showIur: @json(request('tab') === 'iur' || request('dept') || request('date_from'))
+    showIur: @json(request('tab') === 'iur' || request('date_from'))
 };
 </script>
 <script src="{{ asset('js/admin/reports.js') }}"></script>

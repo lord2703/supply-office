@@ -114,7 +114,6 @@
                     <th>Item</th>
                     <th>Type</th>
                     <th>Quantity</th>
-                    <th>Department</th>
                     <th>Date</th>
                 </tr>
             </thead>
@@ -125,12 +124,11 @@
                     <td><span class="item-name"><i class="fas fa-box"></i> {{ $txn->inventoryItem->name ?? '—' }}</span></td>
                     <td><span class="badge badge-out">Stock Out</span></td>
                     <td>{{ $txn->quantity }} {{ $txn->inventoryItem->unit ?? '' }}</td>
-                    <td>{{ $txn->department->name ?? '—' }}</td>
                     <td>{{ $txn->created_at->format('M d, Y') }}</td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="empty-row">
+                    <td colspan="5" class="empty-row">
                         <i class="fas fa-inbox"></i> No transactions yet.
                     </td>
                 </tr>

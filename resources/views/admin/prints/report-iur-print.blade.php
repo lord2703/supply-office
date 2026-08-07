@@ -17,7 +17,6 @@
 
     {{-- ── Meta Info ── --}}
     <div class="meta-grid">
-        <div><span>Department:</span> {{ $deptName }}</div>
         <div><span>Date From:</span> {{ $dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('M d, Y') : 'All Dates' }}</div>
         <div><span>Date To:</span>   {{ $dateTo   ? \Carbon\Carbon::parse($dateTo)->format('M d, Y')   : 'All Dates' }}</div>
         <div><span>Total Records:</span> {{ $transactions->count() }}</div>
@@ -36,7 +35,6 @@
                 <th>Category</th>
                 <th>Qty</th>
                 <th>Unit</th>
-                <th>Department</th>
                 <th>Recipient</th>
                 <th>Processed By</th>
                 <th>Remarks</th>
@@ -52,14 +50,13 @@
                 <td>{{ $txn->inventoryItem->category ?? '—' }}</td>
                 <td style="font-weight:700">{{ $txn->quantity }}</td>
                 <td style="color:#64748b">{{ $txn->inventoryItem->unit ?? '—' }}</td>
-                <td>{{ $txn->department->name ?? '—' }}</td>
                 <td>{{ $txn->recipient ?? '—' }}</td>
                 <td>{{ $txn->processor->name ?? '—' }}</td>
                 <td style="color:#64748b">{{ $txn->remarks ?? '—' }}</td>
             </tr>
             @empty
             <tr>
-                <td colspan="11" class="empty-row">No transactions found for the selected filters.</td>
+                <td colspan="10" class="empty-row">No transactions found for the selected filters.</td>
             </tr>
             @endforelse
         </tbody>
@@ -76,12 +73,6 @@
             <div class="s-label">Total Qty Issued</div>
             <div class="s-value">{{ $transactions->sum('quantity') }}</div>
         </div>
-        @foreach($transactions->groupBy(fn($t) => $t->department->name ?? 'Unknown') as $dept => $txns)
-        <div class="summary-card">
-            <div class="s-label">{{ $dept }}</div>
-            <div class="s-value">{{ $txns->sum('quantity') }}</div>
-        </div>
-        @endforeach
     </div>
     @endif
 

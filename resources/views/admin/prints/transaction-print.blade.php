@@ -19,7 +19,7 @@
         <thead>
             <tr>
                 <th>TXN ID</th><th>Date</th><th>Item</th>
-                <th>Qty</th><th>Department</th><th>Recipient</th><th>Remarks</th>
+                <th>Qty</th><th>Recipient</th><th>Remarks</th>
             </tr>
         </thead>
         <tbody>
@@ -29,7 +29,6 @@
                 <td>{{ $txn->created_at->format('m/d/Y') }}</td>
                 <td>{{ $txn->inventoryItem->name ?? '—' }}</td>
                 <td>{{ $txn->quantity }} {{ $txn->inventoryItem->unit ?? '' }}</td>
-                <td>{{ $txn->department->name ?? '—' }}</td>
                 <td>{{ $txn->recipient }}</td>
                 <td>{{ $txn->remarks ?? '—' }}</td>
             </tr>

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\InventoryItem;
 use App\Models\Transaction;
-use App\Models\Department;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,16 +16,12 @@ class ReportController extends Controller
         $items = InventoryItem::orderBy('category')->orderBy('name')->get();
 
         // ── IUR (Issue Utilization Report) ───────────────
-        $deptFilter  = $request->get('dept');
         $dateFrom    = $request->get('date_from');
         $dateTo      = $request->get('date_to');
 
-        $iurQuery = Transaction::with(['inventoryItem', 'department', 'processor'])
+        $iurQuery = Transaction::with(['inventoryItem', 'processor'])
             ->latest();
 
-        if ($deptFilter) {
-            $iurQuery->where('department_id', $deptFilter);
-        }
         if ($dateFrom) {
             $iurQuery->whereDate('created_at', '>=', $dateFrom);
         }
@@ -35,20 +30,11 @@ class ReportController extends Controller
         }
 
         $iurTransactions = $iurQuery->get();
-        $departments     = Department::orderBy('name')->get();
-
-        // IUR Summary per department
-        $iurSummary = $iurTransactions->groupBy(fn($t) => $t->department->name ?? 'Unknown')
-            ->map(fn($txns) => [
-                'total_transactions' => $txns->count(),
-                'total_qty'          => $txns->sum('quantity'),
-            ]);
 
         return view('admin.reports', compact(
             'items',
-            'iurTransactions', 'iurSummary',
-            'departments',
-            'deptFilter', 'dateFrom', 'dateTo'
+            'iurTransactions',
+            'dateFrom', 'dateTo'
         ));
     }
 
@@ -57,21 +43,16 @@ class ReportController extends Controller
         $type = $request->get('type', 'inventory');
 
         if ($type === 'iur') {
-            $deptFilter = $request->get('dept');
             $dateFrom   = $request->get('date_from');
             $dateTo     = $request->get('date_to');
 
-            $query = Transaction::with(['inventoryItem', 'department', 'processor'])->latest();
-            if ($deptFilter)  $query->where('department_id', $deptFilter);
+            $query = Transaction::with(['inventoryItem', 'processor'])->latest();
             if ($dateFrom)    $query->whereDate('created_at', '>=', $dateFrom);
             if ($dateTo)      $query->whereDate('created_at', '<=', $dateTo);
 
             $transactions = $query->get();
-            $deptName     = $deptFilter
-                ? optional(\App\Models\Department::find($deptFilter))->name
-                : 'All Departments';
 
-            return view('admin.prints.report-iur-print', compact('transactions', 'deptName', 'dateFrom', 'dateTo'));
+            return view('admin.prints.report-iur-print', compact('transactions', 'dateFrom', 'dateTo'));
         }
 
         // Default: Inventory Report
@@ -84,8 +65,7 @@ class ReportController extends Controller
         $type = $request->get('type', 'inventory');
 
         if ($type === 'iur') {
-            $transactions = Transaction::with(['inventoryItem', 'department', 'processor'])
-                ->when($request->dept,      fn($q) => $q->where('department_id', $request->dept))
+            $transactions = Transaction::with(['inventoryItem', 'processor'])
                 ->when($request->date_from, fn($q) => $q->whereDate('created_at', '>=', $request->date_from))
                 ->when($request->date_to,   fn($q) => $q->whereDate('created_at', '<=', $request->date_to))
                 ->latest()->get();
@@ -97,7 +77,7 @@ class ReportController extends Controller
 
             $callback = function () use ($transactions) {
                 $file = fopen('php://output', 'w');
-                fputcsv($file, ['TXN ID', 'Date', 'Item', 'Category', 'Qty', 'Unit', 'Department', 'Recipient', 'Processed By', 'Remarks']);
+                fputcsv($file, ['TXN ID', 'Date', 'Item', 'Category', 'Qty', 'Unit', 'Recipient', 'Processed By', 'Remarks']);
                 foreach ($transactions as $txn) {
                     fputcsv($file, [
                         'TXN-' . str_pad($txn->id, 3, '0', STR_PAD_LEFT),
@@ -106,7 +86,6 @@ class ReportController extends Controller
                         $txn->inventoryItem->category ?? '—',
                         $txn->quantity,
                         $txn->inventoryItem->unit     ?? '—',
-                        $txn->department->name        ?? '—',
                         $txn->recipient,
                         $txn->processor->name         ?? '—',
                         $txn->remarks                 ?? '—',
