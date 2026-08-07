@@ -129,8 +129,8 @@
                         @if($act->reviewed_at)<br><span style="font-size:11px">{{ $act->reviewed_at->format('M d, g:i A') }}</span>@endif
                     </td>
                     <td>
-                        @if($act->isPending())
                         <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            @if($act->isPending())
                             <form method="POST" action="{{ route('admin.activity-designs.approve', $act) }}"
                                   onsubmit="return confirm('Approve activity design \'{{ addslashes($act->name) }}\'?')">
                                 @csrf
@@ -142,10 +142,16 @@
                                     onclick="openRejectModal({{ $act->id }}, '{{ addslashes($act->name) }}')">
                                 <i class="fas fa-xmark"></i> Reject
                             </button>
+                            @endif
+                            <button type="button" class="ad-btn" style="background:#F59E0B;color:#fff"
+                                    onclick='openPpmpModal(@json($act))'>
+                                <i class="fas fa-file-invoice-dollar"></i> PPMP
+                            </button>
+                            <a href="{{ route('admin.activity-designs.print', $act) }}" target="_blank"
+                               class="ad-btn" style="background:#475569;color:#fff">
+                                <i class="fas fa-print"></i> Print
+                            </a>
                         </div>
-                        @else
-                        <span style="color:#94a3b8;font-size:12px">Reviewed</span>
-                        @endif
                     </td>
                 </tr>
                 @empty
@@ -190,6 +196,81 @@
             <div class="ad-modal-foot">
                 <button type="button" class="ad-btn ad-btn-ghost" onclick="closeRejectModal()">Cancel</button>
                 <button type="submit" class="ad-btn ad-btn-danger"><i class="fas fa-xmark"></i> Reject with Remarks</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- ══ PPMP DETAILS MODAL — procurement fields + per-item costing ══ --}}
+<div class="ad-modal" id="ppmpModal">
+    <div class="ad-modal-card" style="max-width:760px">
+        <div class="ad-modal-head">
+            <span><i class="fas fa-file-invoice-dollar"></i> PPMP Details — <span id="ppmpActivityName"></span></span>
+            <button class="ad-btn ad-btn-ghost" onclick="closePpmpModal()"><i class="fas fa-xmark"></i></button>
+        </div>
+        <form method="POST" id="ppmpForm">
+            @csrf
+            <div class="ad-modal-body" style="max-height:68vh;overflow-y:auto">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+                    <div>
+                        <label class="ad-label" for="ppmpObjectOfExpenditure">Object of Expenditure</label>
+                        <input type="text" name="object_of_expenditure" id="ppmpObjectOfExpenditure" class="ad-input"
+                               placeholder="e.g. Food Expense">
+                    </div>
+                    <div>
+                        <label class="ad-label" for="ppmpMode">Recommended Mode of Procurement</label>
+                        <input type="text" name="mode_of_procurement" id="ppmpMode" class="ad-input"
+                               placeholder="e.g. Small Value Procurement (SVP)">
+                    </div>
+                    <div>
+                        <label class="ad-label" for="ppmpPreProc">Pre-Procurement Conference</label>
+                        <select name="pre_procurement_conference" id="ppmpPreProc" class="ad-input">
+                            <option value="">—</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="ad-label" for="ppmpSource">Source of Funds</label>
+                        <input type="text" name="source_of_funds" id="ppmpSource" class="ad-input" placeholder="e.g. TFCF">
+                    </div>
+                    <div>
+                        <label class="ad-label" for="ppmpStart">Start of Procurement Activity</label>
+                        <input type="date" name="procurement_start" id="ppmpStart" class="ad-input">
+                    </div>
+                    <div>
+                        <label class="ad-label" for="ppmpEnd">End of Procurement Activity</label>
+                        <input type="date" name="procurement_end" id="ppmpEnd" class="ad-input">
+                    </div>
+                    <div>
+                        <label class="ad-label" for="ppmpDelivery">Expected Delivery / Implementation</label>
+                        <input type="date" name="expected_delivery" id="ppmpDelivery" class="ad-input">
+                    </div>
+                    <div>
+                        <label class="ad-label" for="ppmpCode">Budget Code</label>
+                        <input type="text" name="budget_code" id="ppmpCode" class="ad-input" placeholder="e.g. 05">
+                    </div>
+                </div>
+
+                <div style="border-top:1px solid #E2E8F0;margin:4px 0 14px"></div>
+
+                <label class="ad-label" style="margin-bottom:8px">Item Costing</label>
+                <table class="excel-table" style="width:100%;margin-bottom:10px">
+                    <thead>
+                        <tr><th>Item Name</th><th style="width:60px">Qty</th><th style="width:80px">Unit</th>
+                            <th style="width:120px">Unit Cost (₱)</th><th style="width:100px">Total (₱)</th></tr>
+                    </thead>
+                    <tbody id="ppmpItemsBody"></tbody>
+                </table>
+                <div style="text-align:right;font-weight:800;font-size:15px;padding:6px 4px">
+                    Estimated Budget: ₱<span id="ppmpGrandTotal">0.00</span>
+                </div>
+            </div>
+            <div class="ad-modal-foot">
+                <button type="button" class="ad-btn ad-btn-ghost" onclick="closePpmpModal()">Cancel</button>
+                <button type="submit" class="ad-btn" style="background:#2563EB;color:#fff">
+                    <i class="fas fa-save"></i> Save PPMP Details
+                </button>
             </div>
         </form>
     </div>

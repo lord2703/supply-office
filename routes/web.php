@@ -153,6 +153,8 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/activity-designs',                     [ActivityDesignController::class, 'index'])->name('activity-designs.index');
         Route::post('/activity-designs/{activity}/approve', [ActivityDesignController::class, 'approve'])->name('activity-designs.approve');
         Route::post('/activity-designs/{activity}/reject',  [ActivityDesignController::class, 'reject'])->name('activity-designs.reject');
+        Route::post('/activity-designs/{activity}/ppmp',    [ActivityDesignController::class, 'savePpmp'])->name('activity-designs.save-ppmp');
+        Route::get('/activity-designs/{activity}/print',    [ActivityDesignController::class, 'printView'])->name('activity-designs.print');
 
         // CCIS Requests — static routes BEFORE {req} wildcard
         Route::get('/ccis-requests/live',                 [DeptRequestController::class, 'liveData'])->name('ccis-requests.live');
