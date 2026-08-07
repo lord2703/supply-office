@@ -166,6 +166,40 @@ class RequestController extends Controller
         // — this IS the "propose an activity" step, folded into one submission
         // together with the items, rather than a separate flow.
         $activityId = $data['activity_id'] ?? null;
+        $isActivityRequest = !empty($activityId) || !empty($data['new_activity_name']);
+
+        // ── Enforce the PPMP rule: items attached to an Activity Design are
+        // limited to Food / Tokens / Tarpaulins / Venue-Accommodation. Checked
+        // BEFORE anything is created so a bad line never leaves a half-built
+        // activity or a partial set of item requests behind.
+        if ($isActivityRequest) {
+            $allowed = array_map('strtolower', Activity::ALLOWED_ITEM_CATEGORIES);
+            $invalidLabels = [];
+
+            foreach ($data['items'] as $line) {
+                if (!empty($line['inventory_item_id'])) {
+                    $catalogItem = InventoryItem::find($line['inventory_item_id']);
+                    $category    = $catalogItem->category ?? '';
+                    $label       = $catalogItem->name ?? 'item';
+                } else {
+                    $category = $line['custom_item_category'] ?? '';
+                    $label    = $line['custom_item_name'] ?? 'item';
+                }
+
+                if (!in_array(strtolower(trim($category)), $allowed, true)) {
+                    $invalidLabels[] = $label;
+                }
+            }
+
+            if ($invalidLabels) {
+                return back()->withErrors([
+                    'items' => 'Activity Design requests can only include Food, Tokens, '
+                             . 'Tarpaulins, or Venue/Accommodation items. Please fix or remove: '
+                             . implode(', ', $invalidLabels),
+                ])->withInput();
+            }
+        }
+
         if (empty($activityId) && !empty($data['new_activity_name'])) {
             $activity = Activity::create([
                 'department_id' => $departmentId,

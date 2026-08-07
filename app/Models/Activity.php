@@ -8,6 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Activity extends Model
 {
+    /**
+     * Per the University's PPMP guide ("Budgeting for Activities"):
+     * "When budgeting for activities, only food, tokens, tarpaulins, and
+     * venue/accommodation should be considered." Item requests attached to
+     * an Activity Design are restricted to these categories.
+     */
+    public const ALLOWED_ITEM_CATEGORIES = ['Food', 'Tokens', 'Tarpaulins', 'Venue/Accommodation'];
+
     protected $fillable = [
         'department_id', 'created_by', 'name', 'activity_type', 'activity_date', 'description',
         'status', 'review_remarks', 'reviewed_by', 'reviewed_at',

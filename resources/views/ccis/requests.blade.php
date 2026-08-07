@@ -306,6 +306,11 @@
                     </select>
                 </div>
 
+                <div id="activityCategoryHint" style="display:none;background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:8px 12px;margin-bottom:4px;font-size:12px;color:#C2410C">
+                    <i class="fas fa-circle-info"></i> Activity Design requests can only include
+                    <strong>Food, Tokens, Tarpaulins, or Venue/Accommodation</strong> items.
+                </div>
+
                 {{-- Shown only when "+ Create a new Activity Design..." is picked.
                      This IS the proposal — submitted together with the items below
                      as a single request, then reviewed by the Supply Office. --}}
@@ -441,6 +446,13 @@
     </div>
 </div>
 
+<script>
+window.PAGE_CONFIG = {
+    liveUrl: @json(route('ccis.requests.live')),
+    hasValidationErrors: @json($errors->any()),
+    activityAllowedCategories: @json(\App\Models\Activity::ALLOWED_ITEM_CATEGORIES),
+};
+</script>
 <script src="{{ asset('js/ccis/partials/sidebar.js') }}"></script>
 <script src="{{ asset('js/ccis/partials/topbar.js') }}"></script>
 <script src="{{ asset('js/ccis/requests.js') }}"></script>

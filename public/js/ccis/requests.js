@@ -9,10 +9,28 @@ function escapeHtml(str) {
     }[c]));
 }
 
+// ── Is the current submission attached to an Activity Design? ─
+// True for an existing activity OR the "create new" option — either way,
+// the PPMP rule (Food/Tokens/Tarpaulins/Venue-Accommodation only) applies.
+function isActivityMode() {
+    const sel = document.getElementById('reqActivitySelect');
+    return !!(sel && sel.value);
+}
+
+function allowedActivityCategories() {
+    return (window.PAGE_CONFIG?.activityAllowedCategories || []).map(c => c.toLowerCase());
+}
+
 // ── Reveal new-Activity fields when "+ Create a new Activity Design" is picked ──
 function toggleNewActivityFields(sel) {
     document.getElementById('newActivityFields').style.display =
         sel.value === '__new__' ? 'block' : 'none';
+    refreshActivityCategoryHint();
+}
+
+function refreshActivityCategoryHint() {
+    const hint = document.getElementById('activityCategoryHint');
+    if (hint) hint.style.display = isActivityMode() ? 'block' : 'none';
 }
 
 // ── Item search-and-click-to-add widget ──────────────
@@ -27,8 +45,14 @@ itemSearchInput?.addEventListener('input', function () {
     const q = this.value.trim().toLowerCase();
     if (!q) { itemSearchResults.style.display = 'none'; return; }
 
-    const catalog = window.CCIS_ITEM_CATALOG || [];
-    const matches = catalog.filter(it => it.name.toLowerCase().includes(q)).slice(0, 8);
+    const catalog       = window.CCIS_ITEM_CATALOG || [];
+    const activityMode  = isActivityMode();
+    const allowed       = allowedActivityCategories();
+    const pool          = activityMode
+        ? catalog.filter(it => allowed.includes((it.category || '').toLowerCase()))
+        : catalog;
+
+    const matches = pool.filter(it => it.name.toLowerCase().includes(q)).slice(0, 8);
 
     let html = matches.map(it => `
         <div class="item-search-result" onclick="addCatalogItem(${it.id}, '${escapeHtml(it.name).replace(/'/g, "\\'")}', '${escapeHtml(it.category).replace(/'/g, "\\'")}', '${escapeHtml(it.unit).replace(/'/g, "\\'")}')">
@@ -37,7 +61,7 @@ itemSearchInput?.addEventListener('input', function () {
         </div>`).join('');
 
     // No exact/near match — offer to add the typed text as a brand-new item.
-    const exactMatch = catalog.some(it => it.name.toLowerCase() === q);
+    const exactMatch = pool.some(it => it.name.toLowerCase() === q);
     if (!exactMatch) {
         html += `<div class="item-search-result item-search-add-new" onclick="addCustomItemPrompt('${escapeHtml(this.value.trim()).replace(/'/g, "\\'")}')">
             <span><i class="fas fa-plus"></i> Add "${escapeHtml(this.value.trim())}" as a new item</span>
@@ -61,6 +85,11 @@ function resetItemSearchBox() {
 }
 
 function addCatalogItem(id, name, category, unit) {
+    if (isActivityMode() && !allowedActivityCategories().includes((category || '').toLowerCase())) {
+        alert('Activity Design requests can only include Food, Tokens, Tarpaulins, or Venue/Accommodation items. "'
+            + name + '" is categorized as "' + category + '".');
+        return;
+    }
     // Prevent adding the same catalog item twice — just point at the existing row instead.
     const existing = document.querySelector(`.selected-item-row[data-inv-id="${id}"]`);
     if (existing) {
@@ -84,20 +113,44 @@ function addSelectedItemRow(it) {
     const row = document.createElement('div');
     row.className   = 'selected-item-row';
     row.dataset.tempId = tempId;
-    if (it.type === 'catalog') row.dataset.invId = it.id;
+    if (it.type === 'catalog') {
+        row.dataset.invId    = it.id;
+        row.dataset.category = it.category;
+    }
 
-    row.innerHTML = it.type === 'catalog' ? `
+    if (it.type === 'catalog') {
+        row.innerHTML = `
         <input type="hidden" name="items[${tempId}][inventory_item_id]" value="${it.id}">
         <div class="sir-name">${escapeHtml(it.name)}<span class="sir-meta">${escapeHtml(it.category)} · ${escapeHtml(it.unit)}</span></div>
         <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
         <button type="button" class="sir-remove" onclick="removeSelectedItemRow(this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
-    ` : `
+    `;
+    } else if (isActivityMode()) {
+        // Custom item under an Activity Design — category must be one of the
+        // 4 PPMP-allowed values, so give a restricted dropdown instead of
+        // leaving it uncategorized.
+        const options = (window.PAGE_CONFIG?.activityAllowedCategories || [])
+            .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        row.innerHTML = `
+        <input type="hidden" name="items[${tempId}][custom_item_name]" value="${escapeHtml(it.name)}">
+        <div class="sir-name">${escapeHtml(it.name)} <span style="color:#94a3b8;font-weight:400;font-size:11px">(new)</span></div>
+        <select class="sir-unit-input" name="items[${tempId}][custom_item_category]" aria-label="Category for ${escapeHtml(it.name)}" required>
+            <option value="">Category *</option>
+            ${options}
+        </select>
+        <input type="text" class="sir-unit-input" name="items[${tempId}][custom_item_unit]" placeholder="Unit *" aria-label="Unit for ${escapeHtml(it.name)}" required>
+        <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
+        <button type="button" class="sir-remove" onclick="removeSelectedItemRow(this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
+    `;
+    } else {
+        row.innerHTML = `
         <input type="hidden" name="items[${tempId}][custom_item_name]" value="${escapeHtml(it.name)}">
         <div class="sir-name">${escapeHtml(it.name)} <span style="color:#94a3b8;font-weight:400;font-size:11px">(new)</span></div>
         <input type="text" class="sir-unit-input" name="items[${tempId}][custom_item_unit]" placeholder="Unit *" aria-label="Unit for ${escapeHtml(it.name)}" required>
         <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
         <button type="button" class="sir-remove" onclick="removeSelectedItemRow(this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
     `;
+    }
 
     document.getElementById('selectedItemsList').appendChild(row);
 }
@@ -115,6 +168,7 @@ function openNewRequestModal() {
     document.getElementById('selectedItemsList').innerHTML =
         '<div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search above.</div>';
     document.getElementById('newRequestModal').style.display = 'flex';
+    refreshActivityCategoryHint();
     setTimeout(() => itemSearchInput?.focus(), 50);
 }
 
@@ -125,13 +179,39 @@ function prepNewRequestSubmit() {
         return false;
     }
 
-    const activitySel = document.getElementById('reqActivitySelect');
+    const activitySel    = document.getElementById('reqActivitySelect');
+    const activityModeNow = !!activitySel.value; // capture BEFORE clearing '__new__' below
+
     if (activitySel.value === '__new__') {
-        activitySel.value = '';
         if (!document.getElementById('newActivityName').value.trim()) {
             alert('Please enter a name for the new Activity Design.');
             return false;
         }
+    }
+
+    // Safety net — the search picker and click-to-add already prevent most
+    // mismatches, but this catches items added before an Activity was chosen,
+    // or a custom item whose category select was left blank.
+    if (activityModeNow) {
+        const allowed = allowedActivityCategories();
+        const bad = [];
+        document.querySelectorAll('#selectedItemsList .selected-item-row').forEach(row => {
+            const category = row.dataset.category
+                || row.querySelector('select[name*="custom_item_category"]')?.value
+                || '';
+            if (!allowed.includes(category.toLowerCase())) {
+                bad.push(row.querySelector('.sir-name')?.textContent?.trim() || 'an item');
+            }
+        });
+        if (bad.length) {
+            alert('Activity Design requests can only include Food, Tokens, Tarpaulins, or '
+                + 'Venue/Accommodation items. Please fix or remove: ' + bad.join(', '));
+            return false;
+        }
+    }
+
+    if (activitySel.value === '__new__') {
+        activitySel.value = '';
     }
 
     return true;
