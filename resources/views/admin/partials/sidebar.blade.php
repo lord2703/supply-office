@@ -40,12 +40,6 @@
             <span class="nav-title">Transactions</span>
         </a>
 
-        <a href="{{ route('admin.departments.index') }}"
-           class="nav-item {{ request()->routeIs('admin.departments.*') ? 'active' : '' }}">
-            <div class="nav-icon"><i class="fas fa-building"></i></div>
-            <span class="nav-title">Departments</span>
-        </a>
-
         <div class="sidebar-divider" style="margin:8px 0 6px"></div>
         <p class="nav-label">PROCUREMENT</p>
 

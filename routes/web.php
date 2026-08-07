@@ -8,7 +8,6 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController      as AdminDashboard;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\TransactionController;
-use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserManagementController;
@@ -103,12 +102,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/transactions/export',        [TransactionController::class, 'export'])->name('transactions.export');
         Route::get('/transactions/live',          [TransactionController::class, 'liveData'])->name('transactions.live');
         Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
-
-        // Departments
-        Route::get('/departments',                [DepartmentController::class, 'index'])->name('departments.index');
-        Route::post('/departments',               [DepartmentController::class, 'store'])->name('departments.store');
-        Route::put('/departments/{department}',   [DepartmentController::class, 'update'])->name('departments.update');
-        Route::delete('/departments/{department}',[DepartmentController::class, 'destroy'])->name('departments.destroy');
 
         // Reports
         Route::get('/reports/print',              [ReportController::class, 'printView'])->name('reports.print');

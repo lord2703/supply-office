@@ -50,14 +50,6 @@
         </div>
         <div class="stat-bg-icon"><i class="fas fa-boxes-stacked"></i></div>
     </div>
-    <div class="stat-card stat-red">
-        <div class="stat-icon"><i class="fas fa-building"></i></div>
-        <div class="stat-info">
-            <span class="stat-label">Departments</span>
-            <span class="stat-value">{{ $departments->count() }}</span>
-        </div>
-        <div class="stat-bg-icon"><i class="fas fa-building"></i></div>
-    </div>
 </div>
 
 {{-- Transaction History --}}
@@ -104,7 +96,6 @@
                     <th>Item</th>
                     <th>Category</th>
                     <th>Qty</th>
-                    <th>Department</th>
                     <th>Recipient</th>
                     <th>Remarks</th>
                     <th>Action</th>
@@ -118,7 +109,6 @@
                     <td class="item-name-cell">{{ $txn->inventoryItem->name ?? '—' }}</td>
                     <td>{{ $txn->inventoryItem->category ?? '—' }}</td>
                     <td>{{ $txn->quantity }} {{ $txn->inventoryItem->unit ?? '' }}</td>
-                    <td>{{ $txn->department->name ?? '—' }}</td>
                     <td>{{ $txn->recipient }}</td>
                     <td>{{ $txn->remarks ?? '—' }}</td>
                     <td>
@@ -133,7 +123,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="empty-row">
+                    <td colspan="8" class="empty-row">
                         <i class="fas fa-inbox"></i> No transactions recorded yet.
                     </td>
                 </tr>
@@ -179,17 +169,6 @@
                         <i class="fas fa-boxes-stacked"></i>
                         Available: <strong id="availStock">0</strong> <span id="availUnit"></span>
                     </div>
-                </div>
-                <div class="form-group">
-                    <label for="txnDept">Department <span class="req">*</span></label>
-                    <select name="department_id" id="txnDept" required>
-                        <option value="">Select Department...</option>
-                        @foreach($departments as $dept)
-                        <option value="{{ $dept->id }}" {{ old('department_id') == $dept->id ? 'selected' : '' }}>
-                            {{ $dept->name }}
-                        </option>
-                        @endforeach
-                    </select>
                 </div>
                 <div class="form-group">
                     <label for="txnQty">Quantity <span class="req">*</span></label>

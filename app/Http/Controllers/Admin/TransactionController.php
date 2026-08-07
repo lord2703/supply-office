@@ -12,19 +12,30 @@ use Illuminate\Support\Facades\DB;
 
 class TransactionController extends Controller
 {
+    /**
+     * The system now serves CCIS only, so every transaction is scoped to the
+     * single CCIS department record instead of asking the user to pick one.
+     */
+    private function ccisDepartmentId(): int
+    {
+        return Department::firstOrCreate(
+            ['name' => 'CCIS'],
+            ['description' => 'College of Computing and Information Sciences']
+        )->id;
+    }
+
     public function index()
     {
         $transactions = Transaction::with(['inventoryItem', 'department'])
                         ->latest()->paginate(15);
         $items        = InventoryItem::where('quantity', '>', 0)->orderBy('name')->get();
-        $departments  = Department::orderBy('name')->get();
 
         $totalTxn   = Transaction::count();
         $todayTxn   = Transaction::whereDate('created_at', today())->count();
         $totalIssued = Transaction::sum('quantity');
 
         return view('admin.transactions', compact(
-            'transactions', 'items', 'departments',
+            'transactions', 'items',
             'totalTxn', 'todayTxn', 'totalIssued'
         ));
     }
@@ -33,7 +44,6 @@ class TransactionController extends Controller
     {
         $data = $request->validate([
             'inventory_item_id' => 'required|exists:inventory_items,id',
-            'department_id'     => 'required|exists:departments,id',
             'quantity'          => 'required|integer|min:1',
             'recipient'         => 'required|string|max:255',
             'remarks'           => 'nullable|string|max:500',
@@ -51,6 +61,7 @@ class TransactionController extends Controller
             $item->decrement('quantity', $data['quantity']);
             Transaction::create([
                 ...$data,
+                'department_id' => $this->ccisDepartmentId(),
                 'ppmp_id'      => null,
                 'processed_by' => Auth::id(),
                 'type'         => 'stock_out',

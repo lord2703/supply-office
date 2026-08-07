@@ -27,18 +27,15 @@ class DatabaseSeeder extends Seeder
             'status'   => 'active',
         ]);
 
-        // ── Departments ───────────────────────────────────────
-        $depts = [
-            ['name' => 'Registrar',   'description' => 'Registrar Office'],
-            ['name' => 'Accounting',  'description' => 'Accounting Office'],
-            ['name' => 'Finance',     'description' => 'Finance Office'],
-            ['name' => 'CCIS',        'description' => 'College of Computing and Information Sciences'],
-            ['name' => 'CBM',         'description' => 'College of Business Management'],
-            ['name' => 'Supply Unit', 'description' => 'Supply Management Unit'],
-            ['name' => 'HR',          'description' => 'Human Resources'],
-            ['name' => 'IT',          'description' => 'Information Technology Office'],
-        ];
-        foreach ($depts as $d) Department::updateOrCreate(['name' => $d['name']], $d);
+        // ── Department ────────────────────────────────────────
+        // The system serves CCIS exclusively. The Department model/table is
+        // kept only because Activities, RIS, Item Requests, Transactions,
+        // and Department Inventories still reference department_id as a
+        // foreign key — but there is only ever one row now.
+        Department::updateOrCreate(
+            ['name' => 'CCIS'],
+            ['description' => 'College of Computing and Information Sciences']
+        );
 
         // ── Inventory Items ───────────────────────────────────
         $items = [
