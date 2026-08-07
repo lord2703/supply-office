@@ -232,12 +232,19 @@ class RequestController extends Controller
                 $itemUnit        = $item->unit;
                 $isCustom        = false;
                 $inventoryItemId = $item->id;
+                // Snapshot the catalog's current price — the PPMP's per-item
+                // Unit Cost. The Supply Office can still adjust this later
+                // via the Activity Design's PPMP Details.
+                $unitCost        = $item->unit_price;
             } else {
                 $itemDescription = $line['custom_item_name'];
                 $itemCategory    = $line['custom_item_category'] ?? 'Uncategorized';
                 $itemUnit        = $line['custom_item_unit'];
                 $isCustom        = true;
                 $inventoryItemId = null;
+                // No catalog price to snapshot — Supply Office fills this in
+                // during PPMP review.
+                $unitCost        = null;
             }
 
             ItemRequest::create([
@@ -250,6 +257,7 @@ class RequestController extends Controller
                 'category'           => $itemCategory,
                 'unit'               => $itemUnit,
                 'quantity_requested' => $line['quantity_requested'],
+                'unit_cost'          => $unitCost,
                 'purpose'            => $data['purpose'],
                 'needed_date'        => $data['needed_date'] ?? null,
                 'remarks'            => $data['remarks'] ?? null,

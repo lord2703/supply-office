@@ -133,3 +133,33 @@
     outline: none;
     border-color: #DC2626;
 }
+
+/* ── PPMP details modal ───────────────────────────── */
+.ad-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.ad-input {
+    width: 100%;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #0F172A;
+}
+
+.ad-input:focus {
+    outline: none;
+    border-color: #2563EB;
+}
+
+.ppmp-unit-cost {
+    width: 100px;
+}

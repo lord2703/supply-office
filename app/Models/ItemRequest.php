@@ -9,7 +9,7 @@ class ItemRequest extends Model
     protected $fillable = [
         'requester_id', 'inventory_item_id', 'department_id', 'activity_id', 'is_custom_item',
         'item_description', 'category', 'unit',
-        'quantity_requested', 'quantity_approved',
+        'quantity_requested', 'quantity_approved', 'unit_cost',
         'purpose', 'needed_date', 'remarks',
         'status', 'handled_by', 'ppmp_message', 'handled_at',
     ];
@@ -18,6 +18,7 @@ class ItemRequest extends Model
         'needed_date'    => 'date',
         'handled_at'     => 'datetime',
         'is_custom_item' => 'boolean',
+        'unit_cost'      => 'decimal:2',
     ];
 
     public function requester()     { return $this->belongsTo(User::class, 'requester_id'); }
@@ -45,5 +46,11 @@ class ItemRequest extends Model
             'cancelled'       => 'Cancelled',
             default           => ucfirst($this->status),
         };
+    }
+
+    /** Mirrors the PPMP Excel's per-line "Total Amount" (Unit Cost × Qty). */
+    public function getTotalAmountAttribute(): float
+    {
+        return (float) ($this->unit_cost ?? 0) * $this->quantity_requested;
     }
 }

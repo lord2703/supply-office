@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
+use App\Models\ItemRequest;
 use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +16,7 @@ class ActivityDesignController extends Controller
 {
     public function index()
     {
-        $activities = Activity::with(['department', 'creator', 'reviewer'])
+        $activities = Activity::with(['department', 'creator', 'reviewer', 'itemRequests'])
             ->withCount('itemRequests')
             ->orderByRaw("FIELD(status, 'pending', 'approved', 'rejected')")
             ->latest()
@@ -83,5 +84,47 @@ class ActivityDesignController extends Controller
         );
 
         return back()->with('success', 'Activity design "' . $activity->name . '" rejected with remarks.');
+    }
+
+    // ── Save PPMP procurement details + per-item unit costs ──
+    // Mirrors the University's PPMP Excel: Object of Expenditure, Recommended
+    // Mode of Procurement, Pre-Procurement Conference, Start/End of
+    // Procurement Activity, Expected Delivery, Source of Funds, Budget Code
+    // — plus a Unit Cost per line item, from which the Total Budget is
+    // computed the same way the Excel does (Unit Cost × Qty, summed).
+    // Available regardless of review status, since costing is typically
+    // finalized by the Supply/Budget Office and may be revisited.
+    public function savePpmp(Request $request, Activity $activity)
+    {
+        $data = $request->validate([
+            'object_of_expenditure'      => 'nullable|string|max:255',
+            'mode_of_procurement'        => 'nullable|string|max:255',
+            'pre_procurement_conference' => 'nullable|string|max:50',
+            'procurement_start'          => 'nullable|date',
+            'procurement_end'            => 'nullable|date',
+            'expected_delivery'          => 'nullable|date',
+            'source_of_funds'            => 'nullable|string|max:100',
+            'budget_code'                => 'nullable|string|max:50',
+            'item_costs'                 => 'nullable|array',
+            'item_costs.*'               => 'nullable|numeric|min:0',
+        ]);
+
+        $activity->update(collect($data)->except('item_costs')->toArray());
+
+        foreach ($data['item_costs'] ?? [] as $itemRequestId => $unitCost) {
+            ItemRequest::where('id', $itemRequestId)
+                ->where('activity_id', $activity->id)
+                ->update(['unit_cost' => $unitCost]);
+        }
+
+        return back()->with('success', 'PPMP details saved for "' . $activity->name . '".');
+    }
+
+    // ── PPMP-style print view, laid out like the University's PPMP Excel ──
+    public function printView(Activity $activity)
+    {
+        $activity->load(['department', 'creator', 'reviewer', 'itemRequests']);
+
+        return view('admin.prints.print-ppmp', compact('activity'));
     }
 }
