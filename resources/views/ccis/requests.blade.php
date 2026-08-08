@@ -616,16 +616,21 @@
     </div>
 </div>
 
-<script>
-window.PAGE_CONFIG = {
-    liveUrl: @json(route('ccis.requests.live')),
-    hasValidationErrors: @json($errors->any()),
-    activityFormHasErrors: @json($errors->hasAny([
+@php
+    // Kept out of @json(...) directly — a multi-line array literal inside
+    // a Blade directive's parentheses can trip up the directive parser.
+    $activityFormErrorFields = [
         'name', 'description', 'activity_type', 'activity_date',
         'object_of_expenditure', 'mode_of_procurement', 'pre_procurement_conference',
         'procurement_start', 'procurement_end', 'expected_delivery',
         'source_of_funds', 'budget_code',
-    ])),
+    ];
+@endphp
+<script>
+window.PAGE_CONFIG = {
+    liveUrl: @json(route('ccis.requests.live')),
+    hasValidationErrors: @json($errors->any()),
+    activityFormHasErrors: @json($errors->hasAny($activityFormErrorFields)),
     activityAllowedCategories: @json(\App\Models\Activity::ALLOWED_ITEM_CATEGORIES),
 };
 </script>
