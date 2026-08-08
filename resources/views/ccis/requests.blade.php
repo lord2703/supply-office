@@ -387,7 +387,8 @@
                 <div class="ccis-form-group item-search-wrap" style="margin-bottom:10px">
                     <input type="text" id="itemSearchInput" autocomplete="off"
                            oninput="handleItemSearchInput('req', this.value)"
-                           placeholder="Type an item name to search, then click it to add...">
+                           onfocus="handleItemSearchInput('req', this.value)"
+                           placeholder="Click to browse items, or type to search...">
                     <div class="item-search-dropdown" id="itemSearchResults" style="display:none"></div>
                 </div>
 
@@ -541,7 +542,8 @@
                 <div class="ccis-form-group item-search-wrap" style="margin-bottom:10px">
                     <input type="text" id="actItemSearchInput" autocomplete="off"
                            oninput="handleItemSearchInput('act', this.value)"
-                           placeholder="Type an item name to search, then click it to add...">
+                           onfocus="handleItemSearchInput('act', this.value)"
+                           placeholder="Click to browse items, or type to search...">
                     <div class="item-search-dropdown" id="actItemSearchResults" style="display:none"></div>
                 </div>
 

@@ -36,7 +36,6 @@ function pickerEls(scope) {
 function handleItemSearchInput(scope, rawValue) {
     const { cfg, results } = pickerEls(scope);
     const q = rawValue.trim().toLowerCase();
-    if (!q) { results.style.display = 'none'; return; }
 
     const catalog = window.CCIS_ITEM_CATALOG || [];
     const allowed = allowedActivityCategories();
@@ -44,7 +43,22 @@ function handleItemSearchInput(scope, rawValue) {
         ? catalog.filter(it => allowed.includes((it.category || '').toLowerCase()))
         : catalog;
 
-    const matches = pool.filter(it => it.name.toLowerCase().includes(q)).slice(0, 8);
+    // Empty box (including on focus, before typing anything) — show the
+    // whole catalog to browse, not just filtered results. Without this,
+    // someone who doesn't already know an item's exact name has nothing
+    // to click and no way to discover what's actually available.
+    const isBrowsing = q === '';
+    const matches = isBrowsing
+        ? pool.slice(0, 50)
+        : pool.filter(it => it.name.toLowerCase().includes(q)).slice(0, 8);
+
+    if (isBrowsing && !pool.length) {
+        results.innerHTML = cfg.activityMode
+            ? '<div style="padding:12px 14px;font-size:12.5px;color:#94a3b8">No Food/Tokens/Tarpaulins/Venue items in the catalog yet — type a name below to add one.</div>'
+            : '<div style="padding:12px 14px;font-size:12.5px;color:#94a3b8">No items in the catalog yet — type a name below to add one.</div>';
+        results.style.display = 'block';
+        return;
+    }
 
     let html = matches.map(it => {
         const qty      = Number(it.quantity ?? 0);
@@ -63,11 +77,14 @@ function handleItemSearchInput(scope, rawValue) {
     }).join('');
 
     // No exact/near match — offer to add the typed text as a brand-new item.
-    const exactMatch = pool.some(it => it.name.toLowerCase() === q);
-    if (!exactMatch) {
-        html += `<div class="item-search-result item-search-add-new" onclick="addCustomItemPromptTo('${scope}', '${escapeHtml(rawValue.trim()).replace(/'/g, "\\'")}')">
-            <span><i class="fas fa-plus"></i> Add "${escapeHtml(rawValue.trim())}" as a new item</span>
-        </div>`;
+    // Only makes sense once something's actually been typed.
+    if (!isBrowsing) {
+        const exactMatch = pool.some(it => it.name.toLowerCase() === q);
+        if (!exactMatch) {
+            html += `<div class="item-search-result item-search-add-new" onclick="addCustomItemPromptTo('${scope}', '${escapeHtml(rawValue.trim()).replace(/'/g, "\\'")}')">
+                <span><i class="fas fa-plus"></i> Add "${escapeHtml(rawValue.trim())}" as a new item</span>
+            </div>`;
+        }
     }
 
     if (cfg.activityMode && !matches.length) {
