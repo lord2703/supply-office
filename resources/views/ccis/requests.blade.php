@@ -174,7 +174,7 @@
                     <td>{{ $act->activity_type ?? '—' }}</td>
                     <td colspan="4" style="text-align:center">
                         <button type="button" class="ccis-btn ccis-btn-ghost ccis-btn-sm"
-                                onclick="openRequestModalForActivity({{ $act->id }})">
+                                onclick="openRequestModalForActivity({{ $act->id }}, '{{ addslashes($act->name) }}')">
                             <i class="fas fa-plus"></i> Add items to this activity
                         </button>
                     </td>
@@ -228,7 +228,7 @@
                 <input type="text" id="reqSearch" autocomplete="off" placeholder="Search requests...">
             </div>
             <button class="ccis-btn ccis-btn-primary"
-                    onclick="openNewRequestModal()">
+                    onclick="openBlankRequestModal()">
                 <i class="fas fa-plus"></i> New Purchase Request
             </button>
         </div>
@@ -347,7 +347,7 @@
                         <i class="fas fa-inbox" style="font-size:24px;opacity:0.3;display:block;margin-bottom:8px"></i>
                         No requests yet.
                         <button class="ccis-btn ccis-btn-primary ccis-btn-sm" style="margin-left:10px"
-                                onclick="openNewRequestModal()">
+                                onclick="openBlankRequestModal()">
                             <i class="fas fa-plus"></i> Submit your first request
                         </button>
                     </td>
@@ -383,22 +383,13 @@
             @csrf
             <div class="ccis-modal-body">
 
-                <div class="ccis-form-group">
-                    <label for="reqActivitySelect">Activity Design <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
-                    <select name="activity_id" id="reqActivitySelect" onchange="toggleNewActivityFields(this)">
-                        <option value="">— No activity (standalone request) —</option>
-                        @foreach($activities as $activity)
-                        <option value="{{ $activity->id }}" {{ old('activity_id') == $activity->id ? 'selected' : '' }}>
-                            {{ $activity->name }}{{ $activity->activity_type ? ' — '.$activity->activity_type : '' }}
-                            @if($activity->isPending()) (pending review) @endif
-                        </option>
-                        @endforeach
-                    </select>
-                    @if($activities->isEmpty())
-                    <p style="font-size:11.5px;color:#94a3b8;margin-top:5px">
-                        No Activity Designs yet — use the "New Activity Design" button above to propose one first.
-                    </p>
-                    @endif
+                {{-- Activity Design is picked implicitly — either this is a
+                     standalone request, or it was opened via "Add items to
+                     this activity" on a specific Activity Designs row. --}}
+                <input type="hidden" name="activity_id" id="reqActivitySelect" value="{{ old('activity_id') }}">
+                <div id="reqActivityBadge" style="display:{{ old('activity_id') ? 'block' : 'none' }};background:#EAF3E4;border:1px solid #A9D18E;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12.5px;color:#1E3A0F">
+                    <i class="fas fa-clipboard-list"></i> Requesting items for:
+                    <strong id="reqActivityBadgeName">{{ old('activity_id') ? optional($activities->firstWhere('id', (int) old('activity_id')))->name : '' }}</strong>
                 </div>
 
                 <div id="activityCategoryHint" style="display:none;background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:8px 12px;margin-bottom:4px;font-size:12px;color:#C2410C">
@@ -503,6 +494,67 @@
                     <textarea name="description" id="actDescription" rows="3" autocomplete="off" required
                               placeholder="Describe the purpose of this activity — the Supply Office will review this before approving.">{{ old('description') }}</textarea>
                 </div>
+
+                <div class="ccis-divider" style="margin:14px 0"></div>
+                <p style="font-size:11.5px;font-weight:700;color:#375623;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:10px">
+                    <i class="fas fa-file-invoice-dollar"></i> Procurement Details (PPMP)
+                </p>
+
+                <div class="ccis-form-row">
+                    <div class="ccis-form-group">
+                        <label for="actObjectOfExpenditure">Object of Expenditure</label>
+                        <input type="text" name="object_of_expenditure" id="actObjectOfExpenditure" autocomplete="off"
+                               placeholder="e.g. Food Expense" value="{{ old('object_of_expenditure') }}">
+                    </div>
+                    <div class="ccis-form-group">
+                        <label for="actModeOfProcurement">Recommended Mode of Procurement</label>
+                        <input type="text" name="mode_of_procurement" id="actModeOfProcurement" autocomplete="off"
+                               placeholder="e.g. Small Value Procurement (SVP)" value="{{ old('mode_of_procurement') }}">
+                    </div>
+                </div>
+
+                <div class="ccis-form-row">
+                    <div class="ccis-form-group">
+                        <label for="actPreProcConference">Pre-Procurement Conference</label>
+                        <select name="pre_procurement_conference" id="actPreProcConference">
+                            <option value="" {{ old('pre_procurement_conference') === null ? 'selected' : '' }}>—</option>
+                            <option value="Yes" {{ old('pre_procurement_conference') === 'Yes' ? 'selected' : '' }}>Yes</option>
+                            <option value="No" {{ old('pre_procurement_conference') === 'No' ? 'selected' : '' }}>No</option>
+                        </select>
+                    </div>
+                    <div class="ccis-form-group">
+                        <label for="actSourceOfFunds">Source of Funds</label>
+                        <input type="text" name="source_of_funds" id="actSourceOfFunds" autocomplete="off"
+                               placeholder="e.g. TFCF" value="{{ old('source_of_funds') }}">
+                    </div>
+                </div>
+
+                <div class="ccis-form-row">
+                    <div class="ccis-form-group">
+                        <label for="actProcurementStart">Start of Procurement Activity</label>
+                        <input type="date" name="procurement_start" id="actProcurementStart" autocomplete="off" value="{{ old('procurement_start') }}">
+                    </div>
+                    <div class="ccis-form-group">
+                        <label for="actProcurementEnd">End of Procurement Activity</label>
+                        <input type="date" name="procurement_end" id="actProcurementEnd" autocomplete="off" value="{{ old('procurement_end') }}">
+                    </div>
+                </div>
+
+                <div class="ccis-form-row">
+                    <div class="ccis-form-group">
+                        <label for="actExpectedDelivery">Expected Delivery / Implementation Period</label>
+                        <input type="date" name="expected_delivery" id="actExpectedDelivery" autocomplete="off" value="{{ old('expected_delivery') }}">
+                    </div>
+                    <div class="ccis-form-group">
+                        <label for="actBudgetCode">Budget Code</label>
+                        <input type="text" name="budget_code" id="actBudgetCode" autocomplete="off"
+                               placeholder="e.g. 05" value="{{ old('budget_code') }}">
+                    </div>
+                </div>
+
+                <p style="font-size:11px;color:#94a3b8;margin-top:2px">
+                    These procurement details are optional here — the Supply Office can also fill in or adjust them during review.
+                </p>
             </div>
             <div class="ccis-modal-footer">
                 <button type="button" class="ccis-btn ccis-btn-ghost" onclick="closeNewActivityModal()">Cancel</button>
@@ -568,7 +620,12 @@
 window.PAGE_CONFIG = {
     liveUrl: @json(route('ccis.requests.live')),
     hasValidationErrors: @json($errors->any()),
-    activityFormHasErrors: @json($errors->hasAny(['name', 'description'])),
+    activityFormHasErrors: @json($errors->hasAny([
+        'name', 'description', 'activity_type', 'activity_date',
+        'object_of_expenditure', 'mode_of_procurement', 'pre_procurement_conference',
+        'procurement_start', 'procurement_end', 'expected_delivery',
+        'source_of_funds', 'budget_code',
+    ])),
     activityAllowedCategories: @json(\App\Models\Activity::ALLOWED_ITEM_CATEGORIES),
 };
 </script>
