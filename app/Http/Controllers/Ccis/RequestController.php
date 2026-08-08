@@ -12,7 +12,6 @@ use App\Models\RequestMessage;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 
 class RequestController extends Controller
 {
@@ -98,7 +97,11 @@ class RequestController extends Controller
         ]);
     }
 
-    // ── Propose a new Activity Design (approval workflow) ──
+    // ── Propose a new Activity Design, standalone (no items) ──
+    // NOT currently wired to any CCIS UI button — the "New Activity Design"
+    // modal submits to store() instead, since it can optionally include
+    // items in the same submission. Left in place/working in case a
+    // pure "activity only, no items ever" flow is needed again later.
     public function storeActivity(Request $request)
     {
         $data = $request->validate([
@@ -154,43 +157,74 @@ class RequestController extends Controller
     }
 
     // ── Submit new request (one or more items at once) ─
+    // ── Submit a Purchase Request (standalone) OR an Activity Design
+    // (optionally with its items) — which one is determined by whether
+    // new_activity_name is present, not by a separate route/button state.
     public function store(Request $request)
     {
         $departmentId = $this->departmentId();
 
         $data = $request->validate([
-            'items'                          => 'required|array|min:1',
+            'items'                          => 'nullable|array',
             'items.*.inventory_item_id'      => 'nullable|exists:inventory_items,id|required_without:items.*.custom_item_name',
             'items.*.custom_item_name'       => 'nullable|string|max:255|required_without:items.*.inventory_item_id',
             'items.*.custom_item_unit'       => 'nullable|string|max:50|required_with:items.*.custom_item_name',
             'items.*.custom_item_category'   => 'nullable|string|max:100',
-            'items.*.quantity_requested'     => 'required|integer|min:1',
+            'items.*.quantity_requested'     => 'required_with:items.*.inventory_item_id,items.*.custom_item_name|integer|min:1',
 
-            'purpose'            => 'required|string|max:500',
+            'purpose'            => 'nullable|string|max:500',
             'needed_date'        => 'nullable|date|after:today',
             'remarks'            => 'nullable|string|max:500',
 
-            // SECURITY: activity must belong to THIS department.
-            // Activities are proposed separately via storeActivity() —
-            // this form only picks from ones that already exist.
-            'activity_id'        => [
-                'nullable',
-                Rule::exists('activities', 'id')->where('department_id', $departmentId),
-            ],
+            // Present only when submitted from the "New Activity Design" modal.
+            'new_activity_name'         => 'nullable|string|max:255',
+            'new_activity_type'         => 'nullable|string|max:255',
+            'new_activity_date'         => 'nullable|date',
+            'new_activity_description'  => 'nullable|string|max:1000|required_with:new_activity_name',
+
+            // PPMP procurement fields — activity-level, optional at proposal
+            // time since the Supply Office can fill/adjust these on review.
+            'object_of_expenditure'      => 'nullable|string|max:255',
+            'mode_of_procurement'        => 'nullable|string|max:255',
+            'pre_procurement_conference' => 'nullable|in:Yes,No',
+            'procurement_start'          => 'nullable|date',
+            'procurement_end'            => 'nullable|date|after_or_equal:procurement_start',
+            'expected_delivery'          => 'nullable|date',
+            'source_of_funds'            => 'nullable|string|max:100',
+            'budget_code'                => 'nullable|string|max:50',
+        ], [
+            'new_activity_description.required_with' => 'Please describe what this activity is for — the Supply Office reviews this.',
         ]);
 
-        $activityId = $data['activity_id'] ?? null;
-        $isActivityRequest = !empty($activityId);
+        $isActivitySubmission = !empty($data['new_activity_name']);
+        $items = $data['items'] ?? [];
+
+        // A standalone Purchase Request must have at least one item and a
+        // reason for it. An Activity Design may be submitted with zero items
+        // (added later) or several, but always needs its own description
+        // (already required above via new_activity_description).
+        if (!$isActivitySubmission) {
+            if (empty($items)) {
+                return back()->withErrors([
+                    'items' => 'Please add at least one item.',
+                ])->withInput();
+            }
+            if (empty($data['purpose'])) {
+                return back()->withErrors([
+                    'purpose' => 'Please explain why you need this item.',
+                ])->withInput();
+            }
+        }
 
         // ── Enforce the PPMP rule: items attached to an Activity Design are
         // limited to Food / Tokens / Tarpaulins / Venue-Accommodation. Checked
         // BEFORE anything is created so a bad line never leaves a partial set
-        // of item requests behind.
-        if ($isActivityRequest) {
+        // of item requests (or a half-built activity) behind.
+        if ($isActivitySubmission && !empty($items)) {
             $allowed = array_map('strtolower', Activity::ALLOWED_ITEM_CATEGORIES);
             $invalidLabels = [];
 
-            foreach ($data['items'] as $line) {
+            foreach ($items as $line) {
                 if (!empty($line['inventory_item_id'])) {
                     $catalogItem = InventoryItem::find($line['inventory_item_id']);
                     $category    = $catalogItem->category ?? '';
@@ -207,16 +241,48 @@ class RequestController extends Controller
 
             if ($invalidLabels) {
                 return back()->withErrors([
-                    'items' => 'Activity Design requests can only include Food, Tokens, '
-                             . 'Tarpaulins, or Venue/Accommodation items. Please fix or remove: '
+                    'items' => 'Activity Design items can only be Food, Tokens, '
+                             . 'Tarpaulins, or Venue/Accommodation. Please fix or remove: '
                              . implode(', ', $invalidLabels),
                 ])->withInput();
             }
         }
 
+        $activityId   = null;
+        $activityName = null;
+
+        if ($isActivitySubmission) {
+            $activity = Activity::create([
+                'department_id' => $departmentId,
+                'created_by'    => Auth::id(),
+                'name'          => $data['new_activity_name'],
+                'activity_type' => $data['new_activity_type'] ?? null,
+                'activity_date' => $data['new_activity_date'] ?? null,
+                'description'   => $data['new_activity_description'],
+                'status'        => 'pending',
+
+                'object_of_expenditure'      => $data['object_of_expenditure'] ?? null,
+                'mode_of_procurement'        => $data['mode_of_procurement'] ?? null,
+                'pre_procurement_conference' => $data['pre_procurement_conference'] ?? null,
+                'procurement_start'          => $data['procurement_start'] ?? null,
+                'procurement_end'            => $data['procurement_end'] ?? null,
+                'expected_delivery'          => $data['expected_delivery'] ?? null,
+                'source_of_funds'            => $data['source_of_funds'] ?? null,
+                'budget_code'                => $data['budget_code'] ?? null,
+            ]);
+
+            $activityId   = $activity->id;
+            $activityName = $activity->name;
+        }
+
+        // Items requested under a brand-new Activity Design don't have a
+        // separate "Purpose" field in that modal — the activity's own
+        // description already explains what they're for.
+        $purpose = $data['purpose'] ?? $data['new_activity_description'] ?? null;
+
         $itemNames = [];
 
-        foreach ($data['items'] as $line) {
+        foreach ($items as $line) {
             if (!empty($line['inventory_item_id'])) {
                 $item            = InventoryItem::findOrFail($line['inventory_item_id']);
                 $itemDescription = $item->name;
@@ -250,7 +316,7 @@ class RequestController extends Controller
                 'unit'               => $itemUnit,
                 'quantity_requested' => $line['quantity_requested'],
                 'unit_cost'          => $unitCost,
-                'purpose'            => $data['purpose'],
+                'purpose'            => $purpose,
                 'needed_date'        => $data['needed_date'] ?? null,
                 'remarks'            => $data['remarks'] ?? null,
                 'status'             => 'pending',
@@ -259,19 +325,38 @@ class RequestController extends Controller
             $itemNames[] = $itemDescription;
         }
 
-        $summary = count($itemNames) === 1
-            ? '"' . $itemNames[0] . '"'
-            : count($itemNames) . ' items (' . implode(', ', array_slice($itemNames, 0, 3))
-              . (count($itemNames) > 3 ? ', ...' : '') . ')';
+        // ── Notify admins — message differs by what was actually submitted ──
+        if ($isActivitySubmission) {
+            $message = count($itemNames)
+                ? Auth::user()->name . ' proposed the activity design "' . $activityName
+                    . '" with ' . count($itemNames) . ' item(s) for review.'
+                : Auth::user()->name . ' proposed the activity design "' . $activityName . '" for review.';
+            $title = 'New Activity Design Proposal';
+            $link  = '/admin/activity-designs';
+        } else {
+            $summary = count($itemNames) === 1
+                ? '"' . $itemNames[0] . '"'
+                : count($itemNames) . ' items (' . implode(', ', array_slice($itemNames, 0, 3))
+                  . (count($itemNames) > 3 ? ', ...' : '') . ')';
+            $message = Auth::user()->name . ' requested ' . $summary . '.';
+            $title   = 'New Purchase Request';
+            $link    = '/admin/dept-requests';
+        }
 
         User::where('role', 'admin')->where('status', 'active')->get()
             ->each(fn($u) => Notification::notifyUser(
                 userId:  $u->id,
                 type:    'pr_submitted',
-                title:   'New Purchase Request',
-                message: Auth::user()->name . ' requested ' . $summary . '.',
-                link:    '/admin/dept-requests'
+                title:   $title,
+                message: $message,
+                link:    $link
             ));
+
+        if ($isActivitySubmission) {
+            return back()->with('success', count($itemNames)
+                ? 'Activity design "' . $activityName . '" submitted with ' . count($itemNames) . ' item(s) for Supply Office review.'
+                : 'Activity design "' . $activityName . '" submitted for Supply Office review.');
+        }
 
         $count = count($itemNames);
         return back()->with('success', $count > 1

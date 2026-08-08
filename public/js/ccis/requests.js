@@ -2,60 +2,52 @@
 
 let currentThreadId = null;
 let itemTempIdSeq    = 0;
-
 function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     }[c]));
 }
 
-// ── Is the current submission attached to an Activity Design? ─
-// True whenever an existing activity is picked from the dropdown — the
-// PPMP rule (Food/Tokens/Tarpaulins/Venue-Accommodation only) applies.
-function isActivityMode() {
-    const sel = document.getElementById('reqActivitySelect');
-    return !!(sel && sel.value);
-}
-
 function allowedActivityCategories() {
     return (window.PAGE_CONFIG?.activityAllowedCategories || []).map(c => c.toLowerCase());
 }
 
-// ── Refresh the category-restriction hint when the Activity Design
-// dropdown changes (Activity Design creation is its own separate
-// modal now — this dropdown only ever selects an existing one). ──
-function toggleNewActivityFields(sel) {
-    refreshActivityCategoryHint();
+// ── Item search-and-click-to-add widget — DUAL SCOPE ──────────────
+// The Purchase Request modal ("req") and the New Activity Design modal
+// ("act") each have their own independent item picker. "req" is always
+// standalone (no category restriction). "act" is always activity-scoped,
+// so it always enforces the PPMP rule (Food/Tokens/Tarpaulins/
+// Venue-Accommodation only).
+const PICKER = {
+    req: { search: 'itemSearchInput',    results: 'itemSearchResults',    list: 'selectedItemsList',    empty: 'selectedItemsEmpty',    activityMode: false },
+    act: { search: 'actItemSearchInput', results: 'actItemSearchResults', list: 'actSelectedItemsList', empty: 'actSelectedItemsEmpty', activityMode: true  },
+};
+
+function pickerEls(scope) {
+    const cfg = PICKER[scope];
+    return {
+        cfg,
+        search:  document.getElementById(cfg.search),
+        results: document.getElementById(cfg.results),
+        list:    document.getElementById(cfg.list),
+    };
 }
 
-function refreshActivityCategoryHint() {
-    const hint = document.getElementById('activityCategoryHint');
-    if (hint) hint.style.display = isActivityMode() ? 'block' : 'none';
-}
+function handleItemSearchInput(scope, rawValue) {
+    const { cfg, results } = pickerEls(scope);
+    const q = rawValue.trim().toLowerCase();
+    if (!q) { results.style.display = 'none'; return; }
 
-// ── Item search-and-click-to-add widget ──────────────
-// Typing filters the catalog live; clicking a result adds it to the running
-// list below, clears the search box, and refocuses it so the next item can
-// be searched for immediately — repeat as many times as needed. Typing
-// something with no catalog match offers adding it as a brand-new item.
-const itemSearchInput   = document.getElementById('itemSearchInput');
-const itemSearchResults = document.getElementById('itemSearchResults');
-
-itemSearchInput?.addEventListener('input', function () {
-    const q = this.value.trim().toLowerCase();
-    if (!q) { itemSearchResults.style.display = 'none'; return; }
-
-    const catalog       = window.CCIS_ITEM_CATALOG || [];
-    const activityMode  = isActivityMode();
-    const allowed       = allowedActivityCategories();
-    const pool          = activityMode
+    const catalog = window.CCIS_ITEM_CATALOG || [];
+    const allowed = allowedActivityCategories();
+    const pool    = cfg.activityMode
         ? catalog.filter(it => allowed.includes((it.category || '').toLowerCase()))
         : catalog;
 
     const matches = pool.filter(it => it.name.toLowerCase().includes(q)).slice(0, 8);
 
     let html = matches.map(it => `
-        <div class="item-search-result" onclick="addCatalogItem(${it.id}, '${escapeHtml(it.name).replace(/'/g, "\\'")}', '${escapeHtml(it.category).replace(/'/g, "\\'")}', '${escapeHtml(it.unit).replace(/'/g, "\\'")}')">
+        <div class="item-search-result" onclick="addCatalogItemTo('${scope}', ${it.id}, '${escapeHtml(it.name).replace(/'/g, "\\'")}', '${escapeHtml(it.category).replace(/'/g, "\\'")}', '${escapeHtml(it.unit).replace(/'/g, "\\'")}')">
             <span>${escapeHtml(it.name)}</span>
             <span class="item-search-meta">${escapeHtml(it.category)} · ${escapeHtml(it.unit)}</span>
         </div>`).join('');
@@ -63,51 +55,61 @@ itemSearchInput?.addEventListener('input', function () {
     // No exact/near match — offer to add the typed text as a brand-new item.
     const exactMatch = pool.some(it => it.name.toLowerCase() === q);
     if (!exactMatch) {
-        html += `<div class="item-search-result item-search-add-new" onclick="addCustomItemPrompt('${escapeHtml(this.value.trim()).replace(/'/g, "\\'")}')">
-            <span><i class="fas fa-plus"></i> Add "${escapeHtml(this.value.trim())}" as a new item</span>
+        html += `<div class="item-search-result item-search-add-new" onclick="addCustomItemPromptTo('${scope}', '${escapeHtml(rawValue.trim()).replace(/'/g, "\\'")}')">
+            <span><i class="fas fa-plus"></i> Add "${escapeHtml(rawValue.trim())}" as a new item</span>
         </div>`;
     }
 
-    itemSearchResults.innerHTML   = html || '<div style="padding:12px 14px;font-size:12.5px;color:#94a3b8">No matches.</div>';
-    itemSearchResults.style.display = 'block';
-});
-
-document.addEventListener('click', e => {
-    if (itemSearchResults && !itemSearchResults.contains(e.target) && e.target !== itemSearchInput) {
-        itemSearchResults.style.display = 'none';
+    if (cfg.activityMode && !matches.length) {
+        html = `<div style="padding:8px 14px;font-size:11.5px;color:#C2410C">No Food/Tokens/Tarpaulins/Venue items match — you can add "${escapeHtml(rawValue.trim())}" as a new item below.</div>` + html;
     }
-});
 
-function resetItemSearchBox() {
-    itemSearchInput.value = '';
-    itemSearchResults.style.display = 'none';
-    itemSearchInput.focus();
+    results.innerHTML   = html || '<div style="padding:12px 14px;font-size:12.5px;color:#94a3b8">No matches.</div>';
+    results.style.display = 'block';
 }
 
-function addCatalogItem(id, name, category, unit) {
-    if (isActivityMode() && !allowedActivityCategories().includes((category || '').toLowerCase())) {
-        alert('Activity Design requests can only include Food, Tokens, Tarpaulins, or Venue/Accommodation items. "'
+document.addEventListener('click', e => {
+    Object.keys(PICKER).forEach(scope => {
+        const { search, results } = pickerEls(scope);
+        if (results && search && !results.contains(e.target) && e.target !== search) {
+            results.style.display = 'none';
+        }
+    });
+});
+
+function resetItemSearchBox(scope) {
+    const { search, results } = pickerEls(scope);
+    search.value = '';
+    results.style.display = 'none';
+    search.focus();
+}
+
+function addCatalogItemTo(scope, id, name, category, unit) {
+    const { cfg, list } = pickerEls(scope);
+    if (cfg.activityMode && !allowedActivityCategories().includes((category || '').toLowerCase())) {
+        alert('Activity Design items can only be Food, Tokens, Tarpaulins, or Venue/Accommodation. "'
             + name + '" is categorized as "' + category + '".');
         return;
     }
     // Prevent adding the same catalog item twice — just point at the existing row instead.
-    const existing = document.querySelector(`.selected-item-row[data-inv-id="${id}"]`);
+    const existing = list.querySelector(`.selected-item-row[data-inv-id="${id}"]`);
     if (existing) {
         existing.querySelector('.sir-qty')?.focus();
-        resetItemSearchBox();
+        resetItemSearchBox(scope);
         return;
     }
-    addSelectedItemRow({ type: 'catalog', id, name, category, unit });
-    resetItemSearchBox();
+    addSelectedItemRowTo(scope, { type: 'catalog', id, name, category, unit });
+    resetItemSearchBox(scope);
 }
 
-function addCustomItemPrompt(name) {
-    addSelectedItemRow({ type: 'custom', name, category: '', unit: '' });
-    resetItemSearchBox();
+function addCustomItemPromptTo(scope, name) {
+    addSelectedItemRowTo(scope, { type: 'custom', name, category: '', unit: '' });
+    resetItemSearchBox(scope);
 }
 
-function addSelectedItemRow(it) {
-    document.getElementById('selectedItemsEmpty')?.remove();
+function addSelectedItemRowTo(scope, it) {
+    const { cfg, list } = pickerEls(scope);
+    document.getElementById(cfg.empty)?.remove();
 
     const tempId = itemTempIdSeq++;
     const row = document.createElement('div');
@@ -123,9 +125,9 @@ function addSelectedItemRow(it) {
         <input type="hidden" name="items[${tempId}][inventory_item_id]" value="${it.id}">
         <div class="sir-name">${escapeHtml(it.name)}<span class="sir-meta">${escapeHtml(it.category)} · ${escapeHtml(it.unit)}</span></div>
         <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
-        <button type="button" class="sir-remove" onclick="removeSelectedItemRow(this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
+        <button type="button" class="sir-remove" onclick="removeSelectedItemRowFrom('${scope}', this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
     `;
-    } else if (isActivityMode()) {
+    } else if (cfg.activityMode) {
         // Custom item under an Activity Design — category must be one of the
         // 4 PPMP-allowed values, so give a restricted dropdown instead of
         // leaving it uncategorized.
@@ -140,7 +142,7 @@ function addSelectedItemRow(it) {
         </select>
         <input type="text" class="sir-unit-input" name="items[${tempId}][custom_item_unit]" placeholder="Unit *" aria-label="Unit for ${escapeHtml(it.name)}" required>
         <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
-        <button type="button" class="sir-remove" onclick="removeSelectedItemRow(this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
+        <button type="button" class="sir-remove" onclick="removeSelectedItemRowFrom('${scope}', this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
     `;
     } else {
         row.innerHTML = `
@@ -148,73 +150,46 @@ function addSelectedItemRow(it) {
         <div class="sir-name">${escapeHtml(it.name)} <span style="color:#94a3b8;font-weight:400;font-size:11px">(new)</span></div>
         <input type="text" class="sir-unit-input" name="items[${tempId}][custom_item_unit]" placeholder="Unit *" aria-label="Unit for ${escapeHtml(it.name)}" required>
         <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
-        <button type="button" class="sir-remove" onclick="removeSelectedItemRow(this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
+        <button type="button" class="sir-remove" onclick="removeSelectedItemRowFrom('${scope}', this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
     `;
     }
 
-    document.getElementById('selectedItemsList').appendChild(row);
+    list.appendChild(row);
 }
 
-function removeSelectedItemRow(btn) {
+function removeSelectedItemRowFrom(scope, btn) {
+    const { cfg, list } = pickerEls(scope);
     btn.closest('.selected-item-row').remove();
-    const list = document.getElementById('selectedItemsList');
     if (!list.querySelector('.selected-item-row')) {
-        list.innerHTML = '<div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search above.</div>';
+        list.innerHTML = `<div class="selected-items-empty" id="${cfg.empty}">No items added yet — search above.</div>`;
     }
 }
 
-// Resets the form to an empty item list each time it's opened fresh.
-function openNewRequestModal() {
-    document.getElementById('selectedItemsList').innerHTML =
-        '<div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search above.</div>';
+function resetPicker(scope) {
+    const { cfg, list } = pickerEls(scope);
+    list.innerHTML = `<div class="selected-items-empty" id="${cfg.empty}">No items added yet — search above.</div>`;
+}
+
+// ── Purchase Request modal — always standalone, never activity-scoped ──
+function openBlankRequestModal() {
+    resetPicker('req');
     document.getElementById('newRequestModal').style.display = 'flex';
-    refreshActivityCategoryHint();
-    setTimeout(() => itemSearchInput?.focus(), 50);
+    setTimeout(() => pickerEls('req').search?.focus(), 50);
 }
 
-// Opened from the "Add items to this activity" button on an Activity
-// Design row that has no items yet — pre-selects that activity so the
-// person doesn't have to hunt for it in the dropdown themselves.
-function openRequestModalForActivity(activityId) {
-    openNewRequestModal();
-    const sel = document.getElementById('reqActivitySelect');
-    if (sel) {
-        sel.value = String(activityId);
-        refreshActivityCategoryHint();
-    }
+// Used by the validation-error auto-reopen for the Purchase Request form —
+// does NOT reset item rows (old() can't restore repeatable array fields
+// anyway) so it just shows the modal without touching picker state.
+function openNewRequestModal() {
+    document.getElementById('newRequestModal').style.display = 'flex';
+    setTimeout(() => pickerEls('req').search?.focus(), 50);
 }
 
-// ── Final check before the New Request form submits ───
 function prepNewRequestSubmit() {
     if (!document.querySelector('#selectedItemsList .selected-item-row')) {
         alert('Please add at least one item — search above and click a result to add it.');
         return false;
     }
-
-    const activitySel     = document.getElementById('reqActivitySelect');
-    const activityModeNow = !!activitySel.value;
-
-    // Safety net — the search picker and click-to-add already prevent most
-    // mismatches, but this catches items added before an Activity was chosen,
-    // or a custom item whose category select was left blank.
-    if (activityModeNow) {
-        const allowed = allowedActivityCategories();
-        const bad = [];
-        document.querySelectorAll('#selectedItemsList .selected-item-row').forEach(row => {
-            const category = row.dataset.category
-                || row.querySelector('select[name*="custom_item_category"]')?.value
-                || '';
-            if (!allowed.includes(category.toLowerCase())) {
-                bad.push(row.querySelector('.sir-name')?.textContent?.trim() || 'an item');
-            }
-        });
-        if (bad.length) {
-            alert('Activity Design requests can only include Food, Tokens, Tarpaulins, or '
-                + 'Venue/Accommodation items. Please fix or remove: ' + bad.join(', '));
-            return false;
-        }
-    }
-
     return true;
 }
 
@@ -327,8 +302,8 @@ document.querySelectorAll('.ccis-modal').forEach(m => {
 // ── Auto-open modal if validation errors ──────────────
 // Note: item lines are not restored from old() input on validation failure
 // (repeatable array fields are non-trivial to reconstruct client-side) —
-// the modal reopens with one blank line; Purpose/Needed By/Remarks/Activity
-// still keep their previously typed values via old().
+// whichever modal reopens does so with its item list empty; every other
+// field keeps its previously typed value via old().
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
     document.addEventListener('DOMContentLoaded', () => {
         if (window.PAGE_CONFIG.activityFormHasErrors) {
@@ -340,12 +315,29 @@ if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
 }
 
 // ── New Activity Design modal ──────────────────────────
+// Fresh open (button click) — reset the item picker.
+function openBlankActivityModal() {
+    resetPicker('act');
+    document.getElementById('newActivityModal').style.display = 'flex';
+}
+
+// Used by the validation-error auto-reopen — does NOT reset item rows,
+// same reasoning as openNewRequestModal above.
 function openNewActivityModal() {
     document.getElementById('newActivityModal').style.display = 'flex';
 }
 
 function closeNewActivityModal() {
     document.getElementById('newActivityModal').style.display = 'none';
+}
+
+function prepNewActivityDesignSubmit() {
+    // Items are optional here — an activity can be proposed with none yet
+    // (Supply Office can still review it), so no "must add an item" check.
+    // Category enforcement for any items that WERE added is already handled
+    // client-side by the picker itself (addCatalogItemTo / activityMode),
+    // so nothing further to validate before submit.
+    return true;
 }
 
 document.getElementById('newActivityModal')?.addEventListener('click', e => {

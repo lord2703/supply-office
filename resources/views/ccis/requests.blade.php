@@ -66,7 +66,7 @@
         <div class="ccis-card-title">
             <i class="fas fa-clipboard-list"></i> Activity Designs
         </div>
-        <button class="ccis-btn ccis-btn-primary" onclick="openNewActivityModal()">
+        <button class="ccis-btn ccis-btn-primary" onclick="openBlankActivityModal()">
             <i class="fas fa-plus"></i> New Activity Design
         </button>
     </div>
@@ -172,12 +172,7 @@
                     </td>
                     <td>{{ $act->object_of_expenditure ?? '—' }}</td>
                     <td>{{ $act->activity_type ?? '—' }}</td>
-                    <td colspan="4" style="text-align:center">
-                        <button type="button" class="ccis-btn ccis-btn-ghost ccis-btn-sm"
-                                onclick="openRequestModalForActivity({{ $act->id }}, '{{ addslashes($act->name) }}')">
-                            <i class="fas fa-plus"></i> Add items to this activity
-                        </button>
-                    </td>
+                    <td colspan="4" style="text-align:center;color:#94a3b8;font-style:italic">No items yet</td>
                     <td>{{ $act->mode_of_procurement ?? '—' }}</td>
                     <td>{{ $act->pre_procurement_conference ?? '—' }}</td>
                     <td>{{ $act->procurement_start?->format('m/Y') ?? '—' }}</td>
@@ -381,23 +376,9 @@
         <form method="POST" action="{{ route('ccis.requests.store') }}" id="newRequestForm"
               onsubmit="return prepNewRequestSubmit()">
             @csrf
+            <input type="hidden" name="_source" value="purchase_request">
+
             <div class="ccis-modal-body">
-
-                {{-- Activity Design is picked implicitly — either this is a
-                     standalone request, or it was opened via "Add items to
-                     this activity" on a specific Activity Designs row. --}}
-                <input type="hidden" name="activity_id" id="reqActivitySelect" value="{{ old('activity_id') }}">
-                <div id="reqActivityBadge" style="display:{{ old('activity_id') ? 'block' : 'none' }};background:#EAF3E4;border:1px solid #A9D18E;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12.5px;color:#1E3A0F">
-                    <i class="fas fa-clipboard-list"></i> Requesting items for:
-                    <strong id="reqActivityBadgeName">{{ old('activity_id') ? optional($activities->firstWhere('id', (int) old('activity_id')))->name : '' }}</strong>
-                </div>
-
-                <div id="activityCategoryHint" style="display:none;background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:8px 12px;margin-bottom:4px;font-size:12px;color:#C2410C">
-                    <i class="fas fa-circle-info"></i> Activity Design requests can only include
-                    <strong>Food, Tokens, Tarpaulins, or Venue/Accommodation</strong> items.
-                </div>
-
-                <div class="ccis-divider" style="margin:14px 0"></div>
 
                 <label for="itemSearchInput" style="font-size:12.5px;font-weight:600;color:var(--ccis-muted);display:block;margin-bottom:8px">
                     Items <span class="ccis-req">*</span>
@@ -405,6 +386,7 @@
 
                 <div class="ccis-form-group item-search-wrap" style="margin-bottom:10px">
                     <input type="text" id="itemSearchInput" autocomplete="off"
+                           oninput="handleItemSearchInput('req', this.value)"
                            placeholder="Type an item name to search, then click it to add...">
                     <div class="item-search-dropdown" id="itemSearchResults" style="display:none"></div>
                 </div>
@@ -412,15 +394,6 @@
                 <div id="selectedItemsList">
                     <div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search above.</div>
                 </div>
-
-                @php
-                    $ccisItemCatalog = $items->map(fn($i) => [
-                        'id' => $i->id, 'name' => $i->name, 'category' => $i->category, 'unit' => $i->unit,
-                    ]);
-                @endphp
-                <script>
-                    window.CCIS_ITEM_CATALOG = @json($ccisItemCatalog);
-                </script>
 
                 <div class="ccis-form-group">
                     <label for="reqPurpose">Purpose / Justification <span class="ccis-req">*</span></label>
@@ -451,9 +424,8 @@
     </div>
 </div>
 
-{{-- ══ NEW ACTIVITY DESIGN MODAL — proposes an activity on its own,
-     with no items attached yet. Items get requested against it
-     afterward from the Purchase Request modal above. ══ --}}
+{{-- ══ NEW ACTIVITY DESIGN MODAL — the activity itself plus, optionally,
+     its items — all in one place, one submission. ══ --}}
 <div class="ccis-modal" id="newActivityModal" style="display:none">
     <div class="ccis-modal-card">
         <div class="ccis-modal-header">
@@ -462,37 +434,38 @@
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" action="{{ route('ccis.activities.store') }}" id="newActivityForm">
+        <form method="POST" action="{{ route('ccis.requests.store') }}" id="newActivityForm"
+              onsubmit="return prepNewActivityDesignSubmit()">
             @csrf
+            <input type="hidden" name="_source" value="activity_design">
             <div class="ccis-modal-body">
                 <div style="background:#EAF3E4;border:1px solid #A9D18E;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#1E3A0F">
-                    <i class="fas fa-circle-info"></i> This proposes the activity itself for Supply Office review.
-                    Once approved (or even while pending), you can submit Purchase Request items against it from the
-                    "Submit Purchase Request" form.
+                    <i class="fas fa-circle-info"></i> This proposes the activity for Supply Office review. Add its items
+                    below now, or leave them for later — either way, everything here goes in as one submission.
                 </div>
 
                 <div class="ccis-form-row">
                     <div class="ccis-form-group">
                         <label for="actName">Activity Name <span class="ccis-req">*</span></label>
-                        <input type="text" name="name" id="actName" autocomplete="off" required
-                               placeholder="e.g. PasUpAl 2026, CCIS Day" value="{{ old('name') }}">
+                        <input type="text" name="new_activity_name" id="actName" autocomplete="off" required
+                               placeholder="e.g. PasUpAl 2026, CCIS Day" value="{{ old('new_activity_name') }}">
                     </div>
                     <div class="ccis-form-group">
                         <label for="actType">Type of Activity</label>
-                        <input type="text" name="activity_type" id="actType" autocomplete="off"
-                               placeholder="e.g. Institutional Celebration" value="{{ old('activity_type') }}">
+                        <input type="text" name="new_activity_type" id="actType" autocomplete="off"
+                               placeholder="e.g. Institutional Celebration" value="{{ old('new_activity_type') }}">
                     </div>
                 </div>
 
                 <div class="ccis-form-group">
                     <label for="actDate">Activity Date</label>
-                    <input type="date" name="activity_date" id="actDate" autocomplete="off" value="{{ old('activity_date') }}">
+                    <input type="date" name="new_activity_date" id="actDate" autocomplete="off" value="{{ old('new_activity_date') }}">
                 </div>
 
                 <div class="ccis-form-group">
                     <label for="actDescription">What is this activity for? <span class="ccis-req">*</span></label>
-                    <textarea name="description" id="actDescription" rows="3" autocomplete="off" required
-                              placeholder="Describe the purpose of this activity — the Supply Office will review this before approving.">{{ old('description') }}</textarea>
+                    <textarea name="new_activity_description" id="actDescription" rows="3" autocomplete="off" required
+                              placeholder="Describe the purpose of this activity — the Supply Office will review this before approving.">{{ old('new_activity_description') }}</textarea>
                 </div>
 
                 <div class="ccis-divider" style="margin:14px 0"></div>
@@ -555,6 +528,26 @@
                 <p style="font-size:11px;color:#94a3b8;margin-top:2px">
                     These procurement details are optional here — the Supply Office can also fill in or adjust them during review.
                 </p>
+
+                <div class="ccis-divider" style="margin:14px 0"></div>
+                <label style="font-size:12.5px;font-weight:600;color:var(--ccis-muted);display:block;margin-bottom:6px">
+                    Items <span style="color:#94a3b8;font-weight:400">(optional — can also be added later)</span>
+                </label>
+                <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#C2410C">
+                    <i class="fas fa-circle-info"></i> Activity Design items can only be
+                    <strong>Food, Tokens, Tarpaulins, or Venue/Accommodation</strong>.
+                </div>
+
+                <div class="ccis-form-group item-search-wrap" style="margin-bottom:10px">
+                    <input type="text" id="actItemSearchInput" autocomplete="off"
+                           oninput="handleItemSearchInput('act', this.value)"
+                           placeholder="Type an item name to search, then click it to add...">
+                    <div class="item-search-dropdown" id="actItemSearchResults" style="display:none"></div>
+                </div>
+
+                <div id="actSelectedItemsList">
+                    <div class="selected-items-empty" id="actSelectedItemsEmpty">No items added yet — search above.</div>
+                </div>
             </div>
             <div class="ccis-modal-footer">
                 <button type="button" class="ccis-btn ccis-btn-ghost" onclick="closeNewActivityModal()">Cancel</button>
@@ -609,7 +602,7 @@
         <form onsubmit="return false" style="display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--ccis-border)">
             <input type="text" id="msgInput" placeholder="Type a message..." autocomplete="off"
                    style="flex:1;padding:9px 12px;border:1.5px solid var(--ccis-border);border-radius:9px;font-size:13px;font-family:inherit">
-            <button type="button" class="ccis-btn ccis-btn-primary ccis-btn-sm" onclick="sendThreadMessage()">
+            <button type="button" class="ccis-btn ccis-btn-primary ccis-btn-sm" onclick="sendMessage()">
                 <i class="fas fa-paper-plane"></i>
             </button>
         </form>
@@ -617,20 +610,22 @@
 </div>
 
 @php
-    // Kept out of @json(...) directly — a multi-line array literal inside
-    // a Blade directive's parentheses can trip up the directive parser.
-    $activityFormErrorFields = [
-        'name', 'description', 'activity_type', 'activity_date',
-        'object_of_expenditure', 'mode_of_procurement', 'pre_procurement_conference',
-        'procurement_start', 'procurement_end', 'expected_delivery',
-        'source_of_funds', 'budget_code',
-    ];
+    $ccisItemCatalog = $items->map(fn($i) => [
+        'id' => $i->id, 'name' => $i->name, 'category' => $i->category, 'unit' => $i->unit,
+    ]);
 @endphp
+<script>
+    window.CCIS_ITEM_CATALOG = @json($ccisItemCatalog);
+</script>
+
 <script>
 window.PAGE_CONFIG = {
     liveUrl: @json(route('ccis.requests.live')),
     hasValidationErrors: @json($errors->any()),
-    activityFormHasErrors: @json($errors->hasAny($activityFormErrorFields)),
+    {{-- Which modal failed is tracked by a hidden "_source" field on each
+         form, rather than checking specific field names — reliable
+         regardless of which particular field triggered the error. --}}
+    activityFormHasErrors: @json($errors->any() && old('_source') === 'activity_design'),
     activityAllowedCategories: @json(\App\Models\Activity::ALLOWED_ITEM_CATEGORIES),
 };
 </script>
