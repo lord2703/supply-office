@@ -163,3 +163,26 @@
 .ppmp-unit-cost {
     width: 100px;
 }
+
+/* ── Live PPMP-matching table (Activity Designs grid) ─── */
+/* #adTable (ID selector) used here to guarantee this wins over any other
+   ".excel-table th"-style rule regardless of CSS load order. */
+.ppmp-live-table {
+    font-size: 12px;
+}
+#adTable.ppmp-live-table thead th {
+    background: #A9D18E;
+    color: #1E3A0F;
+    font-size: 10.5px;
+    padding: 7px 8px;
+    line-height: 1.3;
+}
+#adTable.ppmp-live-table thead tr:first-child th {
+    background: #375623;
+    color: #fff;
+}
+#adTable.ppmp-live-table td {
+    padding: 7px 8px;
+    font-size: 12px;
+}
+#adTable.ppmp-live-table tbody tr[data-status="pending"]:hover td { background: #FFFBEB; }

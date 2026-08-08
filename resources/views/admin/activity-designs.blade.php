@@ -81,19 +81,35 @@
     @endif
 
     <div class="table-wrapper" style="overflow-x:auto">
-        <table class="excel-table" id="adTable">
+        <table class="excel-table ppmp-live-table" id="adTable">
             <thead>
                 <tr>
-                    <th style="width:34px">#</th>
-                    <th>Activity Name</th>
-                    <th>Type</th>
-                    <th>Activity Date</th>
-                    <th>Proposed By</th>
-                    <th>Purpose / Description</th>
-                    <th style="text-align:center">Linked Requests</th>
-                    <th>Status</th>
-                    <th>Reviewed By</th>
-                    <th style="width:170px">Actions</th>
+                    <th rowspan="2" style="width:30px">#</th>
+                    <th rowspan="2" style="min-width:170px">General Description and Objective<br>of the Project to be Procured</th>
+                    <th rowspan="2">Object of Expenditure</th>
+                    <th rowspan="2">Type of the Project<br>to be Procured</th>
+                    <th colspan="4" style="text-align:center">Quantity and Size of the Project to be Procured</th>
+                    <th rowspan="2">Recommended Mode<br>of Procurement</th>
+                    <th rowspan="2">Pre-Procurement<br>Conference, if applicable</th>
+                    <th colspan="3" style="text-align:center">Projected Timeline (MM/YYYY)</th>
+                    <th colspan="2" style="text-align:center">Funding Details</th>
+                    <th rowspan="2">Attached Supporting<br>Documents</th>
+                    <th rowspan="2">Remarks</th>
+                    <th rowspan="2">Proposed By</th>
+                    <th rowspan="2">Status</th>
+                    <th rowspan="2">Reviewed By</th>
+                    <th rowspan="2" style="width:170px">Actions</th>
+                </tr>
+                <tr>
+                    <th>Item Name</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                    <th>Unit Cost (₱)</th>
+                    <th>Start of Procurement<br>Activity</th>
+                    <th>End of Procurement<br>Activity</th>
+                    <th>Expected Delivery /<br>Implementation Period</th>
+                    <th>Source of Funds</th>
+                    <th>Estimated Budget (₱)</th>
                 </tr>
             </thead>
             <tbody>
@@ -105,20 +121,103 @@
                         'rejected' => ['bg'=>'#FEE2E2','color'=>'#991B1B','dot'=>'#EF4444'],
                         default    => ['bg'=>'#F3F4F6','color'=>'#6B7280','dot'=>'#9CA3AF'],
                     };
+                    $items    = $act->itemRequests;
+                    $rowCount = max($items->count(), 1);
+                    $rowNum   = $loop->iteration + ($activities->currentPage() - 1) * $activities->perPage();
                 @endphp
-                <tr data-status="{{ $act->status }}">
-                    <td style="color:#94a3b8;font-size:12px">{{ $loop->iteration + ($activities->currentPage() - 1) * $activities->perPage() }}</td>
-                    <td style="font-weight:600">{{ $act->name }}</td>
-                    <td>{{ $act->activity_type ?? '—' }}</td>
-                    <td>{{ $act->activity_date?->format('M d, Y') ?? '—' }}</td>
-                    <td>{{ $act->creator->name ?? '—' }}</td>
-                    <td style="max-width:260px">
-                        {{ $act->description ?: '—' }}
+
+                @forelse($items as $idx => $item)
+                <tr data-status="{{ $act->status }}" data-activity="{{ $act->id }}">
+                    @if($idx === 0)
+                    <td rowspan="{{ $rowCount }}" style="color:#94a3b8;font-size:12px">{{ $rowNum }}</td>
+                    <td rowspan="{{ $rowCount }}" style="font-weight:600;max-width:200px">
+                        {{ $act->name }}
+                        @if($act->description)
+                        <div style="font-weight:400;font-size:11.5px;color:#64748B;margin-top:2px">{{ $act->description }}</div>
+                        @endif
                         @if($act->isRejected() && $act->review_remarks)
                         <div class="ad-remarks"><strong>Rejection remarks:</strong> {{ $act->review_remarks }}</div>
                         @endif
                     </td>
-                    <td style="text-align:center">{{ $act->item_requests_count }}</td>
+                    <td rowspan="{{ $rowCount }}">{{ $act->object_of_expenditure ?? '—' }}</td>
+                    <td rowspan="{{ $rowCount }}">{{ $act->activity_type ?? '—' }}</td>
+                    @endif
+                    <td style="font-weight:600">{{ $item->item_description }}</td>
+                    <td>{{ $item->quantity_requested }}</td>
+                    <td>{{ $item->unit }}</td>
+                    <td>{{ $item->unit_cost ? number_format($item->unit_cost, 2) : '—' }}</td>
+                    @if($idx === 0)
+                    <td rowspan="{{ $rowCount }}">{{ $act->mode_of_procurement ?? '—' }}</td>
+                    <td rowspan="{{ $rowCount }}">{{ $act->pre_procurement_conference ?? '—' }}</td>
+                    <td rowspan="{{ $rowCount }}">{{ $act->procurement_start?->format('m/Y') ?? '—' }}</td>
+                    <td rowspan="{{ $rowCount }}">{{ $act->procurement_end?->format('m/Y') ?? '—' }}</td>
+                    <td rowspan="{{ $rowCount }}">{{ $act->expected_delivery?->format('m/Y') ?? '—' }}</td>
+                    <td rowspan="{{ $rowCount }}">{{ $act->source_of_funds ?? '—' }}</td>
+                    <td rowspan="{{ $rowCount }}" style="font-weight:700">₱{{ number_format($act->estimated_budget, 2) }}</td>
+                    <td rowspan="{{ $rowCount }}" style="color:#94a3b8;font-size:12px;text-align:center">—</td>
+                    @endif
+                    <td style="font-size:12px;max-width:160px">{{ $item->remarks ?: '—' }}</td>
+                    @if($idx === 0)
+                    <td rowspan="{{ $rowCount }}">{{ $act->creator->name ?? '—' }}</td>
+                    <td rowspan="{{ $rowCount }}">
+                        <span class="ad-badge" style="background:{{ $badge['bg'] }};color:{{ $badge['color'] }}">
+                            <span class="dot" style="background:{{ $badge['dot'] }}"></span>{{ $act->status_label }}
+                        </span>
+                    </td>
+                    <td rowspan="{{ $rowCount }}" style="font-size:12px;color:#64748B">
+                        {{ $act->reviewer->name ?? '—' }}
+                        @if($act->reviewed_at)<br><span style="font-size:11px">{{ $act->reviewed_at->format('M d, g:i A') }}</span>@endif
+                    </td>
+                    <td rowspan="{{ $rowCount }}">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            @if($act->isPending())
+                            <form method="POST" action="{{ route('admin.activity-designs.approve', $act) }}"
+                                  onsubmit="return confirm('Approve activity design \'{{ addslashes($act->name) }}\'?')">
+                                @csrf
+                                <button type="submit" class="ad-btn" style="background:#16A34A;color:#fff">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                            </form>
+                            <button class="ad-btn ad-btn-danger"
+                                    onclick="openRejectModal({{ $act->id }}, '{{ addslashes($act->name) }}')">
+                                <i class="fas fa-xmark"></i> Reject
+                            </button>
+                            @endif
+                            <button type="button" class="ad-btn" style="background:#F59E0B;color:#fff"
+                                    onclick='openPpmpModal(@json($act))'>
+                                <i class="fas fa-file-invoice-dollar"></i> PPMP
+                            </button>
+                            <a href="{{ route('admin.activity-designs.print', $act) }}" target="_blank"
+                               class="ad-btn" style="background:#475569;color:#fff">
+                                <i class="fas fa-print"></i> Print
+                            </a>
+                        </div>
+                    </td>
+                    @endif
+                </tr>
+                @empty
+                {{-- Activity proposed, no items attached yet --}}
+                <tr data-status="{{ $act->status }}" data-activity="{{ $act->id }}">
+                    <td style="color:#94a3b8;font-size:12px">{{ $rowNum }}</td>
+                    <td style="font-weight:600;max-width:200px">
+                        {{ $act->name }}
+                        @if($act->description)
+                        <div style="font-weight:400;font-size:11.5px;color:#64748B;margin-top:2px">{{ $act->description }}</div>
+                        @endif
+                    </td>
+                    <td>{{ $act->object_of_expenditure ?? '—' }}</td>
+                    <td>{{ $act->activity_type ?? '—' }}</td>
+                    <td colspan="4" style="text-align:center;color:#94a3b8;font-style:italic">No items yet</td>
+                    <td>{{ $act->mode_of_procurement ?? '—' }}</td>
+                    <td>{{ $act->pre_procurement_conference ?? '—' }}</td>
+                    <td>{{ $act->procurement_start?->format('m/Y') ?? '—' }}</td>
+                    <td>{{ $act->procurement_end?->format('m/Y') ?? '—' }}</td>
+                    <td>{{ $act->expected_delivery?->format('m/Y') ?? '—' }}</td>
+                    <td>{{ $act->source_of_funds ?? '—' }}</td>
+                    <td style="font-weight:700">₱0.00</td>
+                    <td style="color:#94a3b8;font-size:12px;text-align:center">—</td>
+                    <td style="font-size:12px">—</td>
+                    <td>{{ $act->creator->name ?? '—' }}</td>
                     <td>
                         <span class="ad-badge" style="background:{{ $badge['bg'] }};color:{{ $badge['color'] }}">
                             <span class="dot" style="background:{{ $badge['dot'] }}"></span>{{ $act->status_label }}
@@ -154,9 +253,10 @@
                         </div>
                     </td>
                 </tr>
+                @endforelse
                 @empty
                 <tr>
-                    <td colspan="10" style="text-align:center;padding:36px;color:#94a3b8">
+                    <td colspan="21" style="text-align:center;padding:36px;color:#94a3b8">
                         <i class="fas fa-clipboard-list" style="font-size:24px;opacity:.3;display:block;margin-bottom:8px"></i>
                         No activity design proposals yet.
                     </td>

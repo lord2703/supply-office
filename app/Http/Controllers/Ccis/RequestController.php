@@ -60,7 +60,7 @@ class RequestController extends Controller
         $items = InventoryItem::orderBy('name')->get(['id', 'name', 'category', 'unit']);
 
         $activities = Activity::where('department_id', $this->departmentId())
-            ->with('reviewer')
+            ->with(['reviewer', 'itemRequests'])
             ->withCount('itemRequests')
             ->latest()->get();
 
@@ -150,28 +150,21 @@ class RequestController extends Controller
             'remarks'            => 'nullable|string|max:500',
 
             // SECURITY: activity must belong to THIS department.
+            // Activities are proposed separately via storeActivity() —
+            // this form only picks from ones that already exist.
             'activity_id'        => [
                 'nullable',
                 Rule::exists('activities', 'id')->where('department_id', $departmentId),
             ],
-            'new_activity_name'  => 'nullable|string|max:255',
-            'new_activity_type'  => 'nullable|string|max:255',
-            'new_activity_date'  => 'nullable|date',
-            'new_activity_description' => 'nullable|string|max:1000|required_with:new_activity_name',
-        ], [
-            'new_activity_description.required_with' => 'Please describe what this activity is for — the Supply Office reviews this.',
         ]);
 
-        // Inline-created activities enter the same proposal workflow (pending)
-        // — this IS the "propose an activity" step, folded into one submission
-        // together with the items, rather than a separate flow.
         $activityId = $data['activity_id'] ?? null;
-        $isActivityRequest = !empty($activityId) || !empty($data['new_activity_name']);
+        $isActivityRequest = !empty($activityId);
 
         // ── Enforce the PPMP rule: items attached to an Activity Design are
         // limited to Food / Tokens / Tarpaulins / Venue-Accommodation. Checked
-        // BEFORE anything is created so a bad line never leaves a half-built
-        // activity or a partial set of item requests behind.
+        // BEFORE anything is created so a bad line never leaves a partial set
+        // of item requests behind.
         if ($isActivityRequest) {
             $allowed = array_map('strtolower', Activity::ALLOWED_ITEM_CATEGORIES);
             $invalidLabels = [];
@@ -198,28 +191,6 @@ class RequestController extends Controller
                              . implode(', ', $invalidLabels),
                 ])->withInput();
             }
-        }
-
-        if (empty($activityId) && !empty($data['new_activity_name'])) {
-            $activity = Activity::create([
-                'department_id' => $departmentId,
-                'created_by'    => Auth::id(),
-                'name'          => $data['new_activity_name'],
-                'activity_type' => $data['new_activity_type'] ?? null,
-                'activity_date' => $data['new_activity_date'] ?? null,
-                'description'   => $data['new_activity_description'] ?? null,
-                'status'        => 'pending',
-            ]);
-            $activityId = $activity->id;
-
-            User::where('role', 'admin')->where('status', 'active')->get()
-                ->each(fn($u) => Notification::notifyUser(
-                    userId:  $u->id,
-                    type:    'pr_submitted',
-                    title:   'New Activity Design Proposal',
-                    message: Auth::user()->name . ' proposed the activity design "' . $activity->name . '" for review.',
-                    link:    '/admin/activity-designs'
-                ));
         }
 
         $itemNames = [];
@@ -276,15 +247,15 @@ class RequestController extends Controller
             ->each(fn($u) => Notification::notifyUser(
                 userId:  $u->id,
                 type:    'pr_submitted',
-                title:   'New Department Request',
+                title:   'New Purchase Request',
                 message: Auth::user()->name . ' requested ' . $summary . '.',
                 link:    '/admin/dept-requests'
             ));
 
         $count = count($itemNames);
         return back()->with('success', $count > 1
-            ? "Request submitted with {$count} items. The Supply Office will review it shortly."
-            : 'Request submitted. The Supply Office will review it shortly.');
+            ? "Purchase request submitted with {$count} items. The Supply Office will review it shortly."
+            : 'Purchase request submitted. The Supply Office will review it shortly.');
     }
 
     // ── CCIS agrees to partial offer ──────────────────

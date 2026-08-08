@@ -10,8 +10,8 @@ function escapeHtml(str) {
 }
 
 // ── Is the current submission attached to an Activity Design? ─
-// True for an existing activity OR the "create new" option — either way,
-// the PPMP rule (Food/Tokens/Tarpaulins/Venue-Accommodation only) applies.
+// True whenever an existing activity is picked from the dropdown — the
+// PPMP rule (Food/Tokens/Tarpaulins/Venue-Accommodation only) applies.
 function isActivityMode() {
     const sel = document.getElementById('reqActivitySelect');
     return !!(sel && sel.value);
@@ -21,10 +21,10 @@ function allowedActivityCategories() {
     return (window.PAGE_CONFIG?.activityAllowedCategories || []).map(c => c.toLowerCase());
 }
 
-// ── Reveal new-Activity fields when "+ Create a new Activity Design" is picked ──
+// ── Refresh the category-restriction hint when the Activity Design
+// dropdown changes (Activity Design creation is its own separate
+// modal now — this dropdown only ever selects an existing one). ──
 function toggleNewActivityFields(sel) {
-    document.getElementById('newActivityFields').style.display =
-        sel.value === '__new__' ? 'block' : 'none';
     refreshActivityCategoryHint();
 }
 
@@ -172,6 +172,18 @@ function openNewRequestModal() {
     setTimeout(() => itemSearchInput?.focus(), 50);
 }
 
+// Opened from the "Add items to this activity" button on an Activity
+// Design row that has no items yet — pre-selects that activity so the
+// person doesn't have to hunt for it in the dropdown themselves.
+function openRequestModalForActivity(activityId) {
+    openNewRequestModal();
+    const sel = document.getElementById('reqActivitySelect');
+    if (sel) {
+        sel.value = String(activityId);
+        refreshActivityCategoryHint();
+    }
+}
+
 // ── Final check before the New Request form submits ───
 function prepNewRequestSubmit() {
     if (!document.querySelector('#selectedItemsList .selected-item-row')) {
@@ -179,15 +191,8 @@ function prepNewRequestSubmit() {
         return false;
     }
 
-    const activitySel    = document.getElementById('reqActivitySelect');
-    const activityModeNow = !!activitySel.value; // capture BEFORE clearing '__new__' below
-
-    if (activitySel.value === '__new__') {
-        if (!document.getElementById('newActivityName').value.trim()) {
-            alert('Please enter a name for the new Activity Design.');
-            return false;
-        }
-    }
+    const activitySel     = document.getElementById('reqActivitySelect');
+    const activityModeNow = !!activitySel.value;
 
     // Safety net — the search picker and click-to-add already prevent most
     // mismatches, but this catches items added before an Activity was chosen,
@@ -208,10 +213,6 @@ function prepNewRequestSubmit() {
                 + 'Venue/Accommodation items. Please fix or remove: ' + bad.join(', '));
             return false;
         }
-    }
-
-    if (activitySel.value === '__new__') {
-        activitySel.value = '';
     }
 
     return true;
@@ -330,6 +331,23 @@ document.querySelectorAll('.ccis-modal').forEach(m => {
 // still keep their previously typed values via old().
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
     document.addEventListener('DOMContentLoaded', () => {
-        openNewRequestModal();
+        if (window.PAGE_CONFIG.activityFormHasErrors) {
+            openNewActivityModal();
+        } else {
+            openNewRequestModal();
+        }
     });
 }
+
+// ── New Activity Design modal ──────────────────────────
+function openNewActivityModal() {
+    document.getElementById('newActivityModal').style.display = 'flex';
+}
+
+function closeNewActivityModal() {
+    document.getElementById('newActivityModal').style.display = 'none';
+}
+
+document.getElementById('newActivityModal')?.addEventListener('click', e => {
+    if (e.target.id === 'newActivityModal') closeNewActivityModal();
+});

@@ -30,14 +30,23 @@ function validateReject() {
 }
 
 // ── Simple client-side search across the grid ─────────
+// Rows are grouped per activity (multiple <tr> can share one activity via
+// rowspan cells), so search must show/hide whole groups together — hiding
+// a single row within a group would orphan its rowspan'd cells.
 document.addEventListener('DOMContentLoaded', function () {
     const searchInput = document.getElementById('searchInput');
     if (!searchInput) return;
 
     searchInput.addEventListener('input', function () {
         const q = this.value.toLowerCase();
-        document.querySelectorAll('#adTable tbody tr').forEach(tr => {
-            tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+        const groups = {};
+        document.querySelectorAll('#adTable tbody tr[data-activity]').forEach(tr => {
+            const gid = tr.dataset.activity;
+            (groups[gid] ||= []).push(tr);
+        });
+        Object.values(groups).forEach(rows => {
+            const matches = rows.some(tr => tr.textContent.toLowerCase().includes(q));
+            rows.forEach(tr => { tr.style.display = matches ? '' : 'none'; });
         });
     });
 });

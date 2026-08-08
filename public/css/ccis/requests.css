@@ -397,3 +397,32 @@ body {
     .ccis-table tbody td { padding: 9px 10px; }
     .ccis-form-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ============================================================
+   "Submit Purchase Request" AND "New Activity Design" modals —
+   both matched to the PPMP-green look used by the Activity
+   Designs table above them.
+   ============================================================ */
+#newRequestModal .ccis-modal-header,
+#newActivityModal .ccis-modal-header {
+    background: #375623;
+    color: #fff;
+    border-bottom: none;
+}
+#newRequestModal .ccis-modal-header i,
+#newActivityModal .ccis-modal-header i { color: #fff; }
+#newRequestModal .ccis-modal-close,
+#newActivityModal .ccis-modal-close { color: #fff; }
+#newRequestModal .ccis-modal-close:hover,
+#newActivityModal .ccis-modal-close:hover { background: rgba(255,255,255,0.15); }
+
+/* The "you're proposing a new Activity Design" box — green, not amber,
+   since this is the normal/expected path rather than a warning. */
+#newActivityFields {
+    background: #EAF3E4 !important;
+    border-color: #A9D18E !important;
+}
+#newActivityFields p { color: #1E3A0F !important; }
+
+/* The category-restriction rule stays amber — it's a genuine constraint
+   to watch out for, not just "you're in Activity Design mode" framing. */
