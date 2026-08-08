@@ -53,7 +53,10 @@ class Activity extends Model
      */
     public function getEstimatedBudgetAttribute(): float
     {
-        return $this->itemRequests->sum(fn($item) => (float) ($item->unit_cost ?? 0) * $item->quantity_requested);
+        /** @var \Illuminate\Support\Collection<int, \App\Models\ItemRequest> $items */
+        $items = $this->itemRequests;
+
+        return $items->sum(fn($item) => (float) ($item->unit_cost ?? 0) * $item->quantity_requested);
     }
 
     public function getStatusLabelAttribute(): string
