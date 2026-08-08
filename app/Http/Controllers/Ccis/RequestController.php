@@ -106,6 +106,18 @@ class RequestController extends Controller
             'activity_type' => 'nullable|string|max:255',
             'activity_date' => 'nullable|date',
             'description'   => 'required|string|max:1000',
+
+            // PPMP procurement fields — optional at proposal time, since the
+            // Supply Office can also fill these in (or adjust them) during
+            // review via the admin PPMP Details modal.
+            'object_of_expenditure'      => 'nullable|string|max:255',
+            'mode_of_procurement'        => 'nullable|string|max:255',
+            'pre_procurement_conference' => 'nullable|in:Yes,No',
+            'procurement_start'          => 'nullable|date',
+            'procurement_end'            => 'nullable|date|after_or_equal:procurement_start',
+            'expected_delivery'          => 'nullable|date',
+            'source_of_funds'            => 'nullable|string|max:100',
+            'budget_code'                => 'nullable|string|max:50',
         ], [
             'description.required' => 'Please describe what this activity is for — the Supply Office reviews this.',
         ]);
@@ -118,6 +130,15 @@ class RequestController extends Controller
             'activity_date' => $data['activity_date'] ?? null,
             'description'   => $data['description'],
             'status'        => 'pending',
+
+            'object_of_expenditure'      => $data['object_of_expenditure'] ?? null,
+            'mode_of_procurement'        => $data['mode_of_procurement'] ?? null,
+            'pre_procurement_conference' => $data['pre_procurement_conference'] ?? null,
+            'procurement_start'          => $data['procurement_start'] ?? null,
+            'procurement_end'            => $data['procurement_end'] ?? null,
+            'expected_delivery'          => $data['expected_delivery'] ?? null,
+            'source_of_funds'            => $data['source_of_funds'] ?? null,
+            'budget_code'                => $data['budget_code'] ?? null,
         ]);
 
         User::where('role', 'admin')->where('status', 'active')->get()
