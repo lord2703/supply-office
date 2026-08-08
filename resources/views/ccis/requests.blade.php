@@ -110,12 +110,12 @@
                         'rejected' => ['bg'=>'#FEE2E2','color'=>'#991B1B','dot'=>'#EF4444'],
                         default    => ['bg'=>'#F3F4F6','color'=>'#6B7280','dot'=>'#9CA3AF'],
                     };
-                    $items    = $act->itemRequests;
-                    $rowCount = max($items->count(), 1);
+                    $activityItems = $act->itemRequests;
+                    $rowCount = max($activityItems->count(), 1);
                     $rowNum   = $loop->iteration;
                 @endphp
 
-                @forelse($items as $idx => $item)
+                @forelse($activityItems as $idx => $item)
                 <tr data-activity="{{ $act->id }}">
                     @if($idx === 0)
                     <td rowspan="{{ $rowCount }}" style="color:#94a3b8;font-size:12px">{{ $rowNum }}</td>
