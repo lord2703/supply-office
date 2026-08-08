@@ -46,11 +46,21 @@ function handleItemSearchInput(scope, rawValue) {
 
     const matches = pool.filter(it => it.name.toLowerCase().includes(q)).slice(0, 8);
 
-    let html = matches.map(it => `
-        <div class="item-search-result" onclick="addCatalogItemTo('${scope}', ${it.id}, '${escapeHtml(it.name).replace(/'/g, "\\'")}', '${escapeHtml(it.category).replace(/'/g, "\\'")}', '${escapeHtml(it.unit).replace(/'/g, "\\'")}')">
+    let html = matches.map(it => {
+        const qty      = Number(it.quantity ?? 0);
+        const price    = it.unit_price != null ? '₱' + Number(it.unit_price).toFixed(2) : null;
+        const qtyLabel = qty > 0
+            ? `${qty} in stock`
+            : `<span style="color:#DC2626">Out of stock</span>`;
+        const metaParts = [escapeHtml(it.category), escapeHtml(it.unit), qtyLabel];
+        if (price) metaParts.push(price);
+
+        return `
+        <div class="item-search-result" onclick="addCatalogItemTo('${scope}', ${it.id}, '${escapeHtml(it.name).replace(/'/g, "\\'")}', '${escapeHtml(it.category).replace(/'/g, "\\'")}', '${escapeHtml(it.unit).replace(/'/g, "\\'")}', ${qty}, ${it.unit_price != null ? Number(it.unit_price) : 'null'})">
             <span>${escapeHtml(it.name)}</span>
-            <span class="item-search-meta">${escapeHtml(it.category)} · ${escapeHtml(it.unit)}</span>
-        </div>`).join('');
+            <span class="item-search-meta">${metaParts.join(' · ')}</span>
+        </div>`;
+    }).join('');
 
     // No exact/near match — offer to add the typed text as a brand-new item.
     const exactMatch = pool.some(it => it.name.toLowerCase() === q);
@@ -84,7 +94,7 @@ function resetItemSearchBox(scope) {
     search.focus();
 }
 
-function addCatalogItemTo(scope, id, name, category, unit) {
+function addCatalogItemTo(scope, id, name, category, unit, quantity, unitPrice) {
     const { cfg, list } = pickerEls(scope);
     if (cfg.activityMode && !allowedActivityCategories().includes((category || '').toLowerCase())) {
         alert('Activity Design items can only be Food, Tokens, Tarpaulins, or Venue/Accommodation. "'
@@ -98,7 +108,7 @@ function addCatalogItemTo(scope, id, name, category, unit) {
         resetItemSearchBox(scope);
         return;
     }
-    addSelectedItemRowTo(scope, { type: 'catalog', id, name, category, unit });
+    addSelectedItemRowTo(scope, { type: 'catalog', id, name, category, unit, quantity, unitPrice });
     resetItemSearchBox(scope);
 }
 
@@ -121,9 +131,14 @@ function addSelectedItemRowTo(scope, it) {
     }
 
     if (it.type === 'catalog') {
+        const qty      = Number(it.quantity ?? 0);
+        const price    = it.unitPrice != null ? '₱' + Number(it.unitPrice).toFixed(2) : null;
+        const metaParts = [escapeHtml(it.category), escapeHtml(it.unit), `${qty} in stock`];
+        if (price) metaParts.push(price);
+
         row.innerHTML = `
         <input type="hidden" name="items[${tempId}][inventory_item_id]" value="${it.id}">
-        <div class="sir-name">${escapeHtml(it.name)}<span class="sir-meta">${escapeHtml(it.category)} · ${escapeHtml(it.unit)}</span></div>
+        <div class="sir-name">${escapeHtml(it.name)}<span class="sir-meta">${metaParts.join(' · ')}</span></div>
         <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
         <button type="button" class="sir-remove" onclick="removeSelectedItemRowFrom('${scope}', this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
     `;

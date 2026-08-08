@@ -56,7 +56,7 @@ class RequestController extends Controller
             ->with(['inventoryItem', 'department', 'activity', 'messages'])
             ->latest()->paginate(15);
 
-        $items = InventoryItem::orderBy('name')->get(['id', 'name', 'category', 'unit']);
+        $items = InventoryItem::orderBy('name')->get(['id', 'name', 'category', 'unit', 'quantity', 'unit_price']);
 
         $activities = Activity::where('department_id', $this->departmentId())
             ->with(['reviewer', 'itemRequests'])

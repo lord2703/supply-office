@@ -530,7 +530,7 @@
                 </p>
 
                 <div class="ccis-divider" style="margin:14px 0"></div>
-                <label style="font-size:12.5px;font-weight:600;color:var(--ccis-muted);display:block;margin-bottom:6px">
+                <label for="actItemSearchInput" style="font-size:12.5px;font-weight:600;color:var(--ccis-muted);display:block;margin-bottom:6px">
                     Items <span style="color:#94a3b8;font-weight:400">(optional — can also be added later)</span>
                 </label>
                 <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#C2410C">
@@ -612,6 +612,7 @@
 @php
     $ccisItemCatalog = $items->map(fn($i) => [
         'id' => $i->id, 'name' => $i->name, 'category' => $i->category, 'unit' => $i->unit,
+        'quantity' => $i->quantity, 'unit_price' => $i->unit_price,
     ]);
 @endphp
 <script>
