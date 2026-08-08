@@ -400,21 +400,20 @@ body {
 
 /* ============================================================
    "Submit Purchase Request" AND "New Activity Design" modals —
-   both matched to the PPMP-green look used by the Activity
-   Designs table above them.
+   matched to the CCIS sidebar's actual color, not a separate green.
    ============================================================ */
 #newRequestModal .ccis-modal-header,
 #newActivityModal .ccis-modal-header {
-    background: #375623;
-    color: #fff;
+    background: var(--ccis-sidebar-bg);
+    color: var(--ccis-sidebar-text);
     border-bottom: none;
 }
 #newRequestModal .ccis-modal-header i,
-#newActivityModal .ccis-modal-header i { color: #fff; }
+#newActivityModal .ccis-modal-header i { color: var(--ccis-sidebar-text); }
 #newRequestModal .ccis-modal-close,
-#newActivityModal .ccis-modal-close { color: #fff; }
+#newActivityModal .ccis-modal-close { color: var(--ccis-sidebar-text); }
 #newRequestModal .ccis-modal-close:hover,
-#newActivityModal .ccis-modal-close:hover { background: rgba(255,255,255,0.15); }
+#newActivityModal .ccis-modal-close:hover { background: rgba(255,255,255,0.12); }
 
 /* The "you're proposing a new Activity Design" box — green, not amber,
    since this is the normal/expected path rather than a warning. */

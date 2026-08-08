@@ -470,7 +470,7 @@
                 </div>
 
                 <div class="ccis-divider" style="margin:14px 0"></div>
-                <p style="font-size:11.5px;font-weight:700;color:#375623;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:10px">
+                <p style="font-size:11.5px;font-weight:700;color:var(--ccis-sidebar-bg);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:10px">
                     <i class="fas fa-file-invoice-dollar"></i> Procurement Details (PPMP)
                 </p>
 
