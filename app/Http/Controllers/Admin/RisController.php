@@ -45,6 +45,12 @@ class RisController extends Controller
         ));
     }
 
+    public function printView(Ris $ris)
+    {
+        $ris->load(['inventoryItem', 'department', 'requestedBy', 'issuedBy']);
+        return view('admin.prints.print-ris', ['printRis' => $ris]);
+    }
+
     public function store(Request $request)
     {
         $data = $request->validate([

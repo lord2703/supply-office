@@ -27,6 +27,12 @@ class IarController extends Controller
         return view('admin.iar', compact('iars', 'totalIar', 'forInspection', 'accepted', 'rejected', 'printIar'));
     }
 
+    public function printView(Iar $iar)
+    {
+        $iar->load(['purchaseOrder', 'inspector']);
+        return view('admin.prints.print-iar', ['printIar' => $iar]);
+    }
+
     public function accept(Request $request, Iar $iar)
     {
         $data = $request->validate([

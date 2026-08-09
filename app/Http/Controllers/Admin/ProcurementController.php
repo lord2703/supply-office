@@ -34,8 +34,8 @@ class ProcurementController extends Controller
         $data = match ($tab) {
             'purchase-requests' => $this->purchaseRequestsData(),
             'purchase-orders'   => $this->purchaseOrdersData(),
-            'inspections'       => $this->inspectionsData($request),
-            'requisitions'      => $this->requisitionsData($request),
+            'inspections'       => $this->inspectionsData(),
+            'requisitions'      => $this->requisitionsData(),
         };
 
         return view('admin.procurement.procurement', array_merge(['tab' => $tab], $data));
@@ -78,30 +78,20 @@ class ProcurementController extends Controller
     }
 
     // ── Same data IarController::index() builds ──
-    private function inspectionsData(Request $request): array
+    private function inspectionsData(): array
     {
-        $printIar = null;
-        if ($request->print && $request->id) {
-            $printIar = Iar::with(['purchaseOrder', 'inspector'])->find($request->id);
-        }
-
         $iars          = Iar::with(['purchaseOrder', 'inspector'])->latest()->paginate(15);
         $totalIar      = Iar::count();
         $forInspection = Iar::where('status', 'for_inspection')->count();
         $accepted      = Iar::where('status', 'accepted')->count();
         $rejected      = Iar::where('status', 'rejected')->count();
 
-        return compact('iars', 'totalIar', 'forInspection', 'accepted', 'rejected', 'printIar');
+        return compact('iars', 'totalIar', 'forInspection', 'accepted', 'rejected');
     }
 
     // ── Same data RisController::index() builds ──
-    private function requisitionsData(Request $request): array
+    private function requisitionsData(): array
     {
-        $printRis = null;
-        if ($request->print && $request->id) {
-            $printRis = Ris::with(['inventoryItem', 'department', 'requestedBy', 'issuedBy'])->find($request->id);
-        }
-
         $ris      = Ris::with(['inventoryItem', 'department', 'requestedBy'])->latest()->paginate(15);
         $totalRis = Ris::count();
         $pending  = Ris::where('status', 'pending')->count();
@@ -109,6 +99,6 @@ class ProcurementController extends Controller
         $denied   = Ris::where('status', 'denied')->count();
         $items    = InventoryItem::where('quantity', '>', 0)->get();
 
-        return compact('ris', 'totalRis', 'pending', 'issued', 'denied', 'items', 'printRis');
+        return compact('ris', 'totalRis', 'pending', 'issued', 'denied', 'items');
     }
 }

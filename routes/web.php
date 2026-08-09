@@ -149,12 +149,14 @@ Route::middleware(['auth', 'role:admin'])
         // IAR — inspection & acceptance. Old GET '/iar' listing route is
         // gone; the Procurement page's print link now goes through the
         // tabbed route with ?print=1&id=X instead.
+        Route::get('/iar/{iar}/print',    [IarController::class, 'printView'])->name('iar.print');
         Route::post('/iar/{iar}/accept',  [IarController::class, 'accept'])->name('iar.accept');
         Route::post('/iar/{iar}/reject',  [IarController::class, 'reject'])->name('iar.reject');
 
         // RIS — requisition & issue slips. Old GET '/ris' listing route
         // is gone, same reasoning as IAR above.
         Route::post('/ris',             [RisController::class, 'store'])->name('ris.store');
+        Route::get('/ris/{ris}/print',  [RisController::class, 'printView'])->name('ris.print');
         Route::post('/ris/{ris}/issue', [RisController::class, 'issue'])->name('ris.issue');
         Route::post('/ris/{ris}/deny',  [RisController::class, 'deny'])->name('ris.deny');
 
