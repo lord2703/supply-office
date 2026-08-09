@@ -43,28 +43,10 @@
         <div class="sidebar-divider" style="margin:8px 0 6px"></div>
         <p class="nav-label">PROCUREMENT</p>
 
-        <a href="{{ route('admin.pr.index') }}"
-           class="nav-item {{ request()->routeIs('admin.pr.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.procurement.index') }}"
+           class="nav-item {{ request()->routeIs('admin.procurement.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-file-invoice"></i></div>
-            <span class="nav-title">Purchase Request</span>
-        </a>
-
-        <a href="{{ route('admin.po.index') }}"
-           class="nav-item {{ request()->routeIs('admin.po.*') ? 'active' : '' }}">
-            <div class="nav-icon"><i class="fas fa-file-contract"></i></div>
-            <span class="nav-title">Purchase Order</span>
-        </a>
-
-        <a href="{{ route('admin.iar.index') }}"
-           class="nav-item {{ request()->routeIs('admin.iar.*') ? 'active' : '' }}">
-            <div class="nav-icon"><i class="fas fa-clipboard-check"></i></div>
-            <span class="nav-title">Inspection (IAR)</span>
-        </a>
-
-        <a href="{{ route('admin.ris.index') }}"
-           class="nav-item {{ request()->routeIs('admin.ris.*') ? 'active' : '' }}">
-            <div class="nav-icon"><i class="fas fa-dolly"></i></div>
-            <span class="nav-title">Requisition (RIS)</span>
+            <span class="nav-title">Procurement</span>
         </a>
 
         <a href="{{ route('admin.ccis-requests.index') }}"

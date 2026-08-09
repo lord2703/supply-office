@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\PrController;
 use App\Http\Controllers\Admin\PurchaseOrderController;
+use App\Http\Controllers\Admin\ProcurementController;
 use App\Http\Controllers\Admin\DeptRequestController;
 use App\Http\Controllers\Admin\IarController;
 use App\Http\Controllers\Admin\RisController;
@@ -122,15 +123,22 @@ Route::middleware(['auth', 'role:admin'])
         Route::put('/profile',          [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
+        // Procurement — consolidated tabbed page (PR/PO/IAR/RIS in one
+        // sidebar entry). The individual routes below are UNCHANGED and
+        // still handle every store/approve/reject/print action — this only
+        // adds the tabbed GET view on top of them.
+        Route::get('/procurement/{tab?}', [ProcurementController::class, 'index'])->name('procurement.index');
+
         // Purchase Request — static routes BEFORE {pr} wildcard
+        // NOTE: the old GET '/pr' listing route is gone — the tabbed
+        // Procurement page above replaced it. pr.live/store/print/destroy
+        // all still exist and are still used by the new tab's own JS/forms.
         Route::get('/pr/live',          [PrController::class, 'liveData'])->name('pr.live');
-        Route::get('/pr',               [PrController::class, 'index'])->name('pr.index');
         Route::post('/pr',              [PrController::class, 'store'])->name('pr.store');
         Route::get('/pr/{pr}/print',    [PrController::class, 'printView'])->name('pr.print');
         Route::delete('/pr/{pr}',       [PrController::class, 'destroy'])->name('pr.destroy');
 
-        // Purchase Order
-        Route::get('/po',               [PurchaseOrderController::class, 'index'])->name('po.index');
+        // Purchase Order — same note: old GET '/po' listing route is gone.
         Route::post('/po',              [PurchaseOrderController::class, 'store'])->name('po.store');
         Route::get('/po/{po}/print',    [PurchaseOrderController::class, 'printView'])->name('po.print');
         Route::post('/po/{po}/process',      [PurchaseOrderController::class, 'process'])->name('po.process');
@@ -138,13 +146,14 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/po/{po}/cancel',       [PurchaseOrderController::class, 'cancel'])->name('po.cancel');
         Route::post('/po/{po}/generate-iar', [PurchaseOrderController::class, 'generateIar'])->name('po.generate-iar');
 
-        // IAR — inspection & acceptance
-        Route::get('/iar',                [IarController::class, 'index'])->name('iar.index');
+        // IAR — inspection & acceptance. Old GET '/iar' listing route is
+        // gone; the Procurement page's print link now goes through the
+        // tabbed route with ?print=1&id=X instead.
         Route::post('/iar/{iar}/accept',  [IarController::class, 'accept'])->name('iar.accept');
         Route::post('/iar/{iar}/reject',  [IarController::class, 'reject'])->name('iar.reject');
 
-        // RIS — requisition & issue slips
-        Route::get('/ris',              [RisController::class, 'index'])->name('ris.index');
+        // RIS — requisition & issue slips. Old GET '/ris' listing route
+        // is gone, same reasoning as IAR above.
         Route::post('/ris',             [RisController::class, 'store'])->name('ris.store');
         Route::post('/ris/{ris}/issue', [RisController::class, 'issue'])->name('ris.issue');
         Route::post('/ris/{ris}/deny',  [RisController::class, 'deny'])->name('ris.deny');
