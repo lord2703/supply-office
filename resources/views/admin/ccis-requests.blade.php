@@ -102,6 +102,7 @@
                     <th>CCIS</th>
                     <th>Needed By</th>
                     <th>Status</th>
+                    <th>Delivery</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -135,6 +136,22 @@
                         <span class="status-pill" style="background:{{ $sc['bg'] }};color:{{ $sc['color'] }}">
                             <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:{{ $sc['dot'] }};margin-right:5px"></span>{{ $sc['label'] }}
                         </span>
+                    </td>
+                    <td>
+                        @if($req->isConfirmedReceived())
+                            <span style="color:#15803D;font-size:12px"><i class="fas fa-circle-check"></i> Confirmed {{ $req->confirmed_received_at->format('M d, Y') }}</span>
+                        @elseif($req->isAwaitingConfirmation())
+                            <span style="color:#C2410C;font-size:12px"><i class="fas fa-truck"></i> Awaiting CCIS confirmation</span>
+                        @elseif(in_array($req->status, ['approved', 'partial_agreed'], true))
+                            <form method="POST" action="{{ route('admin.ccis-requests.mark-delivered', $req->id) }}">
+                                @csrf
+                                <button type="submit" class="btn-action" style="background:#2563EB;color:#fff">
+                                    <i class="fas fa-truck-ramp-box"></i> Mark Delivered
+                                </button>
+                            </form>
+                        @else
+                            <span style="color:#94a3b8;font-size:12px">—</span>
+                        @endif
                     </td>
                     <td>
                         <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -174,7 +191,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="empty-row">
+                    <td colspan="10" class="empty-row">
                         <i class="fas fa-inbox"></i> No CCIS requests yet.
                     </td>
                 </tr>

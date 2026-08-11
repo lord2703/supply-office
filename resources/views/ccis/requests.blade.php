@@ -72,33 +72,16 @@
     </div>
 
     <div class="ccis-table-wrapper" style="overflow-x:auto">
-        <table class="ccis-table ppmp-live-table" id="activityTable">
+        <table class="ccis-table" id="activityTable">
             <thead>
                 <tr>
-                    <th rowspan="2" style="width:30px">#</th>
-                    <th rowspan="2" style="min-width:170px">General Description and Objective<br>of the Project to be Procured</th>
-                    <th rowspan="2">Object of Expenditure</th>
-                    <th rowspan="2">Type of the Project<br>to be Procured</th>
-                    <th colspan="4" style="text-align:center">Quantity and Size of the Project to be Procured</th>
-                    <th rowspan="2">Recommended Mode<br>of Procurement</th>
-                    <th rowspan="2">Pre-Procurement<br>Conference, if applicable</th>
-                    <th colspan="3" style="text-align:center">Projected Timeline (MM/YYYY)</th>
-                    <th colspan="2" style="text-align:center">Funding Details</th>
-                    <th rowspan="2">Attached Supporting<br>Documents</th>
-                    <th rowspan="2">Remarks</th>
-                    <th rowspan="2">Status</th>
-                    <th rowspan="2">Supply Office Remarks</th>
-                </tr>
-                <tr>
-                    <th>Item Name</th>
-                    <th>Qty</th>
-                    <th>Unit</th>
-                    <th>Unit Cost (₱)</th>
-                    <th>Start of Procurement<br>Activity</th>
-                    <th>End of Procurement<br>Activity</th>
-                    <th>Expected Delivery /<br>Implementation Period</th>
-                    <th>Source of Funds</th>
-                    <th>Estimated Budget (₱)</th>
+                    <th style="width:30px">#</th>
+                    <th>Activity Name</th>
+                    <th>Date</th>
+                    <th>Attachment</th>
+                    <th>Status</th>
+                    <th>Supply Office Remarks</th>
+                    <th style="width:120px">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -110,78 +93,20 @@
                         'rejected' => ['bg'=>'#FEE2E2','color'=>'#991B1B','dot'=>'#EF4444'],
                         default    => ['bg'=>'#F3F4F6','color'=>'#6B7280','dot'=>'#9CA3AF'],
                     };
-                    $activityItems = $act->itemRequests;
-                    $rowCount = max($activityItems->count(), 1);
-                    $rowNum   = $loop->iteration;
                 @endphp
-
-                @forelse($activityItems as $idx => $item)
-                <tr data-activity="{{ $act->id }}">
-                    @if($idx === 0)
-                    <td rowspan="{{ $rowCount }}" style="color:#94a3b8;font-size:12px">{{ $rowNum }}</td>
-                    <td rowspan="{{ $rowCount }}" style="font-weight:600;max-width:200px">
-                        {{ $act->name }}
-                        @if($act->description)
-                        <div style="font-weight:400;font-size:11.5px;color:#64748B;margin-top:2px">{{ $act->description }}</div>
-                        @endif
-                    </td>
-                    <td rowspan="{{ $rowCount }}">{{ $act->object_of_expenditure ?? '—' }}</td>
-                    <td rowspan="{{ $rowCount }}">{{ $act->activity_type ?? '—' }}</td>
-                    @endif
-                    <td style="font-weight:600">{{ $item->item_description }}</td>
-                    <td>{{ $item->quantity_requested }}</td>
-                    <td>{{ $item->unit }}</td>
-                    <td>{{ $item->unit_cost ? number_format($item->unit_cost, 2) : '—' }}</td>
-                    @if($idx === 0)
-                    <td rowspan="{{ $rowCount }}">{{ $act->mode_of_procurement ?? '—' }}</td>
-                    <td rowspan="{{ $rowCount }}">{{ $act->pre_procurement_conference ?? '—' }}</td>
-                    <td rowspan="{{ $rowCount }}">{{ $act->procurement_start?->format('m/Y') ?? '—' }}</td>
-                    <td rowspan="{{ $rowCount }}">{{ $act->procurement_end?->format('m/Y') ?? '—' }}</td>
-                    <td rowspan="{{ $rowCount }}">{{ $act->expected_delivery?->format('m/Y') ?? '—' }}</td>
-                    <td rowspan="{{ $rowCount }}">{{ $act->source_of_funds ?? '—' }}</td>
-                    <td rowspan="{{ $rowCount }}" style="font-weight:700">₱{{ number_format($act->estimated_budget, 2) }}</td>
-                    <td rowspan="{{ $rowCount }}" style="color:#94a3b8;font-size:12px;text-align:center">—</td>
-                    @endif
-                    <td style="font-size:12px;max-width:160px">{{ $item->remarks ?: '—' }}</td>
-                    @if($idx === 0)
-                    <td rowspan="{{ $rowCount }}">
-                        <span class="ad-badge" style="background:{{ $adBadge['bg'] }};color:{{ $adBadge['color'] }}">
-                            <span class="dot" style="background:{{ $adBadge['dot'] }}"></span>{{ $act->status_label }}
-                        </span>
-                    </td>
-                    <td rowspan="{{ $rowCount }}" style="max-width:220px">
-                        @if($act->isRejected() && $act->review_remarks)
-                            <div class="ad-remarks">{{ $act->review_remarks }}</div>
-                        @elseif($act->isApproved())
-                            <span style="color:#15803D;font-size:12px"><i class="fas fa-check"></i> Approved{{ $act->reviewer ? ' by '.$act->reviewer->name : '' }}</span>
+                <tr>
+                    <td style="color:#94a3b8;font-size:12px">{{ $loop->iteration }}</td>
+                    <td style="font-weight:600">{{ $act->name }}</td>
+                    <td>{{ $act->activity_date?->format('M d, Y') ?? '—' }}</td>
+                    <td>
+                        @if($act->attachment_path)
+                        <a href="{{ $act->attachment_url }}" target="_blank" style="color:#2563EB;font-size:12.5px">
+                            <i class="fas fa-file-pdf"></i> {{ \Illuminate\Support\Str::limit($act->attachment_original_name ?? 'View PDF', 24) }}
+                        </a>
                         @else
-                            <span style="color:#94a3b8;font-size:12px">Awaiting review</span>
+                        <span style="color:#94a3b8;font-size:12px">Not attached</span>
                         @endif
                     </td>
-                    @endif
-                </tr>
-                @empty
-                {{-- Activity proposed, no items attached yet --}}
-                <tr data-activity="{{ $act->id }}">
-                    <td style="color:#94a3b8;font-size:12px">{{ $rowNum }}</td>
-                    <td style="font-weight:600;max-width:200px">
-                        {{ $act->name }}
-                        @if($act->description)
-                        <div style="font-weight:400;font-size:11.5px;color:#64748B;margin-top:2px">{{ $act->description }}</div>
-                        @endif
-                    </td>
-                    <td>{{ $act->object_of_expenditure ?? '—' }}</td>
-                    <td>{{ $act->activity_type ?? '—' }}</td>
-                    <td colspan="4" style="text-align:center;color:#94a3b8;font-style:italic">No items yet</td>
-                    <td>{{ $act->mode_of_procurement ?? '—' }}</td>
-                    <td>{{ $act->pre_procurement_conference ?? '—' }}</td>
-                    <td>{{ $act->procurement_start?->format('m/Y') ?? '—' }}</td>
-                    <td>{{ $act->procurement_end?->format('m/Y') ?? '—' }}</td>
-                    <td>{{ $act->expected_delivery?->format('m/Y') ?? '—' }}</td>
-                    <td>{{ $act->source_of_funds ?? '—' }}</td>
-                    <td style="font-weight:700">₱0.00</td>
-                    <td style="color:#94a3b8;font-size:12px;text-align:center">—</td>
-                    <td style="font-size:12px">—</td>
                     <td>
                         <span class="ad-badge" style="background:{{ $adBadge['bg'] }};color:{{ $adBadge['color'] }}">
                             <span class="dot" style="background:{{ $adBadge['dot'] }}"></span>{{ $act->status_label }}
@@ -196,11 +121,16 @@
                             <span style="color:#94a3b8;font-size:12px">Awaiting review</span>
                         @endif
                     </td>
+                    <td>
+                        <button type="button" class="ccis-btn ccis-btn-ghost ccis-btn-sm"
+                                onclick="openAttachPdfModal({{ $act->id }}, '{{ addslashes($act->name) }}')">
+                            <i class="fas fa-paperclip"></i> {{ $act->attachment_path ? 'Replace' : 'Attach' }} PDF
+                        </button>
+                    </td>
                 </tr>
-                @endforelse
                 @empty
                 <tr>
-                    <td colspan="19" class="ccis-empty-row">
+                    <td colspan="7" class="ccis-empty-row">
                         <i class="fas fa-clipboard-list" style="font-size:24px;opacity:0.3;display:block;margin-bottom:8px"></i>
                         No activity designs yet — click "New Activity Design" above to create one.
                     </td>
@@ -208,6 +138,34 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+</div>
+
+{{-- ══ ATTACH/REPLACE PDF MODAL — for Activity Designs, at creation or later ══ --}}
+<div class="ccis-modal" id="attachPdfModal" style="display:none">
+    <div class="ccis-modal-card" style="max-width:440px">
+        <div class="ccis-modal-header">
+            <span><i class="fas fa-paperclip"></i> Attach PDF — <span id="attachPdfActivityName"></span></span>
+            <button class="ccis-modal-close" onclick="closeAttachPdfModal()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" id="attachPdfForm" enctype="multipart/form-data">
+            @csrf
+            <div class="ccis-modal-body">
+                <div class="ccis-form-group">
+                    <label for="attachPdfFile">Activity Design PDF <span class="ccis-req">*</span></label>
+                    <input type="file" name="attachment" id="attachPdfFile" accept="application/pdf" required>
+                    <p style="font-size:11px;color:#94a3b8;margin-top:5px">PDF only, up to 10MB.</p>
+                </div>
+            </div>
+            <div class="ccis-modal-footer">
+                <button type="button" class="ccis-btn ccis-btn-ghost" onclick="closeAttachPdfModal()">Cancel</button>
+                <button type="submit" class="ccis-btn ccis-btn-primary">
+                    <i class="fas fa-upload"></i> Upload
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -250,6 +208,7 @@
                     <th>Qty Approved</th>
                     <th>Needed By</th>
                     <th>Status</th>
+                    <th>Delivery</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -296,6 +255,20 @@
                         </span>
                     </td>
                     <td>
+                        @if($req->isConfirmedReceived())
+                            <span style="color:#15803D;font-size:12px"><i class="fas fa-circle-check"></i> Received {{ $req->confirmed_received_at->format('M d, Y') }}</span>
+                        @elseif($req->isAwaitingConfirmation())
+                            <form method="POST" action="{{ route('ccis.requests.confirm-received', $req->id) }}">
+                                @csrf
+                                <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm">
+                                    <i class="fas fa-truck-ramp-box"></i> Confirm Receipt
+                                </button>
+                            </form>
+                        @else
+                            <span style="color:#94a3b8;font-size:12px">Not yet delivered</span>
+                        @endif
+                    </td>
+                    <td>
                         <div style="display:flex;gap:6px;flex-wrap:wrap">
                             <button class="ccis-btn ccis-btn-ghost ccis-btn-sm" onclick="openThread({{ $req->id }})">
                                 <i class="fas fa-message"></i> Chat
@@ -338,7 +311,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="ccis-empty-row">
+                    <td colspan="9" class="ccis-empty-row">
                         <i class="fas fa-inbox" style="font-size:24px;opacity:0.3;display:block;margin-bottom:8px"></i>
                         No requests yet.
                         <button class="ccis-btn ccis-btn-primary ccis-btn-sm" style="margin-left:10px"
@@ -376,9 +349,33 @@
         <form method="POST" action="{{ route('ccis.requests.store') }}" id="newRequestForm"
               onsubmit="return prepNewRequestSubmit()">
             @csrf
-            <input type="hidden" name="_source" value="purchase_request">
 
             <div class="ccis-modal-body">
+
+                <div class="ccis-form-group">
+                    <label for="reqActivitySelect">Activity Design <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
+                    <select name="activity_id" id="reqActivitySelect" onchange="refreshActivityCategoryHint()">
+                        <option value="">— No activity (standalone request) —</option>
+                        @foreach($activities as $activity)
+                        <option value="{{ $activity->id }}" {{ old('activity_id') == $activity->id ? 'selected' : '' }}>
+                            {{ $activity->name }}
+                            @if($activity->isPending()) (pending review) @endif
+                        </option>
+                        @endforeach
+                    </select>
+                    @if($activities->isEmpty())
+                    <p style="font-size:11.5px;color:#94a3b8;margin-top:5px">
+                        No Activity Designs yet — use the "New Activity Design" button above to upload one first.
+                    </p>
+                    @endif
+                </div>
+
+                <div id="activityCategoryHint" style="display:none;background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:8px 12px;margin-bottom:4px;font-size:12px;color:#C2410C">
+                    <i class="fas fa-circle-info"></i> Activity Design requests can only include
+                    <strong>Food, Tokens, Tarpaulins, or Venue/Accommodation</strong> items.
+                </div>
+
+                <div class="ccis-divider" style="margin:14px 0"></div>
 
                 <label for="itemSearchInput" style="font-size:12.5px;font-weight:600;color:var(--ccis-muted);display:block;margin-bottom:8px">
                     Items <span class="ccis-req">*</span>
@@ -435,120 +432,30 @@
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" action="{{ route('ccis.requests.store') }}" id="newActivityForm"
-              onsubmit="return prepNewActivityDesignSubmit()">
+        <form method="POST" action="{{ route('ccis.activities.store') }}" id="newActivityForm"
+              enctype="multipart/form-data">
             @csrf
-            <input type="hidden" name="_source" value="activity_design">
             <div class="ccis-modal-body">
                 <div style="background:#EAF3E4;border:1px solid #A9D18E;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#1E3A0F">
-                    <i class="fas fa-circle-info"></i> This proposes the activity for Supply Office review. Add its items
-                    below now, or leave them for later — either way, everything here goes in as one submission.
+                    <i class="fas fa-circle-info"></i> If you have your department's Activity Design document (PDF), attach
+                    it now — you can also add it later. Once approved, you can submit Purchase Request items against it.
                 </div>
 
-                <div class="ccis-form-row">
-                    <div class="ccis-form-group">
-                        <label for="actName">Activity Name <span class="ccis-req">*</span></label>
-                        <input type="text" name="new_activity_name" id="actName" autocomplete="off" required
-                               placeholder="e.g. PasUpAl 2026, CCIS Day" value="{{ old('new_activity_name') }}">
-                    </div>
-                    <div class="ccis-form-group">
-                        <label for="actType">Type of Activity</label>
-                        <input type="text" name="new_activity_type" id="actType" autocomplete="off"
-                               placeholder="e.g. Institutional Celebration" value="{{ old('new_activity_type') }}">
-                    </div>
+                <div class="ccis-form-group">
+                    <label for="actName">Activity Name <span class="ccis-req">*</span></label>
+                    <input type="text" name="name" id="actName" autocomplete="off" required
+                           placeholder="e.g. PasUpAl 2026, CCIS Day" value="{{ old('name') }}">
                 </div>
 
                 <div class="ccis-form-group">
                     <label for="actDate">Activity Date</label>
-                    <input type="date" name="new_activity_date" id="actDate" autocomplete="off" value="{{ old('new_activity_date') }}">
+                    <input type="date" name="activity_date" id="actDate" autocomplete="off" value="{{ old('activity_date') }}">
                 </div>
 
                 <div class="ccis-form-group">
-                    <label for="actDescription">What is this activity for? <span class="ccis-req">*</span></label>
-                    <textarea name="new_activity_description" id="actDescription" rows="3" autocomplete="off" required
-                              placeholder="Describe the purpose of this activity — the Supply Office will review this before approving.">{{ old('new_activity_description') }}</textarea>
-                </div>
-
-                <div class="ccis-divider" style="margin:14px 0"></div>
-                <p style="font-size:11.5px;font-weight:700;color:var(--ccis-sidebar-bg);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:10px">
-                    <i class="fas fa-file-invoice-dollar"></i> Procurement Details (PPMP)
-                </p>
-
-                <div class="ccis-form-row">
-                    <div class="ccis-form-group">
-                        <label for="actObjectOfExpenditure">Object of Expenditure</label>
-                        <input type="text" name="object_of_expenditure" id="actObjectOfExpenditure" autocomplete="off"
-                               placeholder="e.g. Food Expense" value="{{ old('object_of_expenditure') }}">
-                    </div>
-                    <div class="ccis-form-group">
-                        <label for="actModeOfProcurement">Recommended Mode of Procurement</label>
-                        <input type="text" name="mode_of_procurement" id="actModeOfProcurement" autocomplete="off"
-                               placeholder="e.g. Small Value Procurement (SVP)" value="{{ old('mode_of_procurement') }}">
-                    </div>
-                </div>
-
-                <div class="ccis-form-row">
-                    <div class="ccis-form-group">
-                        <label for="actPreProcConference">Pre-Procurement Conference</label>
-                        <select name="pre_procurement_conference" id="actPreProcConference">
-                            <option value="" {{ old('pre_procurement_conference') === null ? 'selected' : '' }}>—</option>
-                            <option value="Yes" {{ old('pre_procurement_conference') === 'Yes' ? 'selected' : '' }}>Yes</option>
-                            <option value="No" {{ old('pre_procurement_conference') === 'No' ? 'selected' : '' }}>No</option>
-                        </select>
-                    </div>
-                    <div class="ccis-form-group">
-                        <label for="actSourceOfFunds">Source of Funds</label>
-                        <input type="text" name="source_of_funds" id="actSourceOfFunds" autocomplete="off"
-                               placeholder="e.g. TFCF" value="{{ old('source_of_funds') }}">
-                    </div>
-                </div>
-
-                <div class="ccis-form-row">
-                    <div class="ccis-form-group">
-                        <label for="actProcurementStart">Start of Procurement Activity</label>
-                        <input type="date" name="procurement_start" id="actProcurementStart" autocomplete="off" value="{{ old('procurement_start') }}">
-                    </div>
-                    <div class="ccis-form-group">
-                        <label for="actProcurementEnd">End of Procurement Activity</label>
-                        <input type="date" name="procurement_end" id="actProcurementEnd" autocomplete="off" value="{{ old('procurement_end') }}">
-                    </div>
-                </div>
-
-                <div class="ccis-form-row">
-                    <div class="ccis-form-group">
-                        <label for="actExpectedDelivery">Expected Delivery / Implementation Period</label>
-                        <input type="date" name="expected_delivery" id="actExpectedDelivery" autocomplete="off" value="{{ old('expected_delivery') }}">
-                    </div>
-                    <div class="ccis-form-group">
-                        <label for="actBudgetCode">Budget Code</label>
-                        <input type="text" name="budget_code" id="actBudgetCode" autocomplete="off"
-                               placeholder="e.g. 05" value="{{ old('budget_code') }}">
-                    </div>
-                </div>
-
-                <p style="font-size:11px;color:#94a3b8;margin-top:2px">
-                    These procurement details are optional here — the Supply Office can also fill in or adjust them during review.
-                </p>
-
-                <div class="ccis-divider" style="margin:14px 0"></div>
-                <label for="actItemSearchInput" style="font-size:12.5px;font-weight:600;color:var(--ccis-muted);display:block;margin-bottom:6px">
-                    Items <span style="color:#94a3b8;font-weight:400">(optional — can also be added later)</span>
-                </label>
-                <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#C2410C">
-                    <i class="fas fa-circle-info"></i> Activity Design items can only be
-                    <strong>Food, Tokens, Tarpaulins, or Venue/Accommodation</strong>.
-                </div>
-
-                <div class="ccis-form-group item-search-wrap" style="margin-bottom:10px">
-                    <input type="text" id="actItemSearchInput" autocomplete="off"
-                           oninput="handleItemSearchInput('act', this.value)"
-                           onfocus="handleItemSearchInput('act', this.value)"
-                           placeholder="Click to browse items, or type to search...">
-                    <div class="item-search-dropdown" id="actItemSearchResults" style="display:none"></div>
-                </div>
-
-                <div id="actSelectedItemsList">
-                    <div class="selected-items-empty" id="actSelectedItemsEmpty">No items added yet — search above.</div>
+                    <label for="actAttachment">Activity Design PDF <span style="color:#94a3b8;font-weight:400">(optional — add now or later)</span></label>
+                    <input type="file" name="attachment" id="actAttachment" accept="application/pdf">
+                    <p style="font-size:11px;color:#94a3b8;margin-top:5px">PDF only, up to 10MB.</p>
                 </div>
             </div>
             <div class="ccis-modal-footer">
@@ -625,10 +532,11 @@
 window.PAGE_CONFIG = {
     liveUrl: @json(route('ccis.requests.live')),
     hasValidationErrors: @json($errors->any()),
-    {{-- Which modal failed is tracked by a hidden "_source" field on each
-         form, rather than checking specific field names — reliable
-         regardless of which particular field triggered the error. --}}
-    activityFormHasErrors: @json($errors->any() && old('_source') === 'activity_design'),
+    {{-- The Activity Design form's fields ('name', 'attachment') don't
+         overlap with the Purchase Request form's fields at all, so
+         checking for errors on those is a reliable way to tell which
+         modal to reopen. --}}
+    activityFormHasErrors: @json($errors->hasAny(['name', 'attachment'])),
     activityAllowedCategories: @json(\App\Models\Activity::ALLOWED_ITEM_CATEGORIES),
 };
 </script>

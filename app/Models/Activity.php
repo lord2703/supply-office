@@ -19,7 +19,12 @@ class Activity extends Model
     protected $fillable = [
         'department_id', 'created_by', 'name', 'activity_type', 'activity_date', 'description',
         'status', 'review_remarks', 'reviewed_by', 'reviewed_at',
-        // ── PPMP procurement fields (mirrors the University's PPMP Excel form) ──
+        // ── Activity Design is now a required PDF attachment prepared in
+        // the department's own existing format, rather than a form filled
+        // out in the system. The PPMP procurement fields below are kept in
+        // the database for backward compatibility with older records, but
+        // are no longer written to by the current UI. ──
+        'attachment_path', 'attachment_original_name',
         'object_of_expenditure', 'mode_of_procurement', 'pre_procurement_conference',
         'procurement_start', 'procurement_end', 'expected_delivery',
         'source_of_funds', 'budget_code',
@@ -47,9 +52,17 @@ class Activity extends Model
         return $this->itemRequests()->count();
     }
 
+    public function getAttachmentUrlAttribute(): ?string
+    {
+        return $this->attachment_path ? asset('storage/' . $this->attachment_path) : null;
+    }
+
     /**
      * Mirrors the PPMP Excel's "Total Budget" — the sum of each line item's
      * Unit Cost × Qty across every item request attached to this activity.
+     * Kept for backward compatibility with any pre-PDF-attachment records
+     * that still have priced items; new Activity Designs have no items of
+     * their own (items are requested separately via Purchase Request).
      */
     public function getEstimatedBudgetAttribute(): float
     {

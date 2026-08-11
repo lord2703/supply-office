@@ -86,6 +86,35 @@ class DeptRequestController extends Controller
         return back()->with('success', 'Request approved and inventory updated.');
     }
 
+    // ── Mark an approved/fulfilled request as delivered ──
+    // Notifies CCIS, who then confirms actual physical receipt themselves
+    // (RequestController::confirmReceived on the CCIS side).
+    public function markDelivered(ItemRequest $req)
+    {
+        if (!in_array($req->status, ['approved', 'partial_agreed'], true)) {
+            return back()->with('error', 'Only approved or agreed-to requests can be marked delivered.');
+        }
+        if ($req->delivered_at) {
+            return back()->with('error', 'This item has already been marked delivered.');
+        }
+
+        $req->update([
+            'delivered_at' => now(),
+            'delivered_by' => Auth::id(),
+        ]);
+
+        Notification::notifyUser(
+            userId:  $req->requester_id,
+            type:    'pr_approved',
+            title:   'Item Delivered — Please Confirm Receipt',
+            message: $req->quantity_approved . ' ' . $req->unit . ' of "' . $req->item_description
+                     . '" has been delivered. Please confirm receipt in My Requests.',
+            link:    '/ccis/requests'
+        );
+
+        return back()->with('success', '"' . $req->item_description . '" marked as delivered — CCIS has been notified.');
+    }
+
     // ── Offer a smaller quantity than requested ───────
     public function partial(Request $request, ItemRequest $req)
     {

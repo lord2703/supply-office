@@ -102,46 +102,37 @@ class RequestController extends Controller
     // modal submits to store() instead, since it can optionally include
     // items in the same submission. Left in place/working in case a
     // pure "activity only, no items ever" flow is needed again later.
+    // ── Propose a new Activity Design ──
+    // Per the client: the department already has its own PPMP document
+    // format, so Activity Design here is just Name + Date + that document
+    // as an OPTIONAL PDF attachment (their department's own format, once
+    // they have it finalized) — not a form re-typing the same data.
     public function storeActivity(Request $request)
     {
         $data = $request->validate([
             'name'          => 'required|string|max:255',
-            'activity_type' => 'nullable|string|max:255',
             'activity_date' => 'nullable|date',
-            'description'   => 'required|string|max:1000',
-
-            // PPMP procurement fields — optional at proposal time, since the
-            // Supply Office can also fill these in (or adjust them) during
-            // review via the admin PPMP Details modal.
-            'object_of_expenditure'      => 'nullable|string|max:255',
-            'mode_of_procurement'        => 'nullable|string|max:255',
-            'pre_procurement_conference' => 'nullable|in:Yes,No',
-            'procurement_start'          => 'nullable|date',
-            'procurement_end'            => 'nullable|date|after_or_equal:procurement_start',
-            'expected_delivery'          => 'nullable|date',
-            'source_of_funds'            => 'nullable|string|max:100',
-            'budget_code'                => 'nullable|string|max:50',
+            'attachment'    => 'nullable|file|mimes:pdf|max:10240', // 10MB
         ], [
-            'description.required' => 'Please describe what this activity is for — the Supply Office reviews this.',
+            'attachment.mimes' => 'The attachment must be a PDF file.',
+            'attachment.max'   => 'The PDF must be under 10MB.',
         ]);
 
-        $activity = Activity::create([
-            'department_id' => $this->departmentId(),
-            'created_by'    => Auth::id(),
-            'name'          => $data['name'],
-            'activity_type' => $data['activity_type'] ?? null,
-            'activity_date' => $data['activity_date'] ?? null,
-            'description'   => $data['description'],
-            'status'        => 'pending',
+        $path             = null;
+        $originalName     = null;
+        if ($request->hasFile('attachment')) {
+            $path         = $request->file('attachment')->store('activity-attachments', 'public');
+            $originalName = $request->file('attachment')->getClientOriginalName();
+        }
 
-            'object_of_expenditure'      => $data['object_of_expenditure'] ?? null,
-            'mode_of_procurement'        => $data['mode_of_procurement'] ?? null,
-            'pre_procurement_conference' => $data['pre_procurement_conference'] ?? null,
-            'procurement_start'          => $data['procurement_start'] ?? null,
-            'procurement_end'            => $data['procurement_end'] ?? null,
-            'expected_delivery'          => $data['expected_delivery'] ?? null,
-            'source_of_funds'            => $data['source_of_funds'] ?? null,
-            'budget_code'                => $data['budget_code'] ?? null,
+        $activity = Activity::create([
+            'department_id'             => $this->departmentId(),
+            'created_by'                => Auth::id(),
+            'name'                      => $data['name'],
+            'activity_date'             => $data['activity_date'] ?? null,
+            'attachment_path'           => $path,
+            'attachment_original_name'  => $originalName,
+            'status'                    => 'pending',
         ]);
 
         User::where('role', 'admin')->where('status', 'active')->get()
@@ -157,74 +148,42 @@ class RequestController extends Controller
     }
 
     // ── Submit new request (one or more items at once) ─
-    // ── Submit a Purchase Request (standalone) OR an Activity Design
-    // (optionally with its items) — which one is determined by whether
-    // new_activity_name is present, not by a separate route/button state.
+    // Activity Designs are created separately now (storeActivity(), gated
+    // behind a required PDF). This form only ever requests items — either
+    // standalone, or against an Activity Design that already exists.
     public function store(Request $request)
     {
         $departmentId = $this->departmentId();
 
         $data = $request->validate([
-            'items'                          => 'nullable|array',
+            'items'                          => 'required|array|min:1',
             'items.*.inventory_item_id'      => 'nullable|exists:inventory_items,id|required_without:items.*.custom_item_name',
             'items.*.custom_item_name'       => 'nullable|string|max:255|required_without:items.*.inventory_item_id',
             'items.*.custom_item_unit'       => 'nullable|string|max:50|required_with:items.*.custom_item_name',
             'items.*.custom_item_category'   => 'nullable|string|max:100',
-            'items.*.quantity_requested'     => 'required_with:items.*.inventory_item_id,items.*.custom_item_name|integer|min:1',
+            'items.*.quantity_requested'     => 'required|integer|min:1',
 
-            'purpose'            => 'nullable|string|max:500',
+            'purpose'            => 'required|string|max:500',
             'needed_date'        => 'nullable|date|after:today',
             'remarks'            => 'nullable|string|max:500',
 
-            // Present only when submitted from the "New Activity Design" modal.
-            'new_activity_name'         => 'nullable|string|max:255',
-            'new_activity_type'         => 'nullable|string|max:255',
-            'new_activity_date'         => 'nullable|date',
-            'new_activity_description'  => 'nullable|string|max:1000|required_with:new_activity_name',
-
-            // PPMP procurement fields — activity-level, optional at proposal
-            // time since the Supply Office can fill/adjust these on review.
-            'object_of_expenditure'      => 'nullable|string|max:255',
-            'mode_of_procurement'        => 'nullable|string|max:255',
-            'pre_procurement_conference' => 'nullable|in:Yes,No',
-            'procurement_start'          => 'nullable|date',
-            'procurement_end'            => 'nullable|date|after_or_equal:procurement_start',
-            'expected_delivery'          => 'nullable|date',
-            'source_of_funds'            => 'nullable|string|max:100',
-            'budget_code'                => 'nullable|string|max:50',
-        ], [
-            'new_activity_description.required_with' => 'Please describe what this activity is for — the Supply Office reviews this.',
+            // Only ever an existing Activity Design (already PDF-attached
+            // and belonging to this department) — never created inline here.
+            'activity_id' => [
+                'nullable',
+                \Illuminate\Validation\Rule::exists('activities', 'id')->where('department_id', $departmentId),
+            ],
         ]);
 
-        $isActivitySubmission = !empty($data['new_activity_name']);
-        $items = $data['items'] ?? [];
-
-        // A standalone Purchase Request must have at least one item and a
-        // reason for it. An Activity Design may be submitted with zero items
-        // (added later) or several, but always needs its own description
-        // (already required above via new_activity_description).
-        if (!$isActivitySubmission) {
-            if (empty($items)) {
-                return back()->withErrors([
-                    'items' => 'Please add at least one item.',
-                ])->withInput();
-            }
-            if (empty($data['purpose'])) {
-                return back()->withErrors([
-                    'purpose' => 'Please explain why you need this item.',
-                ])->withInput();
-            }
-        }
+        $activityId = $data['activity_id'] ?? null;
 
         // ── Enforce the PPMP rule: items attached to an Activity Design are
-        // limited to Food / Tokens / Tarpaulins / Venue-Accommodation. Checked
-        // BEFORE anything is created so a bad line never leaves a partial set
-        // of item requests (or a half-built activity) behind.
-        if ($isActivitySubmission && !empty($items)) {
+        // limited to Food / Tokens / Tarpaulins / Venue-Accommodation.
+        if ($activityId) {
             $allowed = array_map('strtolower', Activity::ALLOWED_ITEM_CATEGORIES);
             $invalidLabels = [];
 
-            foreach ($items as $line) {
+            foreach ($data['items'] as $line) {
                 if (!empty($line['inventory_item_id'])) {
                     $catalogItem = InventoryItem::find($line['inventory_item_id']);
                     $category    = $catalogItem->category ?? '';
@@ -248,41 +207,9 @@ class RequestController extends Controller
             }
         }
 
-        $activityId   = null;
-        $activityName = null;
-
-        if ($isActivitySubmission) {
-            $activity = Activity::create([
-                'department_id' => $departmentId,
-                'created_by'    => Auth::id(),
-                'name'          => $data['new_activity_name'],
-                'activity_type' => $data['new_activity_type'] ?? null,
-                'activity_date' => $data['new_activity_date'] ?? null,
-                'description'   => $data['new_activity_description'],
-                'status'        => 'pending',
-
-                'object_of_expenditure'      => $data['object_of_expenditure'] ?? null,
-                'mode_of_procurement'        => $data['mode_of_procurement'] ?? null,
-                'pre_procurement_conference' => $data['pre_procurement_conference'] ?? null,
-                'procurement_start'          => $data['procurement_start'] ?? null,
-                'procurement_end'            => $data['procurement_end'] ?? null,
-                'expected_delivery'          => $data['expected_delivery'] ?? null,
-                'source_of_funds'            => $data['source_of_funds'] ?? null,
-                'budget_code'                => $data['budget_code'] ?? null,
-            ]);
-
-            $activityId   = $activity->id;
-            $activityName = $activity->name;
-        }
-
-        // Items requested under a brand-new Activity Design don't have a
-        // separate "Purpose" field in that modal — the activity's own
-        // description already explains what they're for.
-        $purpose = $data['purpose'] ?? $data['new_activity_description'] ?? null;
-
         $itemNames = [];
 
-        foreach ($items as $line) {
+        foreach ($data['items'] as $line) {
             if (!empty($line['inventory_item_id'])) {
                 $item            = InventoryItem::findOrFail($line['inventory_item_id']);
                 $itemDescription = $item->name;
@@ -290,9 +217,7 @@ class RequestController extends Controller
                 $itemUnit        = $item->unit;
                 $isCustom        = false;
                 $inventoryItemId = $item->id;
-                // Snapshot the catalog's current price — the PPMP's per-item
-                // Unit Cost. The Supply Office can still adjust this later
-                // via the Activity Design's PPMP Details.
+                // Snapshot the catalog's current price at request time.
                 $unitCost        = $item->unit_price;
             } else {
                 $itemDescription = $line['custom_item_name'];
@@ -300,8 +225,6 @@ class RequestController extends Controller
                 $itemUnit        = $line['custom_item_unit'];
                 $isCustom        = true;
                 $inventoryItemId = null;
-                // No catalog price to snapshot — Supply Office fills this in
-                // during PPMP review.
                 $unitCost        = null;
             }
 
@@ -316,7 +239,7 @@ class RequestController extends Controller
                 'unit'               => $itemUnit,
                 'quantity_requested' => $line['quantity_requested'],
                 'unit_cost'          => $unitCost,
-                'purpose'            => $purpose,
+                'purpose'            => $data['purpose'],
                 'needed_date'        => $data['needed_date'] ?? null,
                 'remarks'            => $data['remarks'] ?? null,
                 'status'             => 'pending',
@@ -325,38 +248,19 @@ class RequestController extends Controller
             $itemNames[] = $itemDescription;
         }
 
-        // ── Notify admins — message differs by what was actually submitted ──
-        if ($isActivitySubmission) {
-            $message = count($itemNames)
-                ? Auth::user()->name . ' proposed the activity design "' . $activityName
-                    . '" with ' . count($itemNames) . ' item(s) for review.'
-                : Auth::user()->name . ' proposed the activity design "' . $activityName . '" for review.';
-            $title = 'New Activity Design Proposal';
-            $link  = '/admin/activity-designs';
-        } else {
-            $summary = count($itemNames) === 1
-                ? '"' . $itemNames[0] . '"'
-                : count($itemNames) . ' items (' . implode(', ', array_slice($itemNames, 0, 3))
-                  . (count($itemNames) > 3 ? ', ...' : '') . ')';
-            $message = Auth::user()->name . ' requested ' . $summary . '.';
-            $title   = 'New Purchase Request';
-            $link    = '/admin/dept-requests';
-        }
+        $summary = count($itemNames) === 1
+            ? '"' . $itemNames[0] . '"'
+            : count($itemNames) . ' items (' . implode(', ', array_slice($itemNames, 0, 3))
+              . (count($itemNames) > 3 ? ', ...' : '') . ')';
 
         User::where('role', 'admin')->where('status', 'active')->get()
             ->each(fn($u) => Notification::notifyUser(
                 userId:  $u->id,
                 type:    'pr_submitted',
-                title:   $title,
-                message: $message,
-                link:    $link
+                title:   'New Purchase Request',
+                message: Auth::user()->name . ' requested ' . $summary . '.',
+                link:    '/admin/ccis-requests'
             ));
-
-        if ($isActivitySubmission) {
-            return back()->with('success', count($itemNames)
-                ? 'Activity design "' . $activityName . '" submitted with ' . count($itemNames) . ' item(s) for Supply Office review.'
-                : 'Activity design "' . $activityName . '" submitted for Supply Office review.');
-        }
 
         $count = count($itemNames);
         return back()->with('success', $count > 1
@@ -364,7 +268,62 @@ class RequestController extends Controller
             : 'Purchase request submitted. The Supply Office will review it shortly.');
     }
 
+    // ── Attach the Activity Design PDF later, once it's ready ──
+    // For activities created before the department had their template
+    // finalized — replaces or adds the attachment on an existing record.
+    public function attachPdf(Request $request, Activity $activity)
+    {
+        if ($activity->department_id !== $this->departmentId()) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'attachment' => 'required|file|mimes:pdf|max:10240',
+        ], [
+            'attachment.required' => 'Please choose a PDF file to attach.',
+            'attachment.mimes'    => 'The attachment must be a PDF file.',
+            'attachment.max'      => 'The PDF must be under 10MB.',
+        ]);
+
+        // Replacing an existing attachment — clean up the old file so
+        // storage doesn't quietly accumulate orphaned uploads.
+        if ($activity->attachment_path) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($activity->attachment_path);
+        }
+
+        $path = $request->file('attachment')->store('activity-attachments', 'public');
+
+        $activity->update([
+            'attachment_path'          => $path,
+            'attachment_original_name' => $request->file('attachment')->getClientOriginalName(),
+        ]);
+
+        return back()->with('success', 'PDF attached to "' . $activity->name . '".');
+    }
+
     // ── CCIS agrees to partial offer ──────────────────
+    // ── CCIS (the department secretary) confirms actual receipt of an
+    // item the Supply Office has marked as delivered. ──
+    public function confirmReceived(ItemRequest $req)
+    {
+        if ($req->requester_id !== Auth::id() || !$req->isAwaitingConfirmation()) {
+            return back()->with('error', 'Invalid action.');
+        }
+
+        $req->update(['confirmed_received_at' => now()]);
+
+        User::where('role', 'admin')->where('status', 'active')->get()
+            ->each(fn($u) => Notification::notifyUser(
+                userId:  $u->id,
+                type:    'pr_approved',
+                title:   'Delivery Confirmed by CCIS',
+                message: Auth::user()->name . ' confirmed receipt of "' . $req->item_description . '".',
+                link:    '/admin/ccis-requests'
+            ));
+
+        return back()->with('success', 'Receipt confirmed for "' . $req->item_description . '".');
+    }
+
     public function agree(ItemRequest $req)
     {
         if ($req->requester_id !== Auth::id() || $req->status !== 'partial_offered') {
@@ -389,7 +348,7 @@ class RequestController extends Controller
                 message: Auth::user()->name . ' agreed to receive '
                          . $req->quantity_approved . ' ' . $req->unit
                          . ' of "' . $req->item_description . '".',
-                link:    '/admin/dept-requests'
+                link:    '/admin/ccis-requests'
             )
         );
 
@@ -421,7 +380,7 @@ class RequestController extends Controller
                 title:   'CCIS Declined Partial Offer',
                 message: Auth::user()->name . ' declined the partial offer for "'
                          . $req->item_description . '".',
-                link:    '/admin/dept-requests'
+                link:    '/admin/ccis-requests'
             )
         );
 
@@ -450,7 +409,7 @@ class RequestController extends Controller
                 type:    'pr_submitted',
                 title:   'New Message from CCIS',
                 message: Auth::user()->name . ' sent a message about "' . $req->item_description . '".',
-                link:    '/admin/dept-requests'
+                link:    '/admin/ccis-requests'
             )
         );
 

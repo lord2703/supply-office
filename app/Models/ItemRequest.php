@@ -12,17 +12,23 @@ class ItemRequest extends Model
         'quantity_requested', 'quantity_approved', 'unit_cost',
         'purpose', 'needed_date', 'remarks',
         'status', 'handled_by', 'ppmp_message', 'handled_at',
+        // ── Delivery confirmation: admin marks delivered, CCIS (the
+        // department secretary) confirms actual physical receipt. ──
+        'delivered_at', 'delivered_by', 'confirmed_received_at',
     ];
 
     protected $casts = [
-        'needed_date'    => 'date',
-        'handled_at'     => 'datetime',
-        'is_custom_item' => 'boolean',
-        'unit_cost'      => 'decimal:2',
+        'needed_date'            => 'date',
+        'handled_at'             => 'datetime',
+        'is_custom_item'         => 'boolean',
+        'unit_cost'              => 'decimal:2',
+        'delivered_at'           => 'datetime',
+        'confirmed_received_at'  => 'datetime',
     ];
 
     public function requester()     { return $this->belongsTo(User::class, 'requester_id'); }
     public function handler()       { return $this->belongsTo(User::class, 'handled_by'); }
+    public function deliverer()     { return $this->belongsTo(User::class, 'delivered_by'); }
     public function inventoryItem() { return $this->belongsTo(InventoryItem::class); }
     public function department()    { return $this->belongsTo(Department::class); }
     public function activity()      { return $this->belongsTo(Activity::class); }
@@ -33,6 +39,17 @@ class ItemRequest extends Model
     public function isApproved()       { return $this->status === 'approved'; }
     public function isDisapproved()    { return $this->status === 'disapproved'; }
     public function isCancelled()      { return $this->status === 'cancelled'; }
+
+    /** Delivered by admin but not yet confirmed received by CCIS. */
+    public function isAwaitingConfirmation(): bool
+    {
+        return $this->delivered_at !== null && $this->confirmed_received_at === null;
+    }
+
+    public function isConfirmedReceived(): bool
+    {
+        return $this->confirmed_received_at !== null;
+    }
 
     public function getStatusLabelAttribute(): string
     {

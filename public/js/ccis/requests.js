@@ -18,9 +18,12 @@ function allowedActivityCategories() {
 // standalone (no category restriction). "act" is always activity-scoped,
 // so it always enforces the PPMP rule (Food/Tokens/Tarpaulins/
 // Venue-Accommodation only).
+// Only one item picker now — Activity Design creation has no items of its
+// own anymore (just Name/Date/PDF). Items are always requested via this
+// one Purchase Request picker, optionally scoped to an Activity Design
+// picked from the dropdown.
 const PICKER = {
-    req: { search: 'itemSearchInput',    results: 'itemSearchResults',    list: 'selectedItemsList',    empty: 'selectedItemsEmpty',    activityMode: false },
-    act: { search: 'actItemSearchInput', results: 'actItemSearchResults', list: 'actSelectedItemsList', empty: 'actSelectedItemsEmpty', activityMode: true  },
+    req: { search: 'itemSearchInput', results: 'itemSearchResults', list: 'selectedItemsList', empty: 'selectedItemsEmpty' },
 };
 
 function pickerEls(scope) {
@@ -33,13 +36,27 @@ function pickerEls(scope) {
     };
 }
 
+// ── Is the current submission attached to an Activity Design? ─
+// True whenever an existing activity is picked from the dropdown — the
+// PPMP rule (Food/Tokens/Tarpaulins/Venue-Accommodation only) applies then.
+function isActivityMode() {
+    const sel = document.getElementById('reqActivitySelect');
+    return !!(sel && sel.value);
+}
+
+function refreshActivityCategoryHint() {
+    const hint = document.getElementById('activityCategoryHint');
+    if (hint) hint.style.display = isActivityMode() ? 'block' : 'none';
+}
+
 function handleItemSearchInput(scope, rawValue) {
-    const { cfg, results } = pickerEls(scope);
+    const { results } = pickerEls(scope);
     const q = rawValue.trim().toLowerCase();
+    const activityMode = isActivityMode();
 
     const catalog = window.CCIS_ITEM_CATALOG || [];
     const allowed = allowedActivityCategories();
-    const pool    = cfg.activityMode
+    const pool    = activityMode
         ? catalog.filter(it => allowed.includes((it.category || '').toLowerCase()))
         : catalog;
 
@@ -53,7 +70,7 @@ function handleItemSearchInput(scope, rawValue) {
         : pool.filter(it => it.name.toLowerCase().includes(q)).slice(0, 8);
 
     if (isBrowsing && !pool.length) {
-        results.innerHTML = cfg.activityMode
+        results.innerHTML = activityMode
             ? '<div style="padding:12px 14px;font-size:12.5px;color:#94a3b8">No Food/Tokens/Tarpaulins/Venue items in the catalog yet — type a name below to add one.</div>'
             : '<div style="padding:12px 14px;font-size:12.5px;color:#94a3b8">No items in the catalog yet — type a name below to add one.</div>';
         results.style.display = 'block';
@@ -87,7 +104,7 @@ function handleItemSearchInput(scope, rawValue) {
         }
     }
 
-    if (cfg.activityMode && !matches.length) {
+    if (activityMode && !matches.length) {
         html = `<div style="padding:8px 14px;font-size:11.5px;color:#C2410C">No Food/Tokens/Tarpaulins/Venue items match — you can add "${escapeHtml(rawValue.trim())}" as a new item below.</div>` + html;
     }
 
@@ -112,8 +129,8 @@ function resetItemSearchBox(scope) {
 }
 
 function addCatalogItemTo(scope, id, name, category, unit, quantity, unitPrice) {
-    const { cfg, list } = pickerEls(scope);
-    if (cfg.activityMode && !allowedActivityCategories().includes((category || '').toLowerCase())) {
+    const { list } = pickerEls(scope);
+    if (isActivityMode() && !allowedActivityCategories().includes((category || '').toLowerCase())) {
         alert('Activity Design items can only be Food, Tokens, Tarpaulins, or Venue/Accommodation. "'
             + name + '" is categorized as "' + category + '".');
         return;
@@ -159,7 +176,7 @@ function addSelectedItemRowTo(scope, it) {
         <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
         <button type="button" class="sir-remove" onclick="removeSelectedItemRowFrom('${scope}', this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
     `;
-    } else if (cfg.activityMode) {
+    } else if (isActivityMode()) {
         // Custom item under an Activity Design — category must be one of the
         // 4 PPMP-allowed values, so give a restricted dropdown instead of
         // leaving it uncategorized.
@@ -202,18 +219,21 @@ function resetPicker(scope) {
     list.innerHTML = `<div class="selected-items-empty" id="${cfg.empty}">No items added yet — search above.</div>`;
 }
 
-// ── Purchase Request modal — always standalone, never activity-scoped ──
+// ── Purchase Request modal — items, optionally scoped to an Activity Design ──
 function openBlankRequestModal() {
     resetPicker('req');
+    document.getElementById('reqActivitySelect').value = '';
     document.getElementById('newRequestModal').style.display = 'flex';
+    refreshActivityCategoryHint();
     setTimeout(() => pickerEls('req').search?.focus(), 50);
 }
 
 // Used by the validation-error auto-reopen for the Purchase Request form —
-// does NOT reset item rows (old() can't restore repeatable array fields
-// anyway) so it just shows the modal without touching picker state.
+// does NOT reset item rows or the activity selection (old() restores the
+// dropdown's selected value server-side) so it just shows the modal.
 function openNewRequestModal() {
     document.getElementById('newRequestModal').style.display = 'flex';
+    refreshActivityCategoryHint();
     setTimeout(() => pickerEls('req').search?.focus(), 50);
 }
 
@@ -222,6 +242,28 @@ function prepNewRequestSubmit() {
         alert('Please add at least one item — search above and click a result to add it.');
         return false;
     }
+
+    // Safety net — the search picker and click-to-add already prevent most
+    // mismatches, but this catches items added before an Activity was
+    // chosen, or a custom item whose category select was left blank.
+    if (isActivityMode()) {
+        const allowed = allowedActivityCategories();
+        const bad = [];
+        document.querySelectorAll('#selectedItemsList .selected-item-row').forEach(row => {
+            const category = row.dataset.category
+                || row.querySelector('select[name*="custom_item_category"]')?.value
+                || '';
+            if (!allowed.includes(category.toLowerCase())) {
+                bad.push(row.querySelector('.sir-name')?.textContent?.trim() || 'an item');
+            }
+        });
+        if (bad.length) {
+            alert('Activity Design requests can only include Food, Tokens, Tarpaulins, or '
+                + 'Venue/Accommodation items. Please fix or remove: ' + bad.join(', '));
+            return false;
+        }
+    }
+
     return true;
 }
 
@@ -349,12 +391,12 @@ if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
 // ── New Activity Design modal ──────────────────────────
 // Fresh open (button click) — reset the item picker.
 function openBlankActivityModal() {
-    resetPicker('act');
+    document.getElementById('newActivityForm').reset();
     document.getElementById('newActivityModal').style.display = 'flex';
 }
 
-// Used by the validation-error auto-reopen — does NOT reset item rows,
-// same reasoning as openNewRequestModal above.
+// Used by the validation-error auto-reopen — same reasoning as
+// openNewRequestModal above (preserves old() input, just shows the modal).
 function openNewActivityModal() {
     document.getElementById('newActivityModal').style.display = 'flex';
 }
@@ -363,15 +405,22 @@ function closeNewActivityModal() {
     document.getElementById('newActivityModal').style.display = 'none';
 }
 
-function prepNewActivityDesignSubmit() {
-    // Items are optional here — an activity can be proposed with none yet
-    // (Supply Office can still review it), so no "must add an item" check.
-    // Category enforcement for any items that WERE added is already handled
-    // client-side by the picker itself (addCatalogItemTo / activityMode),
-    // so nothing further to validate before submit.
-    return true;
-}
-
 document.getElementById('newActivityModal')?.addEventListener('click', e => {
     if (e.target.id === 'newActivityModal') closeNewActivityModal();
+});
+
+// ── Attach/Replace PDF modal — for an Activity Design at any point ──
+function openAttachPdfModal(activityId, activityName) {
+    document.getElementById('attachPdfActivityName').textContent = activityName;
+    document.getElementById('attachPdfForm').action = '/ccis/activities/' + activityId + '/attach-pdf';
+    document.getElementById('attachPdfFile').value = '';
+    document.getElementById('attachPdfModal').style.display = 'flex';
+}
+
+function closeAttachPdfModal() {
+    document.getElementById('attachPdfModal').style.display = 'none';
+}
+
+document.getElementById('attachPdfModal')?.addEventListener('click', e => {
+    if (e.target.id === 'attachPdfModal') closeAttachPdfModal();
 });

@@ -59,6 +59,7 @@ Route::middleware(['auth', 'role:ccis'])
 
         // Activity Designs — propose for Supply Office review
         Route::post('/activities',              [CcisRequestCtrl::class, 'storeActivity'])->name('activities.store');
+        Route::post('/activities/{activity}/attach-pdf', [CcisRequestCtrl::class, 'attachPdf'])->name('activities.attach-pdf');
 
         // Static routes BEFORE wildcard {req}
         Route::get('/requests/live',            [CcisRequestCtrl::class, 'liveData'])->name('requests.live');
@@ -66,6 +67,7 @@ Route::middleware(['auth', 'role:ccis'])
         Route::post('/requests',                [CcisRequestCtrl::class, 'store'])->name('requests.store');
         Route::post('/requests/{req}/agree',    [CcisRequestCtrl::class, 'agree'])->name('requests.agree');
         Route::post('/requests/{req}/disagree', [CcisRequestCtrl::class, 'disagree'])->name('requests.disagree');
+        Route::post('/requests/{req}/confirm-received', [CcisRequestCtrl::class, 'confirmReceived'])->name('requests.confirm-received');
         Route::post('/requests/{req}/message',  [CcisRequestCtrl::class, 'message'])->name('requests.message');
         Route::get('/requests/{req}/messages',  [CcisRequestCtrl::class, 'getMessages'])->name('requests.messages');
 
@@ -164,7 +166,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/activity-designs',                     [ActivityDesignController::class, 'index'])->name('activity-designs.index');
         Route::post('/activity-designs/{activity}/approve', [ActivityDesignController::class, 'approve'])->name('activity-designs.approve');
         Route::post('/activity-designs/{activity}/reject',  [ActivityDesignController::class, 'reject'])->name('activity-designs.reject');
-        Route::post('/activity-designs/{activity}/ppmp',    [ActivityDesignController::class, 'savePpmp'])->name('activity-designs.save-ppmp');
         Route::get('/activity-designs/{activity}/print',    [ActivityDesignController::class, 'printView'])->name('activity-designs.print');
 
         // CCIS Requests — static routes BEFORE {req} wildcard
@@ -173,6 +174,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/ccis-requests/{req}/approve',        [DeptRequestController::class, 'approve'])->name('ccis-requests.approve');
         Route::post('/ccis-requests/{req}/partial',        [DeptRequestController::class, 'partial'])->name('ccis-requests.partial');
         Route::post('/ccis-requests/{req}/disapprove',     [DeptRequestController::class, 'disapprove'])->name('ccis-requests.disapprove');
+        Route::post('/ccis-requests/{req}/mark-delivered', [DeptRequestController::class, 'markDelivered'])->name('ccis-requests.mark-delivered');
         Route::post('/ccis-requests/{req}/message',        [DeptRequestController::class, 'message'])->name('ccis-requests.message');
         Route::get('/ccis-requests/{req}/messages',        [DeptRequestController::class, 'getMessages'])->name('ccis-requests.messages');
     });
