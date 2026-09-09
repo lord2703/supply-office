@@ -8,6 +8,12 @@ use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+// Per the client: Procurement belongs to CCIS end-to-end, same as PPMP.
+// CCIS creates the Purchase Order (Ccis\ProcurementController::storePo);
+// Admin/Supply Office reviews it (approve/reject), then still owns
+// Process → Deliver → Cancel, since only Admin knows when the supplier
+// actually ships/arrives. IAR generation also moved to CCIS — see
+// Ccis\ProcurementController::generateIar.
 class PurchaseOrderController extends Controller
 {
     public function index(Request $request)
@@ -17,13 +23,13 @@ class PurchaseOrderController extends Controller
             $printPo = PurchaseOrder::with(['creator', 'approver'])->find($request->id);
         }
 
-        $pos = PurchaseOrder::with(['creator'])->latest()->paginate(15);
+        $pos = PurchaseOrder::with(['creator', 'approver'])->latest()->paginate(15);
 
         $totalPo    = PurchaseOrder::count();
         $pending    = PurchaseOrder::where('status', 'pending')->count();
         $processing = PurchaseOrder::where('status', 'processing')->count();
         $delivered  = PurchaseOrder::where('status', 'delivered')->count();
-        $cancelled  = PurchaseOrder::where('status', 'cancelled')->count();
+        $cancelled  = PurchaseOrder::whereIn('status', ['cancelled', 'rejected'])->count();
 
         return view('admin.purchase-order', compact(
             'pos', 'printPo',
@@ -31,34 +37,55 @@ class PurchaseOrderController extends Controller
         ));
     }
 
-    // ── Create PO — no approval needed ───────────────
-    // Admin creates the PO, prints it, then processes directly.
-    public function store(Request $request)
+    // ── Approve — Admin sets the actual unit cost once a supplier/price
+    // is settled, since CCIS doesn't have visibility into that. ──
+    public function approve(Request $request, PurchaseOrder $po)
     {
+        if (!$po->isPending()) {
+            return back()->with('error', 'This purchase order has already been reviewed.');
+        }
+
         $data = $request->validate([
-            'item_description' => 'required|string|max:255',
-            'category'         => 'required|string',
-            'unit'             => 'required|string',
-            'quantity'         => 'required|integer|min:1',
-            'unit_cost'        => 'required|numeric|min:0',
-            'delivery_terms'   => 'nullable|string|max:255',
-            'remarks'          => 'nullable|string',
+            'unit_cost' => 'required|numeric|min:0',
         ]);
 
-        $data['total_cost'] = $data['unit_cost'] * $data['quantity'];
-        $data['status']     = 'pending';
-        $data['created_by'] = Auth::id();
+        $po->update([
+            'unit_cost'   => $data['unit_cost'],
+            'total_cost'  => $data['unit_cost'] * $po->quantity,
+            'status'      => 'approved',
+            'approved_by' => Auth::id(),
+            'approved_at' => now(),
+        ]);
 
-        PurchaseOrder::create($data);
+        return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' approved. Print it and process when ready.');
+    }
 
-        return back()->with('success', 'Purchase Order created. Print it and process when ready.');
+    public function reject(Request $request, PurchaseOrder $po)
+    {
+        $request->validate(
+            ['review_remarks' => 'required|string|min:5|max:1000'],
+            ['review_remarks.required' => 'Please state the reason for rejecting this purchase order.']
+        );
+
+        if (!$po->isPending()) {
+            return back()->with('error', 'This purchase order has already been reviewed.');
+        }
+
+        $po->update([
+            'status'         => 'rejected',
+            'review_remarks' => $request->review_remarks,
+            'approved_by'    => Auth::id(),
+            'approved_at'    => now(),
+        ]);
+
+        return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' rejected.');
     }
 
     // ── Mark as Processing ────────────────────────────
     public function process(PurchaseOrder $po)
     {
-        if (!in_array($po->status, ['pending', 'approved'])) {
-            return back()->with('error', 'Only pending POs can be marked as processing.');
+        if ($po->status !== 'approved') {
+            return back()->with('error', 'Only approved POs can be marked as processing.');
         }
 
         $po->update([
@@ -86,7 +113,15 @@ class PurchaseOrderController extends Controller
             'delivered_at' => now(),
         ]);
 
-        return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' marked as delivered.');
+        Notification::notifyUser(
+            userId:  $po->created_by,
+            type:    'pr_approved',
+            title:   'Purchase Order Delivered',
+            message: 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' ("' . $po->item_description . '") has arrived. Please confirm to generate the IAR.',
+            link:    '/ccis/procurement'
+        );
+
+        return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' marked as delivered — CCIS has been notified to confirm.');
     }
 
     // ── Cancel ────────────────────────────────────────
@@ -98,30 +133,6 @@ class PurchaseOrderController extends Controller
 
         $po->update(['status' => 'cancelled']);
         return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' cancelled.');
-    }
-
-    // ── Generate IAR ──────────────────────────────────
-    public function generateIar(PurchaseOrder $po)
-    {
-        if ($po->status !== 'delivered') {
-            return back()->with('error', 'Only delivered POs can generate an IAR.');
-        }
-
-        if ($po->iar_generated) {
-            return back()->with('error', 'IAR already generated for this PO.');
-        }
-
-        \App\Models\Iar::create([
-            'purchase_order_id'  => $po->id,
-            'item_description'   => $po->item_description,
-            'quantity_delivered' => $po->quantity,
-            'status'             => 'for_inspection',
-            'created_by'         => Auth::id(),
-        ]);
-
-        $po->update(['iar_generated' => true]);
-
-        return back()->with('success', 'IAR generated for PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . '.');
     }
 
     // ── Print view ────────────────────────────────────

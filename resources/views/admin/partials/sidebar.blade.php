@@ -47,6 +47,18 @@
            class="nav-item {{ request()->routeIs('admin.procurement.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-file-invoice"></i></div>
             <span class="nav-title">Procurement</span>
+            @php
+                {{-- PR/PO/RIS are now CCIS-initiated and need Admin review,
+                     same reasoning as the CCIS Requests badge below. --}}
+                $procPending = \App\Models\PurchaseRequest::where('status', 'pending')->count()
+                             + \App\Models\PurchaseOrder::where('status', 'pending')->count()
+                             + \App\Models\Ris::where('status', 'pending')->count();
+            @endphp
+            @if($procPending > 0)
+            <span style="margin-left:auto;background:#DC2626;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;line-height:1.4">
+                {{ $procPending }}
+            </span>
+            @endif
         </a>
 
         <a href="{{ route('admin.ccis-requests.index') }}"
@@ -54,25 +66,15 @@
             <div class="nav-icon"><i class="fas fa-inbox"></i></div>
             <span class="nav-title">CCIS Requests</span>
             @php
-                $deptPending = \App\Models\ItemRequest::where('status', 'pending')->count();
+                {{-- PPMP/Activity Design proposals now live on this same
+                     page (see the "Activity Design Proposals" section),
+                     so their pending count is folded into this one badge. --}}
+                $deptPending = \App\Models\ItemRequest::where('status', 'pending')->count()
+                             + \App\Models\Activity::where('status', 'pending')->count();
             @endphp
             @if($deptPending > 0)
             <span style="margin-left:auto;background:#DC2626;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;line-height:1.4">
                 {{ $deptPending }}
-            </span>
-            @endif
-        </a>
-
-        <a href="{{ route('admin.activity-designs.index') }}"
-           class="nav-item {{ request()->routeIs('admin.activity-designs.*') ? 'active' : '' }}">
-            <div class="nav-icon"><i class="fas fa-clipboard-list"></i></div>
-            <span class="nav-title">Activity Designs</span>
-            @php
-                $adPending = \App\Models\Activity::where('status', 'pending')->count();
-            @endphp
-            @if($adPending > 0)
-            <span style="margin-left:auto;background:#DC2626;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;line-height:1.4">
-                {{ $adPending }}
             </span>
             @endif
         </a>

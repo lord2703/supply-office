@@ -4,27 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ris;
-use App\Models\InventoryItem;
-use App\Models\Department;
-use App\Models\DepartmentInventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
+// Per the client: Procurement belongs to CCIS end-to-end, same as PPMP.
+// CCIS creates the Requisition/Issue Slip (Ccis\ProcurementController::storeRis);
+// Admin/Supply Office only views, issues (approves), or denies (rejects) it here.
 class RisController extends Controller
 {
-    /**
-     * The system now serves CCIS only, so every RIS is scoped to the single
-     * CCIS department record instead of asking the user to pick one.
-     */
-    private function ccisDepartmentId(): int
-    {
-        return Department::firstOrCreate(
-            ['name' => 'CCIS'],
-            ['description' => 'College of Computing and Information Sciences']
-        )->id;
-    }
-
     public function index(Request $request)
     {
         $printRis = null;
@@ -32,16 +20,14 @@ class RisController extends Controller
             $printRis = Ris::with(['inventoryItem','department','requestedBy','issuedBy'])->find($request->id);
         }
 
-        $ris         = Ris::with(['inventoryItem', 'department', 'requestedBy'])->latest()->paginate(15);
-        $totalRis    = Ris::count();
-        $pending     = Ris::where('status', 'pending')->count();
-        $issued      = Ris::where('status', 'issued')->count();
-        $denied      = Ris::where('status', 'denied')->count();
-        $items       = InventoryItem::where('quantity', '>', 0)->get();
+        $ris      = Ris::with(['inventoryItem', 'department', 'requestedBy'])->latest()->paginate(15);
+        $totalRis = Ris::count();
+        $pending  = Ris::where('status', 'pending')->count();
+        $issued   = Ris::where('status', 'issued')->count();
+        $denied   = Ris::where('status', 'denied')->count();
 
         return view('admin.ris', compact(
-            'ris', 'totalRis', 'pending', 'issued', 'denied',
-            'items', 'printRis'
+            'ris', 'totalRis', 'pending', 'issued', 'denied', 'printRis'
         ));
     }
 
@@ -51,23 +37,8 @@ class RisController extends Controller
         return view('admin.prints.print-ris', ['printRis' => $ris]);
     }
 
-    public function store(Request $request)
-    {
-        $data = $request->validate([
-            'inventory_item_id'  => 'required|exists:inventory_items,id',
-            'quantity_requested' => 'required|integer|min:1',
-            'purpose'            => 'required|string',
-            'remarks'            => 'nullable|string',
-        ]);
-
-        $data['department_id'] = $this->ccisDepartmentId();
-        $data['requested_by']  = Auth::id();
-        $data['status']        = 'pending';
-        Ris::create($data);
-
-        return back()->with('success', 'Requisition submitted successfully.');
-    }
-
+    // ── Issue — this IS the "approve" action for a RIS: Admin confirms
+    // stock is available and releases it. ──
     public function issue(Request $request, Ris $ris)
     {
         $data = $request->validate([
@@ -93,12 +64,13 @@ class RisController extends Controller
             // Credit the receiving department's own inventory — this is what
             // makes the item show up in that department's "My Inventory" view,
             // separate from the Supply Office's own central stock above.
-            DepartmentInventory::addStock($ris->department_id, $ris->inventory_item_id, $data['quantity_issued']);
+            \App\Models\DepartmentInventory::addStock($ris->department_id, $ris->inventory_item_id, $data['quantity_issued']);
         });
 
         return back()->with('success', 'Items issued and inventory updated.');
     }
 
+    // ── Deny — this IS the "reject" action for a RIS. ──
     public function deny(Ris $ris)
     {
         $ris->update(['status' => 'denied']);

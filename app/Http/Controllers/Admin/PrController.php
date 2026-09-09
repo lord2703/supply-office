@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use App\Models\PurchaseRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+// Per the client: Procurement belongs to CCIS end-to-end, same as PPMP.
+// CCIS creates the Purchase Request (Ccis\ProcurementController::storePr);
+// Admin/Supply Office only views, approves, or rejects it here.
 class PrController extends Controller
 {
     public function index(Request $request)
@@ -17,8 +21,7 @@ class PrController extends Controller
             return view('admin.pr-print-all', compact('prs'));
         }
 
-        $prs      = PurchaseRequest::with(['creator'])->latest()->paginate(15);
-        $items    = \App\Models\InventoryItem::orderBy('name')->get();
+        $prs      = PurchaseRequest::with(['creator', 'approver'])->latest()->paginate(15);
         $totalPr  = PurchaseRequest::count();
         $pending  = PurchaseRequest::where('status', 'pending')->count();
         $approved = PurchaseRequest::where('status', 'approved')->count();
@@ -33,61 +36,78 @@ class PrController extends Controller
         }
 
         return view('admin.pr', compact(
-            'prs', 'items', 'totalPr', 'pending', 'approved', 'rejected',
+            'prs', 'totalPr', 'pending', 'approved', 'rejected',
             'quarterSummary'
         ));
     }
 
-    // ── Create PR(s) — no approval needed ─────────────
-    // PR is printed, signed by Finance Office + Campus Director,
-    // then supplier is chosen (canvas/bidding) before creating a PO.
-    // One PR row is still created per item (unchanged downstream PO/IAR
-    // logic keeps working), but a single submission can now add several
-    // items at once via the catalog search-and-click widget.
-    public function store(Request $request)
+    // ── Approve — Admin sets the actual estimated cost, since CCIS
+    // doesn't have visibility into supplier pricing. ──
+    public function approve(Request $request, PurchaseRequest $pr)
     {
-        $data = $request->validate([
-            'items'                     => 'required|array|min:1',
-            'items.*.inventory_item_id' => 'required|exists:inventory_items,id',
-            'items.*.quantity'          => 'required|integer|min:1',
-            'items.*.unit_cost'         => 'required|numeric|min:0',
-
-            'quarter'          => 'required|in:Q1,Q2,Q3,Q4',
-            'fiscal_year'      => 'required|integer|min:2020',
-            'remarks'          => 'nullable|string',
-        ]);
-
-        foreach ($data['items'] as $line) {
-            $item = \App\Models\InventoryItem::findOrFail($line['inventory_item_id']);
-
-            PurchaseRequest::create([
-                'item_description' => $item->name,
-                'category'         => $item->category,
-                'unit'             => $item->unit,
-                'quantity'         => $line['quantity'],
-                'estimated_cost'   => $line['unit_cost'] * $line['quantity'],
-                'quarter'          => $data['quarter'],
-                'fiscal_year'      => $data['fiscal_year'],
-                'remarks'          => $data['remarks'] ?? null,
-                'created_by'       => Auth::id(),
-                'status'           => 'approved', // Auto-approved — no separate sign-off needed
-            ]);
+        if (!$pr->isPending()) {
+            return back()->with('error', 'This purchase request has already been reviewed.');
         }
 
-        $count = count($data['items']);
-        return back()->with('success', $count > 1
-            ? "{$count} Purchase Requests created."
-            : 'Purchase Request created.');
+        $data = $request->validate([
+            'unit_cost' => 'required|numeric|min:0',
+        ]);
+
+        $pr->update([
+            'estimated_cost' => $data['unit_cost'] * $pr->quantity,
+            'status'         => 'approved',
+            'approved_by'    => Auth::id(),
+            'approved_at'    => now(),
+        ]);
+
+        Notification::notifyUser(
+            userId:  $pr->created_by,
+            type:    'pr_approved',
+            title:   'Purchase Request Approved',
+            message: 'Your purchase request for "' . $pr->item_description . '" has been approved.',
+            link:    '/ccis/procurement'
+        );
+
+        return back()->with('success', 'PR-' . str_pad($pr->id, 4, '0', STR_PAD_LEFT) . ' approved.');
+    }
+
+    public function reject(Request $request, PurchaseRequest $pr)
+    {
+        $request->validate(
+            ['review_remarks' => 'required|string|min:5|max:1000'],
+            ['review_remarks.required' => 'Please state the reason for rejecting this purchase request.']
+        );
+
+        if (!$pr->isPending()) {
+            return back()->with('error', 'This purchase request has already been reviewed.');
+        }
+
+        $pr->update([
+            'status'         => 'rejected',
+            'review_remarks' => $request->review_remarks,
+            'approved_by'    => Auth::id(),
+            'approved_at'    => now(),
+        ]);
+
+        Notification::notifyUser(
+            userId:  $pr->created_by,
+            type:    'pr_rejected',
+            title:   'Purchase Request Rejected',
+            message: 'Your purchase request for "' . $pr->item_description . '" was rejected. Reason: ' . $request->review_remarks,
+            link:    '/ccis/procurement'
+        );
+
+        return back()->with('success', 'PR-' . str_pad($pr->id, 4, '0', STR_PAD_LEFT) . ' rejected.');
     }
 
     // ── Live data for stat cards ──────────────────────
     public function liveData()
     {
         return response()->json([
-            'total'   => PurchaseRequest::count(),
-            'pending' => PurchaseRequest::where('status', 'pending')->count(),
-            'approved'=> PurchaseRequest::where('status', 'approved')->count(),
-            'rejected'=> PurchaseRequest::where('status', 'rejected')->count(),
+            'total'    => PurchaseRequest::count(),
+            'pending'  => PurchaseRequest::where('status', 'pending')->count(),
+            'approved' => PurchaseRequest::where('status', 'approved')->count(),
+            'rejected' => PurchaseRequest::where('status', 'rejected')->count(),
         ]);
     }
 

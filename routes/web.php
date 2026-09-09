@@ -25,6 +25,7 @@ use App\Http\Controllers\Ccis\DashboardController       as CcisDashboard;
 use App\Http\Controllers\Ccis\RequestController         as CcisRequestCtrl;
 use App\Http\Controllers\Ccis\ReportController          as CcisReport;
 use App\Http\Controllers\Ccis\InventoryController       as CcisInventory;
+use App\Http\Controllers\Ccis\ProcurementController     as CcisProcurement;
 
 /* ══════════════════════════════════════════════════════
    PUBLIC
@@ -75,6 +76,18 @@ Route::middleware(['auth', 'role:ccis'])
         Route::get('/profile',          [ProfileController::class, 'index'])->name('profile');
         Route::put('/profile',          [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
+        // Procurement (PR / PO / IAR / RIS) — per the client, this belongs
+        // to CCIS end-to-end just like PPMP. CCIS creates the PR/PO/RIS and
+        // confirms delivery (which generates the IAR); Admin/Supply Office
+        // only views, approves, or rejects each one — see
+        // Admin\PrController, Admin\PurchaseOrderController,
+        // Admin\RisController, Admin\IarController.
+        Route::get('/procurement/{tab?}',        [CcisProcurement::class, 'index'])->name('procurement.index');
+        Route::post('/procurement/pr',           [CcisProcurement::class, 'storePr'])->name('procurement.pr.store');
+        Route::post('/procurement/po',           [CcisProcurement::class, 'storePo'])->name('procurement.po.store');
+        Route::post('/procurement/po/{po}/generate-iar', [CcisProcurement::class, 'generateIar'])->name('procurement.po.generate-iar');
+        Route::post('/procurement/ris',          [CcisProcurement::class, 'storeRis'])->name('procurement.ris.store');
     });
 
 /* ══════════════════════════════════════════════════════
@@ -131,39 +144,42 @@ Route::middleware(['auth', 'role:admin'])
         // adds the tabbed GET view on top of them.
         Route::get('/procurement/{tab?}', [ProcurementController::class, 'index'])->name('procurement.index');
 
-        // Purchase Request — static routes BEFORE {pr} wildcard
-        // NOTE: the old GET '/pr' listing route is gone — the tabbed
-        // Procurement page above replaced it. pr.live/store/print/destroy
-        // all still exist and are still used by the new tab's own JS/forms.
+        // Purchase Request — creation moved to CCIS (see ccis.procurement.pr.store).
+        // Admin only views/approves/rejects here.
         Route::get('/pr/live',          [PrController::class, 'liveData'])->name('pr.live');
-        Route::post('/pr',              [PrController::class, 'store'])->name('pr.store');
+        Route::post('/pr/{pr}/approve', [PrController::class, 'approve'])->name('pr.approve');
+        Route::post('/pr/{pr}/reject',  [PrController::class, 'reject'])->name('pr.reject');
         Route::get('/pr/{pr}/print',    [PrController::class, 'printView'])->name('pr.print');
         Route::delete('/pr/{pr}',       [PrController::class, 'destroy'])->name('pr.destroy');
 
-        // Purchase Order — same note: old GET '/po' listing route is gone.
-        Route::post('/po',              [PurchaseOrderController::class, 'store'])->name('po.store');
+        // Purchase Order — creation moved to CCIS (see ccis.procurement.po.store).
+        // Admin approves/rejects, then still owns Process → Deliver → Cancel
+        // (only Admin knows when the supplier actually ships/arrives).
+        // IAR generation also moved to CCIS (see ccis.procurement.po.generate-iar).
+        Route::post('/po/{po}/approve', [PurchaseOrderController::class, 'approve'])->name('po.approve');
+        Route::post('/po/{po}/reject',  [PurchaseOrderController::class, 'reject'])->name('po.reject');
         Route::get('/po/{po}/print',    [PurchaseOrderController::class, 'printView'])->name('po.print');
         Route::post('/po/{po}/process',      [PurchaseOrderController::class, 'process'])->name('po.process');
         Route::post('/po/{po}/deliver',      [PurchaseOrderController::class, 'deliver'])->name('po.deliver');
         Route::post('/po/{po}/cancel',       [PurchaseOrderController::class, 'cancel'])->name('po.cancel');
-        Route::post('/po/{po}/generate-iar', [PurchaseOrderController::class, 'generateIar'])->name('po.generate-iar');
 
-        // IAR — inspection & acceptance. Old GET '/iar' listing route is
-        // gone; the Procurement page's print link now goes through the
-        // tabbed route with ?print=1&id=X instead.
+        // IAR — inspection & acceptance. Generation now triggered by CCIS
+        // (see ccis.procurement.po.generate-iar) once they confirm a
+        // delivered PO arrived; Admin still does the actual inspection.
         Route::get('/iar/{iar}/print',    [IarController::class, 'printView'])->name('iar.print');
         Route::post('/iar/{iar}/accept',  [IarController::class, 'accept'])->name('iar.accept');
         Route::post('/iar/{iar}/reject',  [IarController::class, 'reject'])->name('iar.reject');
 
-        // RIS — requisition & issue slips. Old GET '/ris' listing route
-        // is gone, same reasoning as IAR above.
-        Route::post('/ris',             [RisController::class, 'store'])->name('ris.store');
+        // RIS — creation moved to CCIS (see ccis.procurement.ris.store).
+        // issue()/deny() ARE the approve/reject actions here.
         Route::get('/ris/{ris}/print',  [RisController::class, 'printView'])->name('ris.print');
         Route::post('/ris/{ris}/issue', [RisController::class, 'issue'])->name('ris.issue');
         Route::post('/ris/{ris}/deny',  [RisController::class, 'deny'])->name('ris.deny');
 
-        // Activity Designs — proposal review (approve / reject with remarks)
-        Route::get('/activity-designs',                     [ActivityDesignController::class, 'index'])->name('activity-designs.index');
+        // Activity Designs (PPMP) — no standalone Admin page anymore; the
+        // list lives on the CCIS Requests page (DeptRequestController::index).
+        // These action routes stay — Approve/Reject/View PDF are triggered
+        // from there.
         Route::post('/activity-designs/{activity}/approve', [ActivityDesignController::class, 'approve'])->name('activity-designs.approve');
         Route::post('/activity-designs/{activity}/reject',  [ActivityDesignController::class, 'reject'])->name('activity-designs.reject');
         Route::get('/activity-designs/{activity}/print',    [ActivityDesignController::class, 'printView'])->name('activity-designs.print');

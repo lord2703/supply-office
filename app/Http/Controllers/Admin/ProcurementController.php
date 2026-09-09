@@ -42,10 +42,11 @@ class ProcurementController extends Controller
     }
 
     // ── Same data PrController::index() builds ──
+    // NOTE: $items (the create-form catalog picker) is gone — Admin no
+    // longer creates PRs, CCIS does (Ccis\ProcurementController::storePr).
     private function purchaseRequestsData(): array
     {
-        $prs      = PurchaseRequest::with(['creator'])->latest()->paginate(15);
-        $items    = InventoryItem::orderBy('name')->get();
+        $prs      = PurchaseRequest::with(['creator', 'approver'])->latest()->paginate(15);
         $totalPr  = PurchaseRequest::count();
         $pending  = PurchaseRequest::where('status', 'pending')->count();
         $approved = PurchaseRequest::where('status', 'approved')->count();
@@ -59,20 +60,22 @@ class ProcurementController extends Controller
             ];
         }
 
-        return compact('prs', 'items', 'totalPr', 'pending', 'approved', 'rejected', 'quarterSummary');
+        return compact('prs', 'totalPr', 'pending', 'approved', 'rejected', 'quarterSummary');
     }
 
     // ── Same data PurchaseOrderController::index() builds ──
+    // NOTE: creation is gone here too — CCIS creates POs
+    // (Ccis\ProcurementController::storePo).
     private function purchaseOrdersData(): array
     {
         $printPo = null; // print-view stays on the original standalone route
 
-        $pos        = PurchaseOrder::with(['creator'])->latest()->paginate(15);
+        $pos        = PurchaseOrder::with(['creator', 'approver'])->latest()->paginate(15);
         $totalPo    = PurchaseOrder::count();
         $pending    = PurchaseOrder::where('status', 'pending')->count();
         $processing = PurchaseOrder::where('status', 'processing')->count();
         $delivered  = PurchaseOrder::where('status', 'delivered')->count();
-        $cancelled  = PurchaseOrder::where('status', 'cancelled')->count();
+        $cancelled  = PurchaseOrder::whereIn('status', ['cancelled', 'rejected'])->count();
 
         return compact('pos', 'printPo', 'totalPo', 'pending', 'processing', 'delivered', 'cancelled');
     }
@@ -90,6 +93,8 @@ class ProcurementController extends Controller
     }
 
     // ── Same data RisController::index() builds ──
+    // NOTE: $items (the create-form catalog picker) is gone — Admin no
+    // longer creates RIS, CCIS does (Ccis\ProcurementController::storeRis).
     private function requisitionsData(): array
     {
         $ris      = Ris::with(['inventoryItem', 'department', 'requestedBy'])->latest()->paginate(15);
@@ -97,8 +102,7 @@ class ProcurementController extends Controller
         $pending  = Ris::where('status', 'pending')->count();
         $issued   = Ris::where('status', 'issued')->count();
         $denied   = Ris::where('status', 'denied')->count();
-        $items    = InventoryItem::where('quantity', '>', 0)->get();
 
-        return compact('ris', 'totalRis', 'pending', 'issued', 'denied', 'items');
+        return compact('ris', 'totalRis', 'pending', 'issued', 'denied');
     }
 }

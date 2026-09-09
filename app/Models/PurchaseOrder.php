@@ -6,7 +6,7 @@ class PurchaseOrder extends Model {
     protected $fillable = [
         'purchase_request_id', 'item_description',
         'category', 'unit', 'quantity', 'unit_cost', 'total_cost',
-        'remarks', 'delivery_terms', 'status', 'iar_generated',
+        'remarks', 'review_remarks', 'delivery_terms', 'status', 'iar_generated',
         'created_by', 'approved_by', 'approved_at',
         'processing_at', 'delivered_at', 'signatory',
     ];
@@ -21,4 +21,7 @@ class PurchaseOrder extends Model {
     public function creator()         { return $this->belongsTo(User::class, 'created_by'); }
     public function approver()        { return $this->belongsTo(User::class, 'approved_by'); }
     public function iar()             { return $this->hasOne(Iar::class); }
+
+    public function isPending()  { return $this->status === 'pending'; }
+    public function isRejected() { return $this->status === 'rejected'; }
 }
