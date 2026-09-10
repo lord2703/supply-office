@@ -1,0 +1,43 @@
+/* public/css/ccis/procurement.css — tab bar for CCIS's consolidated
+   Purchase Request / Purchase Order / Inspection / Requisition page */
+
+.procurement-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1.5px solid var(--ccis-border, #E2E8F0);
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+
+.procurement-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #64748B;
+    text-decoration: none;
+    border-bottom: 2.5px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.procurement-tab i { font-size: 13px; }
+
+.procurement-tab:hover { color: #334155; }
+
+.procurement-tab.active {
+    color: var(--ccis-primary, #16A34A);
+    border-bottom-color: var(--ccis-primary, #16A34A);
+}
+
+.procurement-tab .tab-badge {
+    background: #DC2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 10px;
+    line-height: 1.4;
+}

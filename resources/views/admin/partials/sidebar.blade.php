@@ -48,8 +48,6 @@
             <div class="nav-icon"><i class="fas fa-file-invoice"></i></div>
             <span class="nav-title">Procurement</span>
             @php
-                {{-- PR/PO/RIS are now CCIS-initiated and need Admin review,
-                     same reasoning as the CCIS Requests badge below. --}}
                 $procPending = \App\Models\PurchaseRequest::where('status', 'pending')->count()
                              + \App\Models\PurchaseOrder::where('status', 'pending')->count()
                              + \App\Models\Ris::where('status', 'pending')->count();
@@ -66,9 +64,6 @@
             <div class="nav-icon"><i class="fas fa-inbox"></i></div>
             <span class="nav-title">CCIS Requests</span>
             @php
-                {{-- PPMP/Activity Design proposals now live on this same
-                     page (see the "Activity Design Proposals" section),
-                     so their pending count is folded into this one badge. --}}
                 $deptPending = \App\Models\ItemRequest::where('status', 'pending')->count()
                              + \App\Models\Activity::where('status', 'pending')->count();
             @endphp

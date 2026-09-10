@@ -1,4 +1,3 @@
-
 {{-- Stats --}}
 <div class="stat-grid" style="margin-bottom:20px">
     <div class="stat-card stat-blue">
@@ -37,8 +36,8 @@
 
 <div class="inv-layout">
 
-    {{-- Left: RIS Table --}}
-    <div class="inv-main">
+    {{-- RIS Table — full width now that creation lives on the CCIS side --}}
+    <div class="inv-main" style="width:100%">
         <div class="section-card">
             <div class="section-header">
                 <div class="section-title-row">
@@ -49,7 +48,6 @@
                     <select id="statusFilter" class="filter-select">
                         <option value="">All Status</option>
                         <option value="pending">Pending</option>
-                        <option value="approved">Approved</option>
                         <option value="issued">Issued</option>
                         <option value="denied">Denied</option>
                     </select>
@@ -137,67 +135,6 @@
         </div>
     </div>
 
-    {{-- Right: New RIS Form --}}
-    <div class="inv-side">
-        <div class="section-card">
-            <div class="section-title-row" style="margin-bottom:20px">
-                <i class="fas fa-circle-plus"></i>
-                <h3>New Requisition</h3>
-            </div>
-
-            @if($errors->any())
-                <div class="alert-error-msg">
-                    <i class="fas fa-circle-exclamation"></i> {{ $errors->first() }}
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('admin.ris.store') }}">
-                @csrf
-                <div class="form-group">
-                    <label for="risItem">Item <span class="req">*</span></label>
-                    <select name="inventory_item_id" id="risItem" required>
-                        <option value="">Select Item...</option>
-                        @foreach($items as $item)
-                        <option value="{{ $item->id }}"
-                                data-stock="{{ $item->quantity }}"
-                                data-unit="{{ $item->unit }}"
-                                {{ old('inventory_item_id') == $item->id ? 'selected' : '' }}>
-                            {{ $item->name }} ({{ $item->quantity }} {{ $item->unit }} available)
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="availableStock">Available Stock</label>
-                    <input type="text" id="availableStock" autocomplete="off" readonly
-                           placeholder="Select item first" class="input-readonly">
-                </div>
-                <div class="form-group">
-                    <label for="risQty">Quantity Requested <span class="req">*</span></label>
-                    <input type="number" name="quantity_requested" id="risQty" autocomplete="off"
-                           placeholder="0" min="1" required value="{{ old('quantity_requested') }}">
-                </div>
-                <div class="form-group">
-                    <label for="risPurpose">Purpose <span class="req">*</span></label>
-                    <textarea name="purpose" id="risPurpose" rows="2" autocomplete="off"
-                              placeholder="Purpose of requisition..." required>{{ old('purpose') }}</textarea>
-                </div>
-                <div class="form-group">
-                    <label for="risRemarks">Remarks</label>
-                    <textarea name="remarks" id="risRemarks" rows="2" autocomplete="off"
-                              placeholder="Additional notes...">{{ old('remarks') }}</textarea>
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn-add">
-                        <i class="fas fa-paper-plane"></i>
-                        <span>Submit RIS</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
 </div>
 
 {{-- Issue Modal --}}
@@ -245,4 +182,3 @@
         </form>
     </div>
 </div>
-

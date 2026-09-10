@@ -1,4 +1,3 @@
-
 {{-- Stats --}}
 <div class="stat-grid" style="margin-bottom:20px">
     <div class="stat-card stat-blue">
@@ -45,9 +44,10 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <select id="statusFilter" class="filter-select">
                 <option value="">All Status</option>
+                <option value="pending">Pending Review</option>
                 <option value="approved">Active</option>
                 <option value="processing">Processing</option>
-                <option value="rejected">Cancelled</option>
+                <option value="rejected">Rejected</option>
             </select>
             <select id="quarterFilter" class="filter-select">
                 <option value="">All Quarters</option>
@@ -60,14 +60,6 @@
                 <i class="fas fa-magnifying-glass"></i>
                 <input type="text" id="searchInput" autocomplete="off" placeholder="Search PR...">
             </div>
-
-            {{-- Admin creates the PR --}}
-            @if(Auth::user()->isAdmin())
-            <button class="btn-new" style="white-space:nowrap"
-                    onclick="openNewPrModal()">
-                <i class="fas fa-plus"></i> New Request
-            </button>
-            @endif
 
             <button type="button"
                     style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:#F8F9FC;border:1.5px solid var(--border,#E5E7EB);border-radius:10px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;white-space:nowrap;font-family:'Inter',sans-serif"
@@ -104,11 +96,20 @@
                     <th>Est. Cost</th>
                     <th>Quarter</th>
                     <th>Requested By</th>
+                    <th>Status</th>
                     <th>Action</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($prs as $pr)
+                @php
+                    $prBadge = match($pr->status) {
+                        'pending'  => ['bg'=>'#FEF3C7','color'=>'#B45309'],
+                        'approved' => ['bg'=>'#DCFCE7','color'=>'#15803D'],
+                        'rejected' => ['bg'=>'#FEE2E2','color'=>'#991B1B'],
+                        default    => ['bg'=>'#F3F4F6','color'=>'#6B7280'],
+                    };
+                @endphp
                 <tr data-status="{{ $pr->status }}" data-quarter="{{ $pr->quarter }}">
                     <td><span class="pr-id">PR-{{ str_pad($pr->id, 4, '0', STR_PAD_LEFT) }}</span></td>
                     <td class="item-name-cell">{{ $pr->item_description }}</td>
@@ -119,15 +120,30 @@
                     <td><span class="quarter-badge">{{ $pr->quarter }}</span></td>
                     <td>{{ $pr->creator->name ?? '—' }}</td>
                     <td>
+                        <span style="display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;background:{{ $prBadge['bg'] }};color:{{ $prBadge['color'] }}">
+                            {{ ucfirst($pr->status) }}
+                        </span>
+                        @if($pr->status === 'rejected' && $pr->review_remarks)
+                        <div style="font-size:11px;color:#991B1B;margin-top:3px;max-width:180px">{{ $pr->review_remarks }}</div>
+                        @endif
+                    </td>
+                    <td>
                         <div class="action-btns">
+                            @if($pr->isPending())
+                            <button type="button" class="btn-edit" title="Approve"
+                                    onclick="openPrApproveModal({{ $pr->id }}, '{{ addslashes($pr->item_description) }}', {{ $pr->quantity }})">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button type="button" class="btn-delete" title="Reject"
+                                    onclick="openPrRejectModal({{ $pr->id }}, '{{ addslashes($pr->item_description) }}')">
+                                <i class="fas fa-xmark"></i>
+                            </button>
+                            @else
                             {{-- Print individual PR --}}
                             <a href="{{ route('admin.pr.print', $pr->id) }}"
                                target="_blank" class="btn-edit" title="Print PR">
                                 <i class="fas fa-print"></i>
                             </a>
-
-                            {{-- Delete — both roles --}}
-                            @if(Auth::user()->isAdmin())
                             <form method="POST" action="{{ route('admin.pr.destroy', $pr->id) }}"
                                   onsubmit="return confirm('Delete this PR?')">
                                 @csrf @method('DELETE')
@@ -141,7 +157,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="empty-row">
+                    <td colspan="10" class="empty-row">
                         <i class="fas fa-file-invoice"></i> No purchase requests yet.
                     </td>
                 </tr>
@@ -155,79 +171,55 @@
     @endif
 </div>
 
-{{-- New PR Modal — Admin --}}
-@if(Auth::user()->isAdmin())
-<div class="modal-overlay" id="prModal" style="display:none">
-    <div class="modal-card" style="max-width:560px;width:95%">
+{{-- Approve PR Modal — Admin sets the unit cost (CCIS doesn't know supplier pricing) --}}
+<div class="modal-overlay" id="prApproveModal" style="display:none">
+    <div class="modal-card" style="max-width:440px;width:95%">
         <div class="modal-header">
-            <h3><i class="fas fa-file-invoice"></i> New Purchase Request</h3>
-            <button type="button" class="modal-close"
-                    onclick="document.getElementById('prModal').style.display='none'">
+            <h3><i class="fas fa-circle-check"></i> Approve Purchase Request</h3>
+            <button type="button" class="modal-close" onclick="document.getElementById('prApproveModal').style.display='none'">
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" action="{{ route('admin.pr.store') }}" id="newPrForm" onsubmit="return prepNewPrSubmit()">
+        <form method="POST" id="prApproveForm">
             @csrf
             <div class="modal-body">
-
-                <label for="itemSearchInput" style="font-size:12.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:8px">
-                    Items <span class="req">*</span>
-                </label>
-
-                <div class="form-group item-search-wrap" style="margin-bottom:10px">
-                    <input type="text" id="itemSearchInput" autocomplete="off"
-                           placeholder="Type an item name to search, then click it to add...">
-                    <div class="item-search-dropdown" id="itemSearchResults" style="display:none"></div>
-                </div>
-
-                <div id="selectedItemsList">
-                    <div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search the catalog above.</div>
-                </div>
-
-                @php
-                    $prItemCatalog = $items->map(fn($i) => [
-                        'id' => $i->id, 'name' => $i->name, 'category' => $i->category,
-                        'unit' => $i->unit, 'unitPrice' => (float) $i->unit_price,
-                    ]);
-                @endphp
-                <script>
-                    window.PR_ITEM_CATALOG = @json($prItemCatalog);
-                </script>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="fieldQuarter">Quarter <span class="req">*</span></label>
-                        <select name="quarter" id="fieldQuarter" required>
-                            <option value="">Quarter</option>
-                            @foreach(['Q1','Q2','Q3','Q4'] as $q)
-                            <option value="{{ $q }}" {{ old('quarter') === $q ? 'selected' : '' }}>{{ $q }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="fieldFiscalYear">Fiscal Year <span class="req">*</span></label>
-                        <input type="number" name="fiscal_year" id="fieldFiscalYear" autocomplete="off" required min="2020"
-                               value="{{ old('fiscal_year', date('Y')) }}" placeholder="{{ date('Y') }}">
-                    </div>
-                </div>
-
+                <p id="prApproveInfo" style="font-size:13px;color:#475569;margin-bottom:12px"></p>
                 <div class="form-group">
-                    <label for="fieldRemarks">Remarks</label>
-                    <textarea name="remarks" id="fieldRemarks" rows="3" autocomplete="off"
-                              placeholder="Optional notes...">{{ old('remarks') }}</textarea>
+                    <label for="prApproveUnitCost">Unit Cost (₱) <span class="req">*</span></label>
+                    <input type="number" name="unit_cost" id="prApproveUnitCost" step="0.01" min="0" required autocomplete="off">
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn-cancel-edit"
-                        onclick="document.getElementById('prModal').style.display='none'">
-                    Cancel
-                </button>
-                <button type="submit" class="btn-save-profile">
-                    <i class="fas fa-paper-plane"></i> Create PR
-                </button>
+                <button type="button" class="btn-cancel-edit" onclick="document.getElementById('prApproveModal').style.display='none'">Cancel</button>
+                <button type="submit" class="btn-save-profile"><i class="fas fa-check"></i> Approve</button>
             </div>
         </form>
     </div>
 </div>
-@endif
 
+{{-- Reject PR Modal — remarks required --}}
+<div class="modal-overlay" id="prRejectModal" style="display:none">
+    <div class="modal-card" style="max-width:440px;width:95%">
+        <div class="modal-header">
+            <h3><i class="fas fa-circle-xmark"></i> Reject Purchase Request</h3>
+            <button type="button" class="modal-close" onclick="document.getElementById('prRejectModal').style.display='none'">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" id="prRejectForm">
+            @csrf
+            <div class="modal-body">
+                <p id="prRejectInfo" style="font-size:13px;color:#475569;margin-bottom:12px"></p>
+                <div class="form-group">
+                    <label for="prRejectRemarks">Reason for rejection <span class="req">*</span></label>
+                    <textarea name="review_remarks" id="prRejectRemarks" rows="3" required
+                              placeholder="CCIS will see this."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel-edit" onclick="document.getElementById('prRejectModal').style.display='none'">Cancel</button>
+                <button type="submit" class="btn-delete" style="padding:9px 18px"><i class="fas fa-xmark"></i> Reject</button>
+            </div>
+        </form>
+    </div>
+</div>

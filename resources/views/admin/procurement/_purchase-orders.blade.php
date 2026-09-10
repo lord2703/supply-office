@@ -1,4 +1,3 @@
-
 {{-- ══ STAT CARDS ══════════════════════════════════════ --}}
 <div class="stat-grid" style="margin-bottom:20px">
     <div class="stat-card stat-blue">
@@ -45,19 +44,17 @@
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
             <select id="statusFilter" class="filter-select">
                 <option value="">All Status</option>
-                <option value="pending">Pending</option>
+                <option value="pending">Pending Review</option>
+                <option value="approved">Approved</option>
                 <option value="processing">Processing</option>
                 <option value="delivered">Delivered</option>
                 <option value="cancelled">Cancelled</option>
+                <option value="rejected">Rejected</option>
             </select>
             <div class="search-box">
                 <i class="fas fa-magnifying-glass"></i>
                 <input type="text" id="searchInput" autocomplete="off" placeholder="Search PO...">
             </div>
-            <button class="btn-new" style="padding:9px 18px;white-space:nowrap"
-                    onclick="document.getElementById('createPoModal').style.display='flex'">
-                <i class="fas fa-plus"></i> Create PO
-            </button>
         </div>
     </div>
 
@@ -98,8 +95,20 @@
                     <td>
                         <div class="action-btns">
 
-                            {{-- Pending → Process or Cancel --}}
+                            {{-- Pending → Approve or Reject --}}
                             @if($po->status === 'pending')
+                            <button type="button" class="btn-approve" title="Approve"
+                                    onclick="openPoApproveModal({{ $po->id }}, '{{ addslashes($po->item_description) }}', {{ $po->quantity }})">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button type="button" class="btn-delete" title="Reject"
+                                    onclick="openPoRejectModal({{ $po->id }}, '{{ addslashes($po->item_description) }}')">
+                                <i class="fas fa-xmark"></i>
+                            </button>
+                            @endif
+
+                            {{-- Approved → Process or Cancel --}}
+                            @if($po->status === 'approved')
                             <form method="POST" action="{{ route('admin.po.process', $po->id) }}">
                                 @csrf
                                 <button type="submit" class="btn-pr" title="Mark as Processing">
@@ -130,14 +139,9 @@
                             </form>
                             @endif
 
-                            {{-- Delivered → Generate IAR --}}
+                            {{-- Delivered, awaiting CCIS confirmation → nothing for Admin to do yet --}}
                             @if($po->status === 'delivered' && !$po->iar_generated)
-                            <form method="POST" action="{{ route('admin.po.generate-iar', $po->id) }}">
-                                @csrf
-                                <button type="submit" class="btn-pr" title="Generate IAR">
-                                    <i class="fas fa-clipboard-check"></i>
-                                </button>
-                            </form>
+                            <span style="font-size:11.5px;color:#94a3b8;font-style:italic">Awaiting CCIS confirmation</span>
                             @endif
 
                             {{-- Print — always available --}}
@@ -165,100 +169,54 @@
     @endif
 </div>
 
-{{-- ══ CREATE PO MODAL ══════════════════════════════════ --}}
-<div class="modal-overlay" id="createPoModal" style="display:none">
-    <div class="modal-card" style="max-width:520px;width:95%">
+{{-- ══ APPROVE PO MODAL — Admin sets unit cost once a supplier/price is settled ══ --}}
+<div class="modal-overlay" id="poApproveModal" style="display:none">
+    <div class="modal-card" style="max-width:440px;width:95%">
         <div class="modal-header">
-            <h3><i class="fas fa-file-contract"></i> Create Purchase Order</h3>
-            <button type="button" class="modal-close"
-                    onclick="document.getElementById('createPoModal').style.display='none'">
+            <h3><i class="fas fa-circle-check"></i> Approve Purchase Order</h3>
+            <button type="button" class="modal-close" onclick="document.getElementById('poApproveModal').style.display='none'">
                 <i class="fas fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" action="{{ route('admin.po.store') }}">
+        <form method="POST" id="poApproveForm">
             @csrf
             <div class="modal-body">
-
+                <p id="poApproveInfo" style="font-size:13px;color:#475569;margin-bottom:12px"></p>
                 <div class="form-group">
-                    <label for="fieldItemDesc">Item / Description <span class="req">*</span></label>
-                    <input type="text" name="item_description" id="fieldItemDesc" autocomplete="off"
-                           placeholder="e.g., Printer, Bond Paper A4" required
-                           value="{{ old('item_description') }}">
+                    <label for="poApproveUnitCost">Unit Cost (₱) <span class="req">*</span></label>
+                    <input type="number" name="unit_cost" id="poApproveUnitCost" step="0.01" min="0" required autocomplete="off">
                 </div>
-
-                <div class="form-group">
-                    <label for="fieldCategory">Category <span class="req">*</span></label>
-                    <select name="category" id="fieldCategory" required>
-                        <option value="">Select category...</option>
-                        <option value="Stationery"  {{ old('category') === 'Stationery'  ? 'selected' : '' }}>Stationery</option>
-                        <option value="Furniture"   {{ old('category') === 'Furniture'   ? 'selected' : '' }}>Furniture</option>
-                        <option value="Cleaning"    {{ old('category') === 'Cleaning'    ? 'selected' : '' }}>Cleaning</option>
-                        <option value="Electronics" {{ old('category') === 'Electronics' ? 'selected' : '' }}>Electronics</option>
-                        <option value="Others"      {{ old('category') === 'Others'      ? 'selected' : '' }}>Others</option>
-                    </select>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="fieldUnit">Unit <span class="req">*</span></label>
-                        <select name="unit" id="fieldUnit" required>
-                            <option value="">Select unit...</option>
-                            <option value="pcs"     {{ old('unit') === 'pcs'     ? 'selected' : '' }}>pcs</option>
-                            <option value="reams"   {{ old('unit') === 'reams'   ? 'selected' : '' }}>reams</option>
-                            <option value="boxes"   {{ old('unit') === 'boxes'   ? 'selected' : '' }}>boxes</option>
-                            <option value="sets"    {{ old('unit') === 'sets'    ? 'selected' : '' }}>sets</option>
-                            <option value="units"   {{ old('unit') === 'units'   ? 'selected' : '' }}>units</option>
-                            <option value="liters"  {{ old('unit') === 'liters'  ? 'selected' : '' }}>liters</option>
-                            <option value="bottles" {{ old('unit') === 'bottles' ? 'selected' : '' }}>bottles</option>
-                            <option value="packs"   {{ old('unit') === 'packs'   ? 'selected' : '' }}>packs</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="poQty">Quantity <span class="req">*</span></label>
-                        <input type="number" name="quantity" id="poQty" autocomplete="off"
-                               placeholder="0" min="1" required value="{{ old('quantity') }}">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="poUnitCost">Unit Cost (₱) <span class="req">*</span></label>
-                        <input type="number" name="unit_cost" id="poUnitCost" autocomplete="off"
-                               placeholder="0.00" min="0" step="0.01" required value="{{ old('unit_cost') }}">
-                    </div>
-                    <div class="form-group">
-                        <label for="poTotal">Total Cost (₱)</label>
-                        <input type="number" name="total_cost" id="poTotal" autocomplete="off"
-                               placeholder="Auto-computed" readonly class="input-readonly">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="fieldDeliveryTerms">Delivery Terms</label>
-                    <select name="delivery_terms" id="fieldDeliveryTerms">
-                        <option value="">Select delivery terms...</option>
-                        <option value="Within 30 days" {{ old('delivery_terms') === 'Within 30 days' ? 'selected' : '' }}>Within 30 days</option>
-                        <option value="Within 60 days" {{ old('delivery_terms') === 'Within 60 days' ? 'selected' : '' }}>Within 60 days</option>
-                        <option value="Upon Order"      {{ old('delivery_terms') === 'Upon Order'     ? 'selected' : '' }}>Upon Order</option>
-                        <option value="As Scheduled"    {{ old('delivery_terms') === 'As Scheduled'   ? 'selected' : '' }}>As Scheduled</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="fieldPoRemarks">Remarks</label>
-                    <textarea name="remarks" id="fieldPoRemarks" rows="2" autocomplete="off"
-                              placeholder="Optional notes...">{{ old('remarks') }}</textarea>
-                </div>
-
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn-cancel-edit"
-                        onclick="document.getElementById('createPoModal').style.display='none'">
-                    Cancel
-                </button>
-                <button type="submit" class="btn-save-profile">
-                    <i class="fas fa-file-contract"></i> Create PO
-                </button>
+                <button type="button" class="btn-cancel-edit" onclick="document.getElementById('poApproveModal').style.display='none'">Cancel</button>
+                <button type="submit" class="btn-save-profile"><i class="fas fa-check"></i> Approve</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- ══ REJECT PO MODAL — remarks required ══ --}}
+<div class="modal-overlay" id="poRejectModal" style="display:none">
+    <div class="modal-card" style="max-width:440px;width:95%">
+        <div class="modal-header">
+            <h3><i class="fas fa-circle-xmark"></i> Reject Purchase Order</h3>
+            <button type="button" class="modal-close" onclick="document.getElementById('poRejectModal').style.display='none'">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" id="poRejectForm">
+            @csrf
+            <div class="modal-body">
+                <p id="poRejectInfo" style="font-size:13px;color:#475569;margin-bottom:12px"></p>
+                <div class="form-group">
+                    <label for="poRejectRemarks">Reason for rejection <span class="req">*</span></label>
+                    <textarea name="review_remarks" id="poRejectRemarks" rows="3" required
+                              placeholder="CCIS will see this."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel-edit" onclick="document.getElementById('poRejectModal').style.display='none'">Cancel</button>
+                <button type="submit" class="btn-delete" style="padding:9px 18px"><i class="fas fa-xmark"></i> Reject</button>
             </div>
         </form>
     </div>
@@ -302,4 +260,3 @@
         </form>
     </div>
 </div>
-

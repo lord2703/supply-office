@@ -1,4 +1,7 @@
-/* public/js/admin/purchase-order.js — extracted from purchase-order.blade.php inline script */
+/* public/js/admin/purchase-order.js — Admin PO tab: approve/reject a
+   CCIS-submitted Purchase Order, then Process/Deliver/Cancel as before.
+   Creation (the old Create-PO form) moved to CCIS — see
+   public/js/ccis/procurement.js. */
 
 function openDeliverModal(id, poNo) {
     document.getElementById('deliverPoNo').value  = poNo;
@@ -7,16 +10,22 @@ function openDeliverModal(id, poNo) {
     document.getElementById('deliverModal').style.display = 'flex';
 }
 
-const poQty  = document.getElementById('poQty');
-const poUnit = document.getElementById('poUnitCost');
-const poTot  = document.getElementById('poTotal');
-function computeTotal() {
-    const q = parseFloat(poQty?.value)  || 0;
-    const c = parseFloat(poUnit?.value) || 0;
-    if (poTot) poTot.value = (q * c).toFixed(2);
+/* ── Approve modal — Admin enters the unit cost ── */
+function openPoApproveModal(id, itemDescription, quantity) {
+    document.getElementById('poApproveForm').action = '/admin/po/' + id + '/approve';
+    document.getElementById('poApproveInfo').textContent =
+        `Approving "${itemDescription}" — ${quantity} unit(s). Enter the unit cost:`;
+    document.getElementById('poApproveUnitCost').value = '';
+    document.getElementById('poApproveModal').style.display = 'flex';
 }
-poQty?.addEventListener('input',  computeTotal);
-poUnit?.addEventListener('input', computeTotal);
+
+/* ── Reject modal — remarks required ── */
+function openPoRejectModal(id, itemDescription) {
+    document.getElementById('poRejectForm').action = '/admin/po/' + id + '/reject';
+    document.getElementById('poRejectInfo').textContent = `Rejecting "${itemDescription}":`;
+    document.getElementById('poRejectRemarks').value = '';
+    document.getElementById('poRejectModal').style.display = 'flex';
+}
 
 document.getElementById('statusFilter')?.addEventListener('change', function () {
     const val = this.value;
@@ -38,8 +47,10 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
 
 // ── Reopen the modal that actually failed validation ──
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
-    const modalId = window.PAGE_CONFIG.isDeliverError ? 'deliverModal' : 'createPoModal';
-    document.addEventListener('DOMContentLoaded', () => {
-        document.getElementById(modalId).style.display = 'flex';
-    });
+    const modalId = window.PAGE_CONFIG.isDeliverError ? 'deliverModal' : null;
+    if (modalId) {
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById(modalId).style.display = 'flex';
+        });
+    }
 }
