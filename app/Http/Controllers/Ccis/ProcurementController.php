@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Auth;
 // arrived, which is what generates the IAR for Admin to inspect.
 class ProcurementController extends Controller
 {
-    private const TABS = ['purchase-orders', 'inspections', 'requisitions'];
+    private const TABS = ['purchase-requests', 'purchase-orders', 'inspections', 'requisitions'];
 
     private function departmentId(): int
     {
@@ -36,18 +36,16 @@ class ProcurementController extends Controller
             )->id;
     }
 
-    public function index(Request $request, string $tab = 'purchase-orders')
+    public function index(Request $request, string $tab = 'purchase-requests')
     {
-        // Purchase Requests live on their own page now.
-        if ($tab === 'purchase-requests') {
-            return redirect()->route('ccis.requests.index');
-        }
-
         if (!in_array($tab, self::TABS, true)) {
             abort(404);
         }
 
         $data = match ($tab) {
+            // Purchase Requests = CCIS's item requests (+ Activity Designs);
+            // RequestController handles their submit/agree/chat actions.
+            'purchase-requests' => app(RequestController::class)->listingData(),
             'purchase-orders'   => $this->purchaseOrdersData(),
             'inspections'       => $this->inspectionsData(),
             'requisitions'      => $this->requisitionsData(),

@@ -35,7 +35,7 @@
         </h2>
         <p>Here's your request overview for today.</p>
     </div>
-    <a href="{{ route('ccis.requests.index') }}" class="ccis-btn" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3)">
+    <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" class="ccis-btn" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3)">
         <i class="fas fa-plus"></i> New Request
     </a>
 </div>
@@ -81,7 +81,7 @@
                 <i class="fas fa-clock-rotate-left"></i>
                 Recent Requests
             </div>
-            <a href="{{ route('ccis.requests.index') }}" class="ccis-btn ccis-btn-outline ccis-btn-sm">
+            <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" class="ccis-btn ccis-btn-outline ccis-btn-sm">
                 View All <i class="fas fa-arrow-right"></i>
             </a>
         </div>
@@ -120,7 +120,7 @@
                     <tr>
                         <td colspan="5" class="ccis-empty-row">
                             <i class="fas fa-inbox"></i> No requests yet.
-                            <a href="{{ route('ccis.requests.index') }}" style="color:var(--ccis-primary);font-weight:600;margin-left:6px">Submit your first request →</a>
+                            <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" style="color:var(--ccis-primary);font-weight:600;margin-left:6px">Submit your first request →</a>
                         </td>
                     </tr>
                     @endforelse

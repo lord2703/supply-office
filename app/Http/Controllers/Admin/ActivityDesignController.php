@@ -49,7 +49,7 @@ class ActivityDesignController extends Controller
             type:    'pr_approved',
             title:   'Activity Design Approved',
             message: 'Your activity design "' . $activity->name . '" has been approved by the Supply Office.',
-            link:    '/ccis/requests'
+            link:    '/ccis/procurement/purchase-requests'
         );
 
         return back()->with('success', 'Activity design "' . $activity->name . '" approved.');
@@ -80,7 +80,7 @@ class ActivityDesignController extends Controller
             type:    'pr_rejected',
             title:   'Activity Design Rejected',
             message: 'Your activity design "' . $activity->name . '" was rejected. Reason: ' . $request->remarks,
-            link:    '/ccis/requests'
+            link:    '/ccis/procurement/purchase-requests'
         );
 
         return back()->with('success', 'Activity design "' . $activity->name . '" rejected with remarks.');

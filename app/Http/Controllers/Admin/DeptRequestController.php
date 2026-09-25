@@ -88,7 +88,7 @@ class DeptRequestController extends Controller
             type:    'pr_approved',
             title:   'Request Approved',
             message: 'Your request for "' . $req->item_description . '" has been approved and is ready.',
-            link:    '/ccis/requests'
+            link:    '/ccis/procurement/purchase-requests'
         );
 
         return back()->with('success', 'Request approved and inventory updated.');
@@ -142,7 +142,7 @@ class DeptRequestController extends Controller
             title:   'Item Delivered — Please Confirm Receipt',
             message: $req->quantity_approved . ' ' . $req->unit . ' of "' . $req->item_description
                      . '" has been delivered. Please confirm receipt in Purchase Requests.',
-            link:    '/ccis/requests'
+            link:    '/ccis/procurement/purchase-requests'
         );
 
         return back()->with('success', '"' . $req->item_description . '" marked as delivered — CCIS has been notified.');
@@ -183,7 +183,7 @@ class DeptRequestController extends Controller
             title:   'Partial Offer Made',
             message: 'The Supply Office can provide ' . $data['quantity_available'] . ' '
                      . $req->unit . ' of "' . $req->item_description . '".',
-            link:    '/ccis/requests'
+            link:    '/ccis/procurement/purchase-requests'
         );
 
         return back()->with('success', 'Partial offer sent to CCIS.');
@@ -219,7 +219,7 @@ class DeptRequestController extends Controller
             title:   'No Stock — Raise a Purchase Order',
             message: 'No stock available for "' . $req->item_description . '" (' . $req->pr_no . '). '
                      . 'You can raise a Purchase Order for it from Procurement.',
-            link:    '/ccis/requests'
+            link:    '/ccis/procurement/purchase-requests'
         );
 
         return back()->with('success', 'Request disapproved.');
@@ -242,7 +242,7 @@ class DeptRequestController extends Controller
             type:    'pr_submitted',
             title:   'New Message from Supply Office',
             message: 'You have a new message about "' . $req->item_description . '".',
-            link:    '/ccis/requests'
+            link:    '/ccis/procurement/purchase-requests'
         );
 
         return response()->json(['success' => true]);

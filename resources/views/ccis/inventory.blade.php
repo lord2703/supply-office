@@ -48,7 +48,7 @@
         <span>
             This is CCIS's own supply on hand — separate from the Supply Office's central stockroom.
             Quantities here increase automatically whenever the Supply Office issues an approved request to CCIS.
-            To request more of an item, go to <a href="{{ route('ccis.requests.index') }}" style="color:#15803D;font-weight:700">Purchase Requests</a>.
+            To request more of an item, go to <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" style="color:#15803D;font-weight:700">Purchase Requests</a>.
         </span>
     </div>
 </div>
@@ -89,7 +89,7 @@
                 <tr>
                     <td colspan="5" class="ccis-empty-row">
                         <i class="fas fa-inbox"></i> No supply on hand yet.
-                        <a href="{{ route('ccis.requests.index') }}" style="color:var(--ccis-primary);font-weight:600;margin-left:6px">Submit a request →</a>
+                        <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" style="color:var(--ccis-primary);font-weight:600;margin-left:6px">Submit a request →</a>
                     </td>
                 </tr>
                 @endforelse

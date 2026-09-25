@@ -1,29 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
-    <title>Purchase Requests — CCIS Portal</title>
-    <link rel="stylesheet" href="{{ asset('css/ccis/partials/sidebar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/ccis/partials/topbar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/ccis/requests.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/ccis/activity-designs.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-</head>
-<body>
-
-<script src="{{ asset('js/browser-check.js') }}"></script>
-
-<div class="ccis-layout">
-    @include('ccis.partials.sidebar')
-    <main class="ccis-main">
-        @include('ccis.partials.topbar', ['pageTitle' => 'Purchase Requests'])
-        <div class="ccis-page-body">
-
+{{-- CCIS — Purchase Request tab of the Procurement page (formerly the
+     standalone "Purchase Requests" page). Includes Activity Designs, since
+     requests can be filed against them. Page JS: js/ccis/requests.js. --}}
 {{-- Stats --}}
 <div class="ccis-stat-grid" style="margin-bottom:20px">
     <div class="ccis-stat-card blue">
@@ -349,10 +326,6 @@
     @endif
 </div>
 
-        </div>
-    </main>
-</div>
-
 {{-- ══ PURCHASE REQUEST MODAL — items only. Activity Designs are ═══
      proposed separately via the "New Activity Design" button/modal
      above — this form just picks from ones that already exist. ══ --}}
@@ -546,19 +519,3 @@
 <script>
     window.CCIS_ITEM_CATALOG = @json($ccisItemCatalog);
 </script>
-
-<script>
-window.PAGE_CONFIG = {
-    liveUrl: @json(route('ccis.requests.live')),
-    hasValidationErrors: @json($errors->any()),
-    {{-- The Activity Design form's fields ('name', 'attachment') don't
-         overlap with the Purchase Request form's fields at all, so
-         checking for errors on those is a reliable way to tell which
-         modal to reopen. --}}
-    activityFormHasErrors: @json($errors->hasAny(['name', 'attachment'])),
-    activityAllowedCategories: @json(\App\Models\Activity::ALLOWED_ITEM_CATEGORIES),
-};
-</script>
-<script src="{{ asset('js/ccis/partials/sidebar.js') }}"></script>
-<script src="{{ asset('js/ccis/partials/topbar.js') }}"></script>
-<script src="{{ asset('js/ccis/requests.js') }}"></script>

@@ -50,7 +50,15 @@ class RequestController extends Controller
             ?? Department::where('name', 'CCIS')->value('id');
     }
 
+    // The list lives in the Procurement page's "Purchase Request" tab now
+    // (Ccis\ProcurementController); this URL is kept so old links land there.
     public function index()
+    {
+        return redirect()->route('ccis.procurement.index', 'purchase-requests');
+    }
+
+    // Data for the Procurement page's Purchase Request tab.
+    public function listingData(): array
     {
         $requests = ItemRequest::where('requester_id', Auth::id())
             ->with(['inventoryItem', 'department', 'activity', 'messages', 'purchaseOrders'])
@@ -70,10 +78,10 @@ class RequestController extends Controller
         $disapproved = ItemRequest::where('requester_id', Auth::id())
                            ->whereIn('status', ['disapproved', 'cancelled'])->count();
 
-        return view('ccis.requests', compact(
+        return compact(
             'requests', 'items', 'activities',
             'total', 'pending', 'approved', 'disapproved'
-        ));
+        );
     }
 
     // ── Live JSON for polling ─────────────────────────
