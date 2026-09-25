@@ -104,7 +104,8 @@
                                 <i class="fas fa-check"></i>
                             </button>
                             <form method="POST" action="{{ route('admin.iar.reject', $iar->id) }}"
-                                  onsubmit="return confirm('Reject this IAR?')">
+                                  data-confirm="Reject IAR-{{ str_pad($iar->id, 4, '0', STR_PAD_LEFT) }}? The delivery failed inspection — CCIS will need to raise a new Purchase Order."
+                                  data-confirm-title="Reject Delivery" data-confirm-ok="Reject" data-confirm-variant="danger">
                                 @csrf
                                 <button type="submit" class="btn-reject" title="Reject">
                                     <i class="fas fa-xmark"></i>

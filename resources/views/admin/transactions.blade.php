@@ -113,7 +113,8 @@
                     <td>{{ $txn->remarks ?? '—' }}</td>
                     <td>
                         <form method="POST" action="{{ route('admin.transactions.destroy', $txn->id) }}"
-                              onsubmit="return confirm('Delete? Stock will be restored.')">
+                              data-confirm="Delete this transaction? The stock will be restored."
+                                  data-confirm-title="Delete Transaction" data-confirm-ok="Delete" data-confirm-variant="danger">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn-delete" title="Delete">
                                 <i class="fas fa-trash"></i>

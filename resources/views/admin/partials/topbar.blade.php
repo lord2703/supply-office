@@ -113,4 +113,6 @@
 </script>
 
 <script src="{{ asset('js/admin/partials/topbar.js') }}"></script>
+{{-- Styled confirm/notice dialog for every page in this portal (replaces native confirm()) --}}
+<script src="{{ asset('js/confirm-dialog.js') }}" data-accent="#D9622B"></script>
 <script src="{{ asset('js/admin/partials/sidebar.js') }}"></script>

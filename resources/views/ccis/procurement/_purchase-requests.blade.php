@@ -252,7 +252,8 @@
                         @elseif($req->isConfirmedReceived())
                             <span style="color:#15803D;font-size:12px"><i class="fas fa-circle-check"></i> Received {{ $req->confirmed_received_at->format('M d, Y') }}</span>
                         @elseif($req->isAwaitingConfirmation())
-                            <form method="POST" action="{{ route('ccis.requests.confirm-received', $req->id) }}">
+                            <form method="POST" action="{{ route('ccis.requests.confirm-received', $req->id) }}"
+                  data-confirm="Confirm you received {{ $req->item_description }}? It will be added to My Inventory." data-confirm-title="Confirm Receipt" data-confirm-ok="Confirm Receipt" data-confirm-variant="success">
                                 @csrf
                                 <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm">
                                     <i class="fas fa-truck-ramp-box"></i> Confirm Receipt
@@ -286,6 +287,7 @@
 
                             @if($req->status === 'partial_offered')
                             <form method="POST" action="{{ route('ccis.requests.agree', $req->id) }}"
+                                  data-confirm="Accept the partial quantity offered for {{ $req->item_description }}?" data-confirm-title="Agree to Partial Offer" data-confirm-ok="Agree" data-confirm-variant="success"
                                   data-req-agree="{{ $req->id }}">
                                 @csrf
                                 <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm">
@@ -299,6 +301,7 @@
                             </button>
                             @else
                             <form method="POST" action="{{ route('ccis.requests.agree', $req->id) }}"
+                                  data-confirm="Accept the partial quantity offered for {{ $req->item_description }}?" data-confirm-title="Agree to Partial Offer" data-confirm-ok="Agree" data-confirm-variant="success"
                                   data-req-agree="{{ $req->id }}" style="display:none">
                                 @csrf
                                 <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm">

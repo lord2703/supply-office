@@ -131,7 +131,7 @@ function resetItemSearchBox(scope) {
 function addCatalogItemTo(scope, id, name, category, unit, quantity, unitPrice) {
     const { list } = pickerEls(scope);
     if (isActivityMode() && !allowedActivityCategories().includes((category || '').toLowerCase())) {
-        alert('Activity Design items can only be Food, Tokens, Tarpaulins, or Venue/Accommodation. "'
+        appAlert('Activity Design items can only be Food, Tokens, Tarpaulins, or Venue/Accommodation. "'
             + name + '" is categorized as "' + category + '".');
         return;
     }
@@ -239,7 +239,7 @@ function openNewRequestModal() {
 
 function prepNewRequestSubmit() {
     if (!document.querySelector('#selectedItemsList .selected-item-row')) {
-        alert('Please add at least one item — search above and click a result to add it.');
+        appAlert('Please add at least one item — search above and click a result to add it.');
         return false;
     }
 
@@ -258,7 +258,7 @@ function prepNewRequestSubmit() {
             }
         });
         if (bad.length) {
-            alert('Activity Design requests can only include Food, Tokens, Tarpaulins, or '
+            appAlert('Activity Design requests can only include Food, Tokens, Tarpaulins, or '
                 + 'Venue/Accommodation items. Please fix or remove: ' + bad.join(', '));
             return false;
         }

@@ -99,3 +99,5 @@
 </script>
 
 <script src="{{ asset('js/ccis/partials/topbar.js') }}"></script>
+{{-- Styled confirm/notice dialog for every page in this portal (replaces native confirm()) --}}
+<script src="{{ asset('js/confirm-dialog.js') }}" data-accent="#16A34A"></script>

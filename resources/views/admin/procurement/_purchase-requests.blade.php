@@ -137,7 +137,8 @@
                         @elseif($req->isAwaitingConfirmation())
                             <span style="color:#C2410C;font-size:12px"><i class="fas fa-truck"></i> Awaiting CCIS confirmation</span>
                         @elseif(in_array($req->status, ['approved', 'partial_agreed'], true))
-                            <form method="POST" action="{{ route('admin.ccis-requests.mark-delivered', $req->id) }}">
+                            <form method="POST" action="{{ route('admin.ccis-requests.mark-delivered', $req->id) }}"
+                  data-confirm="Mark {{ $req->pr_no }} as delivered? CCIS will be asked to confirm receipt." data-confirm-title="Mark as Delivered" data-confirm-ok="Mark Delivered" data-confirm-variant="primary">
                                 @csrf
                                 <button type="submit" class="btn-action" style="background:#2563EB;color:#fff">
                                     <i class="fas fa-truck-ramp-box"></i> Mark Delivered
@@ -151,7 +152,8 @@
                         <div style="display:flex;gap:6px;flex-wrap:wrap">
                             @if($req->status === 'pending')
                                 <form method="POST" action="{{ route('admin.ccis-requests.approve', $req->id) }}"
-                                      onsubmit="return confirm('Approve {{ $req->pr_no }}? CCIS will then raise its Purchase Order.')">
+                                      data-confirm="Approve {{ $req->pr_no }}? CCIS will then raise its Purchase Order."
+                                  data-confirm-title="Approve Purchase Request" data-confirm-ok="Approve" data-confirm-variant="success">
                                     @csrf
                                     <button class="btn-action btn-approve-act">
                                         <i class="fas fa-check"></i> Approve

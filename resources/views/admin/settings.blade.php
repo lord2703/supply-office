@@ -149,7 +149,8 @@
                                         @if(Auth::id() !== $user->id)
                                         <form method="POST"
                                               action="{{ route('admin.settings.users.destroy', $user->id) }}"
-                                              onsubmit="return confirm('Delete this user?')">
+                                              data-confirm="Delete this user account? They will no longer be able to sign in."
+                                  data-confirm-title="Delete User" data-confirm-ok="Delete" data-confirm-variant="danger">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="btn-delete" title="Delete">
                                                 <i class="fas fa-trash"></i>

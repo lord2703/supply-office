@@ -90,7 +90,8 @@
                                     </button>
                                     <form method="POST"
                                           action="{{ route('admin.inventory.destroy', $item->id) }}"
-                                          onsubmit="return confirm('Delete this item?')">
+                                          data-confirm="Delete this item from the inventory? This cannot be undone."
+                                  data-confirm-title="Delete Item" data-confirm-ok="Delete" data-confirm-variant="danger">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn-delete" title="Delete">
                                             <i class="fas fa-trash"></i>

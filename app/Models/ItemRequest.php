@@ -102,7 +102,7 @@ class ItemRequest extends Model
      * whose move it is. Null for closed requests and legacy stock-flow ones.
      * Needs purchaseOrders.iar.requisitions loaded to avoid extra queries.
      *
-     * @return array{stage:string, step:int, label:string, actor:string, po:?PurchaseOrder, iar:?Iar, ris:?Ris}|null
+     * @return array{stage:string, step:int, todo:string, label:string, actor:string, po:?PurchaseOrder, iar:?Iar, ris:?Ris}|null
      */
     public function procurementProgress(): ?array
     {
@@ -114,20 +114,22 @@ class ItemRequest extends Model
         $iar = $po?->iar;
         $ris = $iar?->activeRis();
 
-        [$stage, $step, $label, $actor] = match(true) {
-            $this->status === 'pending'                       => ['pr_review',        0, 'Waiting for Supply Office approval', 'admin'],
-            !$po                                              => ['raise_po',         1, 'Raise a Purchase Order',              'ccis'],
-            $po->status === 'pending'                         => ['po_review',        1, 'PO waiting for approval',             'admin'],
-            in_array($po->status, ['approved', 'processing']) => ['po_delivery',      2, 'Awaiting supplier delivery',          'admin'],
-            !$iar                                             => ['confirm_delivery', 3, 'Confirm the delivery arrived',        'ccis'],
-            $iar->status === 'for_inspection'                 => ['inspection',       3, 'Being inspected (IAR)',               'admin'],
-            !$ris                                             => ['request_ris',      4, 'Request issue (RIS)',                 'ccis'],
-            $ris->status === 'pending'                        => ['ris_review',       4, 'Waiting to be issued',                'admin'],
-            !$ris->received_at                                => ['confirm_receipt',  5, 'Confirm you received the items',      'ccis'],
-            default                                           => ['received',         6, 'Completed',                           ''],
+        // $todo = what the actor sees ("Your turn: ..."), $label = what the
+        // other side sees while waiting on them.
+        [$stage, $step, $todo, $label, $actor] = match(true) {
+            $this->status === 'pending'                       => ['pr_review',        0, 'Approve or disapprove this PR',   'Waiting for Supply Office approval', 'admin'],
+            !$po                                              => ['raise_po',         1, 'Raise a Purchase Order',          'Waiting for CCIS to raise the PO',   'ccis'],
+            $po->status === 'pending'                         => ['po_review',        1, 'Review the Purchase Order',       'PO waiting for approval',            'admin'],
+            in_array($po->status, ['approved', 'processing']) => ['po_delivery',      2, 'Process and deliver the PO',      'Awaiting supplier delivery',         'admin'],
+            !$iar                                             => ['confirm_delivery', 3, 'Confirm the delivery arrived',    'Waiting for CCIS to confirm delivery', 'ccis'],
+            $iar->status === 'for_inspection'                 => ['inspection',       3, 'Inspect the delivery (IAR)',      'Being inspected (IAR)',              'admin'],
+            !$ris                                             => ['request_ris',      4, 'Request issue (RIS)',             'Waiting for CCIS to request issue',  'ccis'],
+            $ris->status === 'pending'                        => ['ris_review',       4, 'Issue the items (RIS)',           'Waiting to be issued',               'admin'],
+            !$ris->received_at                                => ['confirm_receipt',  5, 'Confirm you received the items',  'Waiting for CCIS to confirm receipt', 'ccis'],
+            default                                           => ['received',         6, 'Completed',                       'Completed',                          ''],
         };
 
-        return compact('stage', 'step', 'label', 'actor', 'po', 'iar', 'ris');
+        return compact('stage', 'step', 'todo', 'label', 'actor', 'po', 'iar', 'ris');
     }
 
     public function getStatusLabelAttribute(): string

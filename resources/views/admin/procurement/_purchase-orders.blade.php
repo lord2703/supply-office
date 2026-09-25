@@ -121,14 +121,16 @@
 
                             {{-- Approved → Process or Cancel --}}
                             @if($po->status === 'approved')
-                            <form method="POST" action="{{ route('admin.po.process', $po->id) }}">
+                            <form method="POST" action="{{ route('admin.po.process', $po->id) }}"
+                  data-confirm="Mark PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }} as processing with the supplier?" data-confirm-title="Start Processing" data-confirm-ok="Mark Processing" data-confirm-variant="primary">
                                 @csrf
                                 <button type="submit" class="btn-pr" title="Mark as Processing">
                                     <i class="fas fa-gear"></i>
                                 </button>
                             </form>
                             <form method="POST" action="{{ route('admin.po.cancel', $po->id) }}"
-                                  onsubmit="return confirm('Cancel this PO?')">
+                                  data-confirm="Cancel PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}? This cannot be undone."
+                                  data-confirm-title="Cancel Purchase Order" data-confirm-ok="Cancel PO" data-confirm-variant="danger">
                                 @csrf
                                 <button type="submit" class="btn-delete" title="Cancel">
                                     <i class="fas fa-ban"></i>
@@ -143,7 +145,8 @@
                                 <i class="fas fa-truck"></i>
                             </button>
                             <form method="POST" action="{{ route('admin.po.cancel', $po->id) }}"
-                                  onsubmit="return confirm('Cancel this PO?')">
+                                  data-confirm="Cancel PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}? This cannot be undone."
+                                  data-confirm-title="Cancel Purchase Order" data-confirm-ok="Cancel PO" data-confirm-variant="danger">
                                 @csrf
                                 <button type="submit" class="btn-delete" title="Cancel">
                                     <i class="fas fa-ban"></i>

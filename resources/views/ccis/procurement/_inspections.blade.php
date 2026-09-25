@@ -32,7 +32,8 @@
             <div style="font-size:12px;color:var(--ccis-muted)">{{ $po->quantity }} {{ $po->unit }} · delivered {{ $po->delivered_at?->format('M d, Y') }}</div>
         </div>
         <form method="POST" action="{{ route('ccis.procurement.po.generate-iar', $po->id) }}"
-              onsubmit="return confirm('Confirm this delivery arrived? This notifies the Supply Office to inspect it.')">
+              data-confirm="Confirm PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }} arrived? The Supply Office will inspect it next."
+              data-confirm-title="Confirm Delivery" data-confirm-ok="Confirm Delivery" data-confirm-variant="success">
             @csrf
             <button type="submit" class="ccis-btn ccis-btn-primary"><i class="fas fa-check"></i> Confirm Delivery</button>
         </form>
@@ -77,7 +78,8 @@
                         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
                         {{-- Accepted → next step is issuing it to CCIS (RIS) --}}
                         @if($iar->isAccepted() && !$iar->activeRis())
-                        <form method="POST" action="{{ route('ccis.procurement.iar.request-ris', $iar->id) }}">
+                        <form method="POST" action="{{ route('ccis.procurement.iar.request-ris', $iar->id) }}"
+                  data-confirm="Ask the Supply Office to issue these items to you?" data-confirm-title="Request Issue (RIS)" data-confirm-ok="Request Issue" data-confirm-variant="primary">
                             @csrf
                             <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm"><i class="fas fa-dolly"></i> Request Issue (RIS)</button>
                         </form>

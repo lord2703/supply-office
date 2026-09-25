@@ -91,7 +91,7 @@ function sendMessage() {
         input.value = '';
         loadThread(currentThreadId);
     })
-    .catch(() => alert('Failed to send message. Please try again.'))
+    .catch(() => appAlert('Failed to send message. Please try again.'))
     .finally(() => { input.disabled = false; input.focus(); });
 }
 

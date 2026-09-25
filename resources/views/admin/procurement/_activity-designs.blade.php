@@ -115,7 +115,8 @@
                         <div style="display:flex;gap:6px;flex-wrap:wrap">
                             @if($act->isPending())
                             <form method="POST" action="{{ route('admin.activity-designs.approve', $act) }}"
-                                  onsubmit="return confirm('Approve activity design \'{{ addslashes($act->name) }}\'?')">
+                                  data-confirm="Approve the activity design “{{ $act->name }}”? CCIS will be notified."
+                                  data-confirm-title="Approve Activity Design" data-confirm-ok="Approve" data-confirm-variant="success">
                                 @csrf
                                 <button type="submit" class="ad-btn" style="background:#16A34A;color:#fff">
                                     <i class="fas fa-check"></i> Approve

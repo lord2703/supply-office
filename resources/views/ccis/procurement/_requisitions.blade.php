@@ -57,7 +57,8 @@
                         {{-- Issued → CCIS confirms physical receipt (credits My Inventory) --}}
                         @if($r->isAwaitingReceipt())
                         <form method="POST" action="{{ route('ccis.procurement.ris.confirm-received', $r->id) }}"
-                              onsubmit="return confirm('Confirm you received these items? They will be added to My Inventory.')">
+                              data-confirm="Confirm you received {{ $r->ris_no }}? The items will be added to My Inventory."
+                              data-confirm-title="Confirm Receipt" data-confirm-ok="Confirm Receipt" data-confirm-variant="success">
                             @csrf
                             <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm"><i class="fas fa-box-open"></i> Confirm Receipt</button>
                         </form>

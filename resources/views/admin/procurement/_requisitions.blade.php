@@ -113,7 +113,8 @@
                                         <i class="fas fa-box-open"></i>
                                     </button>
                                     <form method="POST" action="{{ route('admin.ris.deny', $r->id) }}"
-                                          onsubmit="return confirm('Deny this request?')">
+                                          data-confirm="Deny {{ $r->ris_no }}? CCIS will be notified."
+                                  data-confirm-title="Deny Requisition" data-confirm-ok="Deny" data-confirm-variant="danger">
                                         @csrf
                                         <button type="submit" class="btn-reject" title="Deny">
                                             <i class="fas fa-xmark"></i>

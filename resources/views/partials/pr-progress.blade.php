@@ -40,10 +40,9 @@
         @if($p['stage'] === 'received')
             <i class="fas fa-circle-check"></i> Completed — received {{ $req->confirmed_received_at?->format('M d, Y') }}
         @elseif($myTurn)
-            <i class="fas fa-hand-point-right"></i> Your turn: {{ $p['label'] }}
+            <i class="fas fa-hand-point-right"></i> Your turn: {{ $p['todo'] }}
         @else
             <i class="fas fa-hourglass-half"></i> {{ $p['label'] }}
-            <span style="font-weight:500;color:#94A3B8">· {{ $p['actor'] === 'admin' ? 'Supply Office' : 'CCIS' }}</span>
         @endif
     </div>
 
