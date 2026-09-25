@@ -29,10 +29,8 @@
                  Admin's Procurement page, for the same reason: each tab's
                  own data/modals/JS load fresh, nothing collides. ══ --}}
             <div class="procurement-tabs">
-                <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}"
-                   class="procurement-tab {{ $tab === 'purchase-requests' ? 'active' : '' }}">
-                    <i class="fas fa-file-invoice"></i> Purchase Request
-                </a>
+                {{-- Purchase Requests have their own page (sidebar) — POs are
+                     raised from whatever part of one stock couldn't cover. --}}
                 <a href="{{ route('ccis.procurement.index', 'purchase-orders') }}"
                    class="procurement-tab {{ $tab === 'purchase-orders' ? 'active' : '' }}">
                     <i class="fas fa-file-contract"></i> Purchase Order
@@ -53,10 +51,11 @@
             @if(session('error'))
                 <div class="ccis-alert-error"><i class="fas fa-circle-exclamation"></i> {{ session('error') }}</div>
             @endif
+            @if($errors->any())
+                <div class="ccis-alert-error"><i class="fas fa-circle-exclamation"></i> {{ $errors->first() }}</div>
+            @endif
 
-            @if($tab === 'purchase-requests')
-                @include('ccis.procurement._purchase-requests')
-            @elseif($tab === 'purchase-orders')
+            @if($tab === 'purchase-orders')
                 @include('ccis.procurement._purchase-orders')
             @elseif($tab === 'inspections')
                 @include('ccis.procurement._inspections')

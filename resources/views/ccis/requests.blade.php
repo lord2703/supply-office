@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
-    <title>My Requests — CCIS Portal</title>
+    <title>Purchase Requests — CCIS Portal</title>
     <link rel="stylesheet" href="{{ asset('css/ccis/partials/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/ccis/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/ccis/requests.css') }}">
@@ -21,7 +21,7 @@
 <div class="ccis-layout">
     @include('ccis.partials.sidebar')
     <main class="ccis-main">
-        @include('ccis.partials.topbar', ['pageTitle' => 'My Requests'])
+        @include('ccis.partials.topbar', ['pageTitle' => 'Purchase Requests'])
         <div class="ccis-page-body">
 
 {{-- Stats --}}
@@ -201,7 +201,7 @@
         <table class="ccis-table" id="reqTable">
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th>PR No.</th>
                     <th>Item</th>
                     <th>Activity</th>
                     <th>Qty Requested</th>
@@ -237,8 +237,17 @@
                     $visibleMsgCount = $req->messages->whereIn('sender_role', ['ccis', 'admin'])->count();
                 @endphp
                 <tr data-req-row="{{ $req->id }}">
-                    <td style="color:#94a3b8;font-size:12px">{{ $loop->iteration }}</td>
-                    <td style="font-weight:600">{{ $req->item_description }}</td>
+                    <td style="font-weight:700;font-size:12px;white-space:nowrap">{{ $req->pr_no }}</td>
+                    <td style="font-weight:600">
+                        {{ $req->item_description }}
+                        @if($latestPo = $req->purchaseOrders->sortByDesc('id')->first())
+                        <a href="{{ route('ccis.procurement.index', 'purchase-orders') }}"
+                           style="display:block;font-size:11px;color:#1D4ED8;font-weight:600;margin-top:2px;text-decoration:none">
+                            <i class="fas fa-file-contract"></i>
+                            PO-{{ str_pad($latestPo->id, 4, '0', STR_PAD_LEFT) }} · {{ ucfirst($latestPo->status) }}
+                        </a>
+                        @endif
+                    </td>
                     <td>{{ $req->activity->name ?? '—' }}</td>
                     <td>{{ $req->quantity_requested }} {{ $req->unit }}</td>
                     <td>
@@ -270,6 +279,16 @@
                     </td>
                     <td>
                         <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            {{-- Stock couldn't cover it (no stock / declined or agreed
+                                 partial) → CCIS raises a Purchase Order for the rest. --}}
+                            @if(!$req->po_generated && $req->procurementShortfall() > 0)
+                            <a href="{{ route('ccis.procurement.index', 'purchase-orders') }}?from={{ $req->id }}"
+                               class="ccis-btn ccis-btn-primary ccis-btn-sm"
+                               title="Order the {{ $req->procurementShortfall() }} {{ $req->unit }} stock couldn't cover">
+                                <i class="fas fa-file-contract"></i> Raise PO
+                            </a>
+                            @endif
+
                             <button class="ccis-btn ccis-btn-ghost ccis-btn-sm" onclick="openThread({{ $req->id }})">
                                 <i class="fas fa-message"></i> Chat
                                 @if($visibleMsgCount > 0)

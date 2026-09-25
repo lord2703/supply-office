@@ -77,6 +77,7 @@
                     <th>Category</th>
                     <th>Qty</th>
                     <th>Total Cost</th>
+                    <th>Requested By</th>
                     <th>Date</th>
                     <th>Status</th>
                     <th>Action</th>
@@ -86,12 +87,23 @@
                 @forelse($pos as $po)
                 <tr data-status="{{ $po->status }}">
                     <td><span class="pr-id">PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}</span></td>
-                    <td class="item-name-cell">{{ $po->item_description }}</td>
+                    <td class="item-name-cell">
+                        {{ $po->item_description }}
+                        @if($po->itemRequest)
+                        <div style="font-size:11px;color:#94a3b8;font-weight:500">from {{ $po->itemRequest->pr_no }}</div>
+                        @endif
+                    </td>
                     <td>{{ $po->category }}</td>
                     <td>{{ $po->quantity }} {{ $po->unit }}</td>
                     <td>₱{{ number_format($po->total_cost, 2) }}</td>
+                    <td>{{ $po->creator->name ?? '—' }}</td>
                     <td>{{ $po->created_at->format('M d, Y') }}</td>
-                    <td><span class="proc-status {{ $po->status }}">{{ ucfirst($po->status) }}</span></td>
+                    <td>
+                        <span class="proc-status {{ $po->status }}">{{ ucfirst($po->status) }}</span>
+                        @if($po->status === 'rejected' && $po->review_remarks)
+                        <div style="font-size:11px;color:#991B1B;margin-top:3px;max-width:180px">{{ $po->review_remarks }}</div>
+                        @endif
+                    </td>
                     <td>
                         <div class="action-btns">
 
@@ -142,6 +154,14 @@
                             {{-- Delivered, awaiting CCIS confirmation → nothing for Admin to do yet --}}
                             @if($po->status === 'delivered' && !$po->iar_generated)
                             <span style="font-size:11.5px;color:#94a3b8;font-style:italic">Awaiting CCIS confirmation</span>
+                            @endif
+
+                            {{-- CCIS confirmed receipt → IAR is waiting for inspection --}}
+                            @if($po->status === 'delivered' && $po->iar_generated)
+                            <a href="{{ route('admin.procurement.index', 'inspections') }}"
+                               style="font-size:11.5px;font-weight:600;color:#1D4ED8;white-space:nowrap">
+                                <i class="fas fa-clipboard-check"></i> IAR
+                            </a>
                             @endif
 
                             {{-- Print — always available --}}

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\PurchaseRequest;
 use App\Models\PurchaseOrder;
 use App\Models\Iar;
 use App\Models\Ris;
@@ -11,11 +10,11 @@ use App\Models\InventoryItem;
 use Illuminate\Http\Request;
 
 /**
- * Consolidates Purchase Request / Purchase Order / Inspection (IAR) /
- * Requisition (RIS) into one page with tab navigation, replacing 4
- * separate sidebar entries.
+ * Consolidates Purchase Order / Inspection (IAR) / Requisition (RIS) into
+ * one page with tab navigation. Purchase Requests are CCIS's item
+ * requests, reviewed on their own page (DeptRequestController).
  *
- * Deliberately does NOT touch PrController, PurchaseOrderController,
+ * Deliberately does NOT touch PurchaseOrderController,
  * IarController, or RisController — this duplicates just their index()
  * data-fetching (each is a handful of counts + a paginated query) so
  * their store/approve/reject/etc. actions and routes keep working exactly
@@ -23,44 +22,26 @@ use Illuminate\Http\Request;
  */
 class ProcurementController extends Controller
 {
-    private const TABS = ['purchase-requests', 'purchase-orders', 'inspections', 'requisitions'];
+    private const TABS = ['purchase-orders', 'inspections', 'requisitions'];
 
-    public function index(Request $request, string $tab = 'purchase-requests')
+    public function index(Request $request, string $tab = 'purchase-orders')
     {
+        // Purchase Requests = CCIS's item requests, on their own page now.
+        if ($tab === 'purchase-requests') {
+            return redirect()->route('admin.ccis-requests.index');
+        }
+
         if (!in_array($tab, self::TABS, true)) {
             abort(404);
         }
 
         $data = match ($tab) {
-            'purchase-requests' => $this->purchaseRequestsData(),
             'purchase-orders'   => $this->purchaseOrdersData(),
             'inspections'       => $this->inspectionsData(),
             'requisitions'      => $this->requisitionsData(),
         };
 
         return view('admin.procurement.procurement', array_merge(['tab' => $tab], $data));
-    }
-
-    // ── Same data PrController::index() builds ──
-    // NOTE: $items (the create-form catalog picker) is gone — Admin no
-    // longer creates PRs, CCIS does (Ccis\ProcurementController::storePr).
-    private function purchaseRequestsData(): array
-    {
-        $prs      = PurchaseRequest::with(['creator', 'approver'])->latest()->paginate(15);
-        $totalPr  = PurchaseRequest::count();
-        $pending  = PurchaseRequest::where('status', 'pending')->count();
-        $approved = PurchaseRequest::where('status', 'approved')->count();
-        $rejected = PurchaseRequest::where('status', 'rejected')->count();
-
-        $quarterSummary = [];
-        foreach (['Q1', 'Q2', 'Q3', 'Q4'] as $q) {
-            $quarterSummary[$q] = [
-                'count' => PurchaseRequest::where('quarter', $q)->count(),
-                'cost'  => PurchaseRequest::where('quarter', $q)->sum('estimated_cost'),
-            ];
-        }
-
-        return compact('prs', 'totalPr', 'pending', 'approved', 'rejected', 'quarterSummary');
     }
 
     // ── Same data PurchaseOrderController::index() builds ──
@@ -70,7 +51,7 @@ class ProcurementController extends Controller
     {
         $printPo = null; // print-view stays on the original standalone route
 
-        $pos        = PurchaseOrder::with(['creator', 'approver'])->latest()->paginate(15);
+        $pos        = PurchaseOrder::with(['creator', 'approver', 'itemRequest'])->latest()->paginate(15);
         $totalPo    = PurchaseOrder::count();
         $pending    = PurchaseOrder::where('status', 'pending')->count();
         $processing = PurchaseOrder::where('status', 'processing')->count();

@@ -48,7 +48,7 @@
         <span>
             This is CCIS's own supply on hand — separate from the Supply Office's central stockroom.
             Quantities here increase automatically whenever the Supply Office issues an approved request to CCIS.
-            To request more of an item, go to <a href="{{ route('ccis.requests.index') }}" style="color:#15803D;font-weight:700">My Requests</a>.
+            To request more of an item, go to <a href="{{ route('ccis.requests.index') }}" style="color:#15803D;font-weight:700">Purchase Requests</a>.
         </span>
     </div>
 </div>

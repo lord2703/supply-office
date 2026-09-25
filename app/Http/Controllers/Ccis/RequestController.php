@@ -53,7 +53,7 @@ class RequestController extends Controller
     public function index()
     {
         $requests = ItemRequest::where('requester_id', Auth::id())
-            ->with(['inventoryItem', 'department', 'activity', 'messages'])
+            ->with(['inventoryItem', 'department', 'activity', 'messages', 'purchaseOrders'])
             ->latest()->paginate(15);
 
         $items = InventoryItem::orderBy('name')->get(['id', 'name', 'category', 'unit', 'quantity', 'unit_price']);

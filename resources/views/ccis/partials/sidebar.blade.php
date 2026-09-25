@@ -28,11 +28,27 @@
 
             <a href="{{ route('ccis.requests.index') }}"
                class="ccis-nav-item {{ request()->routeIs('ccis.requests*') ? 'active' : '' }}">
-                <div class="ccis-nav-icon"><i class="fas fa-inbox"></i></div>
-                <span>My Requests</span>
+                <div class="ccis-nav-icon"><i class="fas fa-file-invoice"></i></div>
+                <span>Purchase Requests</span>
                 @php $pendingCount = \App\Models\ItemRequest::where('requester_id', Auth::id())->whereIn('status',['pending','reviewing','partial_offered'])->count(); @endphp
                 @if($pendingCount > 0)
                 <span class="ccis-badge">{{ $pendingCount }}</span>
+                @endif
+            </a>
+
+            {{-- Procurement — PO / IAR / RIS. Per the client, CCIS initiates
+                 these (a PO from any Purchase Request stock couldn't cover);
+                 Admin only views/approves/rejects. --}}
+            <a href="{{ route('ccis.procurement.index') }}"
+               class="ccis-nav-item {{ request()->routeIs('ccis.procurement.*') ? 'active' : '' }}">
+                <div class="ccis-nav-icon"><i class="fas fa-file-contract"></i></div>
+                <span>Procurement</span>
+                @php
+                    $procPending = \App\Models\PurchaseOrder::where('created_by', Auth::id())->where('status', 'pending')->count()
+                                 + \App\Models\Ris::where('requested_by', Auth::id())->where('status', 'pending')->count();
+                @endphp
+                @if($procPending > 0)
+                <span class="ccis-badge">{{ $procPending }}</span>
                 @endif
             </a>
 

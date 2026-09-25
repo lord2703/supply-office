@@ -43,26 +43,10 @@
         <div class="sidebar-divider" style="margin:8px 0 6px"></div>
         <p class="nav-label">PROCUREMENT</p>
 
-        <a href="{{ route('admin.procurement.index') }}"
-           class="nav-item {{ request()->routeIs('admin.procurement.*') ? 'active' : '' }}">
-            <div class="nav-icon"><i class="fas fa-file-invoice"></i></div>
-            <span class="nav-title">Procurement</span>
-            @php
-                $procPending = \App\Models\PurchaseRequest::where('status', 'pending')->count()
-                             + \App\Models\PurchaseOrder::where('status', 'pending')->count()
-                             + \App\Models\Ris::where('status', 'pending')->count();
-            @endphp
-            @if($procPending > 0)
-            <span style="margin-left:auto;background:#DC2626;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;line-height:1.4">
-                {{ $procPending }}
-            </span>
-            @endif
-        </a>
-
         <a href="{{ route('admin.ccis-requests.index') }}"
            class="nav-item {{ request()->routeIs('admin.ccis-requests.*') ? 'active' : '' }}">
-            <div class="nav-icon"><i class="fas fa-inbox"></i></div>
-            <span class="nav-title">CCIS Requests</span>
+            <div class="nav-icon"><i class="fas fa-file-invoice"></i></div>
+            <span class="nav-title">Purchase Requests</span>
             @php
                 $deptPending = \App\Models\ItemRequest::where('status', 'pending')->count()
                              + \App\Models\Activity::where('status', 'pending')->count();
@@ -70,6 +54,21 @@
             @if($deptPending > 0)
             <span style="margin-left:auto;background:#DC2626;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;line-height:1.4">
                 {{ $deptPending }}
+            </span>
+            @endif
+        </a>
+
+        <a href="{{ route('admin.procurement.index') }}"
+           class="nav-item {{ request()->routeIs('admin.procurement.*') ? 'active' : '' }}">
+            <div class="nav-icon"><i class="fas fa-file-contract"></i></div>
+            <span class="nav-title">Procurement</span>
+            @php
+                $procPending = \App\Models\PurchaseOrder::where('status', 'pending')->count()
+                             + \App\Models\Ris::where('status', 'pending')->count();
+            @endphp
+            @if($procPending > 0)
+            <span style="margin-left:auto;background:#DC2626;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;line-height:1.4">
+                {{ $procPending }}
             </span>
             @endif
         </a>

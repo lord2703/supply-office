@@ -15,6 +15,9 @@ class ItemRequest extends Model
         // ── Delivery confirmation: admin marks delivered, CCIS (the
         // department secretary) confirms actual physical receipt. ──
         'delivered_at', 'delivered_by', 'confirmed_received_at',
+        // Set once CCIS raises a Purchase Order for the part of this
+        // request the Supply Office couldn't fill from stock.
+        'po_generated',
     ];
 
     protected $casts = [
@@ -24,6 +27,7 @@ class ItemRequest extends Model
         'unit_cost'              => 'decimal:2',
         'delivered_at'           => 'datetime',
         'confirmed_received_at'  => 'datetime',
+        'po_generated'           => 'boolean',
     ];
 
     public function requester()     { return $this->belongsTo(User::class, 'requester_id'); }
@@ -33,6 +37,7 @@ class ItemRequest extends Model
     public function department()    { return $this->belongsTo(Department::class); }
     public function activity()      { return $this->belongsTo(Activity::class); }
     public function messages()      { return $this->hasMany(RequestMessage::class)->orderBy('created_at'); }
+    public function purchaseOrders(){ return $this->hasMany(PurchaseOrder::class); }
 
     public function isPending()        { return $this->status === 'pending'; }
     public function isPartialOffered() { return $this->status === 'partial_offered'; }
@@ -49,6 +54,25 @@ class ItemRequest extends Model
     public function isConfirmedReceived(): bool
     {
         return $this->confirmed_received_at !== null;
+    }
+
+    public function getPrNoAttribute(): string
+    {
+        return 'PR-' . str_pad($this->id, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * How much of this request stock couldn't cover — what a Purchase
+     * Order would need to procure. Zero when fully supplied from stock
+     * or still awaiting the Supply Office's decision.
+     */
+    public function procurementShortfall(): int
+    {
+        return match($this->status) {
+            'disapproved', 'cancelled' => (int) $this->quantity_requested,
+            'partial_agreed'           => max(0, $this->quantity_requested - (int) $this->quantity_approved),
+            default                    => 0,
+        };
     }
 
     public function getStatusLabelAttribute(): string

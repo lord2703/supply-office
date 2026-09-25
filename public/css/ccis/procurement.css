@@ -41,3 +41,66 @@
     border-radius: 10px;
     line-height: 1.4;
 }
+/* ── PO progress tracker — lets CCIS monitor where each PO is while
+   the Supply Office moves it along (approve → process → deliver → inspect) ── */
+.po-track {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-width: 260px;
+}
+
+.po-track-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    position: relative;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #94A3B8;
+    white-space: nowrap;
+}
+
+.po-track-step::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    right: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--ccis-border, #E2E8F0);
+    z-index: 0;
+}
+
+.po-track-step:first-child::before { display: none; }
+
+.po-track-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #CBD5E1;
+    position: relative;
+    z-index: 1;
+}
+
+.po-track-step.done { color: var(--ccis-primary, #16A34A); }
+.po-track-step.done::before { background: var(--ccis-primary, #16A34A); }
+.po-track-step.done .po-track-dot {
+    background: var(--ccis-primary, #16A34A);
+    border-color: var(--ccis-primary, #16A34A);
+}
+
+.po-track-step.current { color: #B45309; }
+.po-track-step.current .po-track-dot {
+    border-color: #F59E0B;
+    box-shadow: 0 0 0 3px #FEF3C7;
+}
+
+.po-track-stopped {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #DC2626;
+}

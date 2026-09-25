@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use App\Models\Ris;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -41,6 +42,11 @@ class RisController extends Controller
     // stock is available and releases it. ──
     public function issue(Request $request, Ris $ris)
     {
+        // Guard against a double submit deducting the stock twice.
+        if ($ris->status !== 'pending') {
+            return back()->with('error', 'This requisition has already been processed.');
+        }
+
         $data = $request->validate([
             'quantity_issued' => 'required|integer|min:1|max:' . $ris->quantity_requested,
             'remarks'         => 'nullable|string',
@@ -67,14 +73,45 @@ class RisController extends Controller
             \App\Models\DepartmentInventory::addStock($ris->department_id, $ris->inventory_item_id, $data['quantity_issued']);
         });
 
+        $this->notifyRequester($ris, 'pr_approved', 'Requisition Issued',
+            $this->risNo($ris) . ': ' . $data['quantity_issued'] . ' ' . $item->unit . ' of "' . $item->name . '" issued to your department.');
+
         return back()->with('success', 'Items issued and inventory updated.');
     }
 
     // ── Deny — this IS the "reject" action for a RIS. ──
     public function deny(Ris $ris)
     {
+        if ($ris->status !== 'pending') {
+            return back()->with('error', 'This requisition has already been processed.');
+        }
+
         $ris->update(['status' => 'denied']);
+
+        $this->notifyRequester($ris, 'pr_rejected', 'Requisition Denied',
+            $this->risNo($ris) . ' for "' . ($ris->inventoryItem->name ?? 'an item') . '" was denied by the Supply Office.');
+
         return back()->with('success', 'Requisition denied.');
+    }
+
+    private function risNo(Ris $ris): string
+    {
+        return 'RIS-' . str_pad($ris->id, 4, '0', STR_PAD_LEFT);
+    }
+
+    private function notifyRequester(Ris $ris, string $type, string $title, string $message): void
+    {
+        if (!$ris->requested_by) {
+            return;
+        }
+
+        Notification::notifyUser(
+            userId:  $ris->requested_by,
+            type:    $type,
+            title:   $title,
+            message: $message,
+            link:    '/ccis/procurement/requisitions'
+        );
     }
 
 }

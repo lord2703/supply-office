@@ -29,41 +29,82 @@
     <div class="ccis-table-wrapper">
         <table class="ccis-table">
             <thead>
-                <tr><th>PO No.</th><th>Item</th><th>Qty</th><th>Status</th><th>Date</th><th>Action</th></tr>
+                <tr><th>PO No.</th><th>Item</th><th>Qty</th><th>Total Cost</th><th>Status</th><th>Progress</th><th>Date</th><th>Action</th></tr>
             </thead>
             <tbody>
                 @forelse($pos as $po)
+                @php
+                    $poStatusClass = match($po->status) {
+                        'approved','processing' => 'reviewing',
+                        'delivered'             => 'approved',
+                        'rejected','cancelled'  => 'disapproved',
+                        default                 => 'pending',
+                    };
+
+                    // How far along the Supply Office has moved this PO —
+                    // Submitted → Approved → Processing → Delivered → Inspected.
+                    $poInspected = $po->iar && $po->iar->status !== 'for_inspection';
+                    $poReached = match(true) {
+                        $poInspected                  => 4,
+                        $po->status === 'delivered'   => 3,
+                        $po->status === 'processing'  => 2,
+                        $po->status === 'approved'    => 1,
+                        default                       => 0,
+                    };
+                    $poSteps = [
+                        ['Submitted',  $po->created_at],
+                        ['Approved',   $po->approved_at],
+                        ['Processing', $po->processing_at],
+                        ['Delivered',  $po->delivered_at],
+                        ['Inspected',  $po->iar?->inspected_at],
+                    ];
+                @endphp
                 <tr>
                     <td>PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}</td>
                     <td style="font-weight:600">
                         {{ $po->item_description }}
+                        @if($po->itemRequest)
+                        <div style="font-size:11.5px;color:var(--ccis-muted);font-weight:500">from {{ $po->itemRequest->pr_no }}</div>
+                        @endif
                         @if($po->status === 'rejected' && $po->review_remarks)
                         <div style="font-size:11.5px;color:#DC2626;margin-top:3px">{{ $po->review_remarks }}</div>
                         @endif
                     </td>
                     <td>{{ $po->quantity }} {{ $po->unit }}</td>
+                    <td>{{ $po->total_cost > 0 ? '₱' . number_format($po->total_cost, 2) : '—' }}</td>
+                    <td><span class="ccis-status {{ $poStatusClass }}">{{ ucfirst($po->status) }}</span></td>
                     <td>
-                        @php
-                            $poStatusClass = match($po->status) {
-                                'approved','processing' => 'reviewing',
-                                'delivered'             => 'approved',
-                                'rejected','cancelled'   => 'disapproved',
-                                default                 => 'pending',
-                            };
-                        @endphp
-                        <span class="ccis-status {{ $poStatusClass }}">{{ ucfirst($po->status) }}</span>
+                        @if(in_array($po->status, ['rejected', 'cancelled']))
+                            <span class="po-track-stopped"><i class="fas fa-ban"></i> Stopped — {{ $po->status }}</span>
+                        @else
+                            <div class="po-track">
+                                @foreach($poSteps as $i => [$label, $at])
+                                <div class="po-track-step {{ $i <= $poReached ? 'done' : ($i === $poReached + 1 ? 'current' : '') }}"
+                                     title="{{ $label }}{{ $at ? ' — ' . $at->format('M d, Y h:i A') : '' }}">
+                                    <span class="po-track-dot"></span>
+                                    {{ $label }}
+                                </div>
+                                @endforeach
+                            </div>
+                            @if($po->status === 'delivered' && !$po->iar_generated)
+                            <a href="{{ route('ccis.procurement.index', 'inspections') }}"
+                               style="display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;color:#B45309">
+                                <i class="fas fa-truck"></i> Arrived — confirm receipt
+                            </a>
+                            @endif
+                        @endif
                     </td>
                     <td>{{ $po->created_at->format('M d, Y') }}</td>
                     <td>
                         @if(in_array($po->status, ['approved','processing','delivered']))
-                        <a href="{{ route('admin.po.print', $po->id) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm">
+                        <a href="{{ route('ccis.procurement.po.print', $po->id) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Print PO">
                             <i class="fas fa-print"></i>
                         </a>
                         @endif
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="ccis-empty-row"><i class="fas fa-file-contract"></i> No purchase orders yet.</td></tr>
+                <tr><td colspan="8" class="ccis-empty-row"><i class="fas fa-file-contract"></i> No purchase orders yet.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -85,18 +126,23 @@
             <div class="ccis-modal-body">
                 @if($availablePrs->count())
                 <div class="ccis-form-group">
-                    <label>Based on an approved PR (optional)</label>
-                    <select name="purchase_request_id" id="poFromPr">
+                    <label for="poFromPr">From a Purchase Request not covered by stock</label>
+                    <select name="item_request_id" id="poFromPr">
                         <option value="">— None, enter details manually —</option>
                         @foreach($availablePrs as $apr)
-                        <option value="{{ $apr->id }}"
+                        <option value="{{ $apr->id }}" {{ old('item_request_id') == $apr->id ? 'selected' : '' }}
                                 data-desc="{{ $apr->item_description }}" data-cat="{{ $apr->category }}"
-                                data-unit="{{ $apr->unit }}" data-qty="{{ $apr->quantity }}">
-                            PR-{{ str_pad($apr->id, 4, '0', STR_PAD_LEFT) }} — {{ $apr->item_description }}
+                                data-unit="{{ $apr->unit }}" data-qty="{{ $apr->procurementShortfall() }}">
+                            {{ $apr->pr_no }} — {{ $apr->item_description }} ({{ $apr->procurementShortfall() }} {{ $apr->unit }} to procure)
                         </option>
                         @endforeach
                     </select>
                 </div>
+                @else
+                <p style="font-size:12.5px;color:var(--ccis-muted);margin:0 0 14px">
+                    <i class="fas fa-circle-info"></i>
+                    Purchase Requests the Supply Office couldn't fill from stock appear here so you can order them.
+                </p>
                 @endif
                 <div class="ccis-form-group">
                     <label>Item / Description <span class="ccis-req">*</span></label>

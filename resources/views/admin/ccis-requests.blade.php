@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
-    <title>CCIS Requests — UA-TLMC</title>
+    <title>Purchase Requests — UA-TLMC</title>
     <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/ccis-requests.css') }}">
@@ -18,7 +18,7 @@
 <div class="layout">
     @include('admin.partials.sidebar')
     <main class="main">
-        @include('admin.partials.topbar', ['pageTitle' => 'CCIS Requests'])
+        @include('admin.partials.topbar', ['pageTitle' => 'Purchase Requests'])
         <div class="page-body">
 
 {{-- Stat Cards --}}
@@ -26,7 +26,7 @@
     <div class="stat-card stat-blue">
         <div class="stat-icon"><i class="fas fa-inbox"></i></div>
         <div class="stat-info">
-            <span class="stat-label">Total Requests</span>
+            <span class="stat-label">Total PRs</span>
             <span class="stat-value" data-stat="total">{{ $total }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-inbox"></i></div>
@@ -62,7 +62,7 @@
     <div class="section-header">
         <div class="section-title-row">
             <i class="fas fa-inbox"></i>
-            <h3>CCIS Item Requests</h3>
+            <h3>Purchase Requests from CCIS</h3>
         </div>
         <div style="display:flex;gap:10px;align-items:center">
             <select id="statusFilter" class="filter-select">
@@ -75,7 +75,7 @@
             </select>
             <div class="search-box">
                 <i class="fas fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" autocomplete="off" placeholder="Search requests...">
+                <input type="text" id="searchInput" autocomplete="off" placeholder="Search PR no., item, requester...">
             </div>
         </div>
     </div>
@@ -94,7 +94,7 @@
         <table class="data-table" id="reqTable">
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th>PR No.</th>
                     <th>Requester</th>
                     <th>Item</th>
                     <th>Qty Requested</th>
@@ -119,9 +119,17 @@
                     $sc = $statusMap[$req->status] ?? ['bg'=>'#F3F4F6','color'=>'#6B7280','dot'=>'#9CA3AF','label'=>ucfirst($req->status)];
                 @endphp
                 <tr data-status="{{ $req->status }}">
-                    <td style="color:#94a3b8;font-size:12px">{{ $loop->iteration }}</td>
+                    <td><span class="pr-id" style="font-weight:700;font-size:12px;white-space:nowrap">{{ $req->pr_no }}</span></td>
                     <td style="font-weight:600">{{ $req->requester->name ?? '—' }}</td>
-                    <td class="item-name-cell">{{ $req->item_description }}</td>
+                    <td class="item-name-cell">
+                        {{ $req->item_description }}
+                        @if($latestPo = $req->purchaseOrders->sortByDesc('id')->first())
+                        <div style="font-size:11px;color:#1D4ED8;font-weight:600;margin-top:2px">
+                            <i class="fas fa-file-contract"></i>
+                            PO-{{ str_pad($latestPo->id, 4, '0', STR_PAD_LEFT) }} · {{ ucfirst($latestPo->status) }}
+                        </div>
+                        @endif
+                    </td>
                     <td>{{ $req->quantity_requested }} {{ $req->unit }}</td>
                     <td>
                         @if($req->quantity_approved)
@@ -192,7 +200,7 @@
                 @empty
                 <tr>
                     <td colspan="10" class="empty-row">
-                        <i class="fas fa-inbox"></i> No CCIS requests yet.
+                        <i class="fas fa-inbox"></i> No purchase requests from CCIS yet.
                     </td>
                 </tr>
                 @endforelse

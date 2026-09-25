@@ -11,14 +11,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-// Handles department item requests from CCIS. This is the two-party
+// Handles CCIS's Purchase Requests (item requests). This is the two-party
 // model — CCIS submits, Supply Office (admin) handles — the old
 // separate "ppmp" reviewer role has been folded into admin.
 class DeptRequestController extends Controller
 {
     public function index()
     {
-        $requests = ItemRequest::with(['requester', 'inventoryItem', 'department', 'messages'])
+        $requests = ItemRequest::with(['requester', 'inventoryItem', 'department', 'messages', 'purchaseOrders'])
             ->latest()->paginate(15);
 
         return view('admin.ccis-requests', compact('requests') + $this->statCounts());
@@ -98,6 +98,31 @@ class DeptRequestController extends Controller
             return back()->with('error', 'This item has already been marked delivered.');
         }
 
+        // A full approval already deducted stock in approve(). An agreed
+        // partial offer never did — deduct the agreed quantity now, as it
+        // physically leaves the Supply Office.
+        if ($req->status === 'partial_agreed') {
+            $item = $req->inventoryItem;
+            if (!$item || $item->quantity < $req->quantity_approved) {
+                return back()->with('error', 'Insufficient stock to deliver the agreed ' . $req->quantity_approved . ' ' . $req->unit
+                    . '. Available: ' . ($item->quantity ?? 0) . '.');
+            }
+
+            DB::transaction(function () use ($req, $item) {
+                $item->decrement('quantity', $req->quantity_approved);
+
+                Transaction::create([
+                    'inventory_item_id' => $item->id,
+                    'department_id'     => $req->department_id,
+                    'processed_by'      => Auth::id(),
+                    'quantity'          => $req->quantity_approved,
+                    'recipient'         => $req->requester->name ?? 'Department',
+                    'remarks'           => 'Partial request delivered: ' . $req->item_description,
+                    'type'              => 'stock_out',
+                ]);
+            });
+        }
+
         $req->update([
             'delivered_at' => now(),
             'delivered_by' => Auth::id(),
@@ -108,7 +133,7 @@ class DeptRequestController extends Controller
             type:    'pr_approved',
             title:   'Item Delivered — Please Confirm Receipt',
             message: $req->quantity_approved . ' ' . $req->unit . ' of "' . $req->item_description
-                     . '" has been delivered. Please confirm receipt in My Requests.',
+                     . '" has been delivered. Please confirm receipt in Purchase Requests.',
             link:    '/ccis/requests'
         );
 
@@ -183,8 +208,9 @@ class DeptRequestController extends Controller
         Notification::notifyUser(
             userId:  $req->requester_id,
             type:    'pr_rejected',
-            title:   'Request Disapproved',
-            message: 'Your request for "' . $req->item_description . '" was disapproved — no stock available.',
+            title:   'No Stock — Raise a Purchase Order',
+            message: 'No stock available for "' . $req->item_description . '" (' . $req->pr_no . '). '
+                     . 'You can raise a Purchase Order for it from Procurement.',
             link:    '/ccis/requests'
         );
 

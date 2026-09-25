@@ -8,7 +8,7 @@
     <title>Procurement — UA-TLMC</title>
     <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
-    {{-- All four pages' stylesheets — safe to load together since only one
+    {{-- All tabs' stylesheets — safe to load together since only one
          tab's markup is ever in the DOM at a time (see @if/@elseif below),
          and all four already share the same admin design system. --}}
     <link rel="stylesheet" href="{{ asset('css/admin/pr.css') }}">
@@ -33,10 +33,6 @@
                  own data, modals, and JS load fresh, so nothing from
                  one tab can collide with another's element IDs. ══ --}}
             <div class="procurement-tabs">
-                <a href="{{ route('admin.procurement.index', 'purchase-requests') }}"
-                   class="procurement-tab {{ $tab === 'purchase-requests' ? 'active' : '' }}">
-                    <i class="fas fa-file-invoice"></i> Purchase Request
-                </a>
                 <a href="{{ route('admin.procurement.index', 'purchase-orders') }}"
                    class="procurement-tab {{ $tab === 'purchase-orders' ? 'active' : '' }}">
                     <i class="fas fa-file-contract"></i> Purchase Order
@@ -51,9 +47,7 @@
                 </a>
             </div>
 
-            @if($tab === 'purchase-requests')
-                @include('admin.procurement._purchase-requests')
-            @elseif($tab === 'purchase-orders')
+            @if($tab === 'purchase-orders')
                 @include('admin.procurement._purchase-orders')
             @elseif($tab === 'inspections')
                 @include('admin.procurement._inspections')
@@ -65,18 +59,10 @@
     </main>
 </div>
 
-{{-- Only the active tab's PAGE_CONFIG + JS load — each of the four scripts
+{{-- Only the active tab's PAGE_CONFIG + JS load — each of the three scripts
      sets window.PAGE_CONFIG itself, so loading more than one at once would
      have the last one silently clobber the others. --}}
-@if($tab === 'purchase-requests')
-<script>
-window.PAGE_CONFIG = {
-    liveUrl: '{{ route("admin.pr.live") }}',
-    hasValidationErrors: @json($errors->any())
-};
-</script>
-<script src="{{ asset('js/admin/pr.js') }}"></script>
-@elseif($tab === 'purchase-orders')
+@if($tab === 'purchase-orders')
 <script>
 window.PAGE_CONFIG = {
     hasValidationErrors: @json($errors->any()),

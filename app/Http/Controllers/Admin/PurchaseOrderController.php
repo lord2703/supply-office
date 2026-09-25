@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ItemRequest;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseRequest;
 use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -57,7 +59,10 @@ class PurchaseOrderController extends Controller
             'approved_at' => now(),
         ]);
 
-        return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' approved. Print it and process when ready.');
+        $this->notifyCreator($po, 'pr_approved', 'Purchase Order Approved',
+            $this->poNo($po) . ' ("' . $po->item_description . '") was approved by the Supply Office.');
+
+        return back()->with('success', $this->poNo($po) . ' approved. Print it and process when ready.');
     }
 
     public function reject(Request $request, PurchaseOrder $po)
@@ -78,7 +83,12 @@ class PurchaseOrderController extends Controller
             'approved_at'    => now(),
         ]);
 
-        return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' rejected.');
+        $this->releaseSourcePr($po);
+
+        $this->notifyCreator($po, 'pr_rejected', 'Purchase Order Rejected',
+            $this->poNo($po) . ' ("' . $po->item_description . '") was rejected. Reason: ' . $request->review_remarks);
+
+        return back()->with('success', $this->poNo($po) . ' rejected.');
     }
 
     // ── Mark as Processing ────────────────────────────
@@ -93,7 +103,10 @@ class PurchaseOrderController extends Controller
             'processing_at' => now(),
         ]);
 
-        return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' is now processing.');
+        $this->notifyCreator($po, 'po_processing', 'Purchase Order Processing',
+            $this->poNo($po) . ' ("' . $po->item_description . '") is now being processed with the supplier.');
+
+        return back()->with('success', $this->poNo($po) . ' is now processing.');
     }
 
     // ── Mark as Delivered ─────────────────────────────
@@ -113,15 +126,11 @@ class PurchaseOrderController extends Controller
             'delivered_at' => now(),
         ]);
 
-        Notification::notifyUser(
-            userId:  $po->created_by,
-            type:    'pr_approved',
-            title:   'Purchase Order Delivered',
-            message: 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' ("' . $po->item_description . '") has arrived. Please confirm to generate the IAR.',
-            link:    '/ccis/procurement'
-        );
+        $this->notifyCreator($po, 'po_delivered', 'Purchase Order Delivered',
+            $this->poNo($po) . ' ("' . $po->item_description . '") has arrived. Please confirm receipt to start the inspection.',
+            '/ccis/procurement/inspections');
 
-        return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' marked as delivered — CCIS has been notified to confirm.');
+        return back()->with('success', $this->poNo($po) . ' marked as delivered — CCIS has been notified to confirm.');
     }
 
     // ── Cancel ────────────────────────────────────────
@@ -132,7 +141,48 @@ class PurchaseOrderController extends Controller
         }
 
         $po->update(['status' => 'cancelled']);
-        return back()->with('success', 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' cancelled.');
+
+        $this->releaseSourcePr($po);
+
+        $this->notifyCreator($po, 'pr_rejected', 'Purchase Order Cancelled',
+            $this->poNo($po) . ' ("' . $po->item_description . '") was cancelled by the Supply Office.');
+
+        return back()->with('success', $this->poNo($po) . ' cancelled.');
+    }
+
+    private function poNo(PurchaseOrder $po): string
+    {
+        return 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT);
+    }
+
+    // Keeps CCIS informed at every stage — they monitor the PO from
+    // their Procurement page while Admin moves it along.
+    private function notifyCreator(PurchaseOrder $po, string $type, string $title, string $message, string $link = '/ccis/procurement/purchase-orders'): void
+    {
+        if (!$po->created_by) {
+            return;
+        }
+
+        Notification::notifyUser(
+            userId:  $po->created_by,
+            type:    $type,
+            title:   $title,
+            message: $message,
+            link:    $link
+        );
+    }
+
+    // A rejected/cancelled PO frees up its source Purchase Request so CCIS
+    // can raise a new PO from it.
+    private function releaseSourcePr(PurchaseOrder $po): void
+    {
+        if ($po->item_request_id) {
+            ItemRequest::where('id', $po->item_request_id)->update(['po_generated' => false]);
+        }
+        if ($po->purchase_request_id) {
+            // Legacy link from before PRs were merged into item requests.
+            PurchaseRequest::where('id', $po->purchase_request_id)->update(['po_generated' => false]);
+        }
     }
 
     // ── Print view ────────────────────────────────────

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Iar;
 use App\Models\InventoryItem;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,11 @@ class IarController extends Controller
 
     public function accept(Request $request, Iar $iar)
     {
+        // Guard against a double submit adding the stock twice.
+        if ($iar->status !== 'for_inspection') {
+            return back()->with('error', 'This IAR has already been inspected.');
+        }
+
         $data = $request->validate([
             'quantity_accepted' => 'required|integer|min:1|max:' . $iar->quantity_delivered,
             'delivery_type'     => 'required|in:complete,partial',
@@ -72,17 +78,51 @@ class IarController extends Controller
             }
         });
 
+        $this->notifyCreator($iar, 'pr_approved', 'Delivery Accepted',
+            $this->iarNo($iar) . ' ("' . $iar->item_description . '") passed inspection — '
+            . $data['quantity_accepted'] . ' of ' . $iar->quantity_delivered . ' accepted'
+            . ($status === 'partial' ? ' (partial delivery).' : '.'));
+
         return back()->with('success', 'IAR accepted and inventory updated.');
     }
 
     public function reject(Iar $iar)
     {
+        if ($iar->status !== 'for_inspection') {
+            return back()->with('error', 'This IAR has already been inspected.');
+        }
+
         $iar->update([
             'status'       => 'rejected',
             'inspected_by' => Auth::id(),
             'inspected_at' => now(),
         ]);
+
+        $this->notifyCreator($iar, 'pr_rejected', 'Delivery Rejected',
+            $this->iarNo($iar) . ' ("' . $iar->item_description . '") failed inspection and was rejected by the Supply Office.');
+
         return back()->with('success', 'IAR rejected.');
+    }
+
+    private function iarNo(Iar $iar): string
+    {
+        return 'IAR-' . str_pad($iar->id, 4, '0', STR_PAD_LEFT);
+    }
+
+    // CCIS confirmed the delivery that generated this IAR — tell them the verdict.
+    private function notifyCreator(Iar $iar, string $type, string $title, string $message): void
+    {
+        if (!$iar->created_by) {
+            return;
+        }
+
+        Notification::notifyUser(
+            userId:  $iar->created_by,
+            type:    $type,
+            title:   $title,
+            message: $message,
+            link:    '/ccis/procurement/inspections'
+        );
     }
 
 }

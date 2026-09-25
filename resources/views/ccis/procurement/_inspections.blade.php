@@ -46,12 +46,13 @@
     <div class="ccis-table-wrapper">
         <table class="ccis-table">
             <thead>
-                <tr><th>IAR No.</th><th>Item</th><th>Qty Delivered</th><th>Qty Accepted</th><th>Status</th><th>Inspected By</th></tr>
+                <tr><th>IAR No.</th><th>PO No.</th><th>Item</th><th>Qty Delivered</th><th>Qty Accepted</th><th>Status</th><th>Inspected By</th><th>Action</th></tr>
             </thead>
             <tbody>
                 @forelse($iars as $iar)
                 <tr>
                     <td>IAR-{{ str_pad($iar->id, 4, '0', STR_PAD_LEFT) }}</td>
+                    <td>{{ $iar->purchase_order_id ? 'PO-' . str_pad($iar->purchase_order_id, 4, '0', STR_PAD_LEFT) : '—' }}</td>
                     <td style="font-weight:600">
                         {{ $iar->item_description }}
                         @if($iar->status === 'rejected' && $iar->remarks)
@@ -72,9 +73,14 @@
                         <span class="ccis-status {{ $iarStatusClass }}">{{ ucfirst(str_replace('_',' ', $iar->status)) }}</span>
                     </td>
                     <td>{{ $iar->inspector->name ?? '—' }}</td>
+                    <td>
+                        <a href="{{ route('ccis.procurement.iar.print', $iar->id) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Print IAR">
+                            <i class="fas fa-print"></i>
+                        </a>
+                    </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="ccis-empty-row"><i class="fas fa-clipboard-check"></i> No inspection records yet.</td></tr>
+                <tr><td colspan="8" class="ccis-empty-row"><i class="fas fa-clipboard-check"></i> No inspection records yet.</td></tr>
                 @endforelse
             </tbody>
         </table>

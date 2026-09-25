@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Iar;
 use App\Models\InventoryItem;
+use App\Models\ItemRequest;
 use App\Models\Notification;
 use App\Models\PurchaseOrder;
-use App\Models\PurchaseRequest;
 use App\Models\Ris;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -16,13 +16,16 @@ use Illuminate\Support\Facades\Auth;
 
 // Procurement (PR → PO → IAR → RIS) belongs to CCIS end-to-end, same as
 // PPMP: CCIS initiates every stage, Admin/Supply Office only views,
-// approves, or rejects. The one exception is IAR's actual inspection
+// approves, or rejects. The Purchase Request itself is CCIS's item
+// request (Ccis\RequestController / "Purchase Requests" page) — a PO is
+// raised here for whatever part of it the Supply Office couldn't fill
+// from stock. The one exception is IAR's actual inspection
 // verdict (accept/reject), which stays Admin — CCIS can't inspect a
 // delivery it never physically receives, but it DOES confirm the PO
 // arrived, which is what generates the IAR for Admin to inspect.
 class ProcurementController extends Controller
 {
-    private const TABS = ['purchase-requests', 'purchase-orders', 'inspections', 'requisitions'];
+    private const TABS = ['purchase-orders', 'inspections', 'requisitions'];
 
     private function departmentId(): int
     {
@@ -33,14 +36,18 @@ class ProcurementController extends Controller
             )->id;
     }
 
-    public function index(Request $request, string $tab = 'purchase-requests')
+    public function index(Request $request, string $tab = 'purchase-orders')
     {
+        // Purchase Requests live on their own page now.
+        if ($tab === 'purchase-requests') {
+            return redirect()->route('ccis.requests.index');
+        }
+
         if (!in_array($tab, self::TABS, true)) {
             abort(404);
         }
 
         $data = match ($tab) {
-            'purchase-requests' => $this->purchaseRequestsData(),
             'purchase-orders'   => $this->purchaseOrdersData(),
             'inspections'       => $this->inspectionsData(),
             'requisitions'      => $this->requisitionsData(),
@@ -49,28 +56,16 @@ class ProcurementController extends Controller
         return view('ccis.procurement', array_merge(['tab' => $tab], $data));
     }
 
-    private function purchaseRequestsData(): array
-    {
-        $prs      = PurchaseRequest::where('created_by', Auth::id())->with('approver')->latest()->paginate(15);
-        $items    = InventoryItem::orderBy('name')->get(['id', 'name', 'category', 'unit']);
-        $totalPr  = PurchaseRequest::where('created_by', Auth::id())->count();
-        $pending  = PurchaseRequest::where('created_by', Auth::id())->where('status', 'pending')->count();
-        $approved = PurchaseRequest::where('created_by', Auth::id())->where('status', 'approved')->count();
-        $rejected = PurchaseRequest::where('created_by', Auth::id())->where('status', 'rejected')->count();
-
-        return compact('prs', 'items', 'totalPr', 'pending', 'approved', 'rejected');
-    }
-
     private function purchaseOrdersData(): array
     {
-        $pos = PurchaseOrder::where('created_by', Auth::id())->with('approver')->latest()->paginate(15);
+        $pos = PurchaseOrder::where('created_by', Auth::id())->with(['approver', 'iar', 'itemRequest'])->latest()->paginate(15);
 
-        // Only this CCIS user's own approved PRs that haven't already
-        // become a PO — offered as an optional link when creating a PO.
-        $availablePrs = PurchaseRequest::where('created_by', Auth::id())
-            ->where('status', 'approved')
-            ->where('po_generated', false)
-            ->get();
+        // This CCIS user's own Purchase Requests that stock couldn't fully
+        // cover and that don't have a PO yet — offered as the source when
+        // creating a PO.
+        $availablePrs = $this->procurableRequests()->get()
+            ->filter(fn(ItemRequest $r) => $r->procurementShortfall() > 0)
+            ->values();
 
         $totalPo    = PurchaseOrder::where('created_by', Auth::id())->count();
         $pending    = PurchaseOrder::where('created_by', Auth::id())->where('status', 'pending')->count();
@@ -124,60 +119,20 @@ class ProcurementController extends Controller
             ));
     }
 
-    // ── Create a Purchase Request — no cost input, CCIS doesn't have
-    // supplier pricing visibility. Admin fills that in on approval. ──
-    public function storePr(Request $request)
+    private function procurableRequests()
     {
-        $data = $request->validate([
-            'items'                     => 'required|array|min:1',
-            'items.*.inventory_item_id' => 'required|exists:inventory_items,id',
-            'items.*.quantity'          => 'required|integer|min:1',
-
-            'quarter'     => 'required|in:Q1,Q2,Q3,Q4',
-            'fiscal_year' => 'required|integer|min:2020',
-            'remarks'     => 'nullable|string|max:500',
-        ]);
-
-        foreach ($data['items'] as $line) {
-            $item = InventoryItem::findOrFail($line['inventory_item_id']);
-
-            PurchaseRequest::create([
-                'item_description' => $item->name,
-                'category'         => $item->category,
-                'unit'             => $item->unit,
-                'quantity'         => $line['quantity'],
-                'estimated_cost'   => 0,
-                'quarter'          => $data['quarter'],
-                'fiscal_year'      => $data['fiscal_year'],
-                'remarks'          => $data['remarks'] ?? null,
-                'created_by'       => Auth::id(),
-                'status'           => 'pending',
-            ]);
-        }
-
-        $count = count($data['items']);
-        $this->notifyAdmins(
-            'pr_submitted',
-            'New Purchase Request',
-            Auth::user()->name . ' submitted ' . $count . ' purchase request' . ($count > 1 ? 's' : '') . ' for review.',
-            '/admin/procurement'
-        );
-
-        return back()->with('success', $count > 1
-            ? "{$count} Purchase Requests submitted for Supply Office review."
-            : 'Purchase Request submitted for Supply Office review.');
+        return ItemRequest::where('requester_id', Auth::id())
+            ->whereIn('status', ['disapproved', 'cancelled', 'partial_agreed'])
+            ->where('po_generated', false)
+            ->latest();
     }
 
-    // ── Create a Purchase Order — no cost/supplier input, same reasoning. ──
+    // ── Create a Purchase Order — no cost/supplier input, CCIS doesn't
+    // have supplier pricing visibility. Admin fills that in on approval. ──
     public function storePo(Request $request)
     {
         $data = $request->validate([
-            'purchase_request_id' => [
-                'nullable',
-                \Illuminate\Validation\Rule::exists('purchase_requests', 'id')
-                    ->where('created_by', Auth::id())
-                    ->where('status', 'approved'),
-            ],
+            'item_request_id'  => 'nullable|integer',
             'item_description' => 'required|string|max:255',
             'category'         => 'required|string',
             'unit'             => 'required|string',
@@ -186,28 +141,35 @@ class ProcurementController extends Controller
             'remarks'          => 'nullable|string',
         ]);
 
+        $source = null;
+        if (!empty($data['item_request_id'])) {
+            $source = $this->procurableRequests()->find($data['item_request_id']);
+            if (!$source || $source->procurementShortfall() < 1) {
+                return back()->withErrors(['item_request_id' => 'That Purchase Request cannot be ordered — it was already supplied from stock or already has a PO.'])->withInput();
+            }
+        }
+
         $po = PurchaseOrder::create([
-            'purchase_request_id' => $data['purchase_request_id'] ?? null,
-            'item_description'    => $data['item_description'],
-            'category'            => $data['category'],
-            'unit'                => $data['unit'],
-            'quantity'            => $data['quantity'],
-            'unit_cost'           => 0,
-            'total_cost'          => 0,
-            'delivery_terms'      => $data['delivery_terms'] ?? null,
-            'remarks'             => $data['remarks'] ?? null,
-            'status'              => 'pending',
-            'created_by'          => Auth::id(),
+            'item_request_id'  => $source?->id,
+            'item_description' => $data['item_description'],
+            'category'         => $data['category'],
+            'unit'             => $data['unit'],
+            'quantity'         => $data['quantity'],
+            'unit_cost'        => 0,
+            'total_cost'       => 0,
+            'delivery_terms'   => $data['delivery_terms'] ?? null,
+            'remarks'          => $data['remarks'] ?? null,
+            'status'           => 'pending',
+            'created_by'       => Auth::id(),
         ]);
 
-        if (!empty($data['purchase_request_id'])) {
-            PurchaseRequest::where('id', $data['purchase_request_id'])->update(['po_generated' => true]);
-        }
+        $source?->update(['po_generated' => true]);
 
         $this->notifyAdmins(
             'pr_submitted',
             'New Purchase Order',
-            Auth::user()->name . ' submitted a purchase order for "' . $po->item_description . '" for review.',
+            Auth::user()->name . ' submitted a purchase order for "' . $po->item_description . '"'
+                . ($source ? ' (from ' . $source->pr_no . ')' : '') . ' for review.',
             '/admin/procurement/purchase-orders'
         );
 
@@ -218,7 +180,7 @@ class ProcurementController extends Controller
     // for Admin to inspect. Mirrors RequestController::confirmReceived. ──
     public function generateIar(PurchaseOrder $po)
     {
-        if ($po->created_by !== Auth::id()) {
+        if ((int) $po->created_by !== (int) Auth::id()) {
             abort(403);
         }
 
@@ -244,7 +206,7 @@ class ProcurementController extends Controller
             'pr_submitted',
             'Delivery Confirmed — Ready for Inspection',
             Auth::user()->name . ' confirmed receipt of PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' ("' . $po->item_description . '"). Please inspect.',
-            '/admin/iar'
+            '/admin/procurement/inspections'
         );
 
         return back()->with('success', 'Delivery confirmed — the Supply Office will inspect it next.');
@@ -269,9 +231,33 @@ class ProcurementController extends Controller
             'pr_submitted',
             'New Requisition',
             Auth::user()->name . ' submitted a requisition for "' . ($ris->inventoryItem->name ?? 'an item') . '".',
-            '/admin/ris'
+            '/admin/procurement/requisitions'
         );
 
         return back()->with('success', 'Requisition submitted successfully.');
+    }
+
+    // ── Print views — CCIS can print its own documents. Reuses the Admin
+    // print templates (standalone pages, no admin layout), but checks
+    // ownership here since the admin.*.print routes are admin-only. ──
+    public function printPo(PurchaseOrder $po)
+    {
+        abort_if((int) $po->created_by !== (int) Auth::id(), 403);
+        $po->load(['creator', 'approver']);
+        return view('admin.prints.print-po', ['printPo' => $po]);
+    }
+
+    public function printIar(Iar $iar)
+    {
+        abort_if((int) $iar->created_by !== (int) Auth::id(), 403);
+        $iar->load(['purchaseOrder', 'inspector']);
+        return view('admin.prints.print-iar', ['printIar' => $iar]);
+    }
+
+    public function printRis(Ris $ris)
+    {
+        abort_if((int) $ris->requested_by !== (int) Auth::id(), 403);
+        $ris->load(['inventoryItem', 'department', 'requestedBy', 'issuedBy']);
+        return view('admin.prints.print-ris', ['printRis' => $ris]);
     }
 }

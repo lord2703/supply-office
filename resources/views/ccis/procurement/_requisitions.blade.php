@@ -46,7 +46,7 @@
                     <td>{{ $r->created_at->format('M d, Y') }}</td>
                     <td>
                         @if($r->status === 'issued')
-                        <a href="{{ route('admin.ris.print', $r) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm">
+                        <a href="{{ route('ccis.procurement.ris.print', $r->id) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm">
                             <i class="fas fa-print"></i>
                         </a>
                         @endif

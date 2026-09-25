@@ -12,7 +12,6 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\Admin\PrController;
 use App\Http\Controllers\Admin\PurchaseOrderController;
 use App\Http\Controllers\Admin\ProcurementController;
 use App\Http\Controllers\Admin\DeptRequestController;
@@ -78,13 +77,18 @@ Route::middleware(['auth', 'role:ccis'])
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
         // Procurement (PR / PO / IAR / RIS) — per the client, this belongs
-        // to CCIS end-to-end just like PPMP. CCIS creates the PR/PO/RIS and
-        // confirms delivery (which generates the IAR); Admin/Supply Office
-        // only views, approves, or rejects each one — see
-        // Admin\PrController, Admin\PurchaseOrderController,
-        // Admin\RisController, Admin\IarController.
+        // to CCIS end-to-end just like PPMP. CCIS submits the PR (the
+        // "Purchase Requests" page, requests.* above), raises a PO for
+        // whatever stock couldn't cover, creates RIS, and confirms delivery
+        // (which generates the IAR); Admin/Supply Office only views,
+        // approves, or rejects each one — see Admin\DeptRequestController,
+        // Admin\PurchaseOrderController, Admin\RisController, Admin\IarController.
+        // Print routes — static paths BEFORE the {tab?} wildcard
+        Route::get('/procurement/po/{po}/print',   [CcisProcurement::class, 'printPo'])->name('procurement.po.print');
+        Route::get('/procurement/iar/{iar}/print', [CcisProcurement::class, 'printIar'])->name('procurement.iar.print');
+        Route::get('/procurement/ris/{ris}/print', [CcisProcurement::class, 'printRis'])->name('procurement.ris.print');
+
         Route::get('/procurement/{tab?}',        [CcisProcurement::class, 'index'])->name('procurement.index');
-        Route::post('/procurement/pr',           [CcisProcurement::class, 'storePr'])->name('procurement.pr.store');
         Route::post('/procurement/po',           [CcisProcurement::class, 'storePo'])->name('procurement.po.store');
         Route::post('/procurement/po/{po}/generate-iar', [CcisProcurement::class, 'generateIar'])->name('procurement.po.generate-iar');
         Route::post('/procurement/ris',          [CcisProcurement::class, 'storeRis'])->name('procurement.ris.store');
@@ -138,19 +142,14 @@ Route::middleware(['auth', 'role:admin'])
         Route::put('/profile',          [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
-        // Procurement — consolidated tabbed page (PR/PO/IAR/RIS in one
-        // sidebar entry). The individual routes below are UNCHANGED and
-        // still handle every store/approve/reject/print action — this only
-        // adds the tabbed GET view on top of them.
+        // Procurement — consolidated tabbed page (PO/IAR/RIS in one
+        // sidebar entry). The individual routes below handle every
+        // approve/reject/print action — this only adds the tabbed GET view.
+        //
+        // Purchase Requests are CCIS's item requests, reviewed on the
+        // "Purchase Requests" page (ccis-requests.* routes below). The old
+        // standalone PR tab/PrController duplicated that flow and was removed.
         Route::get('/procurement/{tab?}', [ProcurementController::class, 'index'])->name('procurement.index');
-
-        // Purchase Request — creation moved to CCIS (see ccis.procurement.pr.store).
-        // Admin only views/approves/rejects here.
-        Route::get('/pr/live',          [PrController::class, 'liveData'])->name('pr.live');
-        Route::post('/pr/{pr}/approve', [PrController::class, 'approve'])->name('pr.approve');
-        Route::post('/pr/{pr}/reject',  [PrController::class, 'reject'])->name('pr.reject');
-        Route::get('/pr/{pr}/print',    [PrController::class, 'printView'])->name('pr.print');
-        Route::delete('/pr/{pr}',       [PrController::class, 'destroy'])->name('pr.destroy');
 
         // Purchase Order — creation moved to CCIS (see ccis.procurement.po.store).
         // Admin approves/rejects, then still owns Process → Deliver → Cancel
@@ -184,7 +183,8 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/activity-designs/{activity}/reject',  [ActivityDesignController::class, 'reject'])->name('activity-designs.reject');
         Route::get('/activity-designs/{activity}/print',    [ActivityDesignController::class, 'printView'])->name('activity-designs.print');
 
-        // CCIS Requests — static routes BEFORE {req} wildcard
+        // Purchase Requests from CCIS (URLs/route names stay "ccis-requests"
+        // so existing links keep working) — static routes BEFORE {req} wildcard
         Route::get('/ccis-requests/live',                 [DeptRequestController::class, 'liveData'])->name('ccis-requests.live');
         Route::get('/ccis-requests',                       [DeptRequestController::class, 'index'])->name('ccis-requests.index');
         Route::post('/ccis-requests/{req}/approve',        [DeptRequestController::class, 'approve'])->name('ccis-requests.approve');
