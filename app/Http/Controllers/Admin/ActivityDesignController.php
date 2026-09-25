@@ -9,12 +9,19 @@ use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-// Save as: app/Http/Controllers/Admin/ActivityDesignController.php
 // Supply Office review of Activity Design proposals from departments.
 
 class ActivityDesignController extends Controller
 {
+    // The list lives in the Procurement page's "Activity Design" tab
+    // (ProcurementController); this URL is kept so notification links land there.
     public function index()
+    {
+        return redirect()->route('admin.procurement.index', 'activity-designs');
+    }
+
+    // Data for the Procurement page's Activity Design tab.
+    public static function listingData(): array
     {
         $activities = Activity::with(['department', 'creator', 'reviewer', 'itemRequests'])
             ->withCount('itemRequests')
@@ -22,14 +29,13 @@ class ActivityDesignController extends Controller
             ->latest()
             ->paginate(20);
 
-        $counts = [
-            'total'    => Activity::count(),
-            'pending'  => Activity::where('status', 'pending')->count(),
-            'approved' => Activity::where('status', 'approved')->count(),
-            'rejected' => Activity::where('status', 'rejected')->count(),
+        return [
+            'activities' => $activities,
+            'adTotal'    => Activity::count(),
+            'adPending'  => Activity::where('status', 'pending')->count(),
+            'adApproved' => Activity::where('status', 'approved')->count(),
+            'adRejected' => Activity::where('status', 'rejected')->count(),
         ];
-
-        return view('admin.activity-designs', compact('activities') + $counts);
     }
 
     public function approve(Activity $activity)

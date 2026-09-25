@@ -1,34 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
-    <title>Activity Designs — UA-TLMC</title>
-    <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/ccis-requests.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/activity-designs.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-</head>
-<body>
-
-<div class="layout">
-    @include('admin.partials.sidebar')
-    <main class="main">
-        @include('admin.partials.topbar', ['pageTitle' => 'Activity Designs'])
-        <div class="page-body">
-
+{{-- Activity Design (PPMP) proposals from CCIS — tab of the Procurement
+     page. Actions: admin.activity-designs.* (ActivityDesignController). --}}
 {{-- Stat Cards --}}
 <div class="stat-grid" style="margin-bottom:20px">
     <div class="stat-card stat-blue">
         <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
         <div class="stat-info">
             <span class="stat-label">Total Proposals</span>
-            <span class="stat-value">{{ $total }}</span>
+            <span class="stat-value">{{ $adTotal }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-clipboard-list"></i></div>
     </div>
@@ -36,7 +14,7 @@
         <div class="stat-icon"><i class="fas fa-clock"></i></div>
         <div class="stat-info">
             <span class="stat-label">Pending Review</span>
-            <span class="stat-value">{{ $pending }}</span>
+            <span class="stat-value">{{ $adPending }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-clock"></i></div>
     </div>
@@ -44,7 +22,7 @@
         <div class="stat-icon"><i class="fas fa-circle-check"></i></div>
         <div class="stat-info">
             <span class="stat-label">Approved</span>
-            <span class="stat-value">{{ $approved }}</span>
+            <span class="stat-value">{{ $adApproved }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-circle-check"></i></div>
     </div>
@@ -52,7 +30,7 @@
         <div class="stat-icon"><i class="fas fa-circle-xmark"></i></div>
         <div class="stat-info">
             <span class="stat-label">Rejected</span>
-            <span class="stat-value">{{ $rejected }}</span>
+            <span class="stat-value">{{ $adRejected }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-circle-xmark"></i></div>
     </div>
@@ -174,10 +152,6 @@
     @endif
 </div>
 
-        </div>
-    </main>
-</div>
-
 {{-- ══ REJECT MODAL — remarks required ═══════════════════ --}}
 <div class="ad-modal" id="rejectModal">
     <div class="ad-modal-card">
@@ -203,9 +177,3 @@
         </form>
     </div>
 </div>
-
-<script src="{{ asset('js/admin/sidebar.js') }}"></script>
-<script src="{{ asset('js/admin/topbar.js') }}"></script>
-<script src="{{ asset('js/admin/activity-designs.js') }}"></script>
-</body>
-</html>

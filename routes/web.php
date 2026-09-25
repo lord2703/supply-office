@@ -106,7 +106,6 @@ Route::middleware(['auth', 'role:admin'])
 
         // Dashboard
         Route::get('/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
-        Route::get('/live-data', [AdminDashboard::class, 'liveData'])->name('live-data');
 
         // Inventory
         Route::get('/inventory',                  [InventoryController::class, 'index'])->name('inventory.index');
@@ -175,10 +174,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/ris/{ris}/issue', [RisController::class, 'issue'])->name('ris.issue');
         Route::post('/ris/{ris}/deny',  [RisController::class, 'deny'])->name('ris.deny');
 
-        // Activity Designs (PPMP) — no standalone Admin page anymore; the
-        // list lives on the CCIS Requests page (DeptRequestController::index).
-        // These action routes stay — Approve/Reject/View PDF are triggered
-        // from there.
+        // Activity Designs (PPMP) — reviewed in the Procurement page's
+        // "Activity Design" tab; the GET below just redirects there so
+        // notification links keep working.
+        Route::get('/activity-designs',                     [ActivityDesignController::class, 'index'])->name('activity-designs.index');
         Route::post('/activity-designs/{activity}/approve', [ActivityDesignController::class, 'approve'])->name('activity-designs.approve');
         Route::post('/activity-designs/{activity}/reject',  [ActivityDesignController::class, 'reject'])->name('activity-designs.reject');
         Route::get('/activity-designs/{activity}/print',    [ActivityDesignController::class, 'printView'])->name('activity-designs.print');

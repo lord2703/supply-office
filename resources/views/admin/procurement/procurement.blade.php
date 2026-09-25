@@ -8,7 +8,11 @@
     <title>Procurement — UA-TLMC</title>
     <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
-    @if($tab === 'purchase-requests')
+    @if($tab === 'activity-designs')
+    {{-- Activity Design tab — the former standalone page's own styles. --}}
+    <link rel="stylesheet" href="{{ asset('css/admin/ccis-requests.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/activity-designs.css') }}">
+    @elseif($tab === 'purchase-requests')
     {{-- The Purchase Request tab is the former standalone "CCIS Requests"
          page — it keeps its own stylesheet, loaded alone so the PO/IAR/RIS
          styles can't clash with it. --}}
@@ -50,6 +54,16 @@
                     <span class="tab-badge">{{ $prPending }}</span>
                     @endif
                 </a>
+                <a href="{{ route('admin.procurement.index', 'activity-designs') }}"
+                   class="procurement-tab {{ $tab === 'activity-designs' ? 'active' : '' }}">
+                    <i class="fas fa-clipboard-list"></i> Activity Design
+                    @php
+                        $adPendingCount = \App\Models\Activity::where('status', 'pending')->count();
+                    @endphp
+                    @if($adPendingCount > 0)
+                    <span class="tab-badge">{{ $adPendingCount }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('admin.procurement.index', 'purchase-orders') }}"
                    class="procurement-tab {{ $tab === 'purchase-orders' ? 'active' : '' }}">
                     <i class="fas fa-file-contract"></i> Purchase Order
@@ -66,6 +80,8 @@
 
             @if($tab === 'purchase-requests')
                 @include('admin.procurement._purchase-requests')
+            @elseif($tab === 'activity-designs')
+                @include('admin.procurement._activity-designs')
             @elseif($tab === 'purchase-orders')
                 @include('admin.procurement._purchase-orders')
             @elseif($tab === 'inspections')
@@ -78,7 +94,7 @@
     </main>
 </div>
 
-{{-- Only the active tab's PAGE_CONFIG + JS load — each of the four scripts
+{{-- Only the active tab's PAGE_CONFIG + JS load — each tab's script
      sets window.PAGE_CONFIG itself, so loading more than one at once would
      have the last one silently clobber the others. --}}
 @if($tab === 'purchase-requests')
@@ -89,6 +105,8 @@ window.PAGE_CONFIG = {
 };
 </script>
 <script src="{{ asset('js/admin/ccis-requests.js') }}"></script>
+@elseif($tab === 'activity-designs')
+<script src="{{ asset('js/admin/activity-designs.js') }}"></script>
 @elseif($tab === 'purchase-orders')
 <script>
 window.PAGE_CONFIG = {

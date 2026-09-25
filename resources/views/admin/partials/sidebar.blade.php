@@ -48,8 +48,10 @@
             <div class="nav-icon"><i class="fas fa-file-invoice"></i></div>
             <span class="nav-title">Procurement</span>
             @php
-                // Purchase Requests from CCIS + POs + RIS awaiting review.
+                // Purchase Requests + Activity Designs from CCIS, POs and RIS
+                // awaiting Supply Office review.
                 $procPending = \App\Models\ItemRequest::where('status', 'pending')->count()
+                             + \App\Models\Activity::where('status', 'pending')->count()
                              + \App\Models\PurchaseOrder::where('status', 'pending')->count()
                              + \App\Models\Ris::where('status', 'pending')->count();
             @endphp

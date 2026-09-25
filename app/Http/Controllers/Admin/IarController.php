@@ -81,7 +81,8 @@ class IarController extends Controller
         $this->notifyCreator($iar, 'pr_approved', 'Delivery Accepted',
             $this->iarNo($iar) . ' ("' . $iar->item_description . '") passed inspection — '
             . $data['quantity_accepted'] . ' of ' . $iar->quantity_delivered . ' accepted'
-            . ($status === 'partial' ? ' (partial delivery).' : '.'));
+            . ($status === 'partial' ? ' (partial delivery).' : '.')
+            . ' It is now in Supply Office stock — submit a Requisition (RIS) to have it issued to you.');
 
         return back()->with('success', 'IAR accepted and inventory updated.');
     }

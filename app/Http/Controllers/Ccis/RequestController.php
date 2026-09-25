@@ -149,7 +149,7 @@ class RequestController extends Controller
                 type:    'pr_submitted',
                 title:   'New Activity Design Proposal',
                 message: Auth::user()->name . ' proposed the activity design "' . $activity->name . '" for review.',
-                link:    '/admin/activity-designs'
+                link:    '/admin/procurement/activity-designs'
             ));
 
         return back()->with('success', 'Activity design "' . $activity->name . '" submitted for Supply Office review.');
@@ -318,7 +318,17 @@ class RequestController extends Controller
             return back()->with('error', 'Invalid action.');
         }
 
-        $req->update(['confirmed_received_at' => now()]);
+        // The items physically arrived — credit this department's own
+        // inventory ("My Inventory"), same as an issued RIS does. Custom
+        // (non-catalog) items have no inventory record to credit.
+        $departmentId = $req->department_id ?? $this->departmentId();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($req, $departmentId) {
+            $req->update(['confirmed_received_at' => now()]);
+
+            if ($req->inventory_item_id && $departmentId && $req->quantity_approved > 0) {
+                \App\Models\DepartmentInventory::addStock($departmentId, $req->inventory_item_id, (int) $req->quantity_approved);
+            }
+        });
 
         User::where('role', 'admin')->where('status', 'active')->get()
             ->each(fn($u) => Notification::notifyUser(

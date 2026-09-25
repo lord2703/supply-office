@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
  */
 class ProcurementController extends Controller
 {
-    private const TABS = ['purchase-requests', 'purchase-orders', 'inspections', 'requisitions'];
+    private const TABS = ['purchase-requests', 'activity-designs', 'purchase-orders', 'inspections', 'requisitions'];
 
     public function index(Request $request, string $tab = 'purchase-requests')
     {
@@ -34,6 +34,8 @@ class ProcurementController extends Controller
             // Purchase Requests = CCIS's item requests (DeptRequestController
             // handles their approve/partial/disapprove/deliver/chat actions).
             'purchase-requests' => DeptRequestController::listingData(),
+            // Activity Design (PPMP) proposals CCIS files alongside its PRs.
+            'activity-designs'  => ActivityDesignController::listingData(),
             'purchase-orders'   => $this->purchaseOrdersData(),
             'inspections'       => $this->inspectionsData(),
             'requisitions'      => $this->requisitionsData(),
