@@ -3,38 +3,28 @@
    public/js/ccis/procurement.js
    ============================================================ */
 
-/* ── Purchase Order — auto-fill from a chosen Purchase Request ──
-   Quantity is the shortfall stock couldn't cover. A request's category
-   or unit may not be in the fixed dropdowns (custom items, "Food"...),
-   so add it as an option rather than leaving the required field blank. */
+/* ── Purchase Order — show the chosen Purchase Request's details ──
+   Read-only: the server takes item/category/unit/quantity from the PR. */
 (function () {
     const select = document.getElementById('poFromPr');
     if (!select) return;
 
-    function setSelect(id, value) {
-        const el = document.getElementById(id);
-        if (value && ![...el.options].some(o => o.value === value)) {
-            el.add(new Option(value, value));
-        }
-        el.value = value || '';
+    function fill() {
+        const opt = select.options[select.selectedIndex];
+        document.getElementById('poItemDesc').value = opt?.dataset.desc || '';
+        document.getElementById('poCategory').value = opt?.dataset.cat  || '';
+        document.getElementById('poUnit').value     = opt?.dataset.unit || '';
+        document.getElementById('poQty').value      = opt?.dataset.qty  || '';
     }
-
-    select.addEventListener('change', function () {
-        const opt = this.options[this.selectedIndex];
-        if (!opt.value) return;
-
-        document.getElementById('poItemDesc').value = opt.dataset.desc || '';
-        setSelect('poCategory', opt.dataset.cat);
-        setSelect('poUnit', opt.dataset.unit);
-        document.getElementById('poQty').value = opt.dataset.qty || '';
-    });
+    select.addEventListener('change', fill);
+    fill();
 
     // "Raise PO" on the Purchase Requests page links here with ?from=<id>
     // — open the New PO modal with that request already picked.
     const from = new URLSearchParams(window.location.search).get('from');
     if (from && [...select.options].some(o => o.value === from)) {
         select.value = from;
-        select.dispatchEvent(new Event('change'));
+        fill();
         document.getElementById('newPoModal').style.display = 'flex';
     }
 })();

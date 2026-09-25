@@ -290,6 +290,7 @@ function loadThread(id) {
     })
     .then(r => r.json())
     .then(messages => {
+        markThreadSeen(id);
         const thread = document.getElementById('msgThread');
         if (!messages.length) {
             thread.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:24px;font-size:13px"><i class="fas fa-comment-slash" style="font-size:22px;display:block;margin-bottom:8px;opacity:.4"></i>No messages yet.</div>';
@@ -306,12 +307,19 @@ function loadThread(id) {
                     ${isMe
                         ? 'background:#DCFCE7;border:1px solid #BBF7D0;border-bottom-right-radius:3px;color:#14532D;'
                         : 'background:#F1F5F9;border:1px solid #E2E8F0;border-bottom-left-radius:3px;color:#334155;'}">
-                    ${m.message}
+                    ${escapeHtml(m.message)}
                 </div>
             </div>`;
         }).join('');
         thread.scrollTop = thread.scrollHeight;
     }).catch(() => {});
+}
+
+// Opening a thread marks it seen server-side — drop its unread badge and
+// refresh the bell, like Messenger.
+function markThreadSeen(id) {
+    document.querySelectorAll(`[data-unread-for="${id}"]`).forEach(el => el.remove());
+    if (typeof window.refreshNotifications === 'function') window.refreshNotifications();
 }
 
 function sendMessage() {

@@ -35,21 +35,39 @@
                 @forelse($ris as $r)
                 <tr>
                     <td>RIS-{{ str_pad($r->id, 4, '0', STR_PAD_LEFT) }}</td>
-                    <td style="font-weight:600">{{ $r->inventoryItem->name ?? '—' }}</td>
+                    <td style="font-weight:600">
+                        {{ $r->inventoryItem->name ?? '—' }}
+                        @if($r->itemRequest)
+                        <div style="font-size:11.5px;color:var(--ccis-muted);font-weight:500">for {{ $r->itemRequest->pr_no }}</div>
+                        @endif
+                    </td>
                     <td>{{ $r->quantity_requested }}</td>
                     <td>{{ $r->quantity_issued ?? '—' }}</td>
                     <td>
                         <span class="ccis-status {{ $r->status === 'issued' ? 'approved' : ($r->status === 'denied' ? 'disapproved' : 'pending') }}">
-                            {{ ucfirst($r->status) }}
+                            {{ $r->received_at ? 'Received' : ucfirst($r->status) }}
                         </span>
+                        @if($r->received_at)
+                        <div style="font-size:11px;color:var(--ccis-muted);margin-top:2px">{{ $r->received_at->format('M d, Y') }}</div>
+                        @endif
                     </td>
                     <td>{{ $r->created_at->format('M d, Y') }}</td>
                     <td>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                        {{-- Issued → CCIS confirms physical receipt (credits My Inventory) --}}
+                        @if($r->isAwaitingReceipt())
+                        <form method="POST" action="{{ route('ccis.procurement.ris.confirm-received', $r->id) }}"
+                              onsubmit="return confirm('Confirm you received these items? They will be added to My Inventory.')">
+                            @csrf
+                            <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm"><i class="fas fa-box-open"></i> Confirm Receipt</button>
+                        </form>
+                        @endif
                         @if($r->status === 'issued')
-                        <a href="{{ route('ccis.procurement.ris.print', $r->id) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm">
+                        <a href="{{ route('ccis.procurement.ris.print', $r->id) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Print RIS">
                             <i class="fas fa-print"></i>
                         </a>
                         @endif
+                        </div>
                     </td>
                 </tr>
                 @empty

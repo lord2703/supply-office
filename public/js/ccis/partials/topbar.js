@@ -86,6 +86,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Poll notifications every 10 seconds
     fetchNotifs();
     setInterval(fetchNotifs, 10000);
+    // Lets pages refresh the bell right away (e.g. after opening a chat
+    // marks its message notifications read) instead of waiting for the poll.
+    window.refreshNotifications = fetchNotifs;
 
     // Live page-data polling
     if (window.livePollUrl && typeof window.onLiveData === 'function') {

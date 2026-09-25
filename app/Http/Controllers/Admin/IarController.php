@@ -59,11 +59,15 @@ class IarController extends Controller
                 'inspected_at'      => now(),
             ]);
 
-            // Add accepted quantity to inventory
+            // Add accepted quantity to Supply Office stock — into the PR's
+            // own catalog item when there is one (the PO description may
+            // differ), else matched/created by name. It leaves stock again
+            // when the RIS for it is issued.
             $po   = $iar->purchaseOrder;
             $desc = $iar->item_description;
 
-            $item = InventoryItem::where('name', $desc)->first();
+            $item = InventoryItem::find($po?->itemRequest?->inventory_item_id)
+                 ?? InventoryItem::where('name', $desc)->first();
             if ($item) {
                 $item->increment('quantity', $data['quantity_accepted']);
             } else {
@@ -82,7 +86,7 @@ class IarController extends Controller
             $this->iarNo($iar) . ' ("' . $iar->item_description . '") passed inspection — '
             . $data['quantity_accepted'] . ' of ' . $iar->quantity_delivered . ' accepted'
             . ($status === 'partial' ? ' (partial delivery).' : '.')
-            . ' It is now in Supply Office stock — submit a Requisition (RIS) to have it issued to you.');
+            . ' Next: request its issue (RIS) so it can be released to you.');
 
         return back()->with('success', 'IAR accepted and inventory updated.');
     }
@@ -99,8 +103,14 @@ class IarController extends Controller
             'inspected_at' => now(),
         ]);
 
+        // Delivery failed — the PR needs a new PO (supplier re-delivery).
+        if ($requestId = $iar->purchaseOrder?->item_request_id) {
+            \App\Models\ItemRequest::where('id', $requestId)->update(['po_generated' => false]);
+        }
+
         $this->notifyCreator($iar, 'pr_rejected', 'Delivery Rejected',
-            $this->iarNo($iar) . ' ("' . $iar->item_description . '") failed inspection and was rejected by the Supply Office.');
+            $this->iarNo($iar) . ' ("' . $iar->item_description . '") failed inspection and was rejected by the Supply Office. '
+            . 'You can raise a new Purchase Order for it.');
 
         return back()->with('success', 'IAR rejected.');
     }

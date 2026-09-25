@@ -13,4 +13,16 @@ class Iar extends Model {
     public function purchaseOrder() { return $this->belongsTo(PurchaseOrder::class); }
     public function inspector()     { return $this->belongsTo(User::class, 'inspected_by'); }
     public function creator()       { return $this->belongsTo(User::class, 'created_by'); }
+    public function requisitions()  { return $this->hasMany(Ris::class); }
+
+    public function isAccepted(): bool
+    {
+        return in_array($this->status, ['accepted', 'partial'], true);
+    }
+
+    /** The RIS issuing this delivery, ignoring denied ones (those can be re-requested). */
+    public function activeRis(): ?Ris
+    {
+        return $this->requisitions->where('status', '!=', 'denied')->sortByDesc('id')->first();
+    }
 }

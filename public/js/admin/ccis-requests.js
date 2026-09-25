@@ -3,21 +3,9 @@
 let currentThreadId = null;
 
 // ── Admin action modals ──────────────────────────────────
-function openPartial(id, item, qty, unit, available) {
-    document.getElementById('partialInfo').innerHTML =
-        '<strong>' + item + '</strong><br>' +
-        'Requested: <strong>' + qty + ' ' + unit + '</strong>' +
-        ' &nbsp;·&nbsp; In Stock: <strong style="color:' + (available >= qty ? '#15803D' : '#DC2626') + '">' + available + ' ' + unit + '</strong>';
-    document.getElementById('partialQty').max   = qty;
-    document.getElementById('partialQty').value = Math.min(available, qty - 1 > 0 ? available : 1);
-    document.getElementById('partialReqId').value = id;
-    document.getElementById('partialForm').action = '/admin/ccis-requests/' + id + '/partial';
-    document.getElementById('partialModal').style.display = 'flex';
-}
-
 function openDisapprove(id, item) {
     document.getElementById('disapproveInfo').innerHTML =
-        'You are about to disapprove the request for <strong>"' + item + '"</strong> due to no available stock.';
+        'You are about to disapprove the Purchase Request for <strong>"' + escapeHtml(item) + '"</strong>.';
     document.getElementById('disapproveForm').action = '/admin/ccis-requests/' + id + '/disapprove';
     document.getElementById('disapproveModal').style.display = 'flex';
 }
@@ -37,6 +25,7 @@ function loadThread(id) {
     })
     .then(r => r.json())
     .then(msgs => {
+        markThreadSeen(id);
         const thread = document.getElementById('msgThread');
 
         if (!msgs.length) {
@@ -71,6 +60,13 @@ function loadThread(id) {
         document.getElementById('msgThread').innerHTML =
             '<div style="text-align:center;color:#DC2626;font-size:13px;padding:20px">Failed to load messages. Please try again.</div>';
     });
+}
+
+// Opening a thread marks it seen server-side — drop its unread badge and
+// refresh the bell, like Messenger.
+function markThreadSeen(id) {
+    document.querySelectorAll(`[data-unread-for="${id}"]`).forEach(el => el.remove());
+    if (typeof window.refreshNotifications === 'function') window.refreshNotifications();
 }
 
 function sendMessage() {
@@ -128,13 +124,6 @@ document.getElementById('searchInput')?.addEventListener('input', function () {
 document.querySelectorAll('.modal-overlay').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });
-
-// ── Reopen the Partial modal if validation failed ─────
-if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
-    document.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('partialModal').style.display = 'flex';
-    });
-}
 
 // ── Stat polling ──────────────────────────────────────
 (function () {

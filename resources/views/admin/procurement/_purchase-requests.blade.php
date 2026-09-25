@@ -81,7 +81,7 @@
                     <th>CCIS</th>
                     <th>Needed By</th>
                     <th>Status</th>
-                    <th>Delivery</th>
+                    <th>Progress</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -102,7 +102,7 @@
                     <td style="font-weight:600">{{ $req->requester->name ?? '—' }}</td>
                     <td class="item-name-cell">
                         {{ $req->item_description }}
-                        @if($latestPo = $req->purchaseOrders->sortByDesc('id')->first())
+                        @if($req->legacy_stock_flow && ($latestPo = $req->purchaseOrders->sortByDesc('id')->first()))
                         <div style="font-size:11px;color:#1D4ED8;font-weight:600;margin-top:2px">
                             <i class="fas fa-file-contract"></i>
                             PO-{{ str_pad($latestPo->id, 4, '0', STR_PAD_LEFT) }} · {{ ucfirst($latestPo->status) }}
@@ -125,7 +125,14 @@
                         </span>
                     </td>
                     <td>
-                        @if($req->isConfirmedReceived())
+                        @if(!$req->legacy_stock_flow)
+                            {{-- PR → PO → Delivered → IAR → RIS → Received --}}
+                            @include('partials.pr-progress', ['req' => $req, 'side' => 'admin', 'actions' => 'admin.procurement._pr-actions'])
+                            @if(in_array($req->status, ['disapproved', 'cancelled'], true))
+                            <span style="color:#94a3b8;font-size:12px">Closed</span>
+                            @endif
+                        {{-- Legacy: handled under the old from-stock flow --}}
+                        @elseif($req->isConfirmedReceived())
                             <span style="color:#15803D;font-size:12px"><i class="fas fa-circle-check"></i> Confirmed {{ $req->confirmed_received_at->format('M d, Y') }}</span>
                         @elseif($req->isAwaitingConfirmation())
                             <span style="color:#C2410C;font-size:12px"><i class="fas fa-truck"></i> Awaiting CCIS confirmation</span>
@@ -144,21 +151,16 @@
                         <div style="display:flex;gap:6px;flex-wrap:wrap">
                             @if($req->status === 'pending')
                                 <form method="POST" action="{{ route('admin.ccis-requests.approve', $req->id) }}"
-                                      onsubmit="return confirm('Approve this request in full? This will deduct from inventory.')">
+                                      onsubmit="return confirm('Approve {{ $req->pr_no }}? CCIS will then raise its Purchase Order.')">
                                     @csrf
                                     <button class="btn-action btn-approve-act">
                                         <i class="fas fa-check"></i> Approve
                                     </button>
                                 </form>
 
-                                <button class="btn-action btn-partial-act"
-                                        onclick="openPartial({{ $req->id }}, '{{ addslashes($req->item_description) }}', {{ $req->quantity_requested }}, '{{ $req->unit }}', {{ $req->inventoryItem->quantity ?? 0 }})">
-                                    <i class="fas fa-scale-balanced"></i> Partial
-                                </button>
-
                                 <button class="btn-action btn-disapprove-act"
                                         onclick="openDisapprove({{ $req->id }}, '{{ addslashes($req->item_description) }}')">
-                                    <i class="fas fa-xmark"></i> No Stock
+                                    <i class="fas fa-xmark"></i> Disapprove
                                 </button>
                             @endif
 
@@ -167,9 +169,12 @@
                                     style="background:#3B82F6;color:#fff;position:relative"
                                     onclick="openThread({{ $req->id }})">
                                 <i class="fas fa-message"></i> Chat
-                                @if($req->messages->count() > 0)
-                                <span style="position:absolute;top:-6px;right:-6px;background:#EF4444;color:#fff;width:17px;height:17px;border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff">
-                                    {{ $req->messages->count() > 9 ? '9+' : $req->messages->count() }}
+                                {{-- Unread = CCIS messages the Supply Office hasn't opened yet. --}}
+                                @php $unreadMsgCount = $req->messages->where('sender_role', '!=', 'admin')->where('is_read', false)->count(); @endphp
+                                @if($unreadMsgCount > 0)
+                                <span data-unread-for="{{ $req->id }}" title="Unread messages"
+                                      style="position:absolute;top:-6px;right:-6px;background:#EF4444;color:#fff;width:17px;height:17px;border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff">
+                                    {{ $unreadMsgCount > 9 ? '9+' : $unreadMsgCount }}
                                 </span>
                                 @endif
                             </button>
@@ -192,50 +197,11 @@
     @endif
 </div>
 
-{{-- ══ PARTIAL MODAL ═══════════════════════════ --}}
-<div class="modal-overlay" id="partialModal" style="display:none">
-    <div class="modal-card" style="max-width:460px;width:95%">
-        <div class="modal-header">
-            <h3><i class="fas fa-scale-balanced" style="color:#D97706"></i> Offer Partial Quantity</h3>
-            <button type="button" class="modal-close"
-                    onclick="document.getElementById('partialModal').style.display='none'">
-                <i class="fas fa-xmark"></i>
-            </button>
-        </div>
-        <form method="POST" id="partialForm" action="{{ old('partial_req_id') ? route('admin.ccis-requests.partial', old('partial_req_id')) : '' }}">
-            @csrf
-            <input type="hidden" name="partial_req_id" id="partialReqId" value="{{ old('partial_req_id') }}">
-            <div class="modal-body">
-                <div id="partialInfo"
-                     style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#C2410C;line-height:1.6">
-                </div>
-                <div class="form-group">
-                    <label for="partialQty">Quantity Available <span class="req">*</span></label>
-                    <input type="number" name="quantity_available" id="partialQty" autocomplete="off" min="1" required
-                           placeholder="How many can be provided?" value="{{ old('quantity_available') }}">
-                </div>
-                <div class="form-group">
-                    <label for="partialMessage">Message to CCIS</label>
-                    <textarea name="message" id="partialMessage" rows="2" autocomplete="off"
-                              placeholder="e.g., Only 20 reams left in stock">{{ old('message') }}</textarea>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel-edit"
-                        onclick="document.getElementById('partialModal').style.display='none'">Cancel</button>
-                <button type="submit" class="btn-action btn-partial-act" style="padding:9px 18px">
-                    <i class="fas fa-paper-plane"></i> Send Offer
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-
 {{-- ══ DISAPPROVE MODAL ════════════════════════ --}}
 <div class="modal-overlay" id="disapproveModal" style="display:none">
     <div class="modal-card" style="max-width:440px;width:95%">
         <div class="modal-header">
-            <h3><i class="fas fa-circle-xmark" style="color:#EF4444"></i> No Stock Available</h3>
+            <h3><i class="fas fa-circle-xmark" style="color:#EF4444"></i> Disapprove Purchase Request</h3>
             <button type="button" class="modal-close"
                     onclick="document.getElementById('disapproveModal').style.display='none'">
                 <i class="fas fa-xmark"></i>
@@ -248,9 +214,9 @@
                      style="background:#FEE2E2;border:1px solid #FCA5A5;border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#991B1B;line-height:1.6">
                 </div>
                 <div class="form-group">
-                    <label for="disapproveMessage">Reason (optional)</label>
+                    <label for="disapproveMessage">Reason (shown to CCIS)</label>
                     <textarea name="message" id="disapproveMessage" rows="2" autocomplete="off"
-                              placeholder="e.g., Item is out of stock until next delivery"></textarea>
+                              placeholder="e.g., Not in this year's PPMP / budget"></textarea>
                 </div>
             </div>
             <div class="modal-footer">

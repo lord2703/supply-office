@@ -26,7 +26,7 @@ class DeptRequestController extends Controller
     // Data for the Procurement page's Purchase Request tab.
     public static function listingData(): array
     {
-        $requests = ItemRequest::with(['requester', 'inventoryItem', 'department', 'messages', 'purchaseOrders'])
+        $requests = ItemRequest::with(['requester', 'inventoryItem', 'department', 'messages', 'purchaseOrders.iar.requisitions'])
             ->latest()->paginate(15);
 
         return compact('requests') + self::statCounts();
@@ -50,48 +50,31 @@ class DeptRequestController extends Controller
         ];
     }
 
-    // ── Approve in full — single step, deducts inventory ──
+    // ── Approve the Purchase Request ──
+    // No stock moves here: an approved PR goes on to PO → delivery →
+    // IAR → RIS, and CCIS confirms receipt at the end.
     public function approve(ItemRequest $req)
     {
         if ($req->status !== 'pending') {
             return back()->with('error', 'This request has already been handled.');
         }
 
-        $item = $req->inventoryItem;
-        if (!$item || $item->quantity < $req->quantity_requested) {
-            return back()->with('error', 'Insufficient stock to approve this request in full — use Partial instead.');
-        }
-
-        DB::transaction(function () use ($req, $item) {
-            $item->decrement('quantity', $req->quantity_requested);
-
-            $req->update([
-                'quantity_approved' => $req->quantity_requested,
-                'status'            => 'approved',
-                'handled_by'        => Auth::id(),
-                'handled_at'        => now(),
-            ]);
-
-            Transaction::create([
-                'inventory_item_id' => $item->id,
-                'department_id'     => $req->department_id,
-                'processed_by'      => Auth::id(),
-                'quantity'          => $req->quantity_requested,
-                'recipient'         => $req->requester->name ?? 'Department',
-                'remarks'           => 'Department request approved: ' . $req->item_description,
-                'type'              => 'stock_out',
-            ]);
-        });
+        $req->update([
+            'quantity_approved' => $req->quantity_requested,
+            'status'            => 'approved',
+            'handled_by'        => Auth::id(),
+            'handled_at'        => now(),
+        ]);
 
         Notification::notifyUser(
             userId:  $req->requester_id,
             type:    'pr_approved',
-            title:   'Request Approved',
-            message: 'Your request for "' . $req->item_description . '" has been approved and is ready.',
+            title:   'Purchase Request Approved',
+            message: $req->pr_no . ' ("' . $req->item_description . '") was approved. Next: raise a Purchase Order for it.',
             link:    '/ccis/procurement/purchase-requests'
         );
 
-        return back()->with('success', 'Request approved and inventory updated.');
+        return back()->with('success', $req->pr_no . ' approved — CCIS can now raise its Purchase Order.');
     }
 
     // ── Mark an approved/fulfilled request as delivered ──
@@ -99,6 +82,11 @@ class DeptRequestController extends Controller
     // (RequestController::confirmReceived on the CCIS side).
     public function markDelivered(ItemRequest $req)
     {
+        // Only for requests handled under the old from-stock flow — new PRs
+        // are delivered through PO → IAR → RIS instead.
+        if (!$req->legacy_stock_flow) {
+            return back()->with('error', 'This request is delivered through its PO, IAR and RIS.');
+        }
         if (!in_array($req->status, ['approved', 'partial_agreed'], true)) {
             return back()->with('error', 'Only approved or agreed-to requests can be marked delivered.');
         }
@@ -148,48 +136,7 @@ class DeptRequestController extends Controller
         return back()->with('success', '"' . $req->item_description . '" marked as delivered — CCIS has been notified.');
     }
 
-    // ── Offer a smaller quantity than requested ───────
-    public function partial(Request $request, ItemRequest $req)
-    {
-        $data = $request->validate([
-            'quantity_available' => 'required|integer|min:1|max:' . $req->quantity_requested,
-            'message'            => 'nullable|string|max:500',
-        ]);
-
-        if ($req->status !== 'pending') {
-            return back()->with('error', 'This request has already been handled.');
-        }
-
-        $req->update([
-            'quantity_approved' => $data['quantity_available'],
-            'status'            => 'partial_offered',
-            'handled_by'        => Auth::id(),
-            'handled_at'        => now(),
-        ]);
-
-        RequestMessage::create([
-            'item_request_id' => $req->id,
-            'sender_id'       => Auth::id(),
-            'message'         => $data['message'] ?? (
-                'We can provide ' . $data['quantity_available'] . ' ' . $req->unit
-                . ' instead of the requested ' . $req->quantity_requested . '.'
-            ),
-            'sender_role'     => 'admin',
-        ]);
-
-        Notification::notifyUser(
-            userId:  $req->requester_id,
-            type:    'pr_submitted',
-            title:   'Partial Offer Made',
-            message: 'The Supply Office can provide ' . $data['quantity_available'] . ' '
-                     . $req->unit . ' of "' . $req->item_description . '".',
-            link:    '/ccis/procurement/purchase-requests'
-        );
-
-        return back()->with('success', 'Partial offer sent to CCIS.');
-    }
-
-    // ── No stock available ─────────────────────────────
+    // ── Disapprove the Purchase Request ────────────────
     public function disapprove(Request $request, ItemRequest $req)
     {
         $data = $request->validate(['message' => 'nullable|string|max:500']);
@@ -216,13 +163,13 @@ class DeptRequestController extends Controller
         Notification::notifyUser(
             userId:  $req->requester_id,
             type:    'pr_rejected',
-            title:   'No Stock — Raise a Purchase Order',
-            message: 'No stock available for "' . $req->item_description . '" (' . $req->pr_no . '). '
-                     . 'You can raise a Purchase Order for it from Procurement.',
+            title:   'Purchase Request Disapproved',
+            message: $req->pr_no . ' ("' . $req->item_description . '") was disapproved'
+                     . (!empty($data['message']) ? '. Reason: ' . $data['message'] : '.'),
             link:    '/ccis/procurement/purchase-requests'
         );
 
-        return back()->with('success', 'Request disapproved.');
+        return back()->with('success', $req->pr_no . ' disapproved.');
     }
 
     // ── Admin sends a chat message ────────────────────
@@ -241,7 +188,7 @@ class DeptRequestController extends Controller
             userId:  $req->requester_id,
             type:    'pr_submitted',
             title:   'New Message from Supply Office',
-            message: 'You have a new message about "' . $req->item_description . '".',
+            message: 'You have a new message about "' . $req->item_description . '" (' . $req->pr_no . ').',
             link:    '/ccis/procurement/purchase-requests'
         );
 
@@ -252,6 +199,11 @@ class DeptRequestController extends Controller
     // conversation (no internal-only layer anymore)
     public function getMessages(ItemRequest $req)
     {
+        // Opening the thread = seen: mark CCIS's messages read (clears the
+        // Chat badge) and the matching bell notifications too.
+        $req->messages()->where('sender_role', '!=', 'admin')->where('is_read', false)->update(['is_read' => true]);
+        Notification::markChatRead(Auth::id(), $req);
+
         $messages = $req->messages()->with('sender')->get();
 
         return response()->json(

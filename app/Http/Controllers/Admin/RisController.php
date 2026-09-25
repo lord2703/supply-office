@@ -67,14 +67,23 @@ class RisController extends Controller
             ]);
             $item->decrement('quantity', $data['quantity_issued']);
 
-            // Credit the receiving department's own inventory — this is what
-            // makes the item show up in that department's "My Inventory" view,
-            // separate from the Supply Office's own central stock above.
-            \App\Models\DepartmentInventory::addStock($ris->department_id, $ris->inventory_item_id, $data['quantity_issued']);
+            \App\Models\Transaction::create([
+                'inventory_item_id' => $item->id,
+                'department_id'     => $ris->department_id,
+                'processed_by'      => Auth::id(),
+                'quantity'          => $data['quantity_issued'],
+                'recipient'         => $ris->requestedBy->name ?? 'Department',
+                'remarks'           => $ris->ris_no . ' issued' . ($ris->itemRequest ? ' for ' . $ris->itemRequest->pr_no : ''),
+                'type'              => 'stock_out',
+            ]);
+
+            // The department's own inventory ("My Inventory") is credited
+            // when CCIS confirms receipt (Ccis\ProcurementController::confirmRisReceived).
         });
 
-        $this->notifyRequester($ris, 'pr_approved', 'Requisition Issued',
-            $this->risNo($ris) . ': ' . $data['quantity_issued'] . ' ' . $item->unit . ' of "' . $item->name . '" issued to your department.');
+        $this->notifyRequester($ris, 'pr_approved', 'Requisition Issued — Please Confirm Receipt',
+            $this->risNo($ris) . ': ' . $data['quantity_issued'] . ' ' . $item->unit . ' of "' . $item->name . '" issued to your department. '
+            . 'Confirm once you have received it.');
 
         return back()->with('success', 'Items issued and inventory updated.');
     }

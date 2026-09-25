@@ -38,11 +38,19 @@
                    class="procurement-tab {{ $tab === 'purchase-requests' ? 'active' : '' }}">
                     <i class="fas fa-file-invoice"></i> Purchase Request
                     @php
-                        // Partial offers waiting on CCIS's agree/decline.
-                        $prAction = \App\Models\ItemRequest::where('requester_id', Auth::id())->where('status', 'partial_offered')->count();
+                        // PRs waiting on CCIS's next move (raise PO, confirm
+                        // delivery, request RIS, confirm receipt) + legacy
+                        // partial offers awaiting agree/decline.
+                        $prAction = \App\Models\ItemRequest::where('requester_id', Auth::id())
+                            ->whereIn('status', ['approved', 'partial_offered'])
+                            ->whereNull('confirmed_received_at')
+                            ->with('purchaseOrders.iar.requisitions')->get()
+                            ->filter(fn($r) => $r->status === 'partial_offered'
+                                            || ($r->procurementProgress()['actor'] ?? null) === 'ccis')
+                            ->count();
                     @endphp
                     @if($prAction > 0)
-                    <span class="tab-badge" title="Partial offers waiting for your answer">{{ $prAction }}</span>
+                    <span class="tab-badge" title="Purchase Requests waiting for your next step">{{ $prAction }}</span>
                     @endif
                 </a>
                 <a href="{{ route('ccis.procurement.index', 'purchase-orders') }}"

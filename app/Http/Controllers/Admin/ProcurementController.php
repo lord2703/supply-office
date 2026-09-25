@@ -78,7 +78,7 @@ class ProcurementController extends Controller
     // longer creates RIS, CCIS does (Ccis\ProcurementController::storeRis).
     private function requisitionsData(): array
     {
-        $ris      = Ris::with(['inventoryItem', 'department', 'requestedBy'])->latest()->paginate(15);
+        $ris      = Ris::with(['inventoryItem', 'department', 'requestedBy', 'itemRequest'])->latest()->paginate(15);
         $totalRis = Ris::count();
         $pending  = Ris::where('status', 'pending')->count();
         $issued   = Ris::where('status', 'issued')->count();

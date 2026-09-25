@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Ccis;
 
 use App\Http\Controllers\Controller;
 use App\Models\Department;
+use App\Models\DepartmentInventory;
 use App\Models\Iar;
 use App\Models\InventoryItem;
 use App\Models\ItemRequest;
@@ -13,6 +14,7 @@ use App\Models\Ris;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 // Procurement (PR → PO → IAR → RIS) belongs to CCIS end-to-end, same as
 // PPMP: CCIS initiates every stage, Admin/Supply Office only views,
@@ -83,7 +85,7 @@ class ProcurementController extends Controller
             ->where('iar_generated', false)
             ->latest()->get();
 
-        $iars = Iar::where('created_by', Auth::id())->with(['purchaseOrder', 'inspector'])->latest()->paginate(15);
+        $iars = Iar::where('created_by', Auth::id())->with(['purchaseOrder.itemRequest', 'inspector', 'requisitions'])->latest()->paginate(15);
 
         $totalIar      = Iar::where('created_by', Auth::id())->count();
         $forInspection = Iar::where('created_by', Auth::id())->where('status', 'for_inspection')->count();
@@ -95,14 +97,15 @@ class ProcurementController extends Controller
 
     private function requisitionsData(): array
     {
-        $ris      = Ris::where('requested_by', Auth::id())->latest()->paginate(15);
+        $ris      = Ris::where('requested_by', Auth::id())->with(['inventoryItem', 'itemRequest'])->latest()->paginate(15);
         $items    = InventoryItem::where('quantity', '>', 0)->orderBy('name')->get();
         $totalRis = Ris::where('requested_by', Auth::id())->count();
         $pending  = Ris::where('requested_by', Auth::id())->where('status', 'pending')->count();
         $issued   = Ris::where('requested_by', Auth::id())->where('status', 'issued')->count();
         $denied   = Ris::where('requested_by', Auth::id())->where('status', 'denied')->count();
+        $toConfirm = Ris::where('requested_by', Auth::id())->where('status', 'issued')->whereNull('received_at')->count();
 
-        return compact('ris', 'items', 'totalRis', 'pending', 'issued', 'denied');
+        return compact('ris', 'items', 'totalRis', 'pending', 'issued', 'denied', 'toConfirm');
     }
 
     private function notifyAdmins(string $type, string $title, string $message, string $link): void
@@ -120,7 +123,8 @@ class ProcurementController extends Controller
     private function procurableRequests()
     {
         return ItemRequest::where('requester_id', Auth::id())
-            ->whereIn('status', ['disapproved', 'cancelled', 'partial_agreed'])
+            // approved = every new PR; the rest = legacy stock-flow leftovers
+            ->whereIn('status', ['approved', 'disapproved', 'cancelled', 'partial_agreed'])
             ->where('po_generated', false)
             ->latest();
     }
@@ -129,30 +133,25 @@ class ProcurementController extends Controller
     // have supplier pricing visibility. Admin fills that in on approval. ──
     public function storePo(Request $request)
     {
+        // A PO is always raised from an approved Purchase Request — its item,
+        // category, unit and quantity come from that PR, not free text.
         $data = $request->validate([
-            'item_request_id'  => 'nullable|integer',
-            'item_description' => 'required|string|max:255',
-            'category'         => 'required|string',
-            'unit'             => 'required|string',
-            'quantity'         => 'required|integer|min:1',
-            'delivery_terms'   => 'nullable|string|max:255',
-            'remarks'          => 'nullable|string',
-        ]);
+            'item_request_id' => 'required|integer',
+            'delivery_terms'  => 'nullable|string|max:255',
+            'remarks'         => 'nullable|string',
+        ], ['item_request_id.required' => 'Choose the approved Purchase Request this PO is for.']);
 
-        $source = null;
-        if (!empty($data['item_request_id'])) {
-            $source = $this->procurableRequests()->find($data['item_request_id']);
-            if (!$source || $source->procurementShortfall() < 1) {
-                return back()->withErrors(['item_request_id' => 'That Purchase Request cannot be ordered — it was already supplied from stock or already has a PO.'])->withInput();
-            }
+        $source = $this->procurableRequests()->find($data['item_request_id']);
+        if (!$source || $source->procurementShortfall() < 1) {
+            return back()->withErrors(['item_request_id' => 'That Purchase Request cannot be ordered — it is not approved yet or already has a PO.'])->withInput();
         }
 
         $po = PurchaseOrder::create([
-            'item_request_id'  => $source?->id,
-            'item_description' => $data['item_description'],
-            'category'         => $data['category'],
-            'unit'             => $data['unit'],
-            'quantity'         => $data['quantity'],
+            'item_request_id'  => $source->id,
+            'item_description' => $source->item_description,
+            'category'         => $source->category,
+            'unit'             => $source->unit,
+            'quantity'         => $source->procurementShortfall(),
             'unit_cost'        => 0,
             'total_cost'       => 0,
             'delivery_terms'   => $data['delivery_terms'] ?? null,
@@ -161,13 +160,13 @@ class ProcurementController extends Controller
             'created_by'       => Auth::id(),
         ]);
 
-        $source?->update(['po_generated' => true]);
+        $source->update(['po_generated' => true]);
 
         $this->notifyAdmins(
             'pr_submitted',
             'New Purchase Order',
             Auth::user()->name . ' submitted a purchase order for "' . $po->item_description . '"'
-                . ($source ? ' (from ' . $source->pr_no . ')' : '') . ' for review.',
+                . ' (from ' . $source->pr_no . ') for review.',
             '/admin/procurement/purchase-orders'
         );
 
@@ -233,6 +232,83 @@ class ProcurementController extends Controller
         );
 
         return back()->with('success', 'Requisition submitted successfully.');
+    }
+
+    // ── IAR accepted → CCIS requests its issue. Creates the RIS for the
+    // accepted quantity, linked back to the IAR and its Purchase Request. ──
+    public function requestRisFromIar(Iar $iar)
+    {
+        abort_if((int) $iar->created_by !== (int) Auth::id(), 403);
+        $iar->load(['purchaseOrder.itemRequest', 'requisitions']);
+
+        if (!$iar->isAccepted()) {
+            return back()->with('error', 'Only an accepted delivery can be requested for issue.');
+        }
+        if ($iar->activeRis()) {
+            return back()->with('error', 'An issue has already been requested for this delivery.');
+        }
+
+        $pr     = $iar->purchaseOrder?->itemRequest;
+        $itemId = $pr?->inventory_item_id
+               ?? InventoryItem::where('name', $iar->item_description)->value('id');
+        if (!$itemId) {
+            return back()->with('error', 'The accepted item could not be found in the Supply Office inventory.');
+        }
+
+        $ris = Ris::create([
+            'inventory_item_id'  => $itemId,
+            'department_id'      => $pr?->department_id ?? $this->departmentId(),
+            'item_request_id'    => $pr?->id,
+            'iar_id'             => $iar->id,
+            'requested_by'       => Auth::id(),
+            'quantity_requested' => (int) $iar->quantity_accepted,
+            'purpose'            => $pr->purpose ?? ('Issue of IAR-' . str_pad($iar->id, 4, '0', STR_PAD_LEFT)),
+            'status'             => 'pending',
+        ]);
+
+        $this->notifyAdmins(
+            'pr_submitted',
+            'New Requisition',
+            Auth::user()->name . ' requested issue of ' . $ris->quantity_requested . ' "' . $iar->item_description . '"'
+                . ($pr ? ' for ' . $pr->pr_no : '') . ' (' . $ris->ris_no . ').',
+            '/admin/procurement/requisitions'
+        );
+
+        return back()->with('success', $ris->ris_no . ' submitted — the Supply Office will issue the items next.');
+    }
+
+    // ── CCIS confirms it physically received an issued RIS. This is the
+    // last step of a PR: credits "My Inventory" and closes the PR. ──
+    public function confirmRisReceived(Ris $ris)
+    {
+        abort_if((int) $ris->requested_by !== (int) Auth::id(), 403);
+
+        if (!$ris->isAwaitingReceipt()) {
+            return back()->with('error', 'This requisition is not waiting for your confirmation.');
+        }
+
+        DB::transaction(function () use ($ris) {
+            $ris->update(['received_at' => now()]);
+
+            DepartmentInventory::addStock($ris->department_id, $ris->inventory_item_id, (int) $ris->quantity_issued);
+
+            $ris->itemRequest?->update([
+                'delivered_at'          => $ris->issued_at,
+                'delivered_by'          => $ris->issued_by,
+                'confirmed_received_at' => now(),
+            ]);
+        });
+
+        $this->notifyAdmins(
+            'pr_approved',
+            'Receipt Confirmed by CCIS',
+            Auth::user()->name . ' confirmed receipt of ' . $ris->ris_no
+                . ($ris->itemRequest ? ' (' . $ris->itemRequest->pr_no . ' completed)' : '') . '.',
+            '/admin/procurement/requisitions'
+        );
+
+        return back()->with('success', 'Receipt confirmed — the items are now in My Inventory.'
+            . ($ris->itemRequest ? ' ' . $ris->itemRequest->pr_no . ' is complete.' : ''));
     }
 
     // ── Print views — CCIS can print its own documents. Reuses the Admin

@@ -74,9 +74,22 @@
                     </td>
                     <td>{{ $iar->inspector->name ?? '—' }}</td>
                     <td>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                        {{-- Accepted → next step is issuing it to CCIS (RIS) --}}
+                        @if($iar->isAccepted() && !$iar->activeRis())
+                        <form method="POST" action="{{ route('ccis.procurement.iar.request-ris', $iar->id) }}">
+                            @csrf
+                            <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm"><i class="fas fa-dolly"></i> Request Issue (RIS)</button>
+                        </form>
+                        @elseif($iarRis = $iar->activeRis())
+                        <a href="{{ route('ccis.procurement.index', 'requisitions') }}" style="font-size:11.5px;font-weight:600;color:#1D4ED8">
+                            {{ $iarRis->ris_no }} · {{ $iarRis->received_at ? 'Received' : ucfirst($iarRis->status) }}
+                        </a>
+                        @endif
                         <a href="{{ route('ccis.procurement.iar.print', $iar->id) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Print IAR">
                             <i class="fas fa-print"></i>
                         </a>
+                        </div>
                     </td>
                 </tr>
                 @empty

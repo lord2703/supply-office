@@ -18,6 +18,9 @@ class ItemRequest extends Model
         // Set once CCIS raises a Purchase Order for the part of this
         // request the Supply Office couldn't fill from stock.
         'po_generated',
+        // Handled under the old "approve from stock → mark delivered" flow
+        // before every PR went through PO → IAR → RIS.
+        'legacy_stock_flow',
     ];
 
     protected $casts = [
@@ -28,6 +31,7 @@ class ItemRequest extends Model
         'delivered_at'           => 'datetime',
         'confirmed_received_at'  => 'datetime',
         'po_generated'           => 'boolean',
+        'legacy_stock_flow'      => 'boolean',
     ];
 
     public function requester()     { return $this->belongsTo(User::class, 'requester_id'); }
@@ -38,6 +42,7 @@ class ItemRequest extends Model
     public function activity()      { return $this->belongsTo(Activity::class); }
     public function messages()      { return $this->hasMany(RequestMessage::class)->orderBy('created_at'); }
     public function purchaseOrders(){ return $this->hasMany(PurchaseOrder::class); }
+    public function requisitions()  { return $this->hasMany(Ris::class); }
 
     public function isPending()        { return $this->status === 'pending'; }
     public function isPartialOffered() { return $this->status === 'partial_offered'; }
@@ -62,17 +67,67 @@ class ItemRequest extends Model
     }
 
     /**
-     * How much of this request stock couldn't cover — what a Purchase
-     * Order would need to procure. Zero when fully supplied from stock
-     * or still awaiting the Supply Office's decision.
+     * How much of this request still needs a Purchase Order. Every approved
+     * PR is procured in full; legacy (old stock-flow) requests only for the
+     * part stock couldn't cover.
      */
     public function procurementShortfall(): int
     {
-        return match($this->status) {
-            'disapproved', 'cancelled' => (int) $this->quantity_requested,
-            'partial_agreed'           => max(0, $this->quantity_requested - (int) $this->quantity_approved),
-            default                    => 0,
+        if ($this->legacy_stock_flow) {
+            return match($this->status) {
+                'disapproved', 'cancelled' => (int) $this->quantity_requested,
+                'partial_agreed'           => max(0, $this->quantity_requested - (int) $this->quantity_approved),
+                default                    => 0,
+            };
+        }
+
+        return $this->status === 'approved' ? (int) $this->quantity_requested : 0;
+    }
+
+    /**
+     * The PO currently carrying this PR — ignores rejected/cancelled POs
+     * and ones whose delivery failed inspection (those need a new PO).
+     */
+    public function activePurchaseOrder(): ?PurchaseOrder
+    {
+        return $this->purchaseOrders
+            ->reject(fn($po) => in_array($po->status, ['rejected', 'cancelled'], true)
+                             || ($po->iar && $po->iar->status === 'rejected'))
+            ->sortByDesc('id')
+            ->first();
+    }
+
+    /**
+     * Where this PR is in PR → PO → Delivered → IAR → RIS → Received, and
+     * whose move it is. Null for closed requests and legacy stock-flow ones.
+     * Needs purchaseOrders.iar.requisitions loaded to avoid extra queries.
+     *
+     * @return array{stage:string, step:int, label:string, actor:string, po:?PurchaseOrder, iar:?Iar, ris:?Ris}|null
+     */
+    public function procurementProgress(): ?array
+    {
+        if ($this->legacy_stock_flow || in_array($this->status, ['disapproved', 'cancelled'], true)) {
+            return null;
+        }
+
+        $po  = $this->status === 'approved' ? $this->activePurchaseOrder() : null;
+        $iar = $po?->iar;
+        $ris = $iar?->activeRis();
+
+        [$stage, $step, $label, $actor] = match(true) {
+            $this->status === 'pending'                       => ['pr_review',        0, 'Waiting for Supply Office approval', 'admin'],
+            !$po                                              => ['raise_po',         1, 'Raise a Purchase Order',              'ccis'],
+            $po->status === 'pending'                         => ['po_review',        1, 'PO waiting for approval',             'admin'],
+            in_array($po->status, ['approved', 'processing']) => ['po_delivery',      2, 'Awaiting supplier delivery',          'admin'],
+            !$iar                                             => ['confirm_delivery', 3, 'Confirm the delivery arrived',        'ccis'],
+            $iar->status === 'for_inspection'                 => ['inspection',       3, 'Being inspected (IAR)',               'admin'],
+            !$ris                                             => ['request_ris',      4, 'Request issue (RIS)',                 'ccis'],
+            $ris->status === 'pending'                        => ['ris_review',       4, 'Waiting to be issued',                'admin'],
+            !$ris->received_at                                => ['confirm_receipt',  5, 'Confirm you received the items',      'ccis'],
+            default                                           => ['received',         6, 'Completed',                           ''],
         };
+
+        return compact('stage', 'step', 'label', 'actor', 'po', 'iar', 'ris');
     }
 
     public function getStatusLabelAttribute(): string

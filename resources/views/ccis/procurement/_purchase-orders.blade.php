@@ -124,61 +124,47 @@
         <form method="POST" action="{{ route('ccis.procurement.po.store') }}">
             @csrf
             <div class="ccis-modal-body">
+                {{-- A PO is always for an approved Purchase Request — the item
+                     details come from that PR (read-only here). --}}
                 @if($availablePrs->count())
                 <div class="ccis-form-group">
-                    <label for="poFromPr">From a Purchase Request not covered by stock</label>
-                    <select name="item_request_id" id="poFromPr">
-                        <option value="">— None, enter details manually —</option>
+                    <label for="poFromPr">Approved Purchase Request <span class="ccis-req">*</span></label>
+                    <select name="item_request_id" id="poFromPr" required>
+                        <option value="">— Select a Purchase Request —</option>
                         @foreach($availablePrs as $apr)
                         <option value="{{ $apr->id }}" {{ old('item_request_id') == $apr->id ? 'selected' : '' }}
                                 data-desc="{{ $apr->item_description }}" data-cat="{{ $apr->category }}"
                                 data-unit="{{ $apr->unit }}" data-qty="{{ $apr->procurementShortfall() }}">
-                            {{ $apr->pr_no }} — {{ $apr->item_description }} ({{ $apr->procurementShortfall() }} {{ $apr->unit }} to procure)
+                            {{ $apr->pr_no }} — {{ $apr->item_description }} ({{ $apr->procurementShortfall() }} {{ $apr->unit }})
                         </option>
                         @endforeach
                     </select>
                 </div>
-                @else
-                <p style="font-size:12.5px;color:var(--ccis-muted);margin:0 0 14px">
-                    <i class="fas fa-circle-info"></i>
-                    Purchase Requests the Supply Office couldn't fill from stock appear here so you can order them.
-                </p>
-                @endif
                 <div class="ccis-form-group">
-                    <label>Item / Description <span class="ccis-req">*</span></label>
-                    <input type="text" name="item_description" id="poItemDesc" required placeholder="e.g., Printer, Bond Paper A4">
+                    <label for="poItemDesc">Item / Description</label>
+                    <input type="text" id="poItemDesc" readonly placeholder="Select a Purchase Request" style="background:#F1F5F9">
                 </div>
                 <div class="ccis-form-row">
                     <div class="ccis-form-group">
-                        <label>Category <span class="ccis-req">*</span></label>
-                        <select name="category" id="poCategory" required>
-                            <option value="">Select...</option>
-                            <option value="Stationery">Stationery</option>
-                            <option value="Furniture">Furniture</option>
-                            <option value="Cleaning">Cleaning</option>
-                            <option value="Electronics">Electronics</option>
-                            <option value="Others">Others</option>
-                        </select>
+                        <label for="poCategory">Category</label>
+                        <input type="text" id="poCategory" readonly style="background:#F1F5F9">
                     </div>
                     <div class="ccis-form-group">
-                        <label>Unit <span class="ccis-req">*</span></label>
-                        <select name="unit" id="poUnit" required>
-                            <option value="">Select...</option>
-                            <option value="pcs">pcs</option>
-                            <option value="reams">reams</option>
-                            <option value="boxes">boxes</option>
-                            <option value="sets">sets</option>
-                            <option value="units">units</option>
-                            <option value="liters">liters</option>
-                            <option value="bottles">bottles</option>
-                            <option value="packs">packs</option>
-                        </select>
+                        <label for="poUnit">Unit</label>
+                        <input type="text" id="poUnit" readonly style="background:#F1F5F9">
                     </div>
                 </div>
                 <div class="ccis-form-group">
-                    <label>Quantity <span class="ccis-req">*</span></label>
-                    <input type="number" name="quantity" id="poQty" min="1" required>
+                    <label for="poQty">Quantity</label>
+                    <input type="number" id="poQty" readonly style="background:#F1F5F9">
                 </div>
+                @else
+                <p style="font-size:12.5px;color:var(--ccis-muted);margin:0 0 14px;line-height:1.6">
+                    <i class="fas fa-circle-info"></i>
+                    No approved Purchase Requests are waiting for a PO. Submit a Purchase Request first —
+                    once the Supply Office approves it, it appears here.
+                </p>
+                @endif
                 <div class="ccis-form-group">
                     <label>Delivery Terms</label>
                     <select name="delivery_terms">
@@ -196,7 +182,7 @@
             </div>
             <div class="ccis-modal-footer">
                 <button type="button" class="ccis-btn ccis-btn-ghost" onclick="document.getElementById('newPoModal').style.display='none'">Cancel</button>
-                <button type="submit" class="ccis-btn ccis-btn-primary"><i class="fas fa-paper-plane"></i> Submit for Review</button>
+                <button type="submit" class="ccis-btn ccis-btn-primary" {{ $availablePrs->count() ? '' : 'disabled' }}><i class="fas fa-paper-plane"></i> Submit for Review</button>
             </div>
         </form>
     </div>

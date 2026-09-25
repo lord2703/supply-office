@@ -185,7 +185,7 @@
                     <th>Qty Approved</th>
                     <th>Needed By</th>
                     <th>Status</th>
-                    <th>Delivery</th>
+                    <th>Progress</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -211,13 +211,14 @@
                         'disapproved', 'cancelled'          => 'disapproved',
                         default                              => 'pending',
                     };
-                    $visibleMsgCount = $req->messages->whereIn('sender_role', ['ccis', 'admin'])->count();
+                    // Unread = Supply Office messages CCIS hasn't opened yet.
+                    $unreadMsgCount = $req->messages->where('sender_role', 'admin')->where('is_read', false)->count();
                 @endphp
                 <tr data-req-row="{{ $req->id }}">
                     <td style="font-weight:700;font-size:12px;white-space:nowrap">{{ $req->pr_no }}</td>
                     <td style="font-weight:600">
                         {{ $req->item_description }}
-                        @if($latestPo = $req->purchaseOrders->sortByDesc('id')->first())
+                        @if($req->legacy_stock_flow && ($latestPo = $req->purchaseOrders->sortByDesc('id')->first()))
                         <a href="{{ route('ccis.procurement.index', 'purchase-orders') }}"
                            style="display:block;font-size:11px;color:#1D4ED8;font-weight:600;margin-top:2px;text-decoration:none">
                             <i class="fas fa-file-contract"></i>
@@ -241,7 +242,14 @@
                         </span>
                     </td>
                     <td>
-                        @if($req->isConfirmedReceived())
+                        @if(!$req->legacy_stock_flow)
+                            {{-- PR → PO → Delivered → IAR → RIS → Received, with the next action --}}
+                            @include('partials.pr-progress', ['req' => $req, 'side' => 'ccis', 'actions' => 'ccis.procurement._pr-actions'])
+                            @if(in_array($req->status, ['disapproved', 'cancelled'], true))
+                            <span style="color:#94a3b8;font-size:12px">Closed</span>
+                            @endif
+                        {{-- Legacy: handled under the old from-stock flow --}}
+                        @elseif($req->isConfirmedReceived())
                             <span style="color:#15803D;font-size:12px"><i class="fas fa-circle-check"></i> Received {{ $req->confirmed_received_at->format('M d, Y') }}</span>
                         @elseif($req->isAwaitingConfirmation())
                             <form method="POST" action="{{ route('ccis.requests.confirm-received', $req->id) }}">
@@ -256,9 +264,9 @@
                     </td>
                     <td>
                         <div style="display:flex;gap:6px;flex-wrap:wrap">
-                            {{-- Stock couldn't cover it (no stock / declined or agreed
-                                 partial) → CCIS raises a Purchase Order for the rest. --}}
-                            @if(!$req->po_generated && $req->procurementShortfall() > 0)
+                            {{-- Legacy only: stock couldn't cover it → PO for the rest.
+                                 New PRs get their Raise PO button in the Progress column. --}}
+                            @if($req->legacy_stock_flow && !$req->po_generated && $req->procurementShortfall() > 0)
                             <a href="{{ route('ccis.procurement.index', 'purchase-orders') }}?from={{ $req->id }}"
                                class="ccis-btn ccis-btn-primary ccis-btn-sm"
                                title="Order the {{ $req->procurementShortfall() }} {{ $req->unit }} stock couldn't cover">
@@ -268,9 +276,10 @@
 
                             <button class="ccis-btn ccis-btn-ghost ccis-btn-sm" onclick="openThread({{ $req->id }})">
                                 <i class="fas fa-message"></i> Chat
-                                @if($visibleMsgCount > 0)
-                                <span style="background:#EF4444;color:#fff;padding:1px 5px;border-radius:10px;font-size:10px">
-                                    {{ $visibleMsgCount }}
+                                @if($unreadMsgCount > 0)
+                                <span data-unread-for="{{ $req->id }}" title="Unread messages"
+                                      style="background:#EF4444;color:#fff;padding:1px 5px;border-radius:10px;font-size:10px">
+                                    {{ $unreadMsgCount > 9 ? '9+' : $unreadMsgCount }}
                                 </span>
                                 @endif
                             </button>

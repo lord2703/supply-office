@@ -92,6 +92,8 @@ Route::middleware(['auth', 'role:ccis'])
         Route::post('/procurement/po',           [CcisProcurement::class, 'storePo'])->name('procurement.po.store');
         Route::post('/procurement/po/{po}/generate-iar', [CcisProcurement::class, 'generateIar'])->name('procurement.po.generate-iar');
         Route::post('/procurement/ris',          [CcisProcurement::class, 'storeRis'])->name('procurement.ris.store');
+        Route::post('/procurement/iar/{iar}/request-ris',      [CcisProcurement::class, 'requestRisFromIar'])->name('procurement.iar.request-ris');
+        Route::post('/procurement/ris/{ris}/confirm-received', [CcisProcurement::class, 'confirmRisReceived'])->name('procurement.ris.confirm-received');
     });
 
 /* ══════════════════════════════════════════════════════
@@ -187,7 +189,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/ccis-requests/live',                 [DeptRequestController::class, 'liveData'])->name('ccis-requests.live');
         Route::get('/ccis-requests',                       [DeptRequestController::class, 'index'])->name('ccis-requests.index');
         Route::post('/ccis-requests/{req}/approve',        [DeptRequestController::class, 'approve'])->name('ccis-requests.approve');
-        Route::post('/ccis-requests/{req}/partial',        [DeptRequestController::class, 'partial'])->name('ccis-requests.partial');
         Route::post('/ccis-requests/{req}/disapprove',     [DeptRequestController::class, 'disapprove'])->name('ccis-requests.disapprove');
         Route::post('/ccis-requests/{req}/mark-delivered', [DeptRequestController::class, 'markDelivered'])->name('ccis-requests.mark-delivered');
         Route::post('/ccis-requests/{req}/message',        [DeptRequestController::class, 'message'])->name('ccis-requests.message');

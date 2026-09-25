@@ -61,7 +61,7 @@ class RequestController extends Controller
     public function listingData(): array
     {
         $requests = ItemRequest::where('requester_id', Auth::id())
-            ->with(['inventoryItem', 'department', 'activity', 'messages', 'purchaseOrders'])
+            ->with(['inventoryItem', 'department', 'activity', 'messages', 'purchaseOrders.iar.requisitions'])
             ->latest()->paginate(15);
 
         $items = InventoryItem::orderBy('name')->get(['id', 'name', 'category', 'unit', 'quantity', 'unit_price']);
@@ -426,7 +426,7 @@ class RequestController extends Controller
                 userId:  $u->id,
                 type:    'pr_submitted',
                 title:   'New Message from CCIS',
-                message: Auth::user()->name . ' sent a message about "' . $req->item_description . '".',
+                message: Auth::user()->name . ' sent a message about "' . $req->item_description . '" (' . $req->pr_no . ').',
                 link:    '/admin/procurement/purchase-requests'
             )
         );
@@ -440,6 +440,11 @@ class RequestController extends Controller
         if ($req->requester_id !== Auth::id()) {
             return response()->json([], 403);
         }
+
+        // Opening the thread = seen: mark the Supply Office's messages read
+        // (clears the Chat badge) and the matching bell notifications too.
+        $req->messages()->where('sender_role', 'admin')->where('is_read', false)->update(['is_read' => true]);
+        Notification::markChatRead(Auth::id(), $req);
 
         $messages = $req->messages
             ->whereIn('sender_role', ['ccis', 'admin'])

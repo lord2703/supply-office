@@ -44,6 +44,24 @@ class Notification extends Model
         ]);
     }
 
+    /**
+     * Mark this user's unread "New Message" notifications for one
+     * request's chat as read — called when they open that thread, so the
+     * bell clears the same way the Chat badge does.
+     */
+    public static function markChatRead(int $userId, ItemRequest $req): void
+    {
+        self::where('user_id', $userId)
+            ->where('is_read', false)
+            ->where('title', 'like', 'New Message from%')
+            ->where(function ($q) use ($req) {
+                $q->where('message', 'like', '%(' . $req->pr_no . ')%')
+                  // older notifications only named the item
+                  ->orWhere('message', 'like', '%"' . $req->item_description . '".');
+            })
+            ->update(['is_read' => true]);
+    }
+
     public function getIconAttribute(): string
     {
         return match($this->type) {
