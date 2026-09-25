@@ -35,3 +35,14 @@
     color: #D9622B;
     border-bottom-color: #D9622B;
 }
+
+/* Pending count on a tab (e.g. Purchase Requests awaiting review) */
+.procurement-tab .tab-badge {
+    background: #DC2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 10px;
+    line-height: 1.4;
+}

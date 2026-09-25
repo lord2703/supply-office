@@ -259,7 +259,7 @@ class RequestController extends Controller
                 type:    'pr_submitted',
                 title:   'New Purchase Request',
                 message: Auth::user()->name . ' requested ' . $summary . '.',
-                link:    '/admin/ccis-requests'
+                link:    '/admin/procurement/purchase-requests'
             ));
 
         $count = count($itemNames);
@@ -318,7 +318,7 @@ class RequestController extends Controller
                 type:    'pr_approved',
                 title:   'Delivery Confirmed by CCIS',
                 message: Auth::user()->name . ' confirmed receipt of "' . $req->item_description . '".',
-                link:    '/admin/ccis-requests'
+                link:    '/admin/procurement/purchase-requests'
             ));
 
         return back()->with('success', 'Receipt confirmed for "' . $req->item_description . '".');
@@ -348,7 +348,7 @@ class RequestController extends Controller
                 message: Auth::user()->name . ' agreed to receive '
                          . $req->quantity_approved . ' ' . $req->unit
                          . ' of "' . $req->item_description . '".',
-                link:    '/admin/ccis-requests'
+                link:    '/admin/procurement/purchase-requests'
             )
         );
 
@@ -380,7 +380,7 @@ class RequestController extends Controller
                 title:   'CCIS Declined Partial Offer',
                 message: Auth::user()->name . ' declined the partial offer for "'
                          . $req->item_description . '".',
-                link:    '/admin/ccis-requests'
+                link:    '/admin/procurement/purchase-requests'
             )
         );
 
@@ -409,7 +409,7 @@ class RequestController extends Controller
                 type:    'pr_submitted',
                 title:   'New Message from CCIS',
                 message: Auth::user()->name . ' sent a message about "' . $req->item_description . '".',
-                link:    '/admin/ccis-requests'
+                link:    '/admin/procurement/purchase-requests'
             )
         );
 

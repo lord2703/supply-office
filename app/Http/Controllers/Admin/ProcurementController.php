@@ -10,9 +10,9 @@ use App\Models\InventoryItem;
 use Illuminate\Http\Request;
 
 /**
- * Consolidates Purchase Order / Inspection (IAR) / Requisition (RIS) into
- * one page with tab navigation. Purchase Requests are CCIS's item
- * requests, reviewed on their own page (DeptRequestController).
+ * Consolidates Purchase Request / Purchase Order / Inspection (IAR) /
+ * Requisition (RIS) into one page with tab navigation. Purchase Requests
+ * are CCIS's item requests (DeptRequestController).
  *
  * Deliberately does NOT touch PurchaseOrderController,
  * IarController, or RisController — this duplicates just their index()
@@ -22,20 +22,18 @@ use Illuminate\Http\Request;
  */
 class ProcurementController extends Controller
 {
-    private const TABS = ['purchase-orders', 'inspections', 'requisitions'];
+    private const TABS = ['purchase-requests', 'purchase-orders', 'inspections', 'requisitions'];
 
-    public function index(Request $request, string $tab = 'purchase-orders')
+    public function index(Request $request, string $tab = 'purchase-requests')
     {
-        // Purchase Requests = CCIS's item requests, on their own page now.
-        if ($tab === 'purchase-requests') {
-            return redirect()->route('admin.ccis-requests.index');
-        }
-
         if (!in_array($tab, self::TABS, true)) {
             abort(404);
         }
 
         $data = match ($tab) {
+            // Purchase Requests = CCIS's item requests (DeptRequestController
+            // handles their approve/partial/disapprove/deliver/chat actions).
+            'purchase-requests' => DeptRequestController::listingData(),
             'purchase-orders'   => $this->purchaseOrdersData(),
             'inspections'       => $this->inspectionsData(),
             'requisitions'      => $this->requisitionsData(),

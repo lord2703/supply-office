@@ -16,23 +16,31 @@ use Illuminate\Support\Facades\DB;
 // separate "ppmp" reviewer role has been folded into admin.
 class DeptRequestController extends Controller
 {
+    // The list lives in the Procurement page's "Purchase Request" tab now
+    // (ProcurementController); this URL is kept so old links still land there.
     public function index()
+    {
+        return redirect()->route('admin.procurement.index', 'purchase-requests');
+    }
+
+    // Data for the Procurement page's Purchase Request tab.
+    public static function listingData(): array
     {
         $requests = ItemRequest::with(['requester', 'inventoryItem', 'department', 'messages', 'purchaseOrders'])
             ->latest()->paginate(15);
 
-        return view('admin.ccis-requests', compact('requests') + $this->statCounts());
+        return compact('requests') + self::statCounts();
     }
 
     // ── Live JSON for stat-card polling ───────────────
     public function liveData()
     {
-        return response()->json($this->statCounts() + [
+        return response()->json(self::statCounts() + [
             'offered' => ItemRequest::where('status', 'partial_offered')->count(),
         ]);
     }
 
-    private function statCounts(): array
+    private static function statCounts(): array
     {
         return [
             'total'    => ItemRequest::count(),

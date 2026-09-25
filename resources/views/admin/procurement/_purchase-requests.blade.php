@@ -1,26 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
-    <title>Purchase Requests — UA-TLMC</title>
-    <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/ccis-requests.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-</head>
-<body>
-
-<div class="layout">
-    @include('admin.partials.sidebar')
-    <main class="main">
-        @include('admin.partials.topbar', ['pageTitle' => 'Purchase Requests'])
-        <div class="page-body">
-
+{{-- Purchase Requests from CCIS — tab of the Procurement page.
+     Actions post to the admin.ccis-requests.* routes (DeptRequestController). --}}
 {{-- Stat Cards --}}
 <div class="stat-grid" style="margin-bottom:20px">
     <div class="stat-card stat-blue">
@@ -330,17 +309,3 @@
         </div>
     </div>
 </div>
-
-        </div>
-    </main>
-</div>
-
-<script>
-window.PAGE_CONFIG = {
-    liveUrl: '{{ route("admin.ccis-requests.live") }}',
-    hasValidationErrors: @json($errors->any())
-};
-</script>
-<script src="{{ asset('js/admin/ccis-requests.js') }}"></script>
-</body>
-</html>
