@@ -29,6 +29,25 @@
     }
 })();
 
+/* ── Edit a pending Purchase Order (delivery terms + remarks) ── */
+function openEditPo(btn) {
+    const d = btn.dataset;
+    document.getElementById('editPoForm').action   = d.url;
+    document.getElementById('editPoNo').textContent = d.no;
+    document.getElementById('editPoItem').value     = d.item;
+    document.getElementById('editPoRemarks').value  = d.remarks || '';
+
+    // Keep a value saved earlier even if it's no longer one of the listed options
+    const terms = document.getElementById('editPoTerms');
+    if (d.terms && ![...terms.options].some(o => o.value === d.terms)) {
+        terms.add(new Option(d.terms, d.terms));
+    }
+    terms.value = d.terms || '';
+
+    document.getElementById('editPoModal').style.display = 'flex';
+    setTimeout(() => terms.focus(), 50);
+}
+
 /* ── Requisition — show available stock for the selected item ── */
 (function () {
     const select    = document.getElementById('risItem');

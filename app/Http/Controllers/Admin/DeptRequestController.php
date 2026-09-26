@@ -50,16 +50,25 @@ class DeptRequestController extends Controller
         ];
     }
 
-    // ── Approve the Purchase Request ──
+    // ── Approve the Purchase Request (with the estimated unit cost) ──
     // No stock moves here: an approved PR goes on to PO → delivery →
     // IAR → RIS, and CCIS confirms receipt at the end.
-    public function approve(ItemRequest $req)
+    public function approve(Request $request, ItemRequest $req)
     {
         if ($req->status !== 'pending') {
             return back()->with('error', 'This request has already been handled.');
         }
 
+        // The Supply Office owns pricing: it confirms (or sets, for custom
+        // items) the estimated unit cost here. The actual cost is set when
+        // the PO is approved (PurchaseOrderController::approve / updateCost).
+        $data = $request->validate(
+            ['unit_cost' => 'required|numeric|min:0'],
+            ['unit_cost.required' => 'Enter the estimated unit cost for ' . $req->pr_no . '.']
+        );
+
         $req->update([
+            'unit_cost'         => $data['unit_cost'],
             'quantity_approved' => $req->quantity_requested,
             'status'            => 'approved',
             'handled_by'        => Auth::id(),

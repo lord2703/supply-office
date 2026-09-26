@@ -70,16 +70,12 @@
     @endif
 
     <div class="table-wrapper">
-        <table class="data-table" id="reqTable">
+        <table class="data-table pr-table" id="reqTable">
             <thead>
                 <tr>
                     <th>PR No.</th>
-                    <th>Requester</th>
                     <th>Item</th>
-                    <th>Qty Requested</th>
-                    <th>Qty Approved</th>
-                    <th>CCIS</th>
-                    <th>Needed By</th>
+                    <th>Quantity</th>
                     <th>Status</th>
                     <th>Progress</th>
                     <th>Actions</th>
@@ -98,10 +94,16 @@
                     $sc = $statusMap[$req->status] ?? ['bg'=>'#F3F4F6','color'=>'#6B7280','dot'=>'#9CA3AF','label'=>ucfirst($req->status)];
                 @endphp
                 <tr data-status="{{ $req->status }}">
-                    <td><span class="pr-id" style="font-weight:700;font-size:12px;white-space:nowrap">{{ $req->pr_no }}</span></td>
-                    <td style="font-weight:600">{{ $req->requester->name ?? '—' }}</td>
+                    <td class="pr-no-cell">
+                        <span class="pr-id">{{ $req->pr_no }}</span>
+                        <span class="pr-sub">{{ $req->created_at->format('M d, Y') }}</span>
+                    </td>
                     <td class="item-name-cell">
                         {{ $req->item_description }}
+                        <span class="pr-sub">
+                            {{ $req->requester->name ?? '—' }}
+                            @if($req->needed_date) · needed by {{ $req->needed_date->format('M d, Y') }} @endif
+                        </span>
                         @if($req->legacy_stock_flow && ($latestPo = $req->purchaseOrders->sortByDesc('id')->first()))
                         <div style="font-size:11px;color:#1D4ED8;font-weight:600;margin-top:2px">
                             <i class="fas fa-file-contract"></i>
@@ -109,16 +111,16 @@
                         </div>
                         @endif
                     </td>
-                    <td>{{ $req->quantity_requested }} {{ $req->unit }}</td>
-                    <td>
+                    <td class="pr-qty-cell">
+                        {{ $req->quantity_requested }} {{ $req->unit }}
                         @if($req->quantity_approved)
-                            <strong style="color:#16A34A">{{ $req->quantity_approved }} {{ $req->unit }}</strong>
-                        @else
-                            <span style="color:#94a3b8">—</span>
+                        <span class="pr-sub pr-approved">{{ $req->quantity_approved }} approved</span>
+                        @endif
+                        @if(!is_null($req->unit_cost))
+                        <span class="pr-sub">Est. ₱{{ number_format($req->unit_cost * $req->quantity_requested, 2) }}
+                            <span style="opacity:.8">(₱{{ number_format($req->unit_cost, 2) }} / {{ $req->unit }})</span></span>
                         @endif
                     </td>
-                    <td>{{ $req->department->name ?? 'CCIS' }}</td>
-                    <td>{{ $req->needed_date?->format('M d, Y') ?? '—' }}</td>
                     <td>
                         <span class="status-pill" style="background:{{ $sc['bg'] }};color:{{ $sc['color'] }}">
                             <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:{{ $sc['dot'] }};margin-right:5px"></span>{{ $sc['label'] }}
@@ -149,16 +151,17 @@
                         @endif
                     </td>
                     <td>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                        <div class="pr-actions">
                             @if($req->status === 'pending')
-                                <form method="POST" action="{{ route('admin.ccis-requests.approve', $req->id) }}"
-                                      data-confirm="Approve {{ $req->pr_no }}? CCIS will then raise its Purchase Order."
-                                  data-confirm-title="Approve Purchase Request" data-confirm-ok="Approve" data-confirm-variant="success">
-                                    @csrf
-                                    <button class="btn-action btn-approve-act">
-                                        <i class="fas fa-check"></i> Approve
-                                    </button>
-                                </form>
+                                {{-- Approve = Supply Office confirms the estimated cost --}}
+                                <button type="button" class="btn-action btn-approve-act"
+                                        onclick="openPrApprove(this)"
+                                        data-url="{{ route('admin.ccis-requests.approve', $req->id) }}"
+                                        data-no="{{ $req->pr_no }}" data-item="{{ $req->item_description }}"
+                                        data-qty="{{ $req->quantity_requested }}" data-unit="{{ $req->unit }}"
+                                        data-cost="{{ $req->unit_cost ?? $req->inventoryItem?->unit_price }}">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
 
                                 <button class="btn-action btn-disapprove-act"
                                         onclick="openDisapprove({{ $req->id }}, '{{ addslashes($req->item_description) }}')">
@@ -185,7 +188,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="10" class="empty-row">
+                    <td colspan="6" class="empty-row">
                         <i class="fas fa-inbox"></i> No purchase requests from CCIS yet.
                     </td>
                 </tr>
@@ -197,6 +200,44 @@
     @if($requests->hasPages())
         <div class="pagination-wrap">{{ $requests->links() }}</div>
     @endif
+</div>
+
+{{-- ══ APPROVE MODAL — Supply Office sets the estimated unit cost ══ --}}
+<div class="modal-overlay" id="prApproveModal" style="display:none">
+    <div class="modal-card" style="max-width:440px;width:95%">
+        <div class="modal-header">
+            <h3><i class="fas fa-circle-check" style="color:#16A34A"></i> Approve <span id="prApproveNo">Purchase Request</span></h3>
+            <button type="button" class="modal-close"
+                    onclick="document.getElementById('prApproveModal').style.display='none'">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" id="prApproveForm">
+            @csrf
+            <div class="modal-body">
+                <p id="prApproveItem" style="font-size:13px;color:#475569;margin-bottom:12px"></p>
+                <div class="form-group">
+                    <label for="prApproveCost">Estimated Unit Cost (₱) <span class="req">*</span></label>
+                    <input type="number" name="unit_cost" id="prApproveCost" step="0.01" min="0" required autocomplete="off"
+                           oninput="updatePrApproveTotal()">
+                    <small style="display:block;margin-top:4px;font-size:11.5px;color:#64748b">
+                        Pre-filled from the catalog price. The actual cost is set when the PO is approved.
+                    </small>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;font-size:13px">
+                    <span style="color:#64748b">Estimated total</span>
+                    <strong id="prApproveTotal" style="font-size:15px;color:#0F172A">₱0.00</strong>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel-edit"
+                        onclick="document.getElementById('prApproveModal').style.display='none'">Cancel</button>
+                <button type="submit" class="btn-action btn-approve-act" style="padding:9px 18px">
+                    <i class="fas fa-check"></i> Approve
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 
 {{-- ══ DISAPPROVE MODAL ════════════════════════ --}}

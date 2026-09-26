@@ -10,13 +10,34 @@ function openDeliverModal(id, poNo) {
     document.getElementById('deliverModal').style.display = 'flex';
 }
 
-/* ── Approve modal — Admin enters the unit cost ── */
-function openPoApproveModal(id, itemDescription, quantity) {
-    document.getElementById('poApproveForm').action = '/admin/po/' + id + '/approve';
-    document.getElementById('poApproveInfo').textContent =
-        `Approving "${itemDescription}" — ${quantity} unit(s). Enter the unit cost:`;
-    document.getElementById('poApproveUnitCost').value = '';
+/* ── Cost modal — the Supply Office sets the PO's actual unit cost when
+   approving it, and can correct it while the PO is approved/processing. ── */
+const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let poCostQty = 0;
+
+function openPoCostModal(btn) {
+    const d = btn.dataset;
+    const approving = d.mode === 'approve';
+    poCostQty = Number(d.qty) || 0;
+
+    document.getElementById('poApproveForm').action = d.url;
+    document.getElementById('poCostTitle').textContent = (approving ? 'Approve ' : 'Edit Cost — ') + d.no;
+    document.getElementById('poApproveInfo').textContent = `${d.item} — ${d.qty} ${d.unit}`;
+    document.getElementById('poCostEstimate').textContent = d.estimate
+        ? `PR estimate: ${peso(d.estimate)} per ${d.unit}`
+        : 'No estimate on the Purchase Request.';
+    document.getElementById('poApproveUnitCost').value = d.cost || '';
+    document.getElementById('poCostSubmit').innerHTML = approving
+        ? '<i class="fas fa-check"></i> Approve'
+        : '<i class="fas fa-floppy-disk"></i> Save Cost';
+    updatePoCostTotal();
     document.getElementById('poApproveModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('poApproveUnitCost').focus(), 50);
+}
+
+function updatePoCostTotal() {
+    const unit = parseFloat(document.getElementById('poApproveUnitCost').value) || 0;
+    document.getElementById('poCostTotal').textContent = peso(unit * poCostQty);
 }
 
 /* ── Reject modal — remarks required ── */

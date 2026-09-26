@@ -173,6 +173,37 @@ class ProcurementController extends Controller
         return back()->with('success', 'Purchase Order submitted for Supply Office review.');
     }
 
+    // ── Edit a PO the Supply Office hasn't reviewed yet. Only delivery
+    // terms and remarks — item, unit and quantity come from the PR. ──
+    public function updatePo(Request $request, PurchaseOrder $po)
+    {
+        abort_if((int) $po->created_by !== (int) Auth::id(), 403);
+
+        if ($po->status !== 'pending') {
+            return back()->with('error', 'This purchase order has already been reviewed and can no longer be edited.');
+        }
+
+        $data = $request->validate([
+            'delivery_terms' => 'nullable|string|max:255',
+            'remarks'        => 'nullable|string|max:1000',
+        ]);
+
+        $po->update([
+            'delivery_terms' => $data['delivery_terms'] ?? null,
+            'remarks'        => $data['remarks'] ?? null,
+        ]);
+
+        $poNo = 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT);
+        $this->notifyAdmins(
+            'pr_submitted',
+            'Purchase Order Updated',
+            Auth::user()->name . ' updated ' . $poNo . ' ("' . $po->item_description . '") before review.',
+            '/admin/procurement/purchase-orders'
+        );
+
+        return back()->with('success', $poNo . ' updated.');
+    }
+
     // ── CCIS confirms a delivered PO arrived — this generates the IAR
     // for Admin to inspect. Mirrors RequestController::confirmReceived. ──
     public function generateIar(PurchaseOrder $po)

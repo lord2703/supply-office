@@ -95,7 +95,14 @@
                     </td>
                     <td>{{ $po->category }}</td>
                     <td>{{ $po->quantity }} {{ $po->unit }}</td>
-                    <td>₱{{ number_format($po->total_cost, 2) }}</td>
+                    <td style="white-space:nowrap">
+                        @if($po->unit_cost > 0)
+                            ₱{{ number_format($po->total_cost, 2) }}
+                            <div style="font-size:11px;color:#94a3b8">₱{{ number_format($po->unit_cost, 2) }} / {{ $po->unit }}</div>
+                        @else
+                            <span style="color:#94a3b8">Not set</span>
+                        @endif
+                    </td>
                     <td>{{ $po->creator->name ?? '—' }}</td>
                     <td>{{ $po->created_at->format('M d, Y') }}</td>
                     <td>
@@ -109,13 +116,28 @@
 
                             {{-- Pending → Approve or Reject --}}
                             @if($po->status === 'pending')
-                            <button type="button" class="btn-approve" title="Approve"
-                                    onclick="openPoApproveModal({{ $po->id }}, '{{ addslashes($po->item_description) }}', {{ $po->quantity }})">
+                            <button type="button" class="btn-approve" title="Approve & set cost"
+                                    onclick="openPoCostModal(this)" data-mode="approve"
+                                    data-url="{{ route('admin.po.approve', $po->id) }}" data-no="PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}"
+                                    data-item="{{ $po->item_description }}" data-qty="{{ $po->quantity }}" data-unit="{{ $po->unit }}"
+                                    data-cost="{{ $po->itemRequest?->unit_cost }}" data-estimate="{{ $po->itemRequest?->unit_cost }}">
                                 <i class="fas fa-check"></i>
                             </button>
                             <button type="button" class="btn-delete" title="Reject"
                                     onclick="openPoRejectModal({{ $po->id }}, '{{ addslashes($po->item_description) }}')">
                                 <i class="fas fa-xmark"></i>
+                            </button>
+                            @endif
+
+                            {{-- Approved / Processing → Supply Office can still correct the cost
+                                 (e.g. supplier price changed) until the PO is delivered --}}
+                            @if(in_array($po->status, ['approved', 'processing'], true))
+                            <button type="button" class="btn-edit" title="Edit cost"
+                                    onclick="openPoCostModal(this)" data-mode="edit"
+                                    data-url="{{ route('admin.po.cost', $po->id) }}" data-no="PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}"
+                                    data-item="{{ $po->item_description }}" data-qty="{{ $po->quantity }}" data-unit="{{ $po->unit }}"
+                                    data-cost="{{ $po->unit_cost }}" data-estimate="{{ $po->itemRequest?->unit_cost }}">
+                                <i class="fas fa-peso-sign"></i>
                             </button>
                             @endif
 
@@ -196,7 +218,7 @@
 <div class="modal-overlay" id="poApproveModal" style="display:none">
     <div class="modal-card" style="max-width:440px;width:95%">
         <div class="modal-header">
-            <h3><i class="fas fa-circle-check"></i> Approve Purchase Order</h3>
+            <h3><i class="fas fa-peso-sign"></i> <span id="poCostTitle">Approve Purchase Order</span></h3>
             <button type="button" class="modal-close" onclick="document.getElementById('poApproveModal').style.display='none'">
                 <i class="fas fa-xmark"></i>
             </button>
@@ -206,13 +228,19 @@
             <div class="modal-body">
                 <p id="poApproveInfo" style="font-size:13px;color:#475569;margin-bottom:12px"></p>
                 <div class="form-group">
-                    <label for="poApproveUnitCost">Unit Cost (₱) <span class="req">*</span></label>
-                    <input type="number" name="unit_cost" id="poApproveUnitCost" step="0.01" min="0" required autocomplete="off">
+                    <label for="poApproveUnitCost">Actual Unit Cost (₱) <span class="req">*</span></label>
+                    <input type="number" name="unit_cost" id="poApproveUnitCost" step="0.01" min="0" required autocomplete="off"
+                           oninput="updatePoCostTotal()">
+                    <small id="poCostEstimate" style="display:block;margin-top:4px;font-size:11.5px;color:#64748b"></small>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;font-size:13px">
+                    <span style="color:#64748b">Total cost</span>
+                    <strong id="poCostTotal" style="font-size:15px;color:#0F172A">₱0.00</strong>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn-cancel-edit" onclick="document.getElementById('poApproveModal').style.display='none'">Cancel</button>
-                <button type="submit" class="btn-save-profile"><i class="fas fa-check"></i> Approve</button>
+                <button type="submit" class="btn-save-profile" id="poCostSubmit"><i class="fas fa-check"></i> Approve</button>
             </div>
         </form>
     </div>

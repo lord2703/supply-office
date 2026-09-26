@@ -96,6 +96,18 @@
                     </td>
                     <td>{{ $po->created_at->format('M d, Y') }}</td>
                     <td>
+                        {{-- Editable only while the Supply Office hasn't reviewed it --}}
+                        @if($po->status === 'pending')
+                        <button type="button" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Edit PO"
+                                onclick="openEditPo(this)"
+                                data-url="{{ route('ccis.procurement.po.update', $po->id) }}"
+                                data-no="PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}"
+                                data-item="{{ $po->item_description }} — {{ $po->quantity }} {{ $po->unit }}"
+                                data-terms="{{ $po->delivery_terms }}"
+                                data-remarks="{{ $po->remarks }}">
+                            <i class="fas fa-pen"></i> Edit
+                        </button>
+                        @endif
                         @if(in_array($po->status, ['approved','processing','delivered']))
                         <a href="{{ route('ccis.procurement.po.print', $po->id) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Print PO">
                             <i class="fas fa-print"></i>
@@ -112,6 +124,48 @@
     @if($pos->hasPages())
     <div class="ccis-pagination">{{ $pos->links() }}</div>
     @endif
+</div>
+
+{{-- Edit PO Modal — only delivery terms and remarks: the item, unit and
+     quantity come from the Purchase Request and can't be changed here. --}}
+<div class="ccis-modal" id="editPoModal" style="display:none">
+    <div class="ccis-modal-card" style="max-width:480px">
+        <div class="ccis-modal-header">
+            <span><i class="fas fa-pen"></i> Edit <span id="editPoNo">Purchase Order</span></span>
+            <button type="button" class="ccis-modal-close" onclick="document.getElementById('editPoModal').style.display='none'"><i class="fas fa-xmark"></i></button>
+        </div>
+        <form method="POST" id="editPoForm">
+            @csrf
+            @method('PUT')
+            <div class="ccis-modal-body">
+                <div class="ccis-form-group">
+                    <label for="editPoItem">Item</label>
+                    <input type="text" id="editPoItem" readonly style="background:#F1F5F9">
+                    <p style="font-size:11.5px;color:var(--ccis-muted);margin-top:5px">
+                        <i class="fas fa-circle-info"></i> The item and quantity come from the Purchase Request.
+                    </p>
+                </div>
+                <div class="ccis-form-group">
+                    <label for="editPoTerms">Delivery Terms</label>
+                    <select name="delivery_terms" id="editPoTerms">
+                        <option value="">Select...</option>
+                        <option value="Within 30 days">Within 30 days</option>
+                        <option value="Within 60 days">Within 60 days</option>
+                        <option value="Upon Order">Upon Order</option>
+                        <option value="As Scheduled">As Scheduled</option>
+                    </select>
+                </div>
+                <div class="ccis-form-group">
+                    <label for="editPoRemarks">Remarks</label>
+                    <textarea name="remarks" id="editPoRemarks" rows="3" placeholder="Optional notes..."></textarea>
+                </div>
+            </div>
+            <div class="ccis-modal-footer">
+                <button type="button" class="ccis-btn ccis-btn-ghost" onclick="document.getElementById('editPoModal').style.display='none'">Cancel</button>
+                <button type="submit" class="ccis-btn ccis-btn-primary"><i class="fas fa-floppy-disk"></i> Save Changes</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 {{-- New PO Modal --}}

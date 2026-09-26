@@ -3,6 +3,26 @@
 let currentThreadId = null;
 
 // ── Admin action modals ──────────────────────────────────
+// ── Approve a PR — the Supply Office sets the estimated unit cost ──
+let prApproveQty = 0;
+function openPrApprove(btn) {
+    const d = btn.dataset;
+    prApproveQty = Number(d.qty) || 0;
+    document.getElementById('prApproveForm').action = d.url;
+    document.getElementById('prApproveNo').textContent = d.no;
+    document.getElementById('prApproveItem').textContent = `${d.item} — ${d.qty} ${d.unit}`;
+    document.getElementById('prApproveCost').value = d.cost || '';
+    updatePrApproveTotal();
+    document.getElementById('prApproveModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('prApproveCost').focus(), 50);
+}
+
+function updatePrApproveTotal() {
+    const unit = parseFloat(document.getElementById('prApproveCost').value) || 0;
+    document.getElementById('prApproveTotal').textContent =
+        '₱' + (unit * prApproveQty).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function openDisapprove(id, item) {
     document.getElementById('disapproveInfo').innerHTML =
         'You are about to disapprove the Purchase Request for <strong>"' + escapeHtml(item) + '"</strong>.';

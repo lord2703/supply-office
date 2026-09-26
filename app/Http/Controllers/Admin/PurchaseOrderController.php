@@ -91,6 +91,34 @@ class PurchaseOrderController extends Controller
         return back()->with('success', $this->poNo($po) . ' rejected.');
     }
 
+    // ── Correct the cost after approval — the Supply Office owns pricing
+    // and may need to adjust it (e.g. the supplier's price changed). Locked
+    // once the PO is delivered, since the IAR/RIS are based on it. ──
+    public function updateCost(Request $request, PurchaseOrder $po)
+    {
+        if (!in_array($po->status, ['approved', 'processing'], true)) {
+            return back()->with('error', 'The cost can only be changed while the PO is approved or processing.');
+        }
+
+        $data = $request->validate([
+            'unit_cost' => 'required|numeric|min:0',
+        ]);
+
+        $oldTotal = (float) $po->total_cost;
+        $po->update([
+            'unit_cost'  => $data['unit_cost'],
+            'total_cost' => $data['unit_cost'] * $po->quantity,
+        ]);
+
+        if (abs($oldTotal - (float) $po->total_cost) > 0.001) {
+            $this->notifyCreator($po, 'pr_submitted', 'Purchase Order Cost Updated',
+                $this->poNo($po) . ' ("' . $po->item_description . '") cost changed from ₱'
+                . number_format($oldTotal, 2) . ' to ₱' . number_format($po->total_cost, 2) . '.');
+        }
+
+        return back()->with('success', $this->poNo($po) . ' cost updated to ₱' . number_format($po->total_cost, 2) . '.');
+    }
+
     // ── Mark as Processing ────────────────────────────
     public function process(PurchaseOrder $po)
     {

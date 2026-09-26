@@ -104,3 +104,36 @@
     font-weight: 600;
     color: #DC2626;
 }
+
+
+/* ── Purchase Request table (Procurement → Purchase Request tab) ──
+   Six columns; secondary details (date, activity, needed-by, approved
+   qty) sit under the main value so rows stay aligned in narrow panels.
+   Mirrors the Admin table (public/css/admin/ccis-requests.css). */
+.pr-table th { white-space: nowrap; }
+.pr-table td { vertical-align: middle; }
+.pr-table .pr-no-cell { white-space: nowrap; }
+.pr-table .pr-id { font-weight: 700; font-size: 12px; }
+.pr-table .pr-item-cell { font-weight: 600; }
+.pr-table .pr-sub {
+    display: block;
+    margin-top: 3px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ccis-muted, #64748B);
+}
+.pr-table .pr-qty-cell { white-space: nowrap; }
+.pr-table .pr-approved { color: #15803D; font-weight: 600; }
+.pr-table .ccis-status { white-space: nowrap; }
+.pr-table .pr-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 118px;
+}
+.pr-table .pr-actions form { margin: 0; }
+.pr-table .pr-actions .ccis-btn {
+    width: 100%;
+    justify-content: center;
+    white-space: nowrap;
+}

@@ -175,15 +175,12 @@
     @endif
 
     <div class="ccis-table-wrapper">
-        <table class="ccis-table" id="reqTable">
+        <table class="ccis-table pr-table" id="reqTable">
             <thead>
                 <tr>
                     <th>PR No.</th>
                     <th>Item</th>
-                    <th>Activity</th>
-                    <th>Qty Requested</th>
-                    <th>Qty Approved</th>
-                    <th>Needed By</th>
+                    <th>Quantity</th>
                     <th>Status</th>
                     <th>Progress</th>
                     <th>Actions</th>
@@ -215,9 +212,19 @@
                     $unreadMsgCount = $req->messages->where('sender_role', 'admin')->where('is_read', false)->count();
                 @endphp
                 <tr data-req-row="{{ $req->id }}">
-                    <td style="font-weight:700;font-size:12px;white-space:nowrap">{{ $req->pr_no }}</td>
-                    <td style="font-weight:600">
+                    <td class="pr-no-cell">
+                        <span class="pr-id">{{ $req->pr_no }}</span>
+                        <span class="pr-sub">{{ $req->created_at->format('M d, Y') }}</span>
+                    </td>
+                    <td class="pr-item-cell">
                         {{ $req->item_description }}
+                        @if($req->activity || $req->needed_date)
+                        <span class="pr-sub">
+                            {{ $req->activity->name ?? '' }}
+                            @if($req->activity && $req->needed_date) · @endif
+                            @if($req->needed_date) needed by {{ $req->needed_date->format('M d, Y') }} @endif
+                        </span>
+                        @endif
                         @if($req->legacy_stock_flow && ($latestPo = $req->purchaseOrders->sortByDesc('id')->first()))
                         <a href="{{ route('ccis.procurement.index', 'purchase-orders') }}"
                            style="display:block;font-size:11px;color:#1D4ED8;font-weight:600;margin-top:2px;text-decoration:none">
@@ -226,16 +233,16 @@
                         </a>
                         @endif
                     </td>
-                    <td>{{ $req->activity->name ?? '—' }}</td>
-                    <td>{{ $req->quantity_requested }} {{ $req->unit }}</td>
-                    <td>
+                    <td class="pr-qty-cell">
+                        {{ $req->quantity_requested }} {{ $req->unit }}
                         @if($req->quantity_approved)
-                            <strong style="color:#16A34A">{{ $req->quantity_approved }} {{ $req->unit }}</strong>
-                        @else
-                            <span style="color:#94a3b8">—</span>
+                        <span class="pr-sub pr-approved">{{ $req->quantity_approved }} approved</span>
+                        @endif
+                        @if(!is_null($req->unit_cost))
+                        <span class="pr-sub">Est. ₱{{ number_format($req->unit_cost * $req->quantity_requested, 2) }}
+                            <span style="opacity:.8">(₱{{ number_format($req->unit_cost, 2) }} / {{ $req->unit }})</span></span>
                         @endif
                     </td>
-                    <td>{{ $req->needed_date?->format('M d, Y') ?? '—' }}</td>
                     <td>
                         <span class="ccis-status {{ $statusClass }}" data-req-status="{{ $req->id }}">
                             {{ $statusLabel }}
@@ -264,7 +271,7 @@
                         @endif
                     </td>
                     <td>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                        <div class="pr-actions">
                             {{-- Legacy only: stock couldn't cover it → PO for the rest.
                                  New PRs get their Raise PO button in the Progress column. --}}
                             @if($req->legacy_stock_flow && !$req->po_generated && $req->procurementShortfall() > 0)
@@ -319,7 +326,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="ccis-empty-row">
+                    <td colspan="6" class="ccis-empty-row">
                         <i class="fas fa-inbox" style="font-size:24px;opacity:0.3;display:block;margin-bottom:8px"></i>
                         No requests yet.
                         <button class="ccis-btn ccis-btn-primary ccis-btn-sm" style="margin-left:10px"

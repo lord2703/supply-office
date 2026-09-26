@@ -90,6 +90,7 @@ Route::middleware(['auth', 'role:ccis'])
 
         Route::get('/procurement/{tab?}',        [CcisProcurement::class, 'index'])->name('procurement.index');
         Route::post('/procurement/po',           [CcisProcurement::class, 'storePo'])->name('procurement.po.store');
+        Route::put('/procurement/po/{po}',       [CcisProcurement::class, 'updatePo'])->name('procurement.po.update');
         Route::post('/procurement/po/{po}/generate-iar', [CcisProcurement::class, 'generateIar'])->name('procurement.po.generate-iar');
         Route::post('/procurement/ris',          [CcisProcurement::class, 'storeRis'])->name('procurement.ris.store');
         Route::post('/procurement/iar/{iar}/request-ris',      [CcisProcurement::class, 'requestRisFromIar'])->name('procurement.iar.request-ris');
@@ -159,6 +160,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/po/{po}/approve', [PurchaseOrderController::class, 'approve'])->name('po.approve');
         Route::post('/po/{po}/reject',  [PurchaseOrderController::class, 'reject'])->name('po.reject');
         Route::get('/po/{po}/print',    [PurchaseOrderController::class, 'printView'])->name('po.print');
+        Route::post('/po/{po}/cost',         [PurchaseOrderController::class, 'updateCost'])->name('po.cost');
         Route::post('/po/{po}/process',      [PurchaseOrderController::class, 'process'])->name('po.process');
         Route::post('/po/{po}/deliver',      [PurchaseOrderController::class, 'deliver'])->name('po.deliver');
         Route::post('/po/{po}/cancel',       [PurchaseOrderController::class, 'cancel'])->name('po.cancel');
