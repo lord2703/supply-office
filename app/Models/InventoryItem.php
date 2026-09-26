@@ -10,6 +10,9 @@ class InventoryItem extends Model
         'name', 'category', 'unit',
         'quantity', 'reorder_level',
         'description', 'created_by',
+        // Supply Office's standard unit price (Inventory → Add/Edit item).
+        // Used as the starting estimate when CCIS submits a Purchase Request.
+        'unit_price',
     ];
 
     public function transactions()

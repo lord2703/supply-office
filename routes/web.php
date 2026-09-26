@@ -133,7 +133,6 @@ Route::middleware(['auth', 'role:admin'])
         // Settings
         Route::get('/settings',                   [SettingsController::class, 'index'])->name('settings.index');
         Route::put('/settings',                   [SettingsController::class, 'update'])->name('settings.update');
-        Route::put('/settings/prices',            [SettingsController::class, 'updatePrices'])->name('settings.prices.update');
         Route::get('/settings/users',             [UserManagementController::class, 'index'])->name('settings.users.index');
         Route::post('/settings/users',            [UserManagementController::class, 'store'])->name('settings.users.store');
         Route::put('/settings/users/{user}',      [UserManagementController::class, 'update'])->name('settings.users.update');

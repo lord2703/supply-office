@@ -115,4 +115,10 @@
 <script src="{{ asset('js/admin/partials/topbar.js') }}"></script>
 {{-- Styled confirm/notice dialog for every page in this portal (replaces native confirm()) --}}
 <script src="{{ asset('js/confirm-dialog.js') }}" data-accent="#D9622B"></script>
+{{-- Buttons/forms act without a full page reload (live-forms.js reads #pageFlash for the toast) --}}
+<div id="pageFlash" hidden
+     data-success="{{ session('success') }}" data-error="{{ session('error') }}"
+     data-errors="{{ $errors->any() ? '1' : '0' }}" data-first-error="{{ $errors->first() }}"></div>
+<script src="{{ asset('js/vendor/idiomorph.min.js') }}"></script>
+<script src="{{ asset('js/live-forms.js') }}"></script>
 <script src="{{ asset('js/admin/partials/sidebar.js') }}"></script>

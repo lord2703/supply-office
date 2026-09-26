@@ -38,9 +38,14 @@
                     <i class="fas fa-boxes"></i>
                     <h3>Current Inventory</h3>
                 </div>
-                <div class="search-box">
-                    <i class="fas fa-magnifying-glass"></i>
-                    <input type="text" id="searchInput" autocomplete="off" placeholder="Search items...">
+                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                    <div style="font-size:12.5px;color:var(--muted);white-space:nowrap">
+                        Total value: <strong style="color:var(--text);font-size:14px">₱{{ number_format($totalValue, 2) }}</strong>
+                    </div>
+                    <div class="search-box">
+                        <i class="fas fa-magnifying-glass"></i>
+                        <input type="text" id="searchInput" autocomplete="off" placeholder="Search items...">
+                    </div>
                 </div>
             </div>
 
@@ -48,10 +53,10 @@
                 <table class="data-table" id="inventoryTable">
                     <thead>
                         <tr>
-                            <th>Item Name</th>
-                            <th>Category</th>
-                            <th>Unit</th>
+                            <th>Item</th>
                             <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Stock Value</th>
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
@@ -59,15 +64,31 @@
                     <tbody>
                         @forelse($items as $item)
                         <tr>
-                            <td class="item-name-cell">{{ $item->name }}</td>
-                            <td>{{ $item->category }}</td>
-                            <td>{{ $item->unit }}</td>
-                            {{-- Quantity: plain value, no +/- buttons --}}
-                            <td>
-                                <span class="qty-val" data-item-qty="{{ $item->id }}">
-                                    {{ $item->quantity }}
-                                </span>
+                            <td class="item-name-cell">
+                                {{ $item->name }}
+                                <span class="inv-sub">{{ $item->category }}</span>
                             </td>
+                            {{-- Quantity: plain value, no +/- buttons --}}
+                            <td style="white-space:nowrap">
+                                <span class="qty-val" data-item-qty="{{ $item->id }}">{{ $item->quantity }}</span>
+                                <span class="inv-unit">{{ $item->unit }}</span>
+                            </td>
+                            <td style="white-space:nowrap">
+                                @if($item->unit_price > 0)
+                                    ₱{{ number_format($item->unit_price, 2) }}
+                                @else
+                                    <span style="color:#94a3b8">Not set</span>
+                                @endif
+                                @if($lp = $lastPurchase[$item->id] ?? null)
+                                <span class="inv-sub" title="Actual cost on {{ $lp['po'] }}, accepted {{ $lp['date']?->format('M d, Y') }}">
+                                    Last bought ₱{{ number_format($lp['cost'], 2) }}
+                                    @if($item->unit_price > 0 && abs($lp['cost'] - $item->unit_price) > 0.001)
+                                    <i class="fas fa-circle-exclamation" style="color:#D97706" aria-label="Differs from the unit price"></i>
+                                    @endif
+                                </span>
+                                @endif
+                            </td>
+                            <td style="white-space:nowrap">₱{{ number_format($item->unit_price * $item->quantity, 2) }}</td>
                             <td>
                                 @if($item->quantity == 0)
                                     <span class="status-badge out" data-item-sts="{{ $item->id }}">
@@ -155,6 +176,16 @@
                     <input type="number" name="quantity" id="fieldQty" autocomplete="off"
                            placeholder="0" min="0" required
                            value="{{ old('quantity', 0) }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="fieldPrice">Unit Price (₱)</label>
+                    <input type="number" name="unit_price" id="fieldPrice" autocomplete="off"
+                           placeholder="0.00" min="0" step="0.01"
+                           value="{{ old('unit_price') }}">
+                    <small style="display:block;margin-top:4px;font-size:11.5px;color:var(--muted)">
+                        Standard price per unit. Used as the starting estimate on CCIS Purchase Requests.
+                    </small>
                 </div>
 
                 <div class="form-group">

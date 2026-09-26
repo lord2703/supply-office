@@ -8,6 +8,7 @@ function openEdit(item) {
     document.getElementById('fieldUnit').value          = item.unit;
     document.getElementById('fieldQty').value           = item.quantity;
     document.getElementById('fieldReorder').value       = item.reorder_level;
+    document.getElementById('fieldPrice').value         = Number(item.unit_price) > 0 ? item.unit_price : '';
     document.getElementById('submitLabel').textContent  = 'Update Item';
     document.getElementById('submitBtn').className      = 'btn-add btn-update';
     document.getElementById('cancelEdit').style.display = 'flex';
