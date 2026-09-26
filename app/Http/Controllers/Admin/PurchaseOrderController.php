@@ -9,6 +9,7 @@ use App\Models\PurchaseRequest;
 use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 // Per the client: Procurement belongs to CCIS end-to-end, same as PPMP.
 // CCIS creates the Purchase Order (Ccis\ProcurementController::storePo);
@@ -148,17 +149,29 @@ class PurchaseOrderController extends Controller
             return back()->with('error', 'Only processing POs can be marked as delivered.');
         }
 
-        $po->update([
-            'status'       => 'delivered',
-            'signatory'    => $request->signatory,
-            'delivered_at' => now(),
-        ]);
+        // Delivering to CCIS opens the IAR — CCIS inspects what it received.
+        $iar = DB::transaction(function () use ($po, $request) {
+            $po->update([
+                'status'        => 'delivered',
+                'signatory'     => $request->signatory,
+                'delivered_at'  => now(),
+                'iar_generated' => true,
+            ]);
 
-        $this->notifyCreator($po, 'po_delivered', 'Purchase Order Delivered',
-            $this->poNo($po) . ' ("' . $po->item_description . '") has arrived. Please confirm receipt to start the inspection.',
+            return $po->iar()->firstOrCreate([], [
+                'item_description'   => $po->item_description,
+                'quantity_delivered' => $po->quantity,
+                'status'             => 'for_inspection',
+                'created_by'         => $po->created_by,
+            ]);
+        });
+
+        $this->notifyCreator($po, 'po_delivered', 'Delivered — Please Inspect',
+            $this->poNo($po) . ' ("' . $po->item_description . '") was delivered to you. '
+            . 'Inspect the items and accept or reject them on ' . $iar->iar_no . '.',
             '/ccis/procurement/inspections');
 
-        return back()->with('success', $this->poNo($po) . ' marked as delivered — CCIS has been notified to confirm.');
+        return back()->with('success', $this->poNo($po) . ' delivered — ' . $iar->iar_no . ' is waiting for CCIS inspection.');
     }
 
     // ── Cancel ────────────────────────────────────────

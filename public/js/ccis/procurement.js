@@ -48,6 +48,30 @@ function openEditPo(btn) {
     setTimeout(() => terms.focus(), 50);
 }
 
+/* ── Inspection (IAR) — accept or reject what was delivered ── */
+function openIarAccept(btn) {
+    const d   = btn.dataset;
+    const qty = document.getElementById('iarAcceptQty');
+    document.getElementById('iarAcceptForm').action     = d.url;
+    document.getElementById('iarAcceptNo').textContent  = d.no;
+    document.getElementById('iarAcceptItem').value      = `${d.item} — ${d.qty} ${d.unit} delivered`;
+    document.getElementById('iarAcceptRemarks').value   = '';
+    qty.value = d.qty;
+    qty.max   = d.qty;
+    document.getElementById('iarAcceptModal').style.display = 'flex';
+    setTimeout(() => qty.focus(), 50);
+}
+
+function openIarReject(btn) {
+    const d = btn.dataset;
+    document.getElementById('iarRejectForm').action     = d.url;
+    document.getElementById('iarRejectNo').textContent  = d.no;
+    document.getElementById('iarRejectItem').textContent = d.item;
+    document.getElementById('iarRejectReason').value    = '';
+    document.getElementById('iarRejectModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('iarRejectReason').focus(), 50);
+}
+
 /* ── Requisition — show available stock for the selected item ── */
 (function () {
     const select    = document.getElementById('risItem');

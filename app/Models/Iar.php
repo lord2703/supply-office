@@ -7,8 +7,14 @@ class Iar extends Model {
         'purchase_order_id','item_description',
         'quantity_delivered','quantity_accepted','delivery_type',
         'remarks','status','inspected_by','inspected_at','created_by',
+        'rejection_reason','redelivery_count','redelivered_at',
     ];
-    protected $casts = ['inspected_at' => 'datetime'];
+    protected $casts = ['inspected_at' => 'datetime', 'redelivered_at' => 'datetime'];
+
+    public function getIarNoAttribute(): string
+    {
+        return 'IAR-' . str_pad($this->id, 4, '0', STR_PAD_LEFT);
+    }
 
     public function purchaseOrder() { return $this->belongsTo(PurchaseOrder::class); }
     public function inspector()     { return $this->belongsTo(User::class, 'inspected_by'); }

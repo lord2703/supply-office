@@ -8,13 +8,10 @@
             <i class="fas fa-file-contract"></i> Raise PO
         </a>
         @break
-    @case('confirm_delivery')
-        <form method="POST" action="{{ route('ccis.procurement.po.generate-iar', $p['po']->id) }}"
-              data-confirm="Confirm PO-{{ str_pad($p['po']->id, 4, '0', STR_PAD_LEFT) }} arrived? The Supply Office will inspect it next."
-              data-confirm-title="Confirm Delivery" data-confirm-ok="Confirm Delivery" data-confirm-variant="success">
-            @csrf
-            <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm"><i class="fas fa-truck"></i> Confirm Delivery</button>
-        </form>
+    @case('inspection')
+        <a href="{{ route('ccis.procurement.index', 'inspections') }}" class="ccis-btn ccis-btn-primary ccis-btn-sm">
+            <i class="fas fa-clipboard-check"></i> Inspect Delivery
+        </a>
         @break
     @case('request_ris')
         <form method="POST" action="{{ route('ccis.procurement.iar.request-ris', $p['iar']->id) }}"

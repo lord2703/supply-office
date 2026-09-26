@@ -21,10 +21,9 @@ use Illuminate\Support\Facades\DB;
 // approves, or rejects. The Purchase Request itself is CCIS's item
 // request (Ccis\RequestController / "Purchase Requests" page) — a PO is
 // raised here for whatever part of it the Supply Office couldn't fill
-// from stock. The one exception is IAR's actual inspection
-// verdict (accept/reject), which stays Admin — CCIS can't inspect a
-// delivery it never physically receives, but it DOES confirm the PO
-// arrived, which is what generates the IAR for Admin to inspect.
+// from stock. The Supply Office delivers the PO to CCIS, and CCIS
+// inspects it (IAR accept/reject); a rejected delivery is redelivered by
+// the Supply Office on the same IAR (Admin\IarController::redeliver).
 class ProcurementController extends Controller
 {
     private const TABS = ['purchase-requests', 'purchase-orders', 'inspections', 'requisitions'];
@@ -78,13 +77,6 @@ class ProcurementController extends Controller
 
     private function inspectionsData(): array
     {
-        // POs this CCIS user created, delivered, but not yet confirmed
-        // (i.e. no IAR generated yet) — these need a "Confirm Delivery" tap.
-        $awaitingConfirmation = PurchaseOrder::where('created_by', Auth::id())
-            ->where('status', 'delivered')
-            ->where('iar_generated', false)
-            ->latest()->get();
-
         $iars = Iar::where('created_by', Auth::id())->with(['purchaseOrder.itemRequest', 'inspector', 'requisitions'])->latest()->paginate(15);
 
         $totalIar      = Iar::where('created_by', Auth::id())->count();
@@ -92,7 +84,7 @@ class ProcurementController extends Controller
         $accepted      = Iar::where('created_by', Auth::id())->where('status', 'accepted')->count();
         $rejected      = Iar::where('created_by', Auth::id())->where('status', 'rejected')->count();
 
-        return compact('awaitingConfirmation', 'iars', 'totalIar', 'forInspection', 'accepted', 'rejected');
+        return compact('iars', 'totalIar', 'forInspection', 'accepted', 'rejected');
     }
 
     private function requisitionsData(): array
@@ -204,40 +196,96 @@ class ProcurementController extends Controller
         return back()->with('success', $poNo . ' updated.');
     }
 
-    // ── CCIS confirms a delivered PO arrived — this generates the IAR
-    // for Admin to inspect. Mirrors RequestController::confirmReceived. ──
-    public function generateIar(PurchaseOrder $po)
+    // ── CCIS inspects what the Supply Office delivered (IAR). The IAR is
+    // created when Admin marks the PO delivered. Accepting records the
+    // accepted quantity into Supply Office stock, which is then released
+    // to CCIS through the RIS. ──
+    public function acceptIar(Request $request, Iar $iar)
     {
-        if ((int) $po->created_by !== (int) Auth::id()) {
-            abort(403);
+        abort_if((int) $iar->created_by !== (int) Auth::id(), 403);
+
+        // Guard against a double submit adding the stock twice.
+        if ($iar->status !== 'for_inspection') {
+            return back()->with('error', $iar->iar_no . ' has already been inspected.');
         }
 
-        if ($po->status !== 'delivered') {
-            return back()->with('error', 'This PO has not been marked delivered yet.');
-        }
-
-        if ($po->iar_generated) {
-            return back()->with('error', 'Delivery for this PO has already been confirmed.');
-        }
-
-        Iar::create([
-            'purchase_order_id'  => $po->id,
-            'item_description'   => $po->item_description,
-            'quantity_delivered' => $po->quantity,
-            'status'             => 'for_inspection',
-            'created_by'         => Auth::id(),
+        $data = $request->validate([
+            'quantity_accepted' => 'required|integer|min:1|max:' . $iar->quantity_delivered,
+            'remarks'           => 'nullable|string|max:1000',
         ]);
 
-        $po->update(['iar_generated' => true]);
+        $partial = (int) $data['quantity_accepted'] < (int) $iar->quantity_delivered;
+
+        DB::transaction(function () use ($iar, $data, $partial) {
+            $iar->update([
+                'quantity_accepted' => $data['quantity_accepted'],
+                'delivery_type'     => $partial ? 'partial' : 'complete',
+                'remarks'           => $data['remarks'] ?? null,
+                'status'            => $partial ? 'partial' : 'accepted',
+                'inspected_by'      => Auth::id(),
+                'inspected_at'      => now(),
+            ]);
+
+            // Into the PR's own catalog item when there is one (the PO
+            // description may differ), else matched/created by name. It
+            // leaves Supply Office stock again when the RIS is issued.
+            $po   = $iar->purchaseOrder;
+            $item = InventoryItem::find($po?->itemRequest?->inventory_item_id)
+                 ?? InventoryItem::where('name', $iar->item_description)->first();
+            if ($item) {
+                $item->increment('quantity', $data['quantity_accepted']);
+            } else {
+                InventoryItem::create([
+                    'name'          => $iar->item_description,
+                    'category'      => $po->category ?? 'Others',
+                    'unit'          => $po->unit ?? 'pcs',
+                    'quantity'      => $data['quantity_accepted'],
+                    'reorder_level' => 10,
+                    'created_by'    => Auth::id(),
+                ]);
+            }
+        });
 
         $this->notifyAdmins(
-            'pr_submitted',
-            'Delivery Confirmed — Ready for Inspection',
-            Auth::user()->name . ' confirmed receipt of PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT) . ' ("' . $po->item_description . '"). Please inspect.',
+            'pr_approved',
+            'Delivery Accepted by CCIS',
+            Auth::user()->name . ' inspected and accepted ' . $iar->iar_no . ' ("' . $iar->item_description . '") — '
+                . $data['quantity_accepted'] . ' of ' . $iar->quantity_delivered . ($partial ? ' (partial).' : '.'),
             '/admin/procurement/inspections'
         );
 
-        return back()->with('success', 'Delivery confirmed — the Supply Office will inspect it next.');
+        return back()->with('success', $iar->iar_no . ' accepted. Next: request its issue (RIS).');
+    }
+
+    public function rejectIar(Request $request, Iar $iar)
+    {
+        abort_if((int) $iar->created_by !== (int) Auth::id(), 403);
+
+        if ($iar->status !== 'for_inspection') {
+            return back()->with('error', $iar->iar_no . ' has already been inspected.');
+        }
+
+        $data = $request->validate([
+            'rejection_reason' => 'nullable|string|max:1000',
+        ]);
+        $reason = trim($data['rejection_reason'] ?? '');
+
+        $iar->update([
+            'status'           => 'rejected',
+            'rejection_reason' => $reason !== '' ? $reason : null,
+            'inspected_by'     => Auth::id(),
+            'inspected_at'     => now(),
+        ]);
+
+        $this->notifyAdmins(
+            'pr_rejected',
+            'Delivery Rejected by CCIS',
+            Auth::user()->name . ' rejected ' . $iar->iar_no . ' ("' . $iar->item_description . '")'
+                . ($reason !== '' ? ': ' . $reason : '.') . ' Please redeliver the correct item.',
+            '/admin/procurement/inspections'
+        );
+
+        return back()->with('success', $iar->iar_no . ' rejected — the Supply Office has been told to redeliver.');
     }
 
     // ── Create a Requisition/Issue Slip ───────────────

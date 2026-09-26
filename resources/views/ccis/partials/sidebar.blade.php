@@ -37,7 +37,8 @@
                     // waiting on CCIS) + own POs/RIS still pending review.
                     $procPending = \App\Models\ItemRequest::where('requester_id', Auth::id())->whereIn('status', ['pending', 'reviewing', 'partial_offered'])->count()
                                  + \App\Models\PurchaseOrder::where('created_by', Auth::id())->where('status', 'pending')->count()
-                                 + \App\Models\Ris::where('requested_by', Auth::id())->where('status', 'pending')->count();
+                                 + \App\Models\Ris::where('requested_by', Auth::id())->where('status', 'pending')->count()
+                                 + \App\Models\Iar::where('created_by', Auth::id())->where('status', 'for_inspection')->count();
                 @endphp
                 @if($procPending > 0)
                 <span class="ccis-badge">{{ $procPending }}</span>

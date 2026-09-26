@@ -85,14 +85,14 @@ class ItemRequest extends Model
     }
 
     /**
-     * The PO currently carrying this PR — ignores rejected/cancelled POs
-     * and ones whose delivery failed inspection (those need a new PO).
+     * The PO currently carrying this PR — ignores rejected/cancelled POs.
+     * A delivery CCIS rejected on inspection stays on the same PO: the
+     * Supply Office redelivers it (Admin\IarController::redeliver).
      */
     public function activePurchaseOrder(): ?PurchaseOrder
     {
         return $this->purchaseOrders
-            ->reject(fn($po) => in_array($po->status, ['rejected', 'cancelled'], true)
-                             || ($po->iar && $po->iar->status === 'rejected'))
+            ->reject(fn($po) => in_array($po->status, ['rejected', 'cancelled'], true))
             ->sortByDesc('id')
             ->first();
     }
@@ -121,8 +121,10 @@ class ItemRequest extends Model
             !$po                                              => ['raise_po',         1, 'Raise a Purchase Order',          'Waiting for CCIS to raise the PO',   'ccis'],
             $po->status === 'pending'                         => ['po_review',        1, 'Review the Purchase Order',       'PO waiting for approval',            'admin'],
             in_array($po->status, ['approved', 'processing']) => ['po_delivery',      2, 'Process and deliver the PO',      'Awaiting supplier delivery',         'admin'],
-            !$iar                                             => ['confirm_delivery', 3, 'Confirm the delivery arrived',    'Waiting for CCIS to confirm delivery', 'ccis'],
-            $iar->status === 'for_inspection'                 => ['inspection',       3, 'Inspect the delivery (IAR)',      'Being inspected (IAR)',              'admin'],
+            // The IAR is created when the Supply Office marks the PO delivered.
+            !$iar                                             => ['po_delivery',      2, 'Process and deliver the PO',      'Awaiting supplier delivery',         'admin'],
+            $iar->status === 'for_inspection'                 => ['inspection',       3, 'Inspect the delivery (IAR)',      'Waiting for CCIS to inspect the delivery', 'ccis'],
+            $iar->status === 'rejected'                       => ['redelivery',       3, 'Redeliver the correct item',      'Rejected on inspection — waiting for redelivery', 'admin'],
             !$ris                                             => ['request_ris',      4, 'Request issue (RIS)',             'Waiting for CCIS to request issue',  'ccis'],
             $ris->status === 'pending'                        => ['ris_review',       4, 'Issue the items (RIS)',           'Waiting to be issued',               'admin'],
             !$ris->received_at                                => ['confirm_receipt',  5, 'Confirm you received the items',  'Waiting for CCIS to confirm receipt', 'ccis'],

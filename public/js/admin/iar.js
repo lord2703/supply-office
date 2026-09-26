@@ -1,32 +1,16 @@
 /* public/js/admin/iar.js
-   Previously an empty file — IARForm was undefined, so clicking
-   "Accept" on any IAR threw a ReferenceError and did nothing.
-   The status filter and search box had no event listeners at all. */
+   CCIS inspects deliveries; the Supply Office redelivers rejected ones. */
 
-const IARForm = (() => {
-    const modal          = document.getElementById('acceptModal');
-    const form           = document.getElementById('acceptForm');
-    const modalIarId     = document.getElementById('modalIarId');
-    const modalItem      = document.getElementById('modalItem');
-    const modalDelivered = document.getElementById('modalDelivered');
-    const modalAccepted  = document.getElementById('modalAccepted');
-
-    function openAccept(iar) {
-        modalIarId.value     = iar.id;
-        modalItem.value      = iar.item_description;
-        modalDelivered.value = iar.quantity_delivered;
-        modalAccepted.value  = iar.quantity_delivered;
-        modalAccepted.max    = iar.quantity_delivered;
-        form.action          = '/admin/iar/' + iar.id + '/accept';
-        modal.style.display  = 'flex';
-    }
-
-    function closeModal() {
-        modal.style.display = 'none';
-    }
-
-    return { openAccept, closeModal };
-})();
+// ── Redeliver a delivery CCIS rejected ──────────────────
+function openRedeliver(btn) {
+    const d = btn.dataset;
+    document.getElementById('redeliverForm').action       = d.url;
+    document.getElementById('redeliverNo').textContent    = d.no;
+    document.getElementById('redeliverItem').textContent  = d.item;
+    document.getElementById('redeliverReason').textContent = d.reason ? 'CCIS said: ' + d.reason : '';
+    document.getElementById('redeliverNote').value        = '';
+    document.getElementById('redeliverModal').style.display = 'flex';
+}
 
 // ── Filters ────────────────────────────────────────────
 function applyFilters() {
@@ -46,10 +30,3 @@ document.getElementById('searchInput')?.addEventListener('input', applyFilters);
 document.querySelectorAll('.modal-overlay').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });
-
-// ── Reopen the Accept modal if validation failed ────────
-if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
-    document.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('acceptModal').style.display = 'flex';
-    });
-}

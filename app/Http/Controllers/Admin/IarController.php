@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Iar;
-use App\Models\InventoryItem;
 use App\Models\Notification;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
+// IAR on the Supply Office side. The Supply Office delivers; CCIS inspects
+// and accepts or rejects (Ccis\ProcurementController::acceptIar/rejectIar).
+// When CCIS rejects, the Supply Office brings the correct item and marks it
+// redelivered here, which sends the same IAR back to CCIS for inspection.
 class IarController extends Controller
 {
     public function index(Request $request)
@@ -34,106 +35,40 @@ class IarController extends Controller
         return view('admin.prints.print-iar', ['printIar' => $iar]);
     }
 
-    public function accept(Request $request, Iar $iar)
+    // ── The correct item was brought to CCIS — back to inspection. ──
+    public function redeliver(Request $request, Iar $iar)
     {
-        // Guard against a double submit adding the stock twice.
-        if ($iar->status !== 'for_inspection') {
-            return back()->with('error', 'This IAR has already been inspected.');
+        if ($iar->status !== 'rejected') {
+            return back()->with('error', 'Only a rejected delivery can be redelivered.');
         }
 
         $data = $request->validate([
-            'quantity_accepted' => 'required|integer|min:1|max:' . $iar->quantity_delivered,
-            'delivery_type'     => 'required|in:complete,partial',
-            'remarks'           => 'nullable|string',
+            'redelivery_note' => 'nullable|string|max:500',
         ]);
-
-        $status = $data['delivery_type'] === 'partial' ? 'partial' : 'accepted';
-
-        DB::transaction(function () use ($iar, $data, $status) {
-            $iar->update([
-                'quantity_accepted' => $data['quantity_accepted'],
-                'delivery_type'     => $data['delivery_type'],
-                'remarks'           => $data['remarks'] ?? null,
-                'status'            => $status,
-                'inspected_by'      => Auth::id(),
-                'inspected_at'      => now(),
-            ]);
-
-            // Add accepted quantity to Supply Office stock — into the PR's
-            // own catalog item when there is one (the PO description may
-            // differ), else matched/created by name. It leaves stock again
-            // when the RIS for it is issued.
-            $po   = $iar->purchaseOrder;
-            $desc = $iar->item_description;
-
-            $item = InventoryItem::find($po?->itemRequest?->inventory_item_id)
-                 ?? InventoryItem::where('name', $desc)->first();
-            if ($item) {
-                $item->increment('quantity', $data['quantity_accepted']);
-            } else {
-                InventoryItem::create([
-                    'name'          => $desc,
-                    'category'      => $po->category ?? 'Others',
-                    'unit'          => $po->unit ?? 'pcs',
-                    'quantity'      => $data['quantity_accepted'],
-                    'reorder_level' => 10,
-                    'created_by'    => Auth::id(),
-                ]);
-            }
-        });
-
-        $this->notifyCreator($iar, 'pr_approved', 'Delivery Accepted',
-            $this->iarNo($iar) . ' ("' . $iar->item_description . '") passed inspection — '
-            . $data['quantity_accepted'] . ' of ' . $iar->quantity_delivered . ' accepted'
-            . ($status === 'partial' ? ' (partial delivery).' : '.')
-            . ' Next: request its issue (RIS) so it can be released to you.');
-
-        return back()->with('success', 'IAR accepted and inventory updated.');
-    }
-
-    public function reject(Iar $iar)
-    {
-        if ($iar->status !== 'for_inspection') {
-            return back()->with('error', 'This IAR has already been inspected.');
-        }
 
         $iar->update([
-            'status'       => 'rejected',
-            'inspected_by' => Auth::id(),
-            'inspected_at' => now(),
+            'status'            => 'for_inspection',
+            'quantity_accepted' => null,
+            'delivery_type'     => 'complete',
+            'inspected_by'      => null,
+            'inspected_at'      => null,
+            'redelivery_count'  => $iar->redelivery_count + 1,
+            'redelivered_at'    => now(),
+            // rejection_reason is kept so both sides can see why it came back
         ]);
 
-        // Delivery failed — the PR needs a new PO (supplier re-delivery).
-        if ($requestId = $iar->purchaseOrder?->item_request_id) {
-            \App\Models\ItemRequest::where('id', $requestId)->update(['po_generated' => false]);
+        if ($iar->created_by) {
+            Notification::notifyUser(
+                userId:  $iar->created_by,
+                type:    'po_delivered',
+                title:   'Item Redelivered — Please Inspect',
+                message: 'The Supply Office redelivered "' . $iar->item_description . '" for ' . $iar->iar_no . '.'
+                    . (!empty($data['redelivery_note']) ? ' Note: ' . $data['redelivery_note'] : '')
+                    . ' Please inspect it again.',
+                link:    '/ccis/procurement/inspections'
+            );
         }
 
-        $this->notifyCreator($iar, 'pr_rejected', 'Delivery Rejected',
-            $this->iarNo($iar) . ' ("' . $iar->item_description . '") failed inspection and was rejected by the Supply Office. '
-            . 'You can raise a new Purchase Order for it.');
-
-        return back()->with('success', 'IAR rejected.');
+        return back()->with('success', $iar->iar_no . ' marked as redelivered — CCIS will inspect it again.');
     }
-
-    private function iarNo(Iar $iar): string
-    {
-        return 'IAR-' . str_pad($iar->id, 4, '0', STR_PAD_LEFT);
-    }
-
-    // CCIS confirmed the delivery that generated this IAR — tell them the verdict.
-    private function notifyCreator(Iar $iar, string $type, string $title, string $message): void
-    {
-        if (!$iar->created_by) {
-            return;
-        }
-
-        Notification::notifyUser(
-            userId:  $iar->created_by,
-            type:    $type,
-            title:   $title,
-            message: $message,
-            link:    '/ccis/procurement/inspections'
-        );
-    }
-
 }

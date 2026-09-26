@@ -43,7 +43,7 @@
 
                     // How far along the Supply Office has moved this PO —
                     // Submitted → Approved → Processing → Delivered → Inspected.
-                    $poInspected = $po->iar && $po->iar->status !== 'for_inspection';
+                    $poInspected = $po->iar && $po->iar->isAccepted();
                     $poReached = match(true) {
                         $poInspected                  => 4,
                         $po->status === 'delivered'   => 3,
@@ -86,11 +86,15 @@
                                 </div>
                                 @endforeach
                             </div>
-                            @if($po->status === 'delivered' && !$po->iar_generated)
+                            @if($po->status === 'delivered' && $po->iar?->status === 'for_inspection')
                             <a href="{{ route('ccis.procurement.index', 'inspections') }}"
                                style="display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;color:#B45309">
-                                <i class="fas fa-truck"></i> Arrived — confirm receipt
+                                <i class="fas fa-clipboard-check"></i> Delivered — inspect it now
                             </a>
+                            @elseif($po->iar?->status === 'rejected')
+                            <span style="display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;color:#DC2626">
+                                <i class="fas fa-rotate"></i> Rejected — waiting for redelivery
+                            </span>
                             @endif
                         @endif
                     </td>

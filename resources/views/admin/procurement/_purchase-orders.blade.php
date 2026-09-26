@@ -176,16 +176,13 @@
                             </form>
                             @endif
 
-                            {{-- Delivered, awaiting CCIS confirmation → nothing for Admin to do yet --}}
-                            @if($po->status === 'delivered' && !$po->iar_generated)
-                            <span style="font-size:11.5px;color:#94a3b8;font-style:italic">Awaiting CCIS confirmation</span>
-                            @endif
-
-                            {{-- CCIS confirmed receipt → IAR is waiting for inspection --}}
-                            @if($po->status === 'delivered' && $po->iar_generated)
+                            {{-- Delivered → its IAR is with CCIS for inspection --}}
+                            @if($po->status === 'delivered' && $po->iar)
                             <a href="{{ route('admin.procurement.index', 'inspections') }}"
-                               style="font-size:11.5px;font-weight:600;color:#1D4ED8;white-space:nowrap">
-                                <i class="fas fa-clipboard-check"></i> IAR
+                               style="font-size:11.5px;font-weight:600;color:{{ $po->iar->status === 'rejected' ? '#DC2626' : '#1D4ED8' }};white-space:nowrap"
+                               title="{{ $po->iar->status === 'for_inspection' ? 'Waiting for CCIS to inspect' : '' }}">
+                                <i class="fas fa-clipboard-check"></i> {{ $po->iar->iar_no }} ·
+                                {{ match($po->iar->status) { 'for_inspection' => 'CCIS inspecting', 'rejected' => 'Rejected — redeliver', default => ucfirst($po->iar->status) } }}
                             </a>
                             @endif
 
@@ -294,10 +291,11 @@
                 <div class="form-group">
                     <label for="fieldSignatory">Received By (Signatory) <span class="req">*</span></label>
                     <input type="text" name="signatory" id="fieldSignatory" autocomplete="off"
-                           placeholder="Full name of person who received the items" required
+                           placeholder="Full name of the CCIS person who received the items" required
                            value="{{ old('signatory') }}">
                     <small style="color:var(--muted);font-size:11.5px;margin-top:3px;display:block">
                         <i class="fas fa-info-circle"></i> This name will appear on the printed PO.
+                        CCIS is then asked to inspect the items (IAR).
                     </small>
                 </div>
             </div>
@@ -305,7 +303,7 @@
                 <button type="button" class="btn-cancel-edit"
                         onclick="document.getElementById('deliverModal').style.display='none'">Cancel</button>
                 <button type="submit" class="btn-save-profile">
-                    <i class="fas fa-truck"></i> Confirm Delivery
+                    <i class="fas fa-truck"></i> Mark Delivered
                 </button>
             </div>
         </form>

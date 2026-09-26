@@ -49,11 +49,13 @@
             <span class="nav-title">Procurement</span>
             @php
                 // Purchase Requests + Activity Designs from CCIS, POs and RIS
-                // awaiting Supply Office review.
+                // awaiting Supply Office review, and deliveries CCIS rejected
+                // (waiting to be redelivered).
                 $procPending = \App\Models\ItemRequest::where('status', 'pending')->count()
                              + \App\Models\Activity::where('status', 'pending')->count()
                              + \App\Models\PurchaseOrder::where('status', 'pending')->count()
-                             + \App\Models\Ris::where('status', 'pending')->count();
+                             + \App\Models\Ris::where('status', 'pending')->count()
+                             + \App\Models\Iar::where('status', 'rejected')->count();
             @endphp
             @if($procPending > 0)
             <span style="margin-left:auto;background:#DC2626;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;line-height:1.4">

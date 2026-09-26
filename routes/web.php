@@ -79,8 +79,8 @@ Route::middleware(['auth', 'role:ccis'])
         // Procurement (PR / PO / IAR / RIS) — per the client, this belongs
         // to CCIS end-to-end just like PPMP. CCIS submits the PR (the
         // "Purchase Requests" page, requests.* above), raises a PO for
-        // whatever stock couldn't cover, creates RIS, and confirms delivery
-        // (which generates the IAR); Admin/Supply Office only views,
+        // whatever stock couldn't cover, inspects deliveries (IAR accept/
+        // reject) and creates RIS; Admin/Supply Office only views,
         // approves, or rejects each one — see Admin\DeptRequestController,
         // Admin\PurchaseOrderController, Admin\RisController, Admin\IarController.
         // Print routes — static paths BEFORE the {tab?} wildcard
@@ -91,7 +91,8 @@ Route::middleware(['auth', 'role:ccis'])
         Route::get('/procurement/{tab?}',        [CcisProcurement::class, 'index'])->name('procurement.index');
         Route::post('/procurement/po',           [CcisProcurement::class, 'storePo'])->name('procurement.po.store');
         Route::put('/procurement/po/{po}',       [CcisProcurement::class, 'updatePo'])->name('procurement.po.update');
-        Route::post('/procurement/po/{po}/generate-iar', [CcisProcurement::class, 'generateIar'])->name('procurement.po.generate-iar');
+        Route::post('/procurement/iar/{iar}/accept', [CcisProcurement::class, 'acceptIar'])->name('procurement.iar.accept');
+        Route::post('/procurement/iar/{iar}/reject', [CcisProcurement::class, 'rejectIar'])->name('procurement.iar.reject');
         Route::post('/procurement/ris',          [CcisProcurement::class, 'storeRis'])->name('procurement.ris.store');
         Route::post('/procurement/iar/{iar}/request-ris',      [CcisProcurement::class, 'requestRisFromIar'])->name('procurement.iar.request-ris');
         Route::post('/procurement/ris/{ris}/confirm-received', [CcisProcurement::class, 'confirmRisReceived'])->name('procurement.ris.confirm-received');
@@ -155,7 +156,7 @@ Route::middleware(['auth', 'role:admin'])
         // Purchase Order — creation moved to CCIS (see ccis.procurement.po.store).
         // Admin approves/rejects, then still owns Process → Deliver → Cancel
         // (only Admin knows when the supplier actually ships/arrives).
-        // IAR generation also moved to CCIS (see ccis.procurement.po.generate-iar).
+        // Marking a PO delivered creates its IAR for CCIS to inspect.
         Route::post('/po/{po}/approve', [PurchaseOrderController::class, 'approve'])->name('po.approve');
         Route::post('/po/{po}/reject',  [PurchaseOrderController::class, 'reject'])->name('po.reject');
         Route::get('/po/{po}/print',    [PurchaseOrderController::class, 'printView'])->name('po.print');
@@ -164,12 +165,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/po/{po}/deliver',      [PurchaseOrderController::class, 'deliver'])->name('po.deliver');
         Route::post('/po/{po}/cancel',       [PurchaseOrderController::class, 'cancel'])->name('po.cancel');
 
-        // IAR — inspection & acceptance. Generation now triggered by CCIS
-        // (see ccis.procurement.po.generate-iar) once they confirm a
-        // delivered PO arrived; Admin still does the actual inspection.
-        Route::get('/iar/{iar}/print',    [IarController::class, 'printView'])->name('iar.print');
-        Route::post('/iar/{iar}/accept',  [IarController::class, 'accept'])->name('iar.accept');
-        Route::post('/iar/{iar}/reject',  [IarController::class, 'reject'])->name('iar.reject');
+        // IAR — CCIS inspects (ccis.procurement.iar.accept/reject); the
+        // Supply Office redelivers a rejected delivery for re-inspection.
+        Route::get('/iar/{iar}/print',       [IarController::class, 'printView'])->name('iar.print');
+        Route::post('/iar/{iar}/redeliver',  [IarController::class, 'redeliver'])->name('iar.redeliver');
 
         // RIS — creation moved to CCIS (see ccis.procurement.ris.store).
         // issue()/deny() ARE the approve/reject actions here.

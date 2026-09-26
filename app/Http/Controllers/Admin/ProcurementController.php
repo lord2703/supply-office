@@ -51,7 +51,7 @@ class ProcurementController extends Controller
     {
         $printPo = null; // print-view stays on the original standalone route
 
-        $pos        = PurchaseOrder::with(['creator', 'approver', 'itemRequest'])->latest()->paginate(15);
+        $pos        = PurchaseOrder::with(['creator', 'approver', 'itemRequest', 'iar'])->latest()->paginate(15);
         $totalPo    = PurchaseOrder::count();
         $pending    = PurchaseOrder::where('status', 'pending')->count();
         $processing = PurchaseOrder::where('status', 'processing')->count();
