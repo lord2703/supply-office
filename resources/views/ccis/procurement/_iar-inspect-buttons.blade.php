@@ -1,6 +1,6 @@
 {{-- Accept / Reject buttons for an IAR waiting on CCIS inspection.
      They open the modals at the bottom of _inspections (ccis/procurement.js). --}}
-<div style="display:flex;gap:6px;flex-wrap:wrap">
+<div class="ccis-row-actions">
     <button type="button" class="ccis-btn ccis-btn-primary ccis-btn-sm"
             onclick="openIarAccept(this)"
             data-url="{{ route('ccis.procurement.iar.accept', $iar->id) }}"

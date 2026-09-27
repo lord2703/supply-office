@@ -546,3 +546,11 @@ html, body {
     .stat-grid { grid-template-columns: minmax(0, 1fr); }
     .form-row  { grid-template-columns: minmax(0, 1fr); }
 }
+/* ── Requisition table: keep short values on one line ── */
+#risTable .ris-nowrap { white-space: nowrap; }
+#risTable .ris-purpose { min-width: 140px; max-width: 280px; }
+#risTable td:nth-child(3),
+#risTable td:nth-child(4),
+#risTable th:nth-child(3),
+#risTable th:nth-child(4) { text-align: center; }
+#risTable .action-btns { justify-content: flex-start; }

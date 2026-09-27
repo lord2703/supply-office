@@ -34,10 +34,7 @@
     </div>
 </div>
 
-<div class="inv-layout">
-
-    {{-- RIS Table — full width now that creation lives on the CCIS side --}}
-    <div class="inv-main" style="width:100%">
+{{-- RIS Table — full width (creation lives on the CCIS side) --}}
         <div class="section-card">
             <div class="section-header">
                 <div class="section-title-row">
@@ -84,7 +81,7 @@
                         @forelse($ris as $r)
                         <tr data-status="{{ $r->status }}">
                             <td><span class="pr-id">RIS-{{ str_pad($r->id, 4, '0', STR_PAD_LEFT) }}</span></td>
-                            <td class="item-name-cell">
+                            <td class="item-name-cell ris-nowrap">
                                 {{ $r->inventoryItem->name ?? '—' }}
                                 @if($r->itemRequest)
                                 <div style="font-size:11px;color:#94a3b8;font-weight:500">for {{ $r->itemRequest->pr_no }}</div>
@@ -93,14 +90,14 @@
                             <td>{{ $r->quantity_requested }}</td>
                             <td>{{ $r->quantity_issued ?? '—' }}</td>
                             <td>{{ $r->requestedBy->name ?? '—' }}</td>
-                            <td>{{ $r->purpose ?? '—' }}</td>
-                            <td>{{ $r->created_at->format('M d, Y') }}</td>
+                            <td class="ris-purpose">{{ $r->purpose ?? '—' }}</td>
+                            <td class="ris-nowrap">{{ $r->created_at->format('M d, Y') }}</td>
                             <td>
                                 <span class="proc-status {{ $r->status }}">
                                     {{ ucfirst($r->status) }}
                                 </span>
                                 @if($r->status === 'issued')
-                                <div style="font-size:11px;margin-top:3px;color:{{ $r->received_at ? '#15803D' : '#C2410C' }}">
+                                <div class="ris-nowrap" style="font-size:11px;margin-top:4px;font-weight:500;color:{{ $r->received_at ? '#15803D' : '#C2410C' }}">
                                     {{ $r->received_at ? 'Received ' . $r->received_at->format('M d, Y') : 'Awaiting CCIS receipt' }}
                                 </div>
                                 @endif
@@ -144,9 +141,6 @@
                 <div class="pagination-wrap">{{ $ris->links() }}</div>
             @endif
         </div>
-    </div>
-
-</div>
 
 {{-- Issue Modal --}}
 <div class="modal-overlay" id="issueModal" style="display:none">

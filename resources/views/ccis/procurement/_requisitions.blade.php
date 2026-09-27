@@ -53,7 +53,7 @@
                     </td>
                     <td>{{ $r->created_at->format('M d, Y') }}</td>
                     <td>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                        <div class="ccis-row-actions">
                         {{-- Issued → CCIS confirms physical receipt (credits My Inventory) --}}
                         @if($r->isAwaitingReceipt())
                         <form method="POST" action="{{ route('ccis.procurement.ris.confirm-received', $r->id) }}"
