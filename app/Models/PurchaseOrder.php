@@ -4,7 +4,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class PurchaseOrder extends Model {
     protected $fillable = [
-        'purchase_request_id', 'item_request_id', 'item_description',
+        'item_request_id', 'item_description',
         'category', 'unit', 'quantity', 'unit_cost', 'total_cost',
         'remarks', 'review_remarks', 'delivery_terms', 'status', 'iar_generated',
         'created_by', 'approved_by', 'approved_at',
@@ -17,7 +17,6 @@ class PurchaseOrder extends Model {
         'iar_generated' => 'boolean',
     ];
 
-    public function purchaseRequest() { return $this->belongsTo(PurchaseRequest::class); }
     // The CCIS request (Purchase Request) this PO procures the shortfall of.
     public function itemRequest()     { return $this->belongsTo(ItemRequest::class); }
     public function creator()         { return $this->belongsTo(User::class, 'created_by'); }

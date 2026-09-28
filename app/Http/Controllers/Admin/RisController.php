@@ -14,24 +14,6 @@ use Illuminate\Support\Facades\DB;
 // Admin/Supply Office only views, issues (approves), or denies (rejects) it here.
 class RisController extends Controller
 {
-    public function index(Request $request)
-    {
-        $printRis = null;
-        if ($request->print && $request->id) {
-            $printRis = Ris::with(['inventoryItem','department','requestedBy','issuedBy'])->find($request->id);
-        }
-
-        $ris      = Ris::with(['inventoryItem', 'department', 'requestedBy'])->latest()->paginate(15);
-        $totalRis = Ris::count();
-        $pending  = Ris::where('status', 'pending')->count();
-        $issued   = Ris::where('status', 'issued')->count();
-        $denied   = Ris::where('status', 'denied')->count();
-
-        return view('admin.ris', compact(
-            'ris', 'totalRis', 'pending', 'issued', 'denied', 'printRis'
-        ));
-    }
-
     public function printView(Ris $ris)
     {
         $ris->load(['inventoryItem', 'department', 'requestedBy', 'issuedBy']);

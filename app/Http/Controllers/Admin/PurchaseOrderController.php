@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ItemRequest;
 use App\Models\PurchaseOrder;
-use App\Models\PurchaseRequest;
 use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,31 +14,11 @@ use Illuminate\Support\Facades\DB;
 // CCIS creates the Purchase Order (Ccis\ProcurementController::storePo);
 // Admin/Supply Office reviews it (approve/reject), then still owns
 // Process → Deliver → Cancel, since only Admin knows when the supplier
-// actually ships/arrives. IAR generation also moved to CCIS — see
-// Ccis\ProcurementController::generateIar.
+// actually ships/arrives. Marking a PO delivered creates its IAR, which
+// CCIS inspects (Ccis\ProcurementController::acceptIar/rejectIar).
+// The page itself is Admin\ProcurementController's Purchase Order tab.
 class PurchaseOrderController extends Controller
 {
-    public function index(Request $request)
-    {
-        $printPo = null;
-        if ($request->print && $request->id) {
-            $printPo = PurchaseOrder::with(['creator', 'approver'])->find($request->id);
-        }
-
-        $pos = PurchaseOrder::with(['creator', 'approver'])->latest()->paginate(15);
-
-        $totalPo    = PurchaseOrder::count();
-        $pending    = PurchaseOrder::where('status', 'pending')->count();
-        $processing = PurchaseOrder::where('status', 'processing')->count();
-        $delivered  = PurchaseOrder::where('status', 'delivered')->count();
-        $cancelled  = PurchaseOrder::whereIn('status', ['cancelled', 'rejected'])->count();
-
-        return view('admin.purchase-order', compact(
-            'pos', 'printPo',
-            'totalPo', 'pending', 'processing', 'delivered', 'cancelled'
-        ));
-    }
-
     // ── Approve — Admin sets the actual unit cost once a supplier/price
     // is settled, since CCIS doesn't have visibility into that. ──
     public function approve(Request $request, PurchaseOrder $po)
@@ -219,10 +198,6 @@ class PurchaseOrderController extends Controller
     {
         if ($po->item_request_id) {
             ItemRequest::where('id', $po->item_request_id)->update(['po_generated' => false]);
-        }
-        if ($po->purchase_request_id) {
-            // Legacy link from before PRs were merged into item requests.
-            PurchaseRequest::where('id', $po->purchase_request_id)->update(['po_generated' => false]);
         }
     }
 

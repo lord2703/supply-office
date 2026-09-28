@@ -44,7 +44,7 @@ class ProcurementController extends Controller
         return view('admin.procurement.procurement', array_merge(['tab' => $tab], $data));
     }
 
-    // ── Same data PurchaseOrderController::index() builds ──
+    // ── Purchase Order tab ──
     // NOTE: creation is gone here too — CCIS creates POs
     // (Ccis\ProcurementController::storePo).
     private function purchaseOrdersData(): array
@@ -61,7 +61,7 @@ class ProcurementController extends Controller
         return compact('pos', 'printPo', 'totalPo', 'pending', 'processing', 'delivered', 'cancelled');
     }
 
-    // ── Same data IarController::index() builds ──
+    // ── Inspection (IAR) tab ──
     private function inspectionsData(): array
     {
         $iars          = Iar::with(['purchaseOrder', 'inspector'])->latest()->paginate(15);
@@ -73,7 +73,7 @@ class ProcurementController extends Controller
         return compact('iars', 'totalIar', 'forInspection', 'accepted', 'rejected');
     }
 
-    // ── Same data RisController::index() builds ──
+    // ── Requisition (RIS) tab ──
     // NOTE: $items (the create-form catalog picker) is gone — Admin no
     // longer creates RIS, CCIS does (Ccis\ProcurementController::storeRis).
     private function requisitionsData(): array

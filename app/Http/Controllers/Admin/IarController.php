@@ -13,22 +13,6 @@ use Illuminate\Http\Request;
 // redelivered here, which sends the same IAR back to CCIS for inspection.
 class IarController extends Controller
 {
-    public function index(Request $request)
-    {
-        $printIar = null;
-        if ($request->print && $request->id) {
-            $printIar = Iar::with(['purchaseOrder', 'inspector'])->find($request->id);
-        }
-
-        $iars          = Iar::with(['purchaseOrder', 'inspector'])->latest()->paginate(15);
-        $totalIar      = Iar::count();
-        $forInspection = Iar::where('status', 'for_inspection')->count();
-        $accepted      = Iar::where('status', 'accepted')->count();
-        $rejected      = Iar::where('status', 'rejected')->count();
-
-        return view('admin.iar', compact('iars', 'totalIar', 'forInspection', 'accepted', 'rejected', 'printIar'));
-    }
-
     public function printView(Iar $iar)
     {
         $iar->load(['purchaseOrder', 'inspector']);

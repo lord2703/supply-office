@@ -14,7 +14,6 @@ class ProfileController extends Controller
 
         return match ($user->role) {
             'admin' => view('admin.profile'),
-            'ppmp'  => view('ppmp.profile'),
             'ccis'  => view('ccis.profile'),
             default => view('admin.profile'),
         };
