@@ -26,13 +26,20 @@ return new class extends Migration
             }
         });
 
-        DB::statement("ALTER TABLE purchase_orders MODIFY COLUMN status ENUM('pending','approved','processing','delivered','cancelled','rejected') NOT NULL DEFAULT 'pending'");
+        // Schema ->change() rather than raw ALTER ... MODIFY so it also runs on SQLite (tests).
+        Schema::table('purchase_orders', function (Blueprint $table) {
+            $table->enum('status', ['pending', 'approved', 'processing', 'delivered', 'cancelled', 'rejected'])
+                  ->default('pending')->change();
+        });
     }
 
     public function down(): void
     {
         DB::table('purchase_orders')->where('status', 'rejected')->update(['status' => 'cancelled']);
-        DB::statement("ALTER TABLE purchase_orders MODIFY COLUMN status ENUM('pending','approved','processing','delivered','cancelled') NOT NULL DEFAULT 'pending'");
+        Schema::table('purchase_orders', function (Blueprint $table) {
+            $table->enum('status', ['pending', 'approved', 'processing', 'delivered', 'cancelled'])
+                  ->default('pending')->change();
+        });
 
         Schema::table('purchase_orders', function (Blueprint $table) {
             $table->dropColumn('review_remarks');
