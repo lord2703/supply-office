@@ -3,16 +3,31 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DepartmentInventory;
 use App\Models\Iar;
 use App\Models\InventoryItem;
+use App\Models\ItemRequest;
+use App\Models\Ris;
+use App\Models\Setting;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class InventoryController extends Controller
 {
+    private const RULES = [
+        'name'          => 'required|string|max:255',
+        'category'      => 'required|string|max:100',
+        'unit'          => 'required|string|max:50',
+        'quantity'      => 'required|integer|min:0',
+        'reorder_level' => 'required|integer|min:0',
+        'unit_price'    => 'nullable|numeric|min:0',
+        'description'   => 'nullable|string|max:1000',
+    ];
+
     public function index()
     {
-        $items      = InventoryItem::latest()->paginate(15);
+        $items      = InventoryItem::latest()->paginate(Setting::perPage());
         $totalValue = InventoryItem::selectRaw('COALESCE(SUM(unit_price * quantity), 0) AS v')->value('v');
         $lastPurchase = $this->lastPurchasePrices();
 
@@ -23,7 +38,7 @@ class InventoryController extends Controller
      * Latest actual unit cost each item was bought at — from accepted
      * deliveries (IAR) of approved POs. Shown next to the standard price so
      * the Supply Office can decide whether to update it; never applied
-     * automatically. Same item matching as IarController::accept.
+     * automatically. Same item matching as Ccis\ProcurementController::acceptIar.
      *
      * @return array<int, array{cost: float, date: \Illuminate\Support\Carbon, po: string}>
      */
@@ -43,7 +58,7 @@ class InventoryController extends Controller
                     $prices[$itemId] = [
                         'cost' => (float) $po->unit_cost,
                         'date' => $iar->inspected_at ?? $iar->updated_at,
-                        'po'   => 'PO-' . str_pad($po->id, 4, '0', STR_PAD_LEFT),
+                        'po'   => $po->po_no,
                     ];
                 }
             });
@@ -53,18 +68,10 @@ class InventoryController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'name'          => 'required|string|max:255',
-            'category'      => 'required|string',
-            'unit'          => 'required|string',
-            'quantity'      => 'required|integer|min:0',
-            'reorder_level' => 'required|integer|min:0',
-            'unit_price'    => 'nullable|numeric|min:0',
-            'description'   => 'nullable|string',
-        ]);
+        $data = $request->validate(self::RULES);
         $data['unit_price'] = $data['unit_price'] ?? 0;
-
         $data['created_by'] = Auth::id();
+
         InventoryItem::create($data);
 
         return back()->with('success', 'Item added successfully.');
@@ -72,15 +79,7 @@ class InventoryController extends Controller
 
     public function update(Request $request, InventoryItem $item)
     {
-        $data = $request->validate([
-            'name'          => 'required|string|max:255',
-            'category'      => 'required|string',
-            'unit'          => 'required|string',
-            'quantity'      => 'required|integer|min:0',
-            'reorder_level' => 'required|integer|min:0',
-            'unit_price'    => 'nullable|numeric|min:0',
-            'description'   => 'nullable|string',
-        ]);
+        $data = $request->validate(self::RULES);
         $data['unit_price'] = $data['unit_price'] ?? 0;
 
         $item->update($data);
@@ -89,37 +88,36 @@ class InventoryController extends Controller
 
     public function destroy(InventoryItem $item)
     {
+        // The database cascades an item's delete to its transactions, RIS
+        // and CCIS's "My Inventory" rows, so an item with any history is
+        // kept — deleting it would silently erase those records.
+        $inUse = Transaction::where('inventory_item_id', $item->id)->exists()
+            || Ris::where('inventory_item_id', $item->id)->exists()
+            || ItemRequest::where('inventory_item_id', $item->id)->exists()
+            || DepartmentInventory::where('inventory_item_id', $item->id)->where('quantity', '>', 0)->exists();
+
+        if ($inUse) {
+            return back()->with('error', '"' . $item->name . '" has transaction, requisition or request history, so it can\'t be deleted. '
+                . 'Set its quantity to 0 instead if it is no longer stocked.');
+        }
+
         $item->delete();
         return back()->with('success', 'Item deleted successfully.');
     }
 
-    public function increment(InventoryItem $item)
-    {
-        $item->increment('quantity');
-        return back()->with('success', 'Stock increased.');
-    }
-
-    public function decrement(InventoryItem $item)
-    {
-        if ($item->quantity > 0) {
-            $item->decrement('quantity');
-            return back()->with('success', 'Stock decreased.');
-        }
-        return back()->with('error', 'Stock is already at 0.');
-    }
-
     public function liveData()
     {
-        $items = \App\Models\InventoryItem::orderBy('category')->orderBy('name')->get();
+        $items = InventoryItem::orderBy('category')->orderBy('name')->get();
+
         return response()->json([
             'total'    => $items->count(),
             'in_stock' => $items->where('quantity', '>', 0)->count(),
-            'low'      => $items->filter(fn($i) => $i->quantity > 0 && $i->quantity <= $i->reorder_level)->count(),
-            'out'      => $items->where('quantity', 0)->count(),
+            'low'      => $items->where('status_class', 'low')->count(),
+            'out'      => $items->where('status_class', 'out')->count(),
             'items'    => $items->map(fn($i) => [
                 'id'       => $i->id,
                 'quantity' => $i->quantity,
-                'status'   => $i->quantity == 0 ? 'out' : ($i->quantity <= $i->reorder_level ? 'low' : 'in'),
+                'status'   => $i->status_class,
             ]),
         ]);
     }

@@ -21,10 +21,15 @@ class RoleMiddleware
 
         $user = Auth::user();
 
+        // Deactivated while logged in — end the session. The login form
+        // shows errors under 'username'.
         if ($user->status === 'inactive') {
             Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
             return redirect()->route('login')
-                ->withErrors(['email' => 'Your account has been deactivated.']);
+                ->withErrors(['username' => 'Your account has been deactivated. Contact the administrator.']);
         }
 
         // Flatten roles — handles both 'admin,ccis' and separate args
@@ -35,7 +40,7 @@ class RoleMiddleware
             }
         }
 
-        if (!in_array($user->role, $allowed)) {
+        if (!in_array($user->role, $allowed, true)) {
             abort(403, 'Unauthorized. You do not have permission to access this page.');
         }
 

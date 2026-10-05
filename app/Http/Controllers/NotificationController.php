@@ -17,7 +17,8 @@ class NotificationController extends Controller
             ->limit(10)
             ->get();
 
-        $unread = $notifications->where('is_read', false)->count();
+        // Count every unread one, not just those among the 10 shown.
+        $unread = Notification::where('user_id', Auth::id())->where('is_read', false)->count();
 
         return response()->json([
             'unread'        => $unread,
@@ -37,7 +38,7 @@ class NotificationController extends Controller
 
     public function markRead(Notification $notification)
     {
-        if ($notification->user_id === Auth::id()) {
+        if ((int) $notification->user_id === (int) Auth::id()) {
             $notification->update(['is_read' => true]);
         }
         return response()->json(['success' => true]);

@@ -4,8 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-// Replaces: app/Models/Activity.php
-
 class Activity extends Model
 {
     /**

@@ -19,7 +19,8 @@ class Notification extends Model
         return $this->belongsTo(User::class);
     }
 
-    public static function notifyAdmins(string $type, string $title, string $message, string $link = null): void
+    /** Notify every active admin (the Supply Office). */
+    public static function notifyAdmins(string $type, string $title, string $message, ?string $link = null): void
     {
         $admins = User::where('role', 'admin')->where('status', 'active')->get();
         foreach ($admins as $admin) {
@@ -33,7 +34,7 @@ class Notification extends Model
         }
     }
 
-    public static function notifyUser(int $userId, string $type, string $title, string $message, string $link = null): void
+    public static function notifyUser(int $userId, string $type, string $title, string $message, ?string $link = null): void
     {
         self::create([
             'user_id' => $userId,

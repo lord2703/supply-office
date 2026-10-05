@@ -11,12 +11,6 @@ use Illuminate\Support\Facades\Auth;
 
 class ReportController extends Controller
 {
-    private function departmentId(): ?int
-    {
-        return Auth::user()->department_id
-            ?? Department::where('name', 'CCIS')->value('id');
-    }
-
     public function index(Request $request)
     {
         // Validate filters so garbage URL input (?date_from=banana)
@@ -29,10 +23,10 @@ class ReportController extends Controller
         ]);
 
         $uid        = Auth::id();
-        $dateFrom   = $request->get('date_from');
-        $dateTo     = $request->get('date_to');
-        $status     = $request->get('status');
-        $activityId = $request->get('activity_id');
+        $dateFrom   = $request->input('date_from');
+        $dateTo     = $request->input('date_to');
+        $status     = $request->input('status');
+        $activityId = $request->input('activity_id');
 
         // Base scope: ONLY this user's requests. All filters below can
         // only narrow within that — never widen it.
@@ -51,7 +45,7 @@ class ReportController extends Controller
         $summary = [
             'total'       => $requests->count(),
             'approved'    => $approvedRequests->count(),
-            'pending'     => $requests->whereIn('status', ['pending', 'partial_offered'])->count(),
+            'pending'     => $requests->whereNotIn('status', ItemRequest::DECIDED_STATUSES)->count(),
             'disapproved' => $requests->whereIn('status', ['disapproved', 'cancelled'])->count(),
 
             // Per-request fallback: use the approved quantity when the
@@ -64,7 +58,7 @@ class ReportController extends Controller
         ];
 
         // For the Activity filter dropdown — every Activity Design this department has created.
-        $activities = Activity::where('department_id', $this->departmentId())->orderBy('name')->get();
+        $activities = Activity::where('department_id', Department::ccisId())->orderBy('name')->get();
 
         return view('ccis.reports', compact(
             'requests', 'summary', 'dateFrom', 'dateTo', 'status', 'activityId', 'activities'

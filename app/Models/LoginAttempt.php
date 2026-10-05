@@ -4,8 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-// Save as: app/Models/LoginAttempt.php
-
 class LoginAttempt extends Model
 {
     protected $fillable = [

@@ -1,6 +1,4 @@
 <?php
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// ── FILE 2: app/Models/RequestMessage.php ────────────────
 
 namespace App\Models;
 

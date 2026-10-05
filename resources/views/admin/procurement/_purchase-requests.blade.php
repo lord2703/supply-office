@@ -107,7 +107,7 @@
                         @if($req->legacy_stock_flow && ($latestPo = $req->purchaseOrders->sortByDesc('id')->first()))
                         <div style="font-size:11px;color:#1D4ED8;font-weight:600;margin-top:2px">
                             <i class="fas fa-file-contract"></i>
-                            PO-{{ str_pad($latestPo->id, 4, '0', STR_PAD_LEFT) }} · {{ ucfirst($latestPo->status) }}
+                            {{ $latestPo->po_no }} · {{ ucfirst($latestPo->status) }}
                         </div>
                         @endif
                     </td>

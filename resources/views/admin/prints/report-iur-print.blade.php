@@ -44,7 +44,7 @@
             @forelse($transactions as $i => $txn)
             <tr>
                 <td style="color:#94a3b8">{{ $i + 1 }}</td>
-                <td><span class="txn-id">TXN-{{ str_pad($txn->id, 3, '0', STR_PAD_LEFT) }}</span></td>
+                <td><span class="txn-id">{{ $txn->txn_no }}</span></td>
                 <td>{{ $txn->created_at->format('m/d/Y') }}</td>
                 <td style="font-weight:600">{{ $txn->inventoryItem->name ?? '—' }}</td>
                 <td>{{ $txn->inventoryItem->category ?? '—' }}</td>
@@ -96,7 +96,7 @@
     </div>
 
     <div class="print-footer">
-        Supply Office · University of Antique – TLMC &nbsp;|&nbsp; Printed: {{ now()->format('F d, Y h:i A') }}
+        {{ $appSettings['system_name'] }} · {{ $appSettings['institution'] }} &nbsp;|&nbsp; Printed: {{ now()->format('F d, Y h:i A') }}
     </div>
 
     <script>

@@ -202,7 +202,7 @@
                 <tbody>
                     @forelse($iurTransactions as $txn)
                     <tr>
-                        <td><span class="txn-id">TXN-{{ str_pad($txn->id, 3, '0', STR_PAD_LEFT) }}</span></td>
+                        <td><span class="txn-id">{{ $txn->txn_no }}</span></td>
                         <td>{{ $txn->created_at->format('m/d/Y') }}</td>
                         <td class="item-name-cell">{{ $txn->inventoryItem->name ?? '—' }}</td>
                         <td>{{ $txn->inventoryItem->category ?? '—' }}</td>

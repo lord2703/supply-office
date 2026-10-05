@@ -192,7 +192,7 @@
                     <label for="fieldReorder">Reorder Level <span class="req">*</span></label>
                     <input type="number" name="reorder_level" id="fieldReorder" autocomplete="off"
                            placeholder="10" min="1" required
-                           value="{{ old('reorder_level', 10) }}">
+                           value="{{ old('reorder_level', $appSettings['low_stock_threshold']) }}">
                 </div>
 
                 <div class="form-actions">

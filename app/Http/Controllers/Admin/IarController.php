@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Iar;
 use App\Models\Notification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 // IAR on the Supply Office side. The Supply Office delivers; CCIS inspects
 // and accepts or rejects (Ccis\ProcurementController::acceptIar/rejectIar).
@@ -22,24 +23,22 @@ class IarController extends Controller
     // ── The correct item was brought to CCIS — back to inspection. ──
     public function redeliver(Request $request, Iar $iar)
     {
-        if ($iar->status !== 'rejected') {
-            return back()->with('error', 'Only a rejected delivery can be redelivered.');
-        }
-
         $data = $request->validate([
             'redelivery_note' => 'nullable|string|max:500',
         ]);
 
-        $iar->update([
+        if (!$this->transition($iar, ['rejected'], [
             'status'            => 'for_inspection',
             'quantity_accepted' => null,
             'delivery_type'     => 'complete',
             'inspected_by'      => null,
             'inspected_at'      => null,
-            'redelivery_count'  => $iar->redelivery_count + 1,
+            'redelivery_count'  => DB::raw('redelivery_count + 1'),
             'redelivered_at'    => now(),
             // rejection_reason is kept so both sides can see why it came back
-        ]);
+        ])) {
+            return back()->with('error', 'Only a rejected delivery can be redelivered.');
+        }
 
         if ($iar->created_by) {
             Notification::notifyUser(

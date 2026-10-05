@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Ccis;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\Department;
+use App\Models\DepartmentInventory;
 use App\Models\InventoryItem;
 use App\Models\ItemRequest;
 use App\Models\Notification;
 use App\Models\RequestMessage;
-use App\Models\User;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class RequestController extends Controller
 {
@@ -44,10 +48,9 @@ class RequestController extends Controller
         };
     }
 
-    private function departmentId(): ?int
+    private function ownsRequest(ItemRequest $req): bool
     {
-        return Auth::user()->department_id
-            ?? Department::where('name', 'CCIS')->value('id');
+        return (int) $req->requester_id === (int) Auth::id();
     }
 
     // The list lives in the Procurement page's "Purchase Request" tab now
@@ -62,18 +65,17 @@ class RequestController extends Controller
     {
         $requests = ItemRequest::where('requester_id', Auth::id())
             ->with(['inventoryItem', 'department', 'activity', 'messages', 'purchaseOrders.iar.requisitions'])
-            ->latest()->paginate(15);
+            ->latest()->paginate(Setting::perPage());
 
         $items = InventoryItem::orderBy('name')->get(['id', 'name', 'category', 'unit', 'quantity', 'unit_price']);
 
-        $activities = Activity::where('department_id', $this->departmentId())
+        $activities = Activity::where('department_id', Department::ccisId())
             ->with(['reviewer', 'itemRequests'])
             ->withCount('itemRequests')
             ->latest()->get();
 
         $total       = ItemRequest::where('requester_id', Auth::id())->count();
-        $pending     = ItemRequest::where('requester_id', Auth::id())
-                           ->whereNotIn('status', ['approved', 'disapproved', 'cancelled'])->count();
+        $pending     = ItemRequest::where('requester_id', Auth::id())->awaitingDecision()->count();
         $approved    = ItemRequest::where('requester_id', Auth::id())->where('status', 'approved')->count();
         $disapproved = ItemRequest::where('requester_id', Auth::id())
                            ->whereIn('status', ['disapproved', 'cancelled'])->count();
@@ -87,8 +89,7 @@ class RequestController extends Controller
     // ── Live JSON for polling ─────────────────────────
     public function liveData()
     {
-        $uid      = Auth::id();
-        $requests = ItemRequest::where('requester_id', $uid)->latest()->get();
+        $requests = ItemRequest::where('requester_id', Auth::id())->latest()->get();
 
         return response()->json([
             'requests' => $requests->map(fn($r) => [
@@ -99,22 +100,16 @@ class RequestController extends Controller
                 'quantity_approved' => $r->quantity_approved,
             ]),
             'total'       => $requests->count(),
-            'pending'     => $requests->whereNotIn('status', ['approved', 'disapproved', 'cancelled'])->count(),
+            'pending'     => $requests->whereNotIn('status', ItemRequest::DECIDED_STATUSES)->count(),
             'approved'    => $requests->where('status', 'approved')->count(),
             'disapproved' => $requests->whereIn('status', ['disapproved', 'cancelled'])->count(),
         ]);
     }
 
-    // ── Propose a new Activity Design, standalone (no items) ──
-    // NOT currently wired to any CCIS UI button — the "New Activity Design"
-    // modal submits to store() instead, since it can optionally include
-    // items in the same submission. Left in place/working in case a
-    // pure "activity only, no items ever" flow is needed again later.
     // ── Propose a new Activity Design ──
     // Per the client: the department already has its own PPMP document
-    // format, so Activity Design here is just Name + Date + that document
-    // as an OPTIONAL PDF attachment (their department's own format, once
-    // they have it finalized) — not a form re-typing the same data.
+    // format, so an Activity Design here is just Name + Date + that document
+    // as an optional PDF (it can also be attached later — attachPdf()).
     public function storeActivity(Request $request)
     {
         $data = $request->validate([
@@ -126,42 +121,39 @@ class RequestController extends Controller
             'attachment.max'   => 'The PDF must be under 10MB.',
         ]);
 
-        $path             = null;
-        $originalName     = null;
+        $path         = null;
+        $originalName = null;
         if ($request->hasFile('attachment')) {
             $path         = $request->file('attachment')->store('activity-attachments', 'public');
             $originalName = $request->file('attachment')->getClientOriginalName();
         }
 
         $activity = Activity::create([
-            'department_id'             => $this->departmentId(),
-            'created_by'                => Auth::id(),
-            'name'                      => $data['name'],
-            'activity_date'             => $data['activity_date'] ?? null,
-            'attachment_path'           => $path,
-            'attachment_original_name'  => $originalName,
-            'status'                    => 'pending',
+            'department_id'            => Department::ccisId(),
+            'created_by'               => Auth::id(),
+            'name'                     => $data['name'],
+            'activity_date'            => $data['activity_date'] ?? null,
+            'attachment_path'          => $path,
+            'attachment_original_name' => $originalName,
+            'status'                   => 'pending',
         ]);
 
-        User::where('role', 'admin')->where('status', 'active')->get()
-            ->each(fn($u) => Notification::notifyUser(
-                userId:  $u->id,
-                type:    'pr_submitted',
-                title:   'New Activity Design Proposal',
-                message: Auth::user()->name . ' proposed the activity design "' . $activity->name . '" for review.',
-                link:    '/admin/procurement/activity-designs'
-            ));
+        Notification::notifyAdmins(
+            'pr_submitted',
+            'New Activity Design Proposal',
+            Auth::user()->name . ' proposed the activity design "' . $activity->name . '" for review.',
+            '/admin/procurement/activity-designs'
+        );
 
         return back()->with('success', 'Activity design "' . $activity->name . '" submitted for Supply Office review.');
     }
 
-    // ── Submit new request (one or more items at once) ─
-    // Activity Designs are created separately now (storeActivity(), gated
-    // behind a required PDF). This form only ever requests items — either
-    // standalone, or against an Activity Design that already exists.
+    // ── Submit a Purchase Request (one or more items at once) ─
+    // Items can be requested standalone or against an existing Activity
+    // Design of this department (Activity Designs are created by storeActivity()).
     public function store(Request $request)
     {
-        $departmentId = $this->departmentId();
+        $departmentId = Department::ccisId();
 
         $data = $request->validate([
             'items'                          => 'required|array|min:1',
@@ -175,11 +167,9 @@ class RequestController extends Controller
             'needed_date'        => 'nullable|date|after:today',
             'remarks'            => 'nullable|string|max:500',
 
-            // Only ever an existing Activity Design (already PDF-attached
-            // and belonging to this department) — never created inline here.
             'activity_id' => [
                 'nullable',
-                \Illuminate\Validation\Rule::exists('activities', 'id')->where('department_id', $departmentId),
+                Rule::exists('activities', 'id')->where('department_id', $departmentId),
             ],
         ]);
 
@@ -217,58 +207,58 @@ class RequestController extends Controller
 
         $itemNames = [];
 
-        foreach ($data['items'] as $line) {
-            if (!empty($line['inventory_item_id'])) {
-                $item            = InventoryItem::findOrFail($line['inventory_item_id']);
-                $itemDescription = $item->name;
-                $itemCategory    = $item->category;
-                $itemUnit        = $item->unit;
-                $isCustom        = false;
-                $inventoryItemId = $item->id;
-                // Snapshot the catalog's current price at request time.
-                $unitCost        = $item->unit_price;
-            } else {
-                $itemDescription = $line['custom_item_name'];
-                $itemCategory    = $line['custom_item_category'] ?? 'Uncategorized';
-                $itemUnit        = $line['custom_item_unit'];
-                $isCustom        = true;
-                $inventoryItemId = null;
-                $unitCost        = null;
+        DB::transaction(function () use ($data, $departmentId, $activityId, &$itemNames) {
+            foreach ($data['items'] as $line) {
+                if (!empty($line['inventory_item_id'])) {
+                    $item            = InventoryItem::findOrFail($line['inventory_item_id']);
+                    $itemDescription = $item->name;
+                    $itemCategory    = $item->category;
+                    $itemUnit        = $item->unit;
+                    $isCustom        = false;
+                    $inventoryItemId = $item->id;
+                    // Snapshot the catalog's current price at request time.
+                    $unitCost        = $item->unit_price;
+                } else {
+                    $itemDescription = $line['custom_item_name'];
+                    $itemCategory    = $line['custom_item_category'] ?? 'Uncategorized';
+                    $itemUnit        = $line['custom_item_unit'];
+                    $isCustom        = true;
+                    $inventoryItemId = null;
+                    $unitCost        = null;
+                }
+
+                ItemRequest::create([
+                    'department_id'      => $departmentId,
+                    'activity_id'        => $activityId,
+                    'requester_id'       => Auth::id(),
+                    'inventory_item_id'  => $inventoryItemId,
+                    'is_custom_item'     => $isCustom,
+                    'item_description'   => $itemDescription,
+                    'category'           => $itemCategory,
+                    'unit'               => $itemUnit,
+                    'quantity_requested' => $line['quantity_requested'],
+                    'unit_cost'          => $unitCost,
+                    'purpose'            => $data['purpose'],
+                    'needed_date'        => $data['needed_date'] ?? null,
+                    'remarks'            => $data['remarks'] ?? null,
+                    'status'             => 'pending',
+                ]);
+
+                $itemNames[] = $itemDescription;
             }
-
-            ItemRequest::create([
-                'department_id'      => $departmentId,
-                'activity_id'        => $activityId,
-                'requester_id'       => Auth::id(),
-                'inventory_item_id'  => $inventoryItemId,
-                'is_custom_item'     => $isCustom,
-                'item_description'   => $itemDescription,
-                'category'           => $itemCategory,
-                'unit'               => $itemUnit,
-                'quantity_requested' => $line['quantity_requested'],
-                'unit_cost'          => $unitCost,
-                'purpose'            => $data['purpose'],
-                'needed_date'        => $data['needed_date'] ?? null,
-                'remarks'            => $data['remarks'] ?? null,
-                'status'             => 'pending',
-            ]);
-
-            $itemNames[] = $itemDescription;
-        }
+        });
 
         $summary = count($itemNames) === 1
             ? '"' . $itemNames[0] . '"'
             : count($itemNames) . ' items (' . implode(', ', array_slice($itemNames, 0, 3))
               . (count($itemNames) > 3 ? ', ...' : '') . ')';
 
-        User::where('role', 'admin')->where('status', 'active')->get()
-            ->each(fn($u) => Notification::notifyUser(
-                userId:  $u->id,
-                type:    'pr_submitted',
-                title:   'New Purchase Request',
-                message: Auth::user()->name . ' requested ' . $summary . '.',
-                link:    '/admin/procurement/purchase-requests'
-            ));
+        Notification::notifyAdmins(
+            'pr_submitted',
+            'New Purchase Request',
+            Auth::user()->name . ' requested ' . $summary . '.',
+            '/admin/procurement/purchase-requests'
+        );
 
         $count = count($itemNames);
         return back()->with('success', $count > 1
@@ -277,15 +267,12 @@ class RequestController extends Controller
     }
 
     // ── Attach the Activity Design PDF later, once it's ready ──
-    // For activities created before the department had their template
-    // finalized — replaces or adds the attachment on an existing record.
+    // Replaces or adds the attachment on an existing Activity Design.
     public function attachPdf(Request $request, Activity $activity)
     {
-        if ($activity->department_id !== $this->departmentId()) {
-            abort(403);
-        }
+        abort_if((int) $activity->department_id !== Department::ccisId(), 403);
 
-        $data = $request->validate([
+        $request->validate([
             'attachment' => 'required|file|mimes:pdf|max:10240',
         ], [
             'attachment.required' => 'Please choose a PDF file to attach.',
@@ -293,58 +280,69 @@ class RequestController extends Controller
             'attachment.max'      => 'The PDF must be under 10MB.',
         ]);
 
-        // Replacing an existing attachment — clean up the old file so
-        // storage doesn't quietly accumulate orphaned uploads.
-        if ($activity->attachment_path) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($activity->attachment_path);
-        }
-
-        $path = $request->file('attachment')->store('activity-attachments', 'public');
+        $oldPath = $activity->attachment_path;
+        $path    = $request->file('attachment')->store('activity-attachments', 'public');
 
         $activity->update([
             'attachment_path'          => $path,
             'attachment_original_name' => $request->file('attachment')->getClientOriginalName(),
         ]);
 
+        // Remove the replaced file only once the new one is saved.
+        if ($oldPath) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
         return back()->with('success', 'PDF attached to "' . $activity->name . '".');
     }
 
-    // ── CCIS agrees to partial offer ──────────────────
-    // ── CCIS (the department secretary) confirms actual receipt of an
-    // item the Supply Office has marked as delivered. ──
+    // ── Legacy stock flow: CCIS confirms receipt of an item the Supply
+    // Office marked as delivered (new PRs end with the RIS receipt instead). ──
     public function confirmReceived(ItemRequest $req)
     {
-        if ($req->requester_id !== Auth::id() || !$req->isAwaitingConfirmation()) {
+        if (!$this->ownsRequest($req)) {
             return back()->with('error', 'Invalid action.');
         }
 
-        // The items physically arrived — credit this department's own
-        // inventory ("My Inventory"), same as an issued RIS does. Custom
-        // (non-catalog) items have no inventory record to credit.
-        $departmentId = $req->department_id ?? $this->departmentId();
-        \Illuminate\Support\Facades\DB::transaction(function () use ($req, $departmentId) {
-            $req->update(['confirmed_received_at' => now()]);
-
-            if ($req->inventory_item_id && $departmentId && $req->quantity_approved > 0) {
-                \App\Models\DepartmentInventory::addStock($departmentId, $req->inventory_item_id, (int) $req->quantity_approved);
+        $confirmed = DB::transaction(function () use ($req) {
+            // Lock and re-check so a double submit can't credit the stock twice.
+            $fresh = ItemRequest::lockForUpdate()->find($req->id);
+            if (!$fresh || !$fresh->isAwaitingConfirmation()) {
+                return false;
             }
+
+            $fresh->update(['confirmed_received_at' => now()]);
+
+            // Custom (non-catalog) items have no inventory record to credit.
+            if ($fresh->inventory_item_id && $fresh->quantity_approved > 0) {
+                DepartmentInventory::addStock(
+                    (int) ($fresh->department_id ?? Department::ccisId()),
+                    (int) $fresh->inventory_item_id,
+                    (int) $fresh->quantity_approved
+                );
+            }
+
+            return true;
         });
 
-        User::where('role', 'admin')->where('status', 'active')->get()
-            ->each(fn($u) => Notification::notifyUser(
-                userId:  $u->id,
-                type:    'pr_approved',
-                title:   'Delivery Confirmed by CCIS',
-                message: Auth::user()->name . ' confirmed receipt of "' . $req->item_description . '".',
-                link:    '/admin/procurement/purchase-requests'
-            ));
+        if (!$confirmed) {
+            return back()->with('error', 'This request is not waiting for your confirmation.');
+        }
+
+        Notification::notifyAdmins(
+            'pr_approved',
+            'Delivery Confirmed by CCIS',
+            Auth::user()->name . ' confirmed receipt of "' . $req->item_description . '".',
+            '/admin/procurement/purchase-requests'
+        );
 
         return back()->with('success', 'Receipt confirmed for "' . $req->item_description . '".');
     }
 
+    // ── Legacy stock flow: CCIS agrees to a partial offer ──
     public function agree(ItemRequest $req)
     {
-        if ($req->requester_id !== Auth::id() || $req->status !== 'partial_offered') {
+        if (!$this->ownsRequest($req) || $req->status !== 'partial_offered') {
             return back()->with('error', 'Invalid action.');
         }
 
@@ -358,27 +356,23 @@ class RequestController extends Controller
             'sender_role'     => 'ccis',
         ]);
 
-        User::where('role', 'admin')->get()->each(fn($u) =>
-            Notification::notifyUser(
-                userId:  $u->id,
-                type:    'pr_approved',
-                title:   'CCIS Agreed to Partial Offer',
-                message: Auth::user()->name . ' agreed to receive '
-                         . $req->quantity_approved . ' ' . $req->unit
-                         . ' of "' . $req->item_description . '".',
-                link:    '/admin/procurement/purchase-requests'
-            )
+        Notification::notifyAdmins(
+            'pr_approved',
+            'CCIS Agreed to Partial Offer',
+            Auth::user()->name . ' agreed to receive ' . $req->quantity_approved . ' ' . $req->unit
+                . ' of "' . $req->item_description . '".',
+            '/admin/procurement/purchase-requests'
         );
 
         return back()->with('success', 'You agreed to the partial offer. The Supply Office will process your request.');
     }
 
-    // ── CCIS disagrees ────────────────────────────────
+    // ── Legacy stock flow: CCIS declines a partial offer ──
     public function disagree(Request $request, ItemRequest $req)
     {
         $request->validate(['reason' => 'required|string|max:500']);
 
-        if ($req->requester_id !== Auth::id() || $req->status !== 'partial_offered') {
+        if (!$this->ownsRequest($req) || $req->status !== 'partial_offered') {
             return back()->with('error', 'Invalid action.');
         }
 
@@ -391,15 +385,11 @@ class RequestController extends Controller
             'sender_role'     => 'ccis',
         ]);
 
-        User::where('role', 'admin')->get()->each(fn($u) =>
-            Notification::notifyUser(
-                userId:  $u->id,
-                type:    'pr_rejected',
-                title:   'CCIS Declined Partial Offer',
-                message: Auth::user()->name . ' declined the partial offer for "'
-                         . $req->item_description . '".',
-                link:    '/admin/procurement/purchase-requests'
-            )
+        Notification::notifyAdmins(
+            'pr_rejected',
+            'CCIS Declined Partial Offer',
+            Auth::user()->name . ' declined the partial offer for "' . $req->item_description . '".',
+            '/admin/procurement/purchase-requests'
         );
 
         return back()->with('success', 'You have declined the offer. Request cancelled.');
@@ -408,7 +398,7 @@ class RequestController extends Controller
     // ── CCIS sends a message ──────────────────────────
     public function message(Request $request, ItemRequest $req)
     {
-        if ($req->requester_id !== Auth::id()) {
+        if (!$this->ownsRequest($req)) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
@@ -421,14 +411,11 @@ class RequestController extends Controller
             'sender_role'     => 'ccis',
         ]);
 
-        User::where('role', 'admin')->get()->each(fn($u) =>
-            Notification::notifyUser(
-                userId:  $u->id,
-                type:    'pr_submitted',
-                title:   'New Message from CCIS',
-                message: Auth::user()->name . ' sent a message about "' . $req->item_description . '" (' . $req->pr_no . ').',
-                link:    '/admin/procurement/purchase-requests'
-            )
+        Notification::notifyAdmins(
+            'pr_submitted',
+            'New Message from CCIS',
+            Auth::user()->name . ' sent a message about "' . $req->item_description . '" (' . $req->pr_no . ').',
+            '/admin/procurement/purchase-requests'
         );
 
         return response()->json(['success' => true]);
@@ -437,7 +424,7 @@ class RequestController extends Controller
     // ── Get messages — CCIS ↔ Supply Office thread ────
     public function getMessages(ItemRequest $req)
     {
-        if ($req->requester_id !== Auth::id()) {
+        if (!$this->ownsRequest($req)) {
             return response()->json([], 403);
         }
 
@@ -446,9 +433,7 @@ class RequestController extends Controller
         $req->messages()->where('sender_role', 'admin')->where('is_read', false)->update(['is_read' => true]);
         Notification::markChatRead(Auth::id(), $req);
 
-        $messages = $req->messages
-            ->whereIn('sender_role', ['ccis', 'admin'])
-            ->values();
+        $messages = $req->messages()->with('sender')->get();
 
         return response()->json(
             $messages->map(fn($m) => [

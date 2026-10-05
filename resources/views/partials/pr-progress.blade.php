@@ -49,8 +49,8 @@
     @if($p['po'] || $p['iar'] || $p['ris'])
     <div style="font-size:10.5px;color:#94A3B8;margin-top:2px">
         {{ collect([
-            $p['po']  ? 'PO-'  . str_pad($p['po']->id, 4, '0', STR_PAD_LEFT)  : null,
-            $p['iar'] ? 'IAR-' . str_pad($p['iar']->id, 4, '0', STR_PAD_LEFT) : null,
+            $p['po']?->po_no,
+            $p['iar']?->iar_no,
             $p['ris']?->ris_no,
         ])->filter()->implode(' · ') }}
     </div>

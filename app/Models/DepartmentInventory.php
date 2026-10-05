@@ -15,8 +15,9 @@ class DepartmentInventory extends Model
 
     /**
      * Add to (or create) this department's on-hand quantity for an item.
-     * Called whenever the Supply Office actually issues stock to a department —
-     * currently only from RisController::issue().
+     * Called when CCIS confirms it received issued items
+     * (Ccis\ProcurementController::confirmRisReceived, and the legacy
+     * Ccis\RequestController::confirmReceived).
      */
     public static function addStock(int $departmentId, int $inventoryItemId, int $quantity): self
     {

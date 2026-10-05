@@ -34,7 +34,7 @@
             <tbody>
                 @forelse($ris as $r)
                 <tr>
-                    <td>RIS-{{ str_pad($r->id, 4, '0', STR_PAD_LEFT) }}</td>
+                    <td>{{ $r->ris_no }}</td>
                     <td style="font-weight:600">
                         {{ $r->inventoryItem->name ?? '—' }}
                         @if($r->itemRequest)

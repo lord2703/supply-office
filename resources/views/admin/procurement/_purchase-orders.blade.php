@@ -86,7 +86,7 @@
             <tbody>
                 @forelse($pos as $po)
                 <tr data-status="{{ $po->status }}">
-                    <td><span class="pr-id">PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}</span></td>
+                    <td><span class="pr-id">{{ $po->po_no }}</span></td>
                     <td class="item-name-cell">
                         {{ $po->item_description }}
                         @if($po->itemRequest)
@@ -118,7 +118,7 @@
                             @if($po->status === 'pending')
                             <button type="button" class="btn-approve" title="Approve & set cost"
                                     onclick="openPoCostModal(this)" data-mode="approve"
-                                    data-url="{{ route('admin.po.approve', $po->id) }}" data-no="PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}"
+                                    data-url="{{ route('admin.po.approve', $po->id) }}" data-no="{{ $po->po_no }}"
                                     data-item="{{ $po->item_description }}" data-qty="{{ $po->quantity }}" data-unit="{{ $po->unit }}"
                                     data-cost="{{ $po->itemRequest?->unit_cost }}" data-estimate="{{ $po->itemRequest?->unit_cost }}">
                                 <i class="fas fa-check"></i>
@@ -134,7 +134,7 @@
                             @if(in_array($po->status, ['approved', 'processing'], true))
                             <button type="button" class="btn-edit" title="Edit cost"
                                     onclick="openPoCostModal(this)" data-mode="edit"
-                                    data-url="{{ route('admin.po.cost', $po->id) }}" data-no="PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}"
+                                    data-url="{{ route('admin.po.cost', $po->id) }}" data-no="{{ $po->po_no }}"
                                     data-item="{{ $po->item_description }}" data-qty="{{ $po->quantity }}" data-unit="{{ $po->unit }}"
                                     data-cost="{{ $po->unit_cost }}" data-estimate="{{ $po->itemRequest?->unit_cost }}">
                                 <i class="fas fa-peso-sign"></i>
@@ -144,14 +144,14 @@
                             {{-- Approved → Process or Cancel --}}
                             @if($po->status === 'approved')
                             <form method="POST" action="{{ route('admin.po.process', $po->id) }}"
-                  data-confirm="Mark PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }} as processing with the supplier?" data-confirm-title="Start Processing" data-confirm-ok="Mark Processing" data-confirm-variant="primary">
+                  data-confirm="Mark {{ $po->po_no }} as processing with the supplier?" data-confirm-title="Start Processing" data-confirm-ok="Mark Processing" data-confirm-variant="primary">
                                 @csrf
                                 <button type="submit" class="btn-pr" title="Mark as Processing">
                                     <i class="fas fa-gear"></i>
                                 </button>
                             </form>
                             <form method="POST" action="{{ route('admin.po.cancel', $po->id) }}"
-                                  data-confirm="Cancel PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}? This cannot be undone."
+                                  data-confirm="Cancel {{ $po->po_no }}? This cannot be undone."
                                   data-confirm-title="Cancel Purchase Order" data-confirm-ok="Cancel PO" data-confirm-variant="danger">
                                 @csrf
                                 <button type="submit" class="btn-delete" title="Cancel">
@@ -163,11 +163,11 @@
                             {{-- Processing → Deliver --}}
                             @if($po->status === 'processing')
                             <button class="btn-approve" title="Mark as Delivered"
-                                    onclick="openDeliverModal({{ $po->id }}, 'PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}')">
+                                    onclick="openDeliverModal({{ $po->id }}, '{{ $po->po_no }}')">
                                 <i class="fas fa-truck"></i>
                             </button>
                             <form method="POST" action="{{ route('admin.po.cancel', $po->id) }}"
-                                  data-confirm="Cancel PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}? This cannot be undone."
+                                  data-confirm="Cancel {{ $po->po_no }}? This cannot be undone."
                                   data-confirm-title="Cancel Purchase Order" data-confirm-ok="Cancel PO" data-confirm-variant="danger">
                                 @csrf
                                 <button type="submit" class="btn-delete" title="Cancel">

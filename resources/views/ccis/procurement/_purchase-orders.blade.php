@@ -60,7 +60,7 @@
                     ];
                 @endphp
                 <tr>
-                    <td>PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}</td>
+                    <td>{{ $po->po_no }}</td>
                     <td style="font-weight:600">
                         {{ $po->item_description }}
                         @if($po->itemRequest)
@@ -105,7 +105,7 @@
                         <button type="button" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Edit PO"
                                 onclick="openEditPo(this)"
                                 data-url="{{ route('ccis.procurement.po.update', $po->id) }}"
-                                data-no="PO-{{ str_pad($po->id, 4, '0', STR_PAD_LEFT) }}"
+                                data-no="{{ $po->po_no }}"
                                 data-item="{{ $po->item_description }} — {{ $po->quantity }} {{ $po->unit }}"
                                 data-terms="{{ $po->delivery_terms }}"
                                 data-remarks="{{ $po->remarks }}">

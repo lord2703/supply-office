@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PO-{{ str_pad($printPo->id, 4, '0', STR_PAD_LEFT) }} — Purchase Order</title>
+    <title>{{ $printPo->po_no }} — Purchase Order</title>
     <link rel="stylesheet" href="{{ asset('css/admin/prints/print-po.css') }}">
 </head>
 <body>
@@ -15,7 +15,7 @@
     </div>
 
     <div class="meta-grid">
-        <div><span>PO No.:</span> PO-{{ str_pad($printPo->id, 4, '0', STR_PAD_LEFT) }}</div>
+        <div><span>PO No.:</span> {{ $printPo->po_no }}</div>
         <div><span>Date:</span> {{ $printPo->created_at->format('F d, Y') }}</div>
         <div><span>Status:</span>
             <span class="status-badge status-{{ $printPo->status }}">{{ ucfirst($printPo->status) }}</span>
@@ -81,7 +81,7 @@
     </div>
 
     <div class="print-footer">
-        Supply Office · University of Antique – TLMC &nbsp;|&nbsp; Printed: {{ now()->format('F d, Y h:i A') }}
+        {{ $appSettings['system_name'] }} · {{ $appSettings['institution'] }} &nbsp;|&nbsp; Printed: {{ now()->format('F d, Y h:i A') }}
     </div>
 
     <script>window.onload = () => window.print();</script>

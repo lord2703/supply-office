@@ -3,35 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Transaction;
-use App\Models\InventoryItem;
 use App\Models\Department;
+use App\Models\InventoryItem;
+use App\Models\Setting;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class TransactionController extends Controller
 {
-    /**
-     * The system now serves CCIS only, so every transaction is scoped to the
-     * single CCIS department record instead of asking the user to pick one.
-     */
-    private function ccisDepartmentId(): int
-    {
-        return Department::firstOrCreate(
-            ['name' => 'CCIS'],
-            ['description' => 'College of Computing and Information Sciences']
-        )->id;
-    }
-
     public function index()
     {
         $transactions = Transaction::with(['inventoryItem', 'department'])
-                        ->latest()->paginate(15);
+                        ->latest()->paginate(Setting::perPage());
         $items        = InventoryItem::where('quantity', '>', 0)->orderBy('name')->get();
 
-        $totalTxn   = Transaction::count();
-        $todayTxn   = Transaction::whereDate('created_at', today())->count();
+        $totalTxn    = Transaction::count();
+        $todayTxn    = Transaction::whereDate('created_at', today())->count();
         $totalIssued = Transaction::sum('quantity');
 
         return view('admin.transactions', compact(
@@ -40,6 +29,8 @@ class TransactionController extends Controller
         ));
     }
 
+    // ── Manual stock-out (every transaction is filed under CCIS, the only
+    // department this system serves). ──
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -49,37 +40,44 @@ class TransactionController extends Controller
             'remarks'           => 'nullable|string|max:500',
         ]);
 
-        $item = InventoryItem::findOrFail($data['inventory_item_id']);
+        // Locked and re-checked so two stock-outs at once can't overdraw it.
+        $error = DB::transaction(function () use ($data) {
+            $item = InventoryItem::lockForUpdate()->find($data['inventory_item_id']);
+            if ($item->quantity < $data['quantity']) {
+                return "Insufficient stock. Available: {$item->quantity} {$item->unit}.";
+            }
 
-        if ($item->quantity < $data['quantity']) {
-            return back()->withErrors([
-                'quantity' => "Insufficient stock. Available: {$item->quantity} {$item->unit}."
-            ])->withInput();
-        }
-
-        DB::transaction(function () use ($data, $item) {
             $item->decrement('quantity', $data['quantity']);
             Transaction::create([
                 ...$data,
-                'department_id' => $this->ccisDepartmentId(),
-                'ppmp_id'      => null,
-                'processed_by' => Auth::id(),
-                'type'         => 'stock_out',
+                'department_id' => Department::ccisId(),
+                'processed_by'  => Auth::id(),
+                'type'          => 'stock_out',
             ]);
+
+            return null;
         });
+
+        if ($error) {
+            return back()->withErrors(['quantity' => $error])->withInput();
+        }
 
         return back()->with('success', 'Transaction recorded successfully.');
     }
 
-    public function destroy(Transaction $txn)
+    public function destroy(Transaction $transaction)
     {
-        DB::transaction(function () use ($txn) {
-            if ($txn->inventoryItem) {
-                $txn->inventoryItem->increment('quantity', $txn->quantity);
-            }
-            $txn->delete();
+        if ($transaction->isFromProcurement()) {
+            return back()->with('error', $transaction->txn_no . ' was recorded by the procurement flow ('
+                . $transaction->remarks . ') and can\'t be deleted here.');
+        }
+
+        DB::transaction(function () use ($transaction) {
+            $transaction->inventoryItem?->increment('quantity', $transaction->quantity);
+            $transaction->delete();
         });
-        return back()->with('success', 'Transaction deleted and stock restored.');
+
+        return back()->with('success', $transaction->txn_no . ' deleted and stock restored.');
     }
 
     public function printView()
@@ -90,7 +88,7 @@ class TransactionController extends Controller
 
     public function export()
     {
-        $transactions = Transaction::with(['inventoryItem', 'department'])->latest()->get();
+        $transactions = Transaction::with(['inventoryItem', 'department', 'processor'])->latest()->get();
 
         $headers = [
             'Content-Type'        => 'text/csv',
@@ -102,16 +100,16 @@ class TransactionController extends Controller
             fputcsv($file, ['TXN ID', 'Date', 'Item', 'Category', 'Quantity', 'Unit', 'Department', 'Recipient', 'Remarks', 'Processed By']);
             foreach ($transactions as $txn) {
                 fputcsv($file, [
-                    'TXN-' . str_pad($txn->id, 3, '0', STR_PAD_LEFT),
+                    $txn->txn_no,
                     $txn->created_at->format('m/d/Y h:i A'),
-                    $txn->inventoryItem->name    ?? '—',
+                    $txn->inventoryItem->name     ?? '—',
                     $txn->inventoryItem->category ?? '—',
                     $txn->quantity,
-                    $txn->inventoryItem->unit    ?? '—',
-                    $txn->department->name       ?? '—',
+                    $txn->inventoryItem->unit     ?? '—',
+                    $txn->department->name        ?? '—',
                     $txn->recipient,
-                    $txn->remarks                ?? '—',
-                    $txn->processor->name        ?? '—',
+                    $txn->remarks                 ?? '—',
+                    $txn->processor->name         ?? '—',
                 ]);
             }
             fclose($file);
@@ -123,9 +121,9 @@ class TransactionController extends Controller
     public function liveData()
     {
         return response()->json([
-            'total'        => \App\Models\Transaction::count(),
-            'today'        => \App\Models\Transaction::whereDate('created_at', today())->count(),
-            'total_issued' => \App\Models\Transaction::sum('quantity'),
+            'total'        => Transaction::count(),
+            'today'        => Transaction::whereDate('created_at', today())->count(),
+            'total_issued' => Transaction::sum('quantity'),
         ]);
     }
 }

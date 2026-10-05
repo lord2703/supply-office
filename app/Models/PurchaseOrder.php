@@ -25,4 +25,9 @@ class PurchaseOrder extends Model {
 
     public function isPending()  { return $this->status === 'pending'; }
     public function isRejected() { return $this->status === 'rejected'; }
+
+    public function getPoNoAttribute(): string
+    {
+        return 'PO-' . str_pad($this->id, 4, '0', STR_PAD_LEFT);
+    }
 }

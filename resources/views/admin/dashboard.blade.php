@@ -120,7 +120,7 @@
             <tbody>
                 @forelse($recentTransactions as $txn)
                 <tr>
-                    <td><span class="txn-id">TXN-{{ str_pad($txn->id, 3, '0', STR_PAD_LEFT) }}</span></td>
+                    <td><span class="txn-id">{{ $txn->txn_no }}</span></td>
                     <td><span class="item-name"><i class="fas fa-box"></i> {{ $txn->inventoryItem->name ?? '—' }}</span></td>
                     <td><span class="badge badge-out">Stock Out</span></td>
                     <td>{{ $txn->quantity }} {{ $txn->inventoryItem->unit ?? '' }}</td>

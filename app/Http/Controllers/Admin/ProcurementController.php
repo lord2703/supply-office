@@ -3,38 +3,30 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\PurchaseOrder;
 use App\Models\Iar;
+use App\Models\PurchaseOrder;
 use App\Models\Ris;
-use App\Models\InventoryItem;
-use Illuminate\Http\Request;
+use App\Models\Setting;
 
 /**
- * Consolidates Purchase Request / Purchase Order / Inspection (IAR) /
- * Requisition (RIS) into one page with tab navigation. Purchase Requests
- * are CCIS's item requests (DeptRequestController).
- *
- * Deliberately does NOT touch PurchaseOrderController,
- * IarController, or RisController — this duplicates just their index()
- * data-fetching (each is a handful of counts + a paginated query) so
- * their store/approve/reject/etc. actions and routes keep working exactly
- * as before, with zero risk of regression from this consolidation.
+ * The Supply Office's Procurement page: Purchase Request / Activity Design /
+ * Purchase Order / Inspection (IAR) / Requisition (RIS) tabs. Each tab's
+ * actions live in their own controller (DeptRequestController,
+ * ActivityDesignController, PurchaseOrderController, IarController,
+ * RisController); this one only builds each tab's data.
  */
 class ProcurementController extends Controller
 {
     private const TABS = ['purchase-requests', 'activity-designs', 'purchase-orders', 'inspections', 'requisitions'];
 
-    public function index(Request $request, string $tab = 'purchase-requests')
+    public function index(string $tab = 'purchase-requests')
     {
         if (!in_array($tab, self::TABS, true)) {
             abort(404);
         }
 
         $data = match ($tab) {
-            // Purchase Requests = CCIS's item requests (DeptRequestController
-            // handles their approve/partial/disapprove/deliver/chat actions).
             'purchase-requests' => DeptRequestController::listingData(),
-            // Activity Design (PPMP) proposals CCIS files alongside its PRs.
             'activity-designs'  => ActivityDesignController::listingData(),
             'purchase-orders'   => $this->purchaseOrdersData(),
             'inspections'       => $this->inspectionsData(),
@@ -44,27 +36,21 @@ class ProcurementController extends Controller
         return view('admin.procurement.procurement', array_merge(['tab' => $tab], $data));
     }
 
-    // ── Purchase Order tab ──
-    // NOTE: creation is gone here too — CCIS creates POs
-    // (Ccis\ProcurementController::storePo).
     private function purchaseOrdersData(): array
     {
-        $printPo = null; // print-view stays on the original standalone route
-
-        $pos        = PurchaseOrder::with(['creator', 'approver', 'itemRequest', 'iar'])->latest()->paginate(15);
+        $pos        = PurchaseOrder::with(['creator', 'approver', 'itemRequest', 'iar'])->latest()->paginate(Setting::perPage());
         $totalPo    = PurchaseOrder::count();
         $pending    = PurchaseOrder::where('status', 'pending')->count();
         $processing = PurchaseOrder::where('status', 'processing')->count();
         $delivered  = PurchaseOrder::where('status', 'delivered')->count();
         $cancelled  = PurchaseOrder::whereIn('status', ['cancelled', 'rejected'])->count();
 
-        return compact('pos', 'printPo', 'totalPo', 'pending', 'processing', 'delivered', 'cancelled');
+        return compact('pos', 'totalPo', 'pending', 'processing', 'delivered', 'cancelled');
     }
 
-    // ── Inspection (IAR) tab ──
     private function inspectionsData(): array
     {
-        $iars          = Iar::with(['purchaseOrder', 'inspector'])->latest()->paginate(15);
+        $iars          = Iar::with(['purchaseOrder', 'inspector'])->latest()->paginate(Setting::perPage());
         $totalIar      = Iar::count();
         $forInspection = Iar::where('status', 'for_inspection')->count();
         $accepted      = Iar::where('status', 'accepted')->count();
@@ -73,12 +59,9 @@ class ProcurementController extends Controller
         return compact('iars', 'totalIar', 'forInspection', 'accepted', 'rejected');
     }
 
-    // ── Requisition (RIS) tab ──
-    // NOTE: $items (the create-form catalog picker) is gone — Admin no
-    // longer creates RIS, CCIS does (Ccis\ProcurementController::storeRis).
     private function requisitionsData(): array
     {
-        $ris      = Ris::with(['inventoryItem', 'department', 'requestedBy', 'itemRequest'])->latest()->paginate(15);
+        $ris      = Ris::with(['inventoryItem', 'department', 'requestedBy', 'itemRequest'])->latest()->paginate(Setting::perPage());
         $totalRis = Ris::count();
         $pending  = Ris::where('status', 'pending')->count();
         $issued   = Ris::where('status', 'issued')->count();

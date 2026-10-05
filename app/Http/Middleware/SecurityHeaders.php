@@ -7,20 +7,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Adds browser security headers to every response.
- *
- * Save as: app/Http/Middleware/SecurityHeaders.php
- *
- * Register in bootstrap/app.php:
- *
- *   ->withMiddleware(function (Middleware $middleware) {
- *       $middleware->alias([
- *           'role' => \App\Http\Middleware\RoleMiddleware::class,
- *       ]);
- *       $middleware->web(append: [
- *           \App\Http\Middleware\SecurityHeaders::class,
- *       ]);
- *   })
+ * Adds browser security headers to every response
+ * (registered for the web group in bootstrap/app.php).
  */
 class SecurityHeaders
 {

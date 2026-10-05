@@ -14,7 +14,7 @@ class DashboardController extends Controller
         $uid = Auth::id();
 
         $total       = ItemRequest::where('requester_id', $uid)->count();
-        $pending     = ItemRequest::where('requester_id', $uid)->whereIn('status', ['pending', 'partial_offered'])->count();
+        $pending     = ItemRequest::where('requester_id', $uid)->awaitingDecision()->count();
         $approved    = ItemRequest::where('requester_id', $uid)->where('status', 'approved')->count();
         $disapproved = ItemRequest::where('requester_id', $uid)->whereIn('status', ['disapproved', 'cancelled'])->count();
 

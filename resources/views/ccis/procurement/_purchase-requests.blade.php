@@ -229,7 +229,7 @@
                         <a href="{{ route('ccis.procurement.index', 'purchase-orders') }}"
                            style="display:block;font-size:11px;color:#1D4ED8;font-weight:600;margin-top:2px;text-decoration:none">
                             <i class="fas fa-file-contract"></i>
-                            PO-{{ str_pad($latestPo->id, 4, '0', STR_PAD_LEFT) }} · {{ ucfirst($latestPo->status) }}
+                            {{ $latestPo->po_no }} · {{ ucfirst($latestPo->status) }}
                         </a>
                         @endif
                     </td>

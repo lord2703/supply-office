@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RIS-{{ str_pad($printRis->id, 4, '0', STR_PAD_LEFT) }} — Requisition & Issue Slip</title>
+    <title>{{ $printRis->ris_no }} — Requisition & Issue Slip</title>
     <link rel="stylesheet" href="{{ asset('css/admin/prints/print-ris.css') }}">
 </head>
 <body>
@@ -14,7 +14,7 @@
         <p>Supply Management Office</p>
     </div>
     <div class="print-meta-grid">
-        <div><span>RIS No.:</span> RIS-{{ str_pad($printRis->id, 4, '0', STR_PAD_LEFT) }}</div>
+        <div><span>RIS No.:</span> {{ $printRis->ris_no }}</div>
         <div><span>Date:</span> {{ $printRis->created_at->format('F d, Y') }}</div>
         <div><span>Requested By:</span> {{ $printRis->requestedBy->name ?? '—' }}</div>
         <div><span>Status:</span> {{ ucfirst($printRis->status) }}</div>

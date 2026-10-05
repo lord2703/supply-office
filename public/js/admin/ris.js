@@ -32,34 +32,17 @@ const RISForm = (() => {
 })();
 
 
-/* ── Item select — show available stock ────────────────── */
-(function () {
-    const select    = document.getElementById('risItem');
-    const stockDisp = document.getElementById('availableStock');
-    const qtyInput  = document.getElementById('risQty');
-
-    if (!select) return;
-
-    select.addEventListener('change', function () {
-        const opt   = this.options[this.selectedIndex];
-        const stock = opt.dataset.stock ?? '';
-        const unit  = opt.dataset.unit  ?? '';
-        stockDisp.value = stock ? `${stock} ${unit}` : '';
-        qtyInput.max    = stock || '';
-    });
-})();
-
-
 /* ── Filters ───────────────────────────────────────────── */
 (function () {
     const search = document.getElementById('searchInput');
     const status = document.getElementById('statusFilter');
-    const rows   = document.querySelectorAll('#risTable tbody tr');
+    if (!search || !status) return;
 
     function filter() {
         const q    = search.value.toLowerCase();
         const stat = status.value;
-        rows.forEach(row => {
+        // Looked up on every filter so rows replaced after an action are included.
+        document.querySelectorAll('#risTable tbody tr').forEach(row => {
             const matchQ    = row.textContent.toLowerCase().includes(q);
             const matchStat = !stat || row.dataset.status === stat;
             row.style.display = matchQ && matchStat ? '' : 'none';

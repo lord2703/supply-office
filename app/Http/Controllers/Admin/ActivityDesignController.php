@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
-use App\Models\ItemRequest;
 use App\Models\Notification;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -23,11 +23,13 @@ class ActivityDesignController extends Controller
     // Data for the Procurement page's Activity Design tab.
     public static function listingData(): array
     {
+        // Pending first, then approved, then rejected (portable CASE rather
+        // than MySQL-only FIELD()).
         $activities = Activity::with(['department', 'creator', 'reviewer', 'itemRequests'])
             ->withCount('itemRequests')
-            ->orderByRaw("FIELD(status, 'pending', 'approved', 'rejected')")
+            ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END")
             ->latest()
-            ->paginate(20);
+            ->paginate(Setting::perPage());
 
         return [
             'activities' => $activities,
@@ -40,15 +42,13 @@ class ActivityDesignController extends Controller
 
     public function approve(Activity $activity)
     {
-        if (!$activity->isPending()) {
-            return back()->with('error', 'This activity design has already been reviewed.');
-        }
-
-        $activity->update([
+        if (!$this->transition($activity, ['pending'], [
             'status'      => 'approved',
             'reviewed_by' => Auth::id(),
             'reviewed_at' => now(),
-        ]);
+        ])) {
+            return back()->with('error', 'This activity design has already been reviewed.');
+        }
 
         Notification::notifyUser(
             userId:  $activity->created_by,
@@ -64,28 +64,26 @@ class ActivityDesignController extends Controller
     public function reject(Request $request, Activity $activity)
     {
         // Remarks are REQUIRED when rejecting — the department deserves to know why.
-        $request->validate(
+        $data = $request->validate(
             ['remarks' => 'required|string|min:5|max:1000'],
             ['remarks.required' => 'Please state the reason for rejecting this activity design.',
              'remarks.min'      => 'Please provide a meaningful reason (at least 5 characters).']
         );
 
-        if (!$activity->isPending()) {
-            return back()->with('error', 'This activity design has already been reviewed.');
-        }
-
-        $activity->update([
+        if (!$this->transition($activity, ['pending'], [
             'status'         => 'rejected',
-            'review_remarks' => $request->remarks,
+            'review_remarks' => $data['remarks'],
             'reviewed_by'    => Auth::id(),
             'reviewed_at'    => now(),
-        ]);
+        ])) {
+            return back()->with('error', 'This activity design has already been reviewed.');
+        }
 
         Notification::notifyUser(
             userId:  $activity->created_by,
             type:    'pr_rejected',
             title:   'Activity Design Rejected',
-            message: 'Your activity design "' . $activity->name . '" was rejected. Reason: ' . $request->remarks,
+            message: 'Your activity design "' . $activity->name . '" was rejected. Reason: ' . $data['remarks'],
             link:    '/ccis/procurement/purchase-requests'
         );
 

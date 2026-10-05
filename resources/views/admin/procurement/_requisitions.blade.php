@@ -80,7 +80,7 @@
                     <tbody>
                         @forelse($ris as $r)
                         <tr data-status="{{ $r->status }}">
-                            <td><span class="pr-id">RIS-{{ str_pad($r->id, 4, '0', STR_PAD_LEFT) }}</span></td>
+                            <td><span class="pr-id">{{ $r->ris_no }}</span></td>
                             <td class="item-name-cell ris-nowrap">
                                 {{ $r->inventoryItem->name ?? '—' }}
                                 @if($r->itemRequest)

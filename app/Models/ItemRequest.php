@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class ItemRequest extends Model
 {
+    /** Statuses where the Supply Office has decided; anything else counts as "pending". */
+    public const DECIDED_STATUSES = ['approved', 'disapproved', 'cancelled'];
+
     protected $fillable = [
         'requester_id', 'inventory_item_id', 'department_id', 'activity_id', 'is_custom_item',
         'item_description', 'category', 'unit',
@@ -43,6 +46,11 @@ class ItemRequest extends Model
     public function messages()      { return $this->hasMany(RequestMessage::class)->orderBy('created_at'); }
     public function purchaseOrders(){ return $this->hasMany(PurchaseOrder::class); }
     public function requisitions()  { return $this->hasMany(Ris::class); }
+
+    public function scopeAwaitingDecision($query)
+    {
+        return $query->whereNotIn('status', self::DECIDED_STATUSES);
+    }
 
     public function isPending()        { return $this->status === 'pending'; }
     public function isPartialOffered() { return $this->status === 'partial_offered'; }

@@ -84,8 +84,8 @@
             <tbody>
                 @forelse($iars as $iar)
                 <tr data-status="{{ $iar->status }}">
-                    <td><span class="pr-id">IAR-{{ str_pad($iar->id, 4, '0', STR_PAD_LEFT) }}</span></td>
-                    <td><span class="pr-id">PO-{{ str_pad($iar->purchaseOrder->id ?? 0, 4, '0', STR_PAD_LEFT) }}</span></td>
+                    <td><span class="pr-id">{{ $iar->iar_no }}</span></td>
+                    <td><span class="pr-id">{{ $iar->purchaseOrder->po_no ?? '—' }}</span></td>
                     <td class="item-name-cell">
                         {{ $iar->item_description }}
                         @if($iar->rejection_reason)

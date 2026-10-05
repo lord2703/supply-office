@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Department;
+use App\Models\InventoryItem;
 use App\Models\ItemRequest;
 use App\Models\Notification;
 use App\Models\RequestMessage;
+use App\Models\Setting;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,7 +30,7 @@ class DeptRequestController extends Controller
     public static function listingData(): array
     {
         $requests = ItemRequest::with(['requester', 'inventoryItem', 'department', 'messages', 'purchaseOrders.iar.requisitions'])
-            ->latest()->paginate(15);
+            ->latest()->paginate(Setting::perPage());
 
         return compact('requests') + self::statCounts();
     }
@@ -44,7 +47,7 @@ class DeptRequestController extends Controller
     {
         return [
             'total'    => ItemRequest::count(),
-            'pending'  => ItemRequest::whereNotIn('status', ['approved', 'disapproved', 'cancelled'])->count(),
+            'pending'  => ItemRequest::awaitingDecision()->count(),
             'approved' => ItemRequest::where('status', 'approved')->count(),
             'closed'   => ItemRequest::whereIn('status', ['disapproved', 'cancelled'])->count(),
         ];
@@ -67,13 +70,15 @@ class DeptRequestController extends Controller
             ['unit_cost.required' => 'Enter the estimated unit cost for ' . $req->pr_no . '.']
         );
 
-        $req->update([
+        if (!$this->transition($req, ['pending'], [
             'unit_cost'         => $data['unit_cost'],
             'quantity_approved' => $req->quantity_requested,
             'status'            => 'approved',
             'handled_by'        => Auth::id(),
             'handled_at'        => now(),
-        ]);
+        ])) {
+            return back()->with('error', 'This request has already been handled.');
+        }
 
         Notification::notifyUser(
             userId:  $req->requester_id,
@@ -96,42 +101,51 @@ class DeptRequestController extends Controller
         if (!$req->legacy_stock_flow) {
             return back()->with('error', 'This request is delivered through its PO, IAR and RIS.');
         }
-        if (!in_array($req->status, ['approved', 'partial_agreed'], true)) {
-            return back()->with('error', 'Only approved or agreed-to requests can be marked delivered.');
-        }
-        if ($req->delivered_at) {
-            return back()->with('error', 'This item has already been marked delivered.');
-        }
+        // Locked and re-checked so a double submit can't deduct stock twice.
+        $error = DB::transaction(function () use ($req) {
+            $req = ItemRequest::lockForUpdate()->find($req->id);
 
-        // A full approval already deducted stock in approve(). An agreed
-        // partial offer never did — deduct the agreed quantity now, as it
-        // physically leaves the Supply Office.
-        if ($req->status === 'partial_agreed') {
-            $item = $req->inventoryItem;
-            if (!$item || $item->quantity < $req->quantity_approved) {
-                return back()->with('error', 'Insufficient stock to deliver the agreed ' . $req->quantity_approved . ' ' . $req->unit
-                    . '. Available: ' . ($item->quantity ?? 0) . '.');
+            if (!$req || !in_array($req->status, ['approved', 'partial_agreed'], true)) {
+                return 'Only approved or agreed-to requests can be marked delivered.';
+            }
+            if ($req->delivered_at) {
+                return 'This item has already been marked delivered.';
             }
 
-            DB::transaction(function () use ($req, $item) {
+            // A full approval under the old flow already deducted stock. An
+            // agreed partial offer never did — deduct the agreed quantity
+            // now, as it physically leaves the Supply Office.
+            if ($req->status === 'partial_agreed') {
+                $item = $req->inventoryItem ? InventoryItem::lockForUpdate()->find($req->inventory_item_id) : null;
+                if (!$item || $item->quantity < $req->quantity_approved) {
+                    return 'Insufficient stock to deliver the agreed ' . $req->quantity_approved . ' ' . $req->unit
+                        . '. Available: ' . ($item->quantity ?? 0) . '.';
+                }
+
                 $item->decrement('quantity', $req->quantity_approved);
 
                 Transaction::create([
                     'inventory_item_id' => $item->id,
-                    'department_id'     => $req->department_id,
+                    'department_id'     => $req->department_id ?? Department::ccisId(),
                     'processed_by'      => Auth::id(),
                     'quantity'          => $req->quantity_approved,
                     'recipient'         => $req->requester->name ?? 'Department',
                     'remarks'           => 'Partial request delivered: ' . $req->item_description,
                     'type'              => 'stock_out',
                 ]);
-            });
-        }
+            }
 
-        $req->update([
-            'delivered_at' => now(),
-            'delivered_by' => Auth::id(),
-        ]);
+            $req->update([
+                'delivered_at' => now(),
+                'delivered_by' => Auth::id(),
+            ]);
+
+            return null;
+        });
+
+        if ($error) {
+            return back()->with('error', $error);
+        }
 
         Notification::notifyUser(
             userId:  $req->requester_id,
@@ -150,15 +164,13 @@ class DeptRequestController extends Controller
     {
         $data = $request->validate(['message' => 'nullable|string|max:500']);
 
-        if ($req->status !== 'pending') {
-            return back()->with('error', 'This request has already been handled.');
-        }
-
-        $req->update([
+        if (!$this->transition($req, ['pending'], [
             'status'     => 'disapproved',
             'handled_by' => Auth::id(),
             'handled_at' => now(),
-        ]);
+        ])) {
+            return back()->with('error', 'This request has already been handled.');
+        }
 
         if (!empty($data['message'])) {
             RequestMessage::create([

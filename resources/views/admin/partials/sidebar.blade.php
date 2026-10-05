@@ -11,7 +11,7 @@
             <img src="{{ asset('images/ua-logo.png') }}" alt="UA Logo" style="width:100%;height:100%;object-fit:contain;border-radius:5px;">
         </div>
         <div class="brand-text">
-            <span class="brand-name">Supply Office</span>
+            <span class="brand-name">{{ $appSettings['system_name'] }}</span>
             <span class="brand-campus">UA - TLMC</span>
         </div>
     </div>

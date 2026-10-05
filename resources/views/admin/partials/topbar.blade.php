@@ -4,7 +4,7 @@
             <i class="fas fa-bars"></i>
         </button>
         <div class="breadcrumb">
-            <span class="breadcrumb-root">Supply Office</span>
+            <span class="breadcrumb-root">{{ $appSettings['system_name'] }}</span>
             <i class="fas fa-chevron-right breadcrumb-sep"></i>
             <span class="breadcrumb-current">{{ $pageTitle ?? 'Dashboard' }}</span>
         </div>

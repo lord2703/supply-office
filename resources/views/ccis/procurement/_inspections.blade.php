@@ -36,7 +36,7 @@
             <div style="font-weight:700">{{ $iar->iar_no }} — {{ $iar->item_description }}</div>
             <div style="font-size:12px;color:var(--ccis-muted)">
                 {{ $iar->quantity_delivered }} {{ $iar->purchaseOrder->unit ?? '' }}
-                · PO-{{ str_pad($iar->purchase_order_id, 4, '0', STR_PAD_LEFT) }}
+                · {{ $iar->purchaseOrder->po_no ?? '—' }}
                 @if($iar->redelivery_count)
                 · <span style="color:#B45309;font-weight:600">Redelivered {{ $iar->redelivered_at?->format('M d, Y') }}</span>
                 @endif
@@ -62,7 +62,7 @@
                 @forelse($iars as $iar)
                 <tr>
                     <td>{{ $iar->iar_no }}</td>
-                    <td>{{ $iar->purchase_order_id ? 'PO-' . str_pad($iar->purchase_order_id, 4, '0', STR_PAD_LEFT) : '—' }}</td>
+                    <td>{{ $iar->purchaseOrder->po_no ?? '—' }}</td>
                     <td style="font-weight:600">
                         {{ $iar->item_description }}
                         @if($iar->rejection_reason)

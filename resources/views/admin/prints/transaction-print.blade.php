@@ -25,7 +25,7 @@
         <tbody>
             @foreach($transactions as $txn)
             <tr>
-                <td>TXN-{{ str_pad($txn->id, 3, '0', STR_PAD_LEFT) }}</td>
+                <td>{{ $txn->txn_no }}</td>
                 <td>{{ $txn->created_at->format('m/d/Y') }}</td>
                 <td>{{ $txn->inventoryItem->name ?? '—' }}</td>
                 <td>{{ $txn->quantity }} {{ $txn->inventoryItem->unit ?? '' }}</td>

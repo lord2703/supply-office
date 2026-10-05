@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IAR-{{ str_pad($printIar->id, 4, '0', STR_PAD_LEFT) }} — Inspection & Acceptance Report</title>
+    <title>{{ $printIar->iar_no }} — Inspection & Acceptance Report</title>
     <link rel="stylesheet" href="{{ asset('css/admin/prints/print-iar.css') }}">
 </head>
 <body>
@@ -14,8 +14,8 @@
         <p>Supply Management Office</p>
     </div>
     <div class="print-meta-grid">
-        <div><span>IAR No.:</span> IAR-{{ str_pad($printIar->id, 4, '0', STR_PAD_LEFT) }}</div>
-        <div><span>PO No.:</span> PO-{{ str_pad($printIar->purchaseOrder->id ?? 0, 4, '0', STR_PAD_LEFT) }}</div>
+        <div><span>IAR No.:</span> {{ $printIar->iar_no }}</div>
+        <div><span>PO No.:</span> {{ $printIar->purchaseOrder->po_no ?? '—' }}</div>
         <div><span>Date:</span> {{ $printIar->created_at->format('F d, Y') }}</div>
         <div><span>Status:</span> {{ ucfirst(str_replace('_',' ',$printIar->status)) }}</div>
         <div><span>Inspected By:</span> {{ $printIar->inspector->name ?? '—' }}</div>
