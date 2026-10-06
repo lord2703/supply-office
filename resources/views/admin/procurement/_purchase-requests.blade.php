@@ -103,6 +103,12 @@
                             {{ $req->requester->name ?? '—' }}
                             @if($req->needed_date) · needed by {{ $req->needed_date->format('M d, Y') }} @endif
                         </span>
+                        @if($req->purpose)
+                        <span class="pr-note" title="{{ $req->purpose }}"><strong>Justification:</strong> {{ $req->purpose }}</span>
+                        @endif
+                        @if($req->remarks)
+                        <span class="pr-note" title="{{ $req->remarks }}"><strong>Remarks:</strong> {{ $req->remarks }}</span>
+                        @endif
                         @if($req->legacy_stock_flow && ($latestPo = $req->purchaseOrders->sortByDesc('id')->first()))
                         <div style="font-size:11px;color:#1D4ED8;font-weight:600;margin-top:2px">
                             <i class="fas fa-file-contract"></i>
@@ -158,7 +164,9 @@
                                         data-url="{{ route('admin.ccis-requests.approve', $req->id) }}"
                                         data-no="{{ $req->pr_no }}" data-item="{{ $req->item_description }}"
                                         data-qty="{{ $req->quantity_requested }}" data-unit="{{ $req->unit }}"
-                                        data-cost="{{ $req->unit_cost ?? $req->inventoryItem?->unit_price }}">
+                                        data-cost="{{ $req->unit_cost ?? $req->inventoryItem?->unit_price }}"
+                                        data-requester="{{ $req->requester->name ?? '' }}"
+                                        data-purpose="{{ $req->purpose }}" data-remarks="{{ $req->remarks }}">
                                     <i class="fas fa-check"></i> Approve
                                 </button>
 
@@ -215,6 +223,13 @@
             @csrf
             <div class="modal-body">
                 <p id="prApproveItem" style="font-size:13px;color:#475569;margin-bottom:12px"></p>
+                <div id="prApproveWhy" style="margin-bottom:14px;padding:10px 12px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:9px;font-size:13px;color:#431407;line-height:1.5">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#9A3F14;margin-bottom:3px">
+                        Justification from <span id="prApproveRequester">CCIS</span>
+                    </div>
+                    <div id="prApprovePurpose" style="white-space:pre-wrap;word-break:break-word"></div>
+                    <div id="prApproveRemarks" style="margin-top:6px;color:#7C2D12;white-space:pre-wrap;word-break:break-word"></div>
+                </div>
                 <div class="form-group">
                     <label for="prApproveCost">Estimated Unit Cost (₱) <span class="req">*</span></label>
                     <input type="number" name="unit_cost" id="prApproveCost" step="0.01" min="0" required autocomplete="off"

@@ -72,6 +72,29 @@ class ChecklistFeaturesTest extends TestCase
         $this->actingAs(User::factory()->create())->get(route('admin.activity-log.index'))->assertForbidden();
     }
 
+    public function test_admin_sees_what_ccis_wrote_on_requests_and_orders(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $ccis = User::factory()->create(['name' => 'staff1']);
+        $pr = $this->pendingPr($ccis);
+        $pr->update(['purpose' => 'For the midterm exam printing', 'remarks' => 'Urgent, exams start Monday']);
+
+        // Purchase Request tab: in the table and in the approve window's data
+        $this->actingAs($admin)->get('/admin/procurement/purchase-requests')->assertOk()
+            ->assertSee('Justification:')->assertSee('For the midterm exam printing')
+            ->assertSee('Remarks:')->assertSee('Urgent, exams start Monday')
+            ->assertSee('data-purpose="For the midterm exam printing"', false);
+
+        // Purchase Order tab: delivery terms and remarks
+        \App\Models\PurchaseOrder::create([
+            'item_request_id' => $pr->id, 'item_description' => 'Bond paper', 'category' => 'Stationery', 'unit' => 'reams',
+            'quantity' => 2, 'status' => 'pending', 'created_by' => $ccis->id,
+            'delivery_terms' => 'Within 7 days', 'remarks' => 'Deliver to the CCIS office',
+        ]);
+        $this->actingAs($admin)->get('/admin/procurement/purchase-orders')->assertOk()
+            ->assertSee('Delivery terms:')->assertSee('Within 7 days')->assertSee('Deliver to the CCIS office');
+    }
+
     public function test_notification_history_page(): void
     {
         $ccis = User::factory()->create();

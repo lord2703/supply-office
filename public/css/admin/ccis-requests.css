@@ -1054,3 +1054,24 @@ html, body {
     justify-content: center;
     white-space: nowrap;
 }
+
+/* Justification and remarks under an item */
+.pr-note {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    max-width: 360px;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #475569;
+    white-space: normal;
+}
+
+.pr-note strong {
+    font-weight: 600;
+    color: #334155;
+}

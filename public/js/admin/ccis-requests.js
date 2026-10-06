@@ -11,6 +11,9 @@ function openPrApprove(btn) {
     document.getElementById('prApproveForm').action = d.url;
     document.getElementById('prApproveNo').textContent = d.no;
     document.getElementById('prApproveItem').textContent = `${d.item} — ${d.qty} ${d.unit}`;
+    document.getElementById('prApproveRequester').textContent = d.requester || 'CCIS';
+    document.getElementById('prApprovePurpose').textContent = d.purpose || 'No justification was given.';
+    document.getElementById('prApproveRemarks').textContent = d.remarks ? 'Remarks: ' + d.remarks : '';
     document.getElementById('prApproveCost').value = d.cost || '';
     updatePrApproveTotal();
     document.getElementById('prApproveModal').style.display = 'flex';

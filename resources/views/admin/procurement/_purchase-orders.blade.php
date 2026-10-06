@@ -92,6 +92,12 @@
                         @if($po->itemRequest)
                         <div style="font-size:11px;color:#64748b;font-weight:500">from {{ $po->itemRequest->pr_no }}</div>
                         @endif
+                        @if($po->delivery_terms)
+                        <span class="pr-note"><strong>Delivery terms:</strong> {{ $po->delivery_terms }}</span>
+                        @endif
+                        @if($po->remarks)
+                        <span class="pr-note" title="{{ $po->remarks }}"><strong>Remarks:</strong> {{ $po->remarks }}</span>
+                        @endif
                     </td>
                     <td>{{ $po->category }}</td>
                     <td>{{ $po->quantity }} {{ $po->unit }}</td>
