@@ -290,8 +290,12 @@ erDiagram
     }
 ```
 
-Other tables: `settings` (key/value system settings), `sessions`, `cache`, `jobs`, and two tables
-from earlier versions that are no longer used by the screens (`purchase_requests`, `ppmps`).
+Other tables: `settings` (key/value system settings) and Laravel's own `sessions`, `cache`, `jobs`,
+`migrations` and `password_reset_tokens`.
+
+In phpMyAdmin, **Designer → Open page** has two saved layouts: "Supply Office (app tables)", with the
+procurement chain across the top (activities → item_requests → purchase_orders → iars → ris) and the
+accounts, messages, inventory and audit tables grouped below, and "Laravel system tables".
 
 **Document numbers** are formatted from the id: `PR-0027`, `PO-0020`, `IAR-0010`, `RIS-0012`,
 `TXN-018`.

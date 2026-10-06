@@ -14,7 +14,7 @@ class ItemRequest extends Model
         'item_description', 'category', 'unit',
         'quantity_requested', 'quantity_approved', 'unit_cost',
         'purpose', 'needed_date', 'remarks',
-        'status', 'handled_by', 'ppmp_message', 'handled_at',
+        'status', 'handled_by', 'handled_at',
         'delivered_at', 'delivered_by', 'confirmed_received_at',
         'po_generated',
         'legacy_stock_flow',
