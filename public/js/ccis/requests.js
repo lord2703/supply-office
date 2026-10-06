@@ -55,8 +55,8 @@ function handleItemSearchInput(scope, rawValue) {
 
     if (isBrowsing && !pool.length) {
         results.innerHTML = activityMode
-            ? '<div style="padding:12px 14px;font-size:12.5px;color:#94a3b8">No Food/Tokens/Tarpaulins/Venue items in the catalog yet — type a name below to add one.</div>'
-            : '<div style="padding:12px 14px;font-size:12.5px;color:#94a3b8">No items in the catalog yet — type a name below to add one.</div>';
+            ? '<div style="padding:12px 14px;font-size:12.5px;color:#64748b">No Food/Tokens/Tarpaulins/Venue items in the catalog yet — type a name below to add one.</div>'
+            : '<div style="padding:12px 14px;font-size:12.5px;color:#64748b">No items in the catalog yet — type a name below to add one.</div>';
         results.style.display = 'block';
         return;
     }
@@ -91,7 +91,7 @@ function handleItemSearchInput(scope, rawValue) {
         html = `<div style="padding:8px 14px;font-size:11.5px;color:#C2410C">No Food/Tokens/Tarpaulins/Venue items match — you can add "${escapeHtml(rawValue.trim())}" as a new item below.</div>` + html;
     }
 
-    results.innerHTML   = html || '<div style="padding:12px 14px;font-size:12.5px;color:#94a3b8">No matches.</div>';
+    results.innerHTML   = html || '<div style="padding:12px 14px;font-size:12.5px;color:#64748b">No matches.</div>';
     results.style.display = 'block';
 }
 
@@ -165,7 +165,7 @@ function addSelectedItemRowTo(scope, it) {
             .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
         row.innerHTML = `
         <input type="hidden" name="items[${tempId}][custom_item_name]" value="${escapeHtml(it.name)}">
-        <div class="sir-name">${escapeHtml(it.name)} <span style="color:#94a3b8;font-weight:400;font-size:11px">(new)</span></div>
+        <div class="sir-name">${escapeHtml(it.name)} <span style="color:#64748b;font-weight:400;font-size:11px">(new)</span></div>
         <select class="sir-unit-input" name="items[${tempId}][custom_item_category]" aria-label="Category for ${escapeHtml(it.name)}" required>
             <option value="">Category *</option>
             ${options}
@@ -177,7 +177,7 @@ function addSelectedItemRowTo(scope, it) {
     } else {
         row.innerHTML = `
         <input type="hidden" name="items[${tempId}][custom_item_name]" value="${escapeHtml(it.name)}">
-        <div class="sir-name">${escapeHtml(it.name)} <span style="color:#94a3b8;font-weight:400;font-size:11px">(new)</span></div>
+        <div class="sir-name">${escapeHtml(it.name)} <span style="color:#64748b;font-weight:400;font-size:11px">(new)</span></div>
         <input type="text" class="sir-unit-input" name="items[${tempId}][custom_item_unit]" placeholder="Unit *" aria-label="Unit for ${escapeHtml(it.name)}" required>
         <input type="number" class="sir-qty" name="items[${tempId}][quantity_requested]" min="1" placeholder="Qty" aria-label="Quantity for ${escapeHtml(it.name)}" required>
         <button type="button" class="sir-remove" onclick="removeSelectedItemRowFrom('${scope}', this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
@@ -256,7 +256,7 @@ function openDisagreeModal(id, item, qty, unit) {
 function openThread(id) {
     currentThreadId = id;
     const thread = document.getElementById('msgThread');
-    thread.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;font-size:13px"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+    thread.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;font-size:13px"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
     document.getElementById('threadModal').style.display = 'flex';
     loadThread(id);
 }
@@ -270,14 +270,14 @@ function loadThread(id) {
         markThreadSeen(id);
         const thread = document.getElementById('msgThread');
         if (!messages.length) {
-            thread.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:24px;font-size:13px"><i class="fas fa-comment-slash" style="font-size:22px;display:block;margin-bottom:8px;opacity:.4"></i>No messages yet.</div>';
+            thread.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;font-size:13px"><i class="fas fa-comment-slash" style="font-size:22px;display:block;margin-bottom:8px;opacity:.4"></i>No messages yet.</div>';
             return;
         }
         thread.innerHTML = messages.map(m => {
             const isMe = m.sender_role === 'ccis';
             return `
             <div style="display:flex;flex-direction:column;align-items:${isMe ? 'flex-end' : 'flex-start'};gap:3px">
-                <span style="font-size:11px;color:#94a3b8;padding:0 4px">
+                <span style="font-size:11px;color:#64748b;padding:0 4px">
                     ${isMe ? 'You' : 'Supply Office'} &nbsp;·&nbsp; ${escapeHtml(m.time)}
                 </span>
                 <div style="max-width:82%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;

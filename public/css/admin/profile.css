@@ -311,7 +311,7 @@ html, body {
 
 .proc-status.pending, .status-badge.low {
     background: rgba(217,119,6,0.12);
-    color: #B45309;
+    color: #92400E;
 }
 
 .proc-status.approved,
@@ -328,7 +328,7 @@ html, body {
 .proc-status.denied,
 .status-badge.out {
     background: rgba(220,38,38,0.12);
-    color: #DC2626;
+    color: #B91C1C;
 }
 
 .proc-status.processing, .proc-status.partial {
@@ -912,7 +912,7 @@ html, body {
     gap: 5px;
     background: rgba(217,98,43,0.12);
     border: 1px solid rgba(217,98,43,0.25);
-    color: var(--orange-dark);
+    color: #9A3F14;
     font-size: 11.5px;
     font-weight: 600;
     padding: 3px 10px;

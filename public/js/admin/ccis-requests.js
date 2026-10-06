@@ -51,7 +51,7 @@ function loadThread(id) {
             thread.innerHTML = `
                 <div style="text-align:center;padding:32px 20px">
                     <i class="fas fa-comment-slash" style="font-size:28px;color:#CBD5E1;display:block;margin-bottom:10px"></i>
-                    <p style="color:#94a3b8;font-size:13px">No messages yet. Start the conversation below.</p>
+                    <p style="color:#64748b;font-size:13px">No messages yet. Start the conversation below.</p>
                 </div>`;
             return;
         }

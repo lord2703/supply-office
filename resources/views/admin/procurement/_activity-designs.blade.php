@@ -83,7 +83,7 @@
                     $rowNum = $loop->iteration + ($activities->currentPage() - 1) * $activities->perPage();
                 @endphp
                 <tr data-status="{{ $act->status }}">
-                    <td style="color:#94a3b8;font-size:12px">{{ $rowNum }}</td>
+                    <td style="color:#64748b;font-size:12px">{{ $rowNum }}</td>
                     <td style="font-weight:600;max-width:220px">
                         {{ $act->name }}
                         @if($act->isRejected() && $act->review_remarks)
@@ -97,7 +97,7 @@
                             <i class="fas fa-file-pdf"></i> {{ \Illuminate\Support\Str::limit($act->attachment_original_name ?? 'View PDF', 24) }}
                         </a>
                         @else
-                        <span style="color:#94a3b8;font-size:12px">Not attached</span>
+                        <span style="color:#64748b;font-size:12px">Not attached</span>
                         @endif
                     </td>
                     <td>{{ $act->creator->name ?? '—' }}</td>
@@ -137,7 +137,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" style="text-align:center;padding:36px;color:#94a3b8">
+                    <td colspan="8" style="text-align:center;padding:36px;color:#64748b">
                         <i class="fas fa-clipboard-list" style="font-size:24px;opacity:.3;display:block;margin-bottom:8px"></i>
                         No activity design proposals yet.
                     </td>

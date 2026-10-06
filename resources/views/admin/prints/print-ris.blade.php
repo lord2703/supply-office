@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $printRis->ris_no }} — Requisition & Issue Slip</title>
+    <link rel="stylesheet" href="{{ asset('css/admin/prints/print-common.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/prints/print-ris.css') }}">
 </head>
 <body>
 
     <div class="print-header">
+        <img src="{{ asset('images/ua-logo.png') }}" alt="University of Antique logo" class="print-logo">
         <h2>University of Antique — Tario-Lim Memorial Campus</h2>
         <h3>REQUISITION AND ISSUE SLIP</h3>
         <p>Supply Management Office</p>

@@ -120,10 +120,10 @@
                                 <td>
                                     @php
                                         $roleColors = [
-                                            'admin' => 'background:rgba(217,98,43,0.12);color:#B84F1E',
+                                            'admin' => 'background:rgba(217,98,43,0.12);color:#9A3F14',
                                             'ccis'  => 'background:rgba(46,140,93,0.12);color:#1F6B45',
                                         ];
-                                        $rc = $roleColors[$user->role] ?? 'background:#F1F5F9;color:#64748B';
+                                        $rc = $roleColors[$user->role] ?? 'background:#F1F5F9;color:#475569';
                                     @endphp
                                     <span style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600;{{ $rc }}">
                                         {{ ucfirst($user->role) }}

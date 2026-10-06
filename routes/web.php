@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\DeptRequestController;
 use App\Http\Controllers\Admin\IarController;
 use App\Http\Controllers\Admin\RisController;
 use App\Http\Controllers\Admin\ActivityDesignController;
+use App\Http\Controllers\Admin\ActivityLogController;
 
 // CCIS Controllers
 use App\Http\Controllers\Ccis\DashboardController       as CcisDashboard;
@@ -32,12 +33,15 @@ Route::get('/',        fn() => redirect()->route('login'));
 Route::get('/login',   [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login',  [AuthController::class, 'login'])->middleware('throttle:login')->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::view('/privacy', 'privacy')->name('privacy');
 
 Route::middleware('auth')->get('/ccis', fn() => redirect()->route('ccis.dashboard'));
 
 // Notifications (admin and CCIS, scoped to the logged-in user)
 Route::middleware(['auth', 'throttle:app'])->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/',               [NotificationController::class, 'index'])->name('index');
     Route::get('/fetch',          [NotificationController::class, 'fetch'])->name('fetch');
+    Route::get('/{notification}/open', [NotificationController::class, 'open'])->name('open');
     Route::post('/{notification}/read', [NotificationController::class, 'markRead'])->name('read');
     Route::post('/mark-all-read', [NotificationController::class, 'markAllRead'])->name('markAllRead');
 });
@@ -119,6 +123,10 @@ Route::middleware(['auth', 'role:admin', 'throttle:app'])
         Route::get('/reports/print',              [ReportController::class, 'printView'])->name('reports.print');
         Route::get('/reports/export',             [ReportController::class, 'export'])->name('reports.export');
         Route::get('/reports',                    [ReportController::class, 'index'])->name('reports.index');
+
+        // Activity log (audit trail)
+        Route::get('/activity-log',               [ActivityLogController::class, 'index'])->name('activity-log.index');
+        Route::get('/activity-log/export',        [ActivityLogController::class, 'export'])->name('activity-log.export');
 
         // Settings
         Route::get('/settings',                   [SettingsController::class, 'index'])->name('settings.index');

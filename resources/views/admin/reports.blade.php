@@ -61,7 +61,7 @@
                 <i class="fas fa-magnifying-glass"></i>
                 <input type="text" id="reportSearch" autocomplete="off" placeholder="Search items...">
             </div>
-            <select id="categoryFilter" class="filter-select">
+            <select id="categoryFilter" aria-label="Filter by category" class="filter-select">
                 <option value="">All Categories</option>
                 <option value="Stationery">Stationery</option>
                 <option value="Furniture">Furniture</option>
@@ -69,7 +69,7 @@
                 <option value="Electronics">Electronics</option>
                 <option value="Others">Others</option>
             </select>
-            <select id="statusFilter" class="filter-select">
+            <select id="statusFilter" aria-label="Filter by status" class="filter-select">
                 <option value="">All Status</option>
                 <option value="In Stock">In Stock</option>
                 <option value="Low Stock">Low Stock</option>

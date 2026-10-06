@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div>
                         <div style="font-size:13px;font-weight:600">${escapeHtml(n.title)}</div>
                         <div style="font-size:12px;color:#64748b;margin-top:2px">${escapeHtml(n.message)}</div>
-                        <div style="font-size:11px;color:#94a3b8;margin-top:3px">${escapeHtml(n.time)}</div>
+                        <div style="font-size:11px;color:#64748b;margin-top:3px">${escapeHtml(n.time)}</div>
                     </div>
                     ${!n.is_read ? '<div class="unread-dot"></div>' : ''}
                 </a>`).join('');

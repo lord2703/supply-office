@@ -221,8 +221,8 @@
                 </p>
                 @endif
                 <div class="ccis-form-group">
-                    <label>Delivery Terms</label>
-                    <select name="delivery_terms">
+                    <label for="newPoTerms">Delivery Terms</label>
+                    <select name="delivery_terms" id="newPoTerms">
                         <option value="">Select...</option>
                         <option value="Within 30 days">Within 30 days</option>
                         <option value="Within 60 days">Within 60 days</option>

@@ -15,7 +15,7 @@
 
         {{-- Notification Bell --}}
         <div class="ccis-notif-wrap" id="ccisNotifWrap">
-            <button class="ccis-notif-btn" id="ccisNotifBtn">
+            <button class="ccis-notif-btn" id="ccisNotifBtn" title="Notifications" aria-label="Notifications">
                 <i class="fas fa-bell"></i>
                 <span class="ccis-notif-badge" id="ccisNotifBadge" style="display:none">0</span>
             </button>
@@ -27,6 +27,10 @@
                 <div class="ccis-notif-list" id="ccisNotifList">
                     <div class="ccis-notif-empty"><i class="fas fa-bell-slash"></i><p>No notifications</p></div>
                 </div>
+                <a href="{{ route('notifications.index') }}"
+                   style="display:block;padding:10px;text-align:center;font-size:12.5px;font-weight:600;color:#15803D;text-decoration:none;border-top:1px solid #E2E8F0">
+                    View all notifications
+                </a>
             </div>
         </div>
 
@@ -36,9 +40,9 @@
                 <div class="ccis-topbar-avatar"><i class="fas fa-user"></i></div>
                 <div>
                     <span style="font-size:13px;font-weight:600">{{ Auth::user()->name }}</span>
-                    <span style="font-size:11px;color:#86efac;display:block">CCIS</span>
+                    <span style="font-size:11px;color:#15803D;display:block">CCIS</span>
                 </div>
-                <i class="fas fa-chevron-down" style="font-size:10px;color:#86efac;margin-left:2px"></i>
+                <i class="fas fa-chevron-down" style="font-size:10px;color:#15803D;margin-left:2px"></i>
             </button>
 
             <div class="ccis-user-dropdown" id="ccisUserDropdown">

@@ -77,13 +77,13 @@
                                 @if($item->unit_price > 0)
                                     ₱{{ number_format($item->unit_price, 2) }}
                                 @else
-                                    <span style="color:#94a3b8">Not set</span>
+                                    <span style="color:#64748b">Not set</span>
                                 @endif
                                 @if($lp = $lastPurchase[$item->id] ?? null)
                                 <span class="inv-sub" title="Actual cost on {{ $lp['po'] }}, accepted {{ $lp['date']?->format('M d, Y') }}">
                                     Last bought ₱{{ number_format($lp['cost'], 2) }}
                                     @if($item->unit_price > 0 && abs($lp['cost'] - $item->unit_price) > 0.001)
-                                    <i class="fas fa-circle-exclamation" style="color:#D97706" aria-label="Differs from the unit price"></i>
+                                    <i class="fas fa-circle-exclamation" style="color:#D97706" role="img" aria-label="Differs from the unit price"></i>
                                     @endif
                                 </span>
                                 @endif

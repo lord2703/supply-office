@@ -43,7 +43,7 @@
             <h3>Purchase Requests from CCIS</h3>
         </div>
         <div style="display:flex;gap:10px;align-items:center">
-            <select id="statusFilter" class="filter-select">
+            <select id="statusFilter" aria-label="Filter by status" class="filter-select">
                 <option value="">All Status</option>
                 <option value="pending">Pending</option>
                 <option value="partial_offered">Partial Offered</option>
@@ -117,7 +117,7 @@
                         @endif
                         @if(!is_null($req->unit_cost))
                         <span class="pr-sub">Est. ₱{{ number_format($req->unit_cost * $req->quantity_requested, 2) }}
-                            <span style="opacity:.8">(₱{{ number_format($req->unit_cost, 2) }} / {{ $req->unit }})</span></span>
+                            <span>(₱{{ number_format($req->unit_cost, 2) }} / {{ $req->unit }})</span></span>
                         @endif
                     </td>
                     <td>
@@ -130,7 +130,7 @@
                             {{-- PR → PO → Delivered → IAR → RIS → Received --}}
                             @include('partials.pr-progress', ['req' => $req, 'side' => 'admin', 'actions' => 'admin.procurement._pr-actions'])
                             @if(in_array($req->status, ['disapproved', 'cancelled'], true))
-                            <span style="color:#94a3b8;font-size:12px">Closed</span>
+                            <span style="color:#64748b;font-size:12px">Closed</span>
                             @endif
                         {{-- Requests on the old stock flow --}}
                         @elseif($req->isConfirmedReceived())
@@ -146,7 +146,7 @@
                                 </button>
                             </form>
                         @else
-                            <span style="color:#94a3b8;font-size:12px">—</span>
+                            <span style="color:#64748b;font-size:12px">—</span>
                         @endif
                     </td>
                     <td>

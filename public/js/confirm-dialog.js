@@ -166,6 +166,41 @@
     // Only links inside this app (paths starting with a single "/").
     window.safeAppLink = link => (typeof link === 'string' && /^\/(?!\/)/.test(link)) ? link : '#';
 
+    // Accessibility: icon-only buttons and links get their title as a label,
+    // modal close (×) buttons are labelled "Close", and modals are announced
+    // as dialogs. Runs on load and after live-forms.js updates the page.
+    function labelControls(root) {
+        (root || document).querySelectorAll('button, a').forEach(el => {
+            if (el.hasAttribute('aria-label') || el.textContent.trim()) return;
+            const label = el.getAttribute('title')
+                || (el.matches('.modal-close, .ccis-modal-close') ? 'Close' : '');
+            if (label) el.setAttribute('aria-label', label);
+        });
+        (root || document).querySelectorAll('.modal-overlay, .ccis-modal').forEach(m => {
+            if (!m.hasAttribute('role')) {
+                m.setAttribute('role', 'dialog');
+                m.setAttribute('aria-modal', 'true');
+            }
+        });
+    }
+    window.labelControls = labelControls;
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => labelControls());
+    } else {
+        labelControls();
+    }
+
+    // Esc closes the top-most open modal (the confirm dialog handles its own Esc).
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || document.querySelector('.appdlg-backdrop')) return;
+        const open = [...document.querySelectorAll('.modal-overlay, .ccis-modal')]
+            .filter(m => getComputedStyle(m).display !== 'none');
+        if (open.length) {
+            open[open.length - 1].style.display = 'none';
+            e.preventDefault();
+        }
+    });
+
     function openDialog({ title = 'Please confirm', message = '', confirmText = 'Confirm',
                           cancelText = 'Cancel', variant = 'primary', alertOnly = false } = {}) {
         const v = VARIANTS[variant] || VARIANTS.primary;

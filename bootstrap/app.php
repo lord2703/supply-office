@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Add security headers to every web response.
         $middleware->web(append: [
             \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\LogActivity::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

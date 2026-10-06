@@ -194,6 +194,7 @@
             else keepHolder.replaceWith(keep);
         }
         if (typeof window.refreshNotifications === 'function') window.refreshNotifications();
+        if (typeof window.labelControls === 'function') window.labelControls();
     }
 
     async function submitLive(form, submitter) {

@@ -10,7 +10,7 @@
     --border-focus: rgba(199, 90, 38, 0.55);
     --text-hi: #221D15;
     --text-mid: #6E6759;
-    --text-low: #A29A89;
+    --text-low: #736B5C;
     --forest: #B8511F;
     --forest-bright: #D9622B;
     --forest-glow: rgba(217, 98, 43, 0.28);
@@ -661,6 +661,19 @@ body {
     margin-bottom: 4px;
 }
 
+.footer-note .fn-privacy {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-mid);
+    margin-bottom: 6px;
+}
+
+.footer-note .fn-privacy a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
 .footer-note .fn-sub {
     font-family: var(--font-mono);
     font-size: 9.5px;
@@ -736,4 +749,14 @@ body {
     .form-heading {
         font-size: 25px;
     }
+}
+
+/* Keyboard focus ring for buttons, links and other controls */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible,
+summary:focus-visible {
+    outline: 3px solid rgba(217, 98, 43, 0.55);
+    outline-offset: 2px;
 }

@@ -93,7 +93,7 @@
             @csrf
             <div class="ccis-modal-body">
                 <div class="ccis-form-group">
-                    <label>Item <span class="ccis-req">*</span></label>
+                    <label for="risItem">Item <span class="ccis-req">*</span></label>
                     <select name="inventory_item_id" id="risItem" required>
                         <option value="">Select item...</option>
                         @foreach($items as $item)

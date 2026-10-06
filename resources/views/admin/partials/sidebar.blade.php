@@ -70,6 +70,12 @@
             <span class="nav-title">Reports</span>
         </a>
 
+        <a href="{{ route('admin.activity-log.index') }}"
+           class="nav-item {{ request()->routeIs('admin.activity-log.*') ? 'active' : '' }}">
+            <div class="nav-icon"><i class="fas fa-list-check"></i></div>
+            <span class="nav-title">Activity Log</span>
+        </a>
+
         <a href="{{ route('admin.settings.index') }}"
            class="nav-item {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-gear"></i></div>

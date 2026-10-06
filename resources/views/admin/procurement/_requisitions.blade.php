@@ -42,7 +42,7 @@
                     <h3>Requisition & Issue Slips</h3>
                 </div>
                 <div class="proc-filters">
-                    <select id="statusFilter" class="filter-select">
+                    <select id="statusFilter" aria-label="Filter by status" class="filter-select">
                         <option value="">All Status</option>
                         <option value="pending">Pending</option>
                         <option value="issued">Issued</option>
@@ -84,7 +84,7 @@
                             <td class="item-name-cell ris-nowrap">
                                 {{ $r->inventoryItem->name ?? '—' }}
                                 @if($r->itemRequest)
-                                <div style="font-size:11px;color:#94a3b8;font-weight:500">for {{ $r->itemRequest->pr_no }}</div>
+                                <div style="font-size:11px;color:#64748b;font-weight:500">for {{ $r->itemRequest->pr_no }}</div>
                                 @endif
                             </td>
                             <td>{{ $r->quantity_requested }}</td>

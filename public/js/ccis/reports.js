@@ -13,6 +13,18 @@ function printReport() {
     const period = window.PAGE_CONFIG.period;
 
     let body = `<html><head><title>CCIS Request Report</title><style>
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+
+        .print-logo {
+            display: block;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 8px;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -89,13 +101,14 @@ function printReport() {
             text-align: center;
             margin-top: 14px;
             font-size: 10px;
-            color: #94a3b8;
+            color: #64748b;
             border-top: 1px solid #e5e7eb;
             padding-top: 8px;
         }
     </style></head><body>`;
 
     // Table text and the user's name are escaped before being written into the page.
+    body += `<img src="${location.origin}/images/ua-logo.png" alt="University of Antique logo" class="print-logo">`;
     body += `<h1>University of Antique — Tario-Lim Memorial Campus</h1>`;
     body += `<h2>CCIS Department — Supply Request Report</h2>`;
     body += `<div class="sub">Generated: ${new Date().toLocaleString()}</div>`;

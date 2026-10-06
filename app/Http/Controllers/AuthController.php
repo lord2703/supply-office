@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use App\Models\ActivityLog;
 use App\Models\LoginAttempt;
 use App\Models\Notification;
 use App\Models\User;
@@ -90,12 +91,16 @@ class AuthController extends Controller
 
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+        ActivityLog::record('login', 'Signed in.');
 
         return $this->redirectByRole($user->role);
     }
 
     public function logout(Request $request)
     {
+        if (Auth::check()) {
+            ActivityLog::record('logout', 'Signed out.');
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

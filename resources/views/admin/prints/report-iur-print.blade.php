@@ -4,12 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IUR Print — Supply Office</title>
+    <link rel="stylesheet" href="{{ asset('css/admin/prints/print-common.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/prints/report-iur-print.css') }}">
 </head>
 <body>
 
     {{-- Print header --}}
     <div class="print-header">
+        <img src="{{ asset('images/ua-logo.png') }}" alt="University of Antique logo" class="print-logo">
         <h1>University of Antique — Tario-Lim Memorial Campus</h1>
         <h2>Issue Utilization Report (IUR)</h2>
         <p>Supply Management Office &nbsp;·&nbsp; Generated: {{ now()->format('F d, Y h:i A') }}</p>
@@ -43,7 +45,7 @@
         <tbody>
             @forelse($transactions as $i => $txn)
             <tr>
-                <td style="color:#94a3b8">{{ $i + 1 }}</td>
+                <td style="color:#64748b">{{ $i + 1 }}</td>
                 <td><span class="txn-id">{{ $txn->txn_no }}</span></td>
                 <td>{{ $txn->created_at->format('m/d/Y') }}</td>
                 <td style="font-weight:600">{{ $txn->inventoryItem->name ?? '—' }}</td>

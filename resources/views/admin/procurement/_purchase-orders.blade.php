@@ -42,7 +42,7 @@
             <h3>Purchase Orders</h3>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <select id="statusFilter" class="filter-select">
+            <select id="statusFilter" aria-label="Filter by status" class="filter-select">
                 <option value="">All Status</option>
                 <option value="pending">Pending Review</option>
                 <option value="approved">Approved</option>
@@ -90,7 +90,7 @@
                     <td class="item-name-cell">
                         {{ $po->item_description }}
                         @if($po->itemRequest)
-                        <div style="font-size:11px;color:#94a3b8;font-weight:500">from {{ $po->itemRequest->pr_no }}</div>
+                        <div style="font-size:11px;color:#64748b;font-weight:500">from {{ $po->itemRequest->pr_no }}</div>
                         @endif
                     </td>
                     <td>{{ $po->category }}</td>
@@ -98,9 +98,9 @@
                     <td style="white-space:nowrap">
                         @if($po->unit_cost > 0)
                             ₱{{ number_format($po->total_cost, 2) }}
-                            <div style="font-size:11px;color:#94a3b8">₱{{ number_format($po->unit_cost, 2) }} / {{ $po->unit }}</div>
+                            <div style="font-size:11px;color:#64748b">₱{{ number_format($po->unit_cost, 2) }} / {{ $po->unit }}</div>
                         @else
-                            <span style="color:#94a3b8">Not set</span>
+                            <span style="color:#64748b">Not set</span>
                         @endif
                     </td>
                     <td>{{ $po->creator->name ?? '—' }}</td>

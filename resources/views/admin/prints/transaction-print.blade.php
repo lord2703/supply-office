@@ -3,10 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <title>Transaction Report — Supply Office</title>
+    <link rel="stylesheet" href="{{ asset('css/admin/prints/print-common.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/prints/transaction-print.css') }}">
 </head>
 <body>
     <div class="header">
+        <img src="{{ asset('images/ua-logo.png') }}" alt="University of Antique logo" class="print-logo">
         <h1>Supply Office Transaction Report</h1>
         <p>University of Antique — Tario-Lim Memorial Campus</p>
     </div>

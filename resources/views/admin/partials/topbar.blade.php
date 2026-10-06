@@ -20,7 +20,7 @@
 
         {{-- Notification Bell --}}
         <div class="notif-wrapper" id="notifWrapper">
-            <button class="notif-btn" id="notifBtn" title="Notifications">
+            <button class="notif-btn" id="notifBtn" title="Notifications" aria-label="Notifications">
                 <i class="fas fa-bell"></i>
                 <span class="notif-badge" id="notifBadge">0</span>
             </button>
@@ -38,6 +38,10 @@
                         <p>No notifications yet</p>
                     </div>
                 </div>
+                <a href="{{ route('notifications.index') }}"
+                   style="display:block;padding:10px;text-align:center;font-size:12.5px;font-weight:600;color:#C2410C;text-decoration:none;border-top:1px solid #E2E8F0">
+                    View all notifications
+                </a>
             </div>
         </div>
 
@@ -52,7 +56,7 @@
                 <div class="topbar-user-info">
                     <span class="topbar-name">{{ Auth::user()->name }}</span>
                 </div>
-                <i class="fas fa-chevron-down" style="font-size:10px;color:#94a3b8;margin-left:2px"></i>
+                <i class="fas fa-chevron-down" style="font-size:10px;color:#64748b;margin-left:2px"></i>
             </button>
 
             <div class="user-dropdown" id="userDropdown">

@@ -1,0 +1,39 @@
+/* Shared by every print page: A4 paper, margins and the UA logo. */
+
+@page {
+    size: A4 portrait;
+    margin: 12mm 12mm 14mm;
+}
+
+html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.print-logo {
+    display: block;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 8px;
+    object-fit: contain;
+}
+
+@media print {
+    .print-logo {
+        width: 58px;
+        height: 58px;
+    }
+
+    table {
+        page-break-inside: auto;
+    }
+
+    tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+}

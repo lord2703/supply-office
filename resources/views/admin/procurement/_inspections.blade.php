@@ -42,7 +42,7 @@
             <h3>Inspection & Acceptance Reports</h3>
         </div>
         <div class="proc-filters">
-            <select id="statusFilter" class="filter-select">
+            <select id="statusFilter" aria-label="Filter by status" class="filter-select">
                 <option value="">All Status</option>
                 <option value="for_inspection">For Inspection</option>
                 <option value="accepted">Accepted</option>
@@ -167,7 +167,7 @@
                 </p>
                 <p id="redeliverReason" style="font-size:12.5px;color:#DC2626;margin:0 0 12px"></p>
                 <div class="form-group">
-                    <label for="redeliverNote">Note to CCIS <span style="font-weight:500;color:#94A3B8">(optional)</span></label>
+                    <label for="redeliverNote">Note to CCIS <span style="font-weight:500;color:#64748b">(optional)</span></label>
                     <textarea name="redelivery_note" id="redeliverNote" rows="2" maxlength="500" autocomplete="off"
                               placeholder="e.g. Replaced with the correct A4 size"></textarea>
                 </div>

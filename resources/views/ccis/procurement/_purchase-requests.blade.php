@@ -66,7 +66,7 @@
                     };
                 @endphp
                 <tr>
-                    <td style="color:#94a3b8;font-size:12px">{{ $loop->iteration }}</td>
+                    <td style="color:#64748b;font-size:12px">{{ $loop->iteration }}</td>
                     <td style="font-weight:600">{{ $act->name }}</td>
                     <td>{{ $act->activity_date?->format('M d, Y') ?? '—' }}</td>
                     <td>
@@ -75,7 +75,7 @@
                             <i class="fas fa-file-pdf"></i> {{ \Illuminate\Support\Str::limit($act->attachment_original_name ?? 'View PDF', 24) }}
                         </a>
                         @else
-                        <span style="color:#94a3b8;font-size:12px">Not attached</span>
+                        <span style="color:#64748b;font-size:12px">Not attached</span>
                         @endif
                     </td>
                     <td>
@@ -89,7 +89,7 @@
                         @elseif($act->isApproved())
                             <span style="color:#15803D;font-size:12px"><i class="fas fa-check"></i> Approved{{ $act->reviewer ? ' by '.$act->reviewer->name : '' }}</span>
                         @else
-                            <span style="color:#94a3b8;font-size:12px">Awaiting review</span>
+                            <span style="color:#64748b;font-size:12px">Awaiting review</span>
                         @endif
                     </td>
                     <td>
@@ -127,7 +127,7 @@
                 <div class="ccis-form-group">
                     <label for="attachPdfFile">Activity Design PDF <span class="ccis-req">*</span></label>
                     <input type="file" name="attachment" id="attachPdfFile" accept="application/pdf" required>
-                    <p style="font-size:11px;color:#94a3b8;margin-top:5px">PDF only, up to 10MB.</p>
+                    <p style="font-size:11px;color:#64748b;margin-top:5px">PDF only, up to 10MB.</p>
                 </div>
             </div>
             <div class="ccis-modal-footer">
@@ -234,7 +234,7 @@
                         @endif
                         @if(!is_null($req->unit_cost))
                         <span class="pr-sub">Est. ₱{{ number_format($req->unit_cost * $req->quantity_requested, 2) }}
-                            <span style="opacity:.8">(₱{{ number_format($req->unit_cost, 2) }} / {{ $req->unit }})</span></span>
+                            <span>(₱{{ number_format($req->unit_cost, 2) }} / {{ $req->unit }})</span></span>
                         @endif
                     </td>
                     <td>
@@ -247,7 +247,7 @@
                             {{-- PR → PO → Delivered → IAR → RIS → Received, with the next action --}}
                             @include('partials.pr-progress', ['req' => $req, 'side' => 'ccis', 'actions' => 'ccis.procurement._pr-actions'])
                             @if(in_array($req->status, ['disapproved', 'cancelled'], true))
-                            <span style="color:#94a3b8;font-size:12px">Closed</span>
+                            <span style="color:#64748b;font-size:12px">Closed</span>
                             @endif
                         {{-- Requests on the old stock flow --}}
                         @elseif($req->isConfirmedReceived())
@@ -261,7 +261,7 @@
                                 </button>
                             </form>
                         @else
-                            <span style="color:#94a3b8;font-size:12px">Not yet delivered</span>
+                            <span style="color:#64748b;font-size:12px">Not yet delivered</span>
                         @endif
                     </td>
                     <td>
@@ -355,7 +355,7 @@
             <div class="ccis-modal-body">
 
                 <div class="ccis-form-group">
-                    <label for="reqActivitySelect">Activity Design <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
+                    <label for="reqActivitySelect">Activity Design <span style="color:#64748b;font-weight:400">(optional)</span></label>
                     <select name="activity_id" id="reqActivitySelect" onchange="refreshActivityCategoryHint()">
                         <option value="">— No activity (standalone request) —</option>
                         @foreach($activities as $activity)
@@ -366,7 +366,7 @@
                         @endforeach
                     </select>
                     @if($activities->isEmpty())
-                    <p style="font-size:11.5px;color:#94a3b8;margin-top:5px">
+                    <p style="font-size:11.5px;color:#64748b;margin-top:5px">
                         No Activity Designs yet — use the "New Activity Design" button above to upload one first.
                     </p>
                     @endif
@@ -454,9 +454,9 @@
                 </div>
 
                 <div class="ccis-form-group">
-                    <label for="actAttachment">Activity Design PDF <span style="color:#94a3b8;font-weight:400">(optional — add now or later)</span></label>
+                    <label for="actAttachment">Activity Design PDF <span style="color:#64748b;font-weight:400">(optional — add now or later)</span></label>
                     <input type="file" name="attachment" id="actAttachment" accept="application/pdf">
-                    <p style="font-size:11px;color:#94a3b8;margin-top:5px">PDF only, up to 10MB.</p>
+                    <p style="font-size:11px;color:#64748b;margin-top:5px">PDF only, up to 10MB.</p>
                 </div>
             </div>
             <div class="ccis-modal-footer">

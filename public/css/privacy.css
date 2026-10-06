@@ -1,0 +1,86 @@
+/* Privacy notice page */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 32px 16px;
+    background: #F4F0E8;
+    color: #221D15;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.65;
+}
+
+.privacy {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px;
+    background: #FFFFFF;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(80, 55, 30, 0.08);
+}
+
+.privacy-header {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.privacy-logo {
+    width: 56px;
+    height: 56px;
+}
+
+.privacy h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.privacy-sub {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: #57524A;
+}
+
+.privacy h2 {
+    margin: 26px 0 8px;
+    font-size: 16px;
+    color: #B84F1E;
+}
+
+.privacy p,
+.privacy li {
+    font-size: 14.5px;
+    color: #3B352C;
+}
+
+.privacy ul {
+    padding-left: 20px;
+}
+
+.privacy li + li {
+    margin-top: 6px;
+}
+
+.privacy a {
+    color: #B84F1E;
+    font-weight: 600;
+}
+
+.privacy a:focus-visible {
+    outline: 3px solid rgba(217, 98, 43, 0.4);
+    outline-offset: 2px;
+}
+
+.privacy-back {
+    margin-top: 28px;
+}
+
+@media (max-width: 480px) {
+    .privacy {
+        padding: 22px 18px;
+    }
+}

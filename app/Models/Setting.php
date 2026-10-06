@@ -31,7 +31,11 @@ class Setting extends Model
         $app = app();
 
         if (!$app->bound(self::CACHE_KEY)) {
-            $saved  = Schema::hasTable('settings') ? static::pluck('value', 'key')->all() : [];
+            try {
+                $saved = Schema::hasTable('settings') ? static::pluck('value', 'key')->all() : [];
+            } catch (\Throwable) {
+                $saved = [];   // database unavailable (e.g. while showing an error page)
+            }
             $values = array_merge(static::DEFAULTS, array_intersect_key($saved, static::DEFAULTS));
             $values['low_stock_threshold'] = (int) $values['low_stock_threshold'];
             $values['per_page']            = (int) $values['per_page'];

@@ -156,6 +156,10 @@
 
                 <div class="footer-note">
                     <p class="fn-main">Property &amp; Supply Management System</p>
+                    <p class="fn-privacy">
+                        By signing in you agree to the processing of your data described in the
+                        <a href="{{ route('privacy') }}">Privacy Notice</a>.
+                    </p>
                     <p class="fn-sub">&copy; {{ date('Y') }} Supply Office &middot; UA&ndash;TLMC</p>
                 </div>
 

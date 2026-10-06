@@ -83,7 +83,7 @@
                     <td>{{ $row->inventoryItem->category ?? '—' }}</td>
                     <td>{{ $row->inventoryItem->unit ?? '—' }}</td>
                     <td><strong style="color:var(--ccis-primary)">{{ $row->quantity }}</strong></td>
-                    <td style="color:#94a3b8;font-size:12.5px">{{ $row->updated_at->format('M d, Y') }}</td>
+                    <td style="color:#64748b;font-size:12.5px">{{ $row->updated_at->format('M d, Y') }}</td>
                 </tr>
                 @empty
                 <tr>

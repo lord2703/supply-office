@@ -134,7 +134,6 @@ body.sidebar-locked {
     font-size: 9.5px;
     font-weight: 700;
     color: var(--muted);
-    opacity: 0.7;
     letter-spacing: 1px;
     padding: 0 14px 5px;
 }
@@ -228,7 +227,7 @@ body.sidebar-locked {
     background: rgba(220,38,38,0.08);
     border: 1px solid rgba(220,38,38,0.18);
     border-radius: 9px;
-    color: var(--red);
+    color: #B91C1C;
     font-size: 12px;
     font-weight: 600;
     font-family: 'Inter', sans-serif;

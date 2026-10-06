@@ -24,7 +24,7 @@
             $current = $i === $p['step'];
         @endphp
         <span title="{{ $label }}" style="display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;white-space:nowrap;
-              color:{{ $done ? $accent : ($current ? '#B45309' : '#94A3B8') }}">
+              color:{{ $done ? $accent : ($current ? '#B45309' : '#64748B') }}">
             <span style="width:9px;height:9px;border-radius:50%;display:inline-block;
                   background:{{ $done ? $accent : '#fff' }};
                   border:2px solid {{ $done ? $accent : ($current ? '#F59E0B' : '#CBD5E1') }}"></span>
@@ -45,7 +45,7 @@
     </div>
 
     @if($p['po'] || $p['iar'] || $p['ris'])
-    <div style="font-size:10.5px;color:#94A3B8;margin-top:2px">
+    <div style="font-size:10.5px;color:#64748b;margin-top:2px">
         {{ collect([
             $p['po']?->po_no,
             $p['iar']?->iar_no,

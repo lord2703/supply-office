@@ -102,7 +102,7 @@
                             @if($req->quantity_approved)
                                 {{ $req->quantity_approved }} {{ $req->unit }}
                             @else
-                                <span style="color:#94a3b8">—</span>
+                                <span style="color:#64748b">—</span>
                             @endif
                         </td>
                         <td>{{ $req->created_at->format('M d, Y') }}</td>
@@ -145,10 +145,10 @@
                 <div style="font-size:12.5px;font-weight:600;{{ $notif->is_read ? 'color:#64748b' : 'color:#0f172a' }}">
                     {{ $notif->title }}
                 </div>
-                <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                <div style="font-size:11.5px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
                     {{ $notif->message }}
                 </div>
-                <div style="font-size:11px;color:#cbd5e1;margin-top:3px">
+                <div style="font-size:11px;color:#64748b;margin-top:3px">
                     {{ $notif->created_at->diffForHumans() }}
                 </div>
             </div>
