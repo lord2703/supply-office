@@ -95,6 +95,6 @@ class ActivityDesignController extends Controller
             return back()->with('error', 'No attachment has been uploaded for this activity design.');
         }
 
-        return redirect(asset('storage/' . $activity->attachment_path));
+        return redirect()->route('activity-designs.attachment', $activity);
     }
 }

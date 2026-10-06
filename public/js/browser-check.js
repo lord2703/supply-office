@@ -45,13 +45,16 @@
     }
 
     // Test ?. and ?? inside Function() so an engine that can't parse them
-    // throws here instead of failing to load this whole file.
+    // throws here instead of failing to load this whole file. Only a
+    // SyntaxError means "unsupported"; the site's Content-Security-Policy
+    // blocks Function() itself on modern browsers (an EvalError), and those
+    // browsers support both features.
     function supportsModernJs() {
         try {
             // eslint-disable-next-line no-new-func
             new Function('const x = {}; return x?.y ?? "ok";')();
             return true;
-        } catch (e) { return false; }
+        } catch (e) { return !(e instanceof SyntaxError); }
     }
 
     function showBanner() {

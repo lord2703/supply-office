@@ -66,8 +66,8 @@ function loadThread(id) {
                 <div class="msg-bubble-wrap" style="align-items:${isAdmin ? 'flex-end' : 'flex-start'}">
                     <div class="msg-meta">
                         ${roleTag}
-                        <span>${m.sender_name || ''}</span>
-                        <span>&middot; ${m.time || ''}</span>
+                        <span>${escapeHtml(m.sender_name || '')}</span>
+                        <span>&middot; ${escapeHtml(m.time || '')}</span>
                     </div>
                     <div class="msg-bubble ${isAdmin ? 'admin' : 'ccis'}">${escapeHtml(m.message)}</div>
                 </div>`;
@@ -104,19 +104,16 @@ function sendMessage() {
         },
         body: JSON.stringify({ message: text }),
     })
-    .then(r => r.json())
-    .then(() => {
+    .then(async res => {
+        if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(data.message || 'Failed to send message. Please try again.');
+        }
         input.value = '';
         loadThread(currentThreadId);
     })
-    .catch(() => appAlert('Failed to send message. Please try again.'))
+    .catch(err => appAlert(err.message || 'Failed to send message. Please try again.'))
     .finally(() => { input.disabled = false; input.focus(); });
-}
-
-function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str ?? '';
-    return div.innerHTML;
 }
 
 document.getElementById('msgInput')?.addEventListener('keydown', function (e) {

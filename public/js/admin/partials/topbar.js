@@ -39,16 +39,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 notifList.innerHTML = '<div class="notif-empty"><i class="fas fa-bell-slash"></i><p>No notifications</p></div>';
                 return;
             }
+            // Titles and messages can contain user-typed text: always escaped.
             notifList.innerHTML = data.notifications.map(n => `
-                <a class="notif-item ${n.is_read ? '' : 'unread'}" href="${n.link || '#'}"
-                   onclick="markNotifRead(${n.id}, this)">
-                    <div class="notif-icon" style="background:${n.color}20">
-                        <i class="${n.icon}" style="color:${n.color}"></i>
+                <a class="notif-item ${n.is_read ? '' : 'unread'}" href="${escapeHtml(safeAppLink(n.link))}"
+                   onclick="markNotifRead(${Number(n.id)}, this)">
+                    <div class="notif-icon" style="background:${escapeHtml(n.color)}20">
+                        <i class="${escapeHtml(n.icon)}" style="color:${escapeHtml(n.color)}"></i>
                     </div>
                     <div class="notif-body">
-                        <div class="notif-item-title">${n.title}</div>
-                        <div class="notif-item-msg">${n.message}</div>
-                        <div class="notif-item-time">${n.time}</div>
+                        <div class="notif-item-title">${escapeHtml(n.title)}</div>
+                        <div class="notif-item-msg">${escapeHtml(n.message)}</div>
+                        <div class="notif-item-time">${escapeHtml(n.time)}</div>
                     </div>
                     ${!n.is_read ? '<div class="unread-dot"></div>' : ''}
                 </a>`).join('');

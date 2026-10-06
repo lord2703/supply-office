@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\InventoryItem;
 use App\Models\Setting;
 use App\Models\Transaction;
+use App\Support\CsvExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -89,32 +90,20 @@ class TransactionController extends Controller
     {
         $transactions = Transaction::with(['inventoryItem', 'department', 'processor'])->latest()->get();
 
-        $headers = [
-            'Content-Type'        => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="transactions_' . now()->format('Ymd_His') . '.csv"',
-        ];
-
-        $callback = function () use ($transactions) {
-            $file = fopen('php://output', 'w');
-            fputcsv($file, ['TXN ID', 'Date', 'Item', 'Category', 'Quantity', 'Unit', 'Department', 'Recipient', 'Remarks', 'Processed By']);
-            foreach ($transactions as $txn) {
-                fputcsv($file, [
-                    $txn->txn_no,
-                    $txn->created_at->format('m/d/Y h:i A'),
-                    $txn->inventoryItem->name     ?? '—',
-                    $txn->inventoryItem->category ?? '—',
-                    $txn->quantity,
-                    $txn->inventoryItem->unit     ?? '—',
-                    $txn->department->name        ?? '—',
-                    $txn->recipient,
-                    $txn->remarks                 ?? '—',
-                    $txn->processor->name         ?? '—',
-                ]);
-            }
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return CsvExport::download('transactions_',
+            ['TXN ID', 'Date', 'Item', 'Category', 'Quantity', 'Unit', 'Department', 'Recipient', 'Remarks', 'Processed By'],
+            $transactions->map(fn($txn) => [
+                $txn->txn_no,
+                $txn->created_at->format('m/d/Y h:i A'),
+                $txn->inventoryItem->name     ?? '—',
+                $txn->inventoryItem->category ?? '—',
+                $txn->quantity,
+                $txn->inventoryItem->unit     ?? '—',
+                $txn->department->name        ?? '—',
+                $txn->recipient,
+                $txn->remarks                 ?? '—',
+                $txn->processor->name         ?? '—',
+            ]));
     }
 
     public function liveData()

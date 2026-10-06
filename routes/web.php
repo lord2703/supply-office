@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ActivityAttachmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 
@@ -29,20 +30,25 @@ use App\Http\Controllers\Ccis\ProcurementController     as CcisProcurement;
 // Public routes
 Route::get('/',        fn() => redirect()->route('login'));
 Route::get('/login',   [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login',  [AuthController::class, 'login'])->name('login.post');
+Route::post('/login',  [AuthController::class, 'login'])->middleware('throttle:login')->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->get('/ccis', fn() => redirect()->route('ccis.dashboard'));
 
 // Notifications (admin and CCIS, scoped to the logged-in user)
-Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
+Route::middleware(['auth', 'throttle:app'])->prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/fetch',          [NotificationController::class, 'fetch'])->name('fetch');
     Route::post('/{notification}/read', [NotificationController::class, 'markRead'])->name('read');
     Route::post('/mark-all-read', [NotificationController::class, 'markAllRead'])->name('markAllRead');
 });
 
+// Activity Design PDFs (private files; admin and CCIS only)
+Route::middleware(['auth', 'role:admin,ccis', 'throttle:app'])
+    ->get('/activity-designs/{activity}/attachment', [ActivityAttachmentController::class, 'show'])
+    ->name('activity-designs.attachment');
+
 // CCIS routes
-Route::middleware(['auth', 'role:ccis'])
+Route::middleware(['auth', 'role:ccis', 'throttle:app'])
     ->prefix('ccis')
     ->name('ccis.')
     ->group(function () {
@@ -51,8 +57,8 @@ Route::middleware(['auth', 'role:ccis'])
         Route::get('/inventory',                [CcisInventory::class,   'index'])->name('inventory.index');
 
         // Activity Designs — propose for Supply Office review
-        Route::post('/activities',              [CcisRequestCtrl::class, 'storeActivity'])->name('activities.store');
-        Route::post('/activities/{activity}/attach-pdf', [CcisRequestCtrl::class, 'attachPdf'])->name('activities.attach-pdf');
+        Route::post('/activities',              [CcisRequestCtrl::class, 'storeActivity'])->middleware('throttle:uploads')->name('activities.store');
+        Route::post('/activities/{activity}/attach-pdf', [CcisRequestCtrl::class, 'attachPdf'])->middleware('throttle:uploads')->name('activities.attach-pdf');
 
         // Static routes before the {req} wildcard
         Route::get('/requests/live',            [CcisRequestCtrl::class, 'liveData'])->name('requests.live');
@@ -61,7 +67,7 @@ Route::middleware(['auth', 'role:ccis'])
         Route::post('/requests/{req}/agree',    [CcisRequestCtrl::class, 'agree'])->name('requests.agree');
         Route::post('/requests/{req}/disagree', [CcisRequestCtrl::class, 'disagree'])->name('requests.disagree');
         Route::post('/requests/{req}/confirm-received', [CcisRequestCtrl::class, 'confirmReceived'])->name('requests.confirm-received');
-        Route::post('/requests/{req}/message',  [CcisRequestCtrl::class, 'message'])->name('requests.message');
+        Route::post('/requests/{req}/message',  [CcisRequestCtrl::class, 'message'])->middleware('throttle:chat')->name('requests.message');
         Route::get('/requests/{req}/messages',  [CcisRequestCtrl::class, 'getMessages'])->name('requests.messages');
 
         // Profile
@@ -86,7 +92,7 @@ Route::middleware(['auth', 'role:ccis'])
     });
 
 // Admin (Supply Office) routes
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'role:admin', 'throttle:app'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -160,6 +166,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/ccis-requests/{req}/approve',        [DeptRequestController::class, 'approve'])->name('ccis-requests.approve');
         Route::post('/ccis-requests/{req}/disapprove',     [DeptRequestController::class, 'disapprove'])->name('ccis-requests.disapprove');
         Route::post('/ccis-requests/{req}/mark-delivered', [DeptRequestController::class, 'markDelivered'])->name('ccis-requests.mark-delivered');
-        Route::post('/ccis-requests/{req}/message',        [DeptRequestController::class, 'message'])->name('ccis-requests.message');
+        Route::post('/ccis-requests/{req}/message',        [DeptRequestController::class, 'message'])->middleware('throttle:chat')->name('ccis-requests.message');
         Route::get('/ccis-requests/{req}/messages',        [DeptRequestController::class, 'getMessages'])->name('ccis-requests.messages');
     });

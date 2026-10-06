@@ -2,11 +2,6 @@
 
 let currentThreadId = null;
 let itemTempIdSeq    = 0;
-function escapeHtml(str) {
-    return String(str ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-    }[c]));
-}
 
 function allowedActivityCategories() {
     return (window.PAGE_CONFIG?.activityAllowedCategories || []).map(c => c.toLowerCase());
@@ -252,7 +247,7 @@ function prepNewRequestSubmit() {
 // Decline partial offer modal
 function openDisagreeModal(id, item, qty, unit) {
     document.getElementById('disagreeInfo').innerHTML =
-        `The Supply Office offered <strong>${qty} ${unit}</strong> of "<strong>${item}</strong>". Declining will cancel the request.`;
+        `The Supply Office offered <strong>${escapeHtml(qty)} ${escapeHtml(unit)}</strong> of "<strong>${escapeHtml(item)}</strong>". Declining will cancel the request.`;
     document.getElementById('disagreeForm').action = '/ccis/requests/' + id + '/disagree';
     document.getElementById('disagreeModal').style.display = 'flex';
 }
@@ -283,7 +278,7 @@ function loadThread(id) {
             return `
             <div style="display:flex;flex-direction:column;align-items:${isMe ? 'flex-end' : 'flex-start'};gap:3px">
                 <span style="font-size:11px;color:#94a3b8;padding:0 4px">
-                    ${isMe ? 'You' : 'Supply Office'} &nbsp;·&nbsp; ${m.time}
+                    ${isMe ? 'You' : 'Supply Office'} &nbsp;·&nbsp; ${escapeHtml(m.time)}
                 </span>
                 <div style="max-width:82%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;
                     ${isMe
@@ -318,8 +313,16 @@ function sendMessage() {
         },
         body: JSON.stringify({ message: msg })
     })
-    .then(() => { input.value = ''; input.disabled = false; input.focus(); loadThread(currentThreadId); })
-    .catch(() => { input.disabled = false; });
+    .then(async res => {
+        if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(data.message || 'Failed to send message. Please try again.');
+        }
+        input.value = '';
+        loadThread(currentThreadId);
+    })
+    .catch(err => appAlert(err.message || 'Failed to send message. Please try again.'))
+    .finally(() => { input.disabled = false; input.focus(); });
 }
 
 document.getElementById('msgInput')?.addEventListener('keydown', e => {

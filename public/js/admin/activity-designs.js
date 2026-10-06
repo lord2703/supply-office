@@ -2,7 +2,7 @@
 
 function openRejectModal(id, name) {
     document.getElementById('rejectInfo').innerHTML =
-        'You are rejecting the activity design <strong>"' + name + '"</strong>. ' +
+        'You are rejecting the activity design <strong>"' + escapeHtml(name) + '"</strong>. ' +
         'A reason is required and will be shown to the department.';
     document.getElementById('rejectForm').action = '/admin/activity-designs/' + id + '/reject';
     document.getElementById('rejectRemarks').value = '';

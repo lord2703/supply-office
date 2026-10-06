@@ -12,8 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         // Trust the hosting proxy so $request->ip() is the visitor's real IP
-        // (login lockout is counted per IP).
-        $middleware->trustProxies(at: '*');
+        // (login limits are counted per IP). TRUSTED_PROXIES is '*' by default
+        // (behind a hosting proxy); set it to the proxy's IP, or to an empty
+        // value when the app is reached directly, so visitors can't fake their
+        // IP with an X-Forwarded-For header.
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*') ?: null);
 
         // Register the role middleware alias
         $middleware->alias([

@@ -49,7 +49,7 @@ class Activity extends Model
 
     public function getAttachmentUrlAttribute(): ?string
     {
-        return $this->attachment_path ? asset('storage/' . $this->attachment_path) : null;
+        return $this->attachment_path ? route('activity-designs.attachment', $this) : null;
     }
 
     /**

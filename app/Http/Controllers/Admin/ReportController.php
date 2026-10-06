@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\InventoryItem;
 use App\Models\Transaction;
+use App\Support\CsvExport;
 use Illuminate\Http\Request;
 
 class ReportController extends Controller
@@ -93,16 +94,6 @@ class ReportController extends Controller
 
     private function csv(string $filePrefix, array $header, iterable $rows)
     {
-        return response()->stream(function () use ($header, $rows) {
-            $file = fopen('php://output', 'w');
-            fputcsv($file, $header);
-            foreach ($rows as $row) {
-                fputcsv($file, $row);
-            }
-            fclose($file);
-        }, 200, [
-            'Content-Type'        => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filePrefix . now()->format('Ymd_His') . '.csv"',
-        ]);
+        return CsvExport::download($filePrefix, $header, $rows);
     }
 }

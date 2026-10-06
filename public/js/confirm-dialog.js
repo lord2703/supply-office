@@ -153,11 +153,18 @@
     style.textContent = css;
     document.head.appendChild(style);
 
+    // Escapes text for use in HTML (content and attributes). Shared with every
+    // page script as window.escapeHtml — use it for any user-supplied text
+    // put into innerHTML.
     function escapeHtml(str) {
         return String(str ?? '').replace(/[&<>"']/g, c => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
         }[c]));
     }
+    window.escapeHtml = escapeHtml;
+
+    // Only links inside this app (paths starting with a single "/").
+    window.safeAppLink = link => (typeof link === 'string' && /^\/(?!\/)/.test(link)) ? link : '#';
 
     function openDialog({ title = 'Please confirm', message = '', confirmText = 'Confirm',
                           cancelText = 'Cancel', variant = 'primary', alertOnly = false } = {}) {

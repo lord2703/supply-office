@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
 {
@@ -34,7 +35,7 @@ class ProfileController extends Controller
     {
         $request->validate([
             'current_password'      => 'required',
-            'password'              => 'required|min:8|confirmed',
+            'password'              => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
             'password_confirmation' => 'required',
         ]);
 

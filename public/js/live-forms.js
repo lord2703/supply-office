@@ -173,9 +173,11 @@
             });
 
             // Inline data scripts (e.g. window.CCIS_ITEM_CATALOG = …) don't run when
-            // morphed in, so run them again.
+            // morphed in, so swap each for a fresh <script> element, which runs.
             oldRegion.querySelectorAll('script:not([src])').forEach(s => {
-                try { new Function(s.textContent)(); } catch (err) { console.error(err); }
+                const fresh = document.createElement('script');
+                fresh.textContent = s.textContent;
+                s.replaceWith(fresh);
             });
 
             oldRegion.querySelectorAll('input, select').forEach(el => {

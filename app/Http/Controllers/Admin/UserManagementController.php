@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 
 // Create, update and delete user accounts (shown on the Settings page).
 class UserManagementController extends Controller
@@ -24,7 +25,7 @@ class UserManagementController extends Controller
         $data = $request->validate([
             'name'     => 'required|string|max:255|unique:users,name',
             'email'    => 'required|email|max:255|unique:users,email',
-            'password' => 'required|min:8|confirmed',
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
             'role'     => 'required|in:admin,ccis',
             'status'   => 'required|in:active,inactive',
         ]);
@@ -42,7 +43,7 @@ class UserManagementController extends Controller
             'email'    => 'required|email|max:255|unique:users,email,' . $user->id,
             'role'     => 'required|in:admin,ccis',
             'status'   => 'required|in:active,inactive',
-            'password' => 'nullable|min:8|confirmed',
+            'password' => ['nullable', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
 
         // An admin can't change their own role or deactivate themselves.

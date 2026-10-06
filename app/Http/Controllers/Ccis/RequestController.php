@@ -111,16 +111,17 @@ class RequestController extends Controller
         $data = $request->validate([
             'name'          => 'required|string|max:255',
             'activity_date' => 'nullable|date',
-            'attachment'    => 'nullable|file|mimes:pdf|max:10240', // 10MB
+            'attachment'    => 'nullable|file|mimes:pdf|mimetypes:application/pdf|max:10240', // 10MB, private disk
         ], [
-            'attachment.mimes' => 'The attachment must be a PDF file.',
+            'attachment.mimes'     => 'The attachment must be a PDF file.',
+            'attachment.mimetypes' => 'The attachment must be a PDF file.',
             'attachment.max'   => 'The PDF must be under 10MB.',
         ]);
 
         $path         = null;
         $originalName = null;
         if ($request->hasFile('attachment')) {
-            $path         = $request->file('attachment')->store('activity-attachments', 'public');
+            $path         = $request->file('attachment')->store('activity-attachments', 'local');
             $originalName = $request->file('attachment')->getClientOriginalName();
         }
 
@@ -267,15 +268,16 @@ class RequestController extends Controller
         abort_if((int) $activity->department_id !== Department::ccisId(), 403);
 
         $request->validate([
-            'attachment' => 'required|file|mimes:pdf|max:10240',
+            'attachment' => 'required|file|mimes:pdf|mimetypes:application/pdf|max:10240',
         ], [
             'attachment.required' => 'Please choose a PDF file to attach.',
-            'attachment.mimes'    => 'The attachment must be a PDF file.',
+            'attachment.mimes'     => 'The attachment must be a PDF file.',
+            'attachment.mimetypes' => 'The attachment must be a PDF file.',
             'attachment.max'      => 'The PDF must be under 10MB.',
         ]);
 
         $oldPath = $activity->attachment_path;
-        $path    = $request->file('attachment')->store('activity-attachments', 'public');
+        $path    = $request->file('attachment')->store('activity-attachments', 'local');
 
         $activity->update([
             'attachment_path'          => $path,
@@ -284,7 +286,8 @@ class RequestController extends Controller
 
         // Delete the old file after the new one is saved.
         if ($oldPath) {
-            Storage::disk('public')->delete($oldPath);
+            Storage::disk('local')->delete($oldPath);
+            Storage::disk('public')->delete($oldPath);   // uploaded before private storage
         }
 
         return back()->with('success', 'PDF attached to "' . $activity->name . '".');

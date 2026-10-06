@@ -34,16 +34,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 notifList.innerHTML = '<div class="ccis-notif-empty"><i class="fas fa-bell-slash"></i><p>No notifications</p></div>';
                 return;
             }
+            // Titles and messages can contain user-typed text: always escaped.
             notifList.innerHTML = data.notifications.map(n => `
-                <a class="ccis-notif-item ${n.is_read ? '' : 'unread'}" href="${n.link||'#'}"
-                   onclick="ccisMarkRead(${n.id},this)">
-                    <div class="ccis-notif-icon" style="background:${n.color}20">
-                        <i class="${n.icon}" style="color:${n.color}"></i>
+                <a class="ccis-notif-item ${n.is_read ? '' : 'unread'}" href="${escapeHtml(safeAppLink(n.link))}"
+                   onclick="ccisMarkRead(${Number(n.id)},this)">
+                    <div class="ccis-notif-icon" style="background:${escapeHtml(n.color)}20">
+                        <i class="${escapeHtml(n.icon)}" style="color:${escapeHtml(n.color)}"></i>
                     </div>
                     <div>
-                        <div style="font-size:13px;font-weight:600">${n.title}</div>
-                        <div style="font-size:12px;color:#64748b;margin-top:2px">${n.message}</div>
-                        <div style="font-size:11px;color:#94a3b8;margin-top:3px">${n.time}</div>
+                        <div style="font-size:13px;font-weight:600">${escapeHtml(n.title)}</div>
+                        <div style="font-size:12px;color:#64748b;margin-top:2px">${escapeHtml(n.message)}</div>
+                        <div style="font-size:11px;color:#94a3b8;margin-top:3px">${escapeHtml(n.time)}</div>
                     </div>
                     ${!n.is_read ? '<div class="unread-dot"></div>' : ''}
                 </a>`).join('');
