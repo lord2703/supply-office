@@ -76,7 +76,7 @@ class RisController extends Controller
         }
 
         $ris->load('inventoryItem');
-        $this->notifyRequester($ris, 'pr_approved', 'Requisition Issued — Please Confirm Receipt',
+        $this->notifyRequester($ris, 'pr_approved', 'Requisition Issued: Please Confirm Receipt',
             $ris->ris_no . ': ' . $data['quantity_issued'] . ' ' . $ris->inventoryItem->unit . ' of "' . $ris->inventoryItem->name
             . '" issued to your department. Confirm once you have received it.');
 

@@ -106,13 +106,19 @@ function sendMessage() {
     })
     .then(async res => {
         if (!res.ok) {
-            const data = await res.json().catch(() => ({}));
-            throw new Error(data.message || 'Failed to send message. Please try again.');
+            // Show the server's text only for messages written for users
+            // (validation, too many messages); never technical details.
+            const data = [422, 429].includes(res.status) ? await res.json().catch(() => ({})) : {};
+            throw new Error(res.status === 419
+                ? 'Your session expired. Refresh the page and try again.'
+                : data.message || 'Your message could not be sent. Please try again.');
         }
         input.value = '';
         loadThread(currentThreadId);
     })
-    .catch(err => appAlert(err.message || 'Failed to send message. Please try again.'))
+    .catch(err => appAlert(err instanceof TypeError
+        ? 'Could not reach the server. Check your connection and try again.'
+        : err.message))
     .finally(() => { input.disabled = false; input.focus(); });
 }
 

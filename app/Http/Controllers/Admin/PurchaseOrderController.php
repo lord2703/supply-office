@@ -132,12 +132,12 @@ class PurchaseOrderController extends Controller
             return back()->with('error', 'Only processing POs can be marked as delivered.');
         }
 
-        $this->notifyCreator($po, 'po_delivered', 'Delivered — Please Inspect',
+        $this->notifyCreator($po, 'po_delivered', 'Delivered: Please Inspect',
             $po->po_no . ' ("' . $po->item_description . '") was delivered to you. '
             . 'Inspect the items and accept or reject them on ' . $iar->iar_no . '.',
             '/ccis/procurement/inspections');
 
-        return back()->with('success', $po->po_no . ' delivered — ' . $iar->iar_no . ' is waiting for CCIS inspection.');
+        return back()->with('success', $po->po_no . ' delivered. ' . $iar->iar_no . ' is waiting for CCIS inspection.');
     }
 
     // Cancel a PO that hasn't been delivered.

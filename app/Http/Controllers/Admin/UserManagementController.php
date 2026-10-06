@@ -127,7 +127,7 @@ class UserManagementController extends Controller
         if ($hasRecords) {
             return back()->withErrors([
                 'error' => '"' . $user->name . '" has purchase requests, messages or activity designs, so the account can\'t be deleted. '
-                         . 'Set it to Inactive instead — that blocks the login and keeps the records.',
+                         . 'Set it to Inactive instead. That blocks the login but keeps the records.',
             ]);
         }
 

@@ -23,7 +23,7 @@ Set these as the host's environment variables, or in a `.env` file on the server
 
 ```dotenv
 APP_ENV=production
-APP_DEBUG=false                 # never true online: it would show error details
+APP_DEBUG=false                 # also forced off whenever APP_ENV=production
 APP_KEY=base64:...              # php artisan key:generate --show
 APP_URL=https://your-domain
 APP_TIMEZONE=Asia/Manila

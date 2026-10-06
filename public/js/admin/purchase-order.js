@@ -17,7 +17,7 @@ function openPoCostModal(btn) {
     poCostQty = Number(d.qty) || 0;
 
     document.getElementById('poApproveForm').action = d.url;
-    document.getElementById('poCostTitle').textContent = (approving ? 'Approve ' : 'Edit Cost — ') + d.no;
+    document.getElementById('poCostTitle').textContent = (approving ? 'Approve ' : 'Edit Cost: ') + d.no;
     document.getElementById('poApproveInfo').textContent = `${d.item} — ${d.qty} ${d.unit}`;
     document.getElementById('poCostEstimate').textContent = d.estimate
         ? `PR estimate: ${peso(d.estimate)} per ${d.unit}`

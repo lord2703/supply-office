@@ -79,7 +79,7 @@ account out on every other device.
 | Setting | Purpose |
 |---|---|
 | `APP_ENV` | `local` on your computer, `production` online |
-| `APP_DEBUG` | `true` locally only; **must be `false` online** so error details are never shown |
+| `APP_DEBUG` | `true` locally only; set it to `false` online. In production the detailed error screen stays off even if this is `true` by mistake, so visitors only see the plain error pages |
 | `APP_KEY` | Encryption key, created by `php artisan key:generate`; keep it secret |
 | `APP_URL` | The address of the site |
 | `FORCE_HTTPS` | Redirect HTTP to HTTPS (on by default in production) |

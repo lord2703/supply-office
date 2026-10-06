@@ -46,7 +46,7 @@
     <div style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#15803D">
         <i class="fas fa-circle-info" style="margin-top:2px"></i>
         <span>
-            This is CCIS's own supply on hand — separate from the Supply Office's central stockroom.
+            This is CCIS's own supply on hand, separate from the Supply Office's central stockroom.
             Quantities here increase automatically whenever the Supply Office issues an approved request to CCIS.
             To request more of an item, go to <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" style="color:#15803D;font-weight:700">Purchase Requests</a>.
         </span>

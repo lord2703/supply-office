@@ -55,8 +55,8 @@ function handleItemSearchInput(scope, rawValue) {
 
     if (isBrowsing && !pool.length) {
         results.innerHTML = activityMode
-            ? '<div style="padding:12px 14px;font-size:12.5px;color:#64748b">No Food/Tokens/Tarpaulins/Venue items in the catalog yet — type a name below to add one.</div>'
-            : '<div style="padding:12px 14px;font-size:12.5px;color:#64748b">No items in the catalog yet — type a name below to add one.</div>';
+            ? '<div style="padding:12px 14px;font-size:12.5px;color:#64748b">No Food/Tokens/Tarpaulins/Venue items in the catalog yet. Type a name below to add one.</div>'
+            :'<div style="padding:12px 14px;font-size:12.5px;color:#64748b">No items in the catalog yet. Type a name below to add one.</div>';
         results.style.display = 'block';
         return;
     }
@@ -88,7 +88,7 @@ function handleItemSearchInput(scope, rawValue) {
     }
 
     if (activityMode && !matches.length) {
-        html = `<div style="padding:8px 14px;font-size:11.5px;color:#C2410C">No Food/Tokens/Tarpaulins/Venue items match — you can add "${escapeHtml(rawValue.trim())}" as a new item below.</div>` + html;
+        html = `<div style="padding:8px 14px;font-size:11.5px;color:#C2410C">No Food/Tokens/Tarpaulins/Venue items match. You can add "${escapeHtml(rawValue.trim())}" as a new item below.</div>` + html;
     }
 
     results.innerHTML   = html || '<div style="padding:12px 14px;font-size:12.5px;color:#64748b">No matches.</div>';
@@ -191,13 +191,13 @@ function removeSelectedItemRowFrom(scope, btn) {
     const { cfg, list } = pickerEls(scope);
     btn.closest('.selected-item-row').remove();
     if (!list.querySelector('.selected-item-row')) {
-        list.innerHTML = `<div class="selected-items-empty" id="${cfg.empty}">No items added yet — search above.</div>`;
+        list.innerHTML = `<div class="selected-items-empty" id="${cfg.empty}">No items added yet. Search above to add one.</div>`;
     }
 }
 
 function resetPicker(scope) {
     const { cfg, list } = pickerEls(scope);
-    list.innerHTML = `<div class="selected-items-empty" id="${cfg.empty}">No items added yet — search above.</div>`;
+    list.innerHTML = `<div class="selected-items-empty" id="${cfg.empty}">No items added yet. Search above to add one.</div>`;
 }
 
 // Purchase Request modal
@@ -218,7 +218,7 @@ function openNewRequestModal() {
 
 function prepNewRequestSubmit() {
     if (!document.querySelector('#selectedItemsList .selected-item-row')) {
-        appAlert('Please add at least one item — search above and click a result to add it.');
+        appAlert('Please add at least one item. Search above and click a result to add it.');
         return false;
     }
 
@@ -315,13 +315,19 @@ function sendMessage() {
     })
     .then(async res => {
         if (!res.ok) {
-            const data = await res.json().catch(() => ({}));
-            throw new Error(data.message || 'Failed to send message. Please try again.');
+            // Show the server's text only for messages written for users
+            // (validation, too many messages); never technical details.
+            const data = [422, 429].includes(res.status) ? await res.json().catch(() => ({})) : {};
+            throw new Error(res.status === 419
+                ? 'Your session expired. Refresh the page and try again.'
+                : data.message || 'Your message could not be sent. Please try again.');
         }
         input.value = '';
         loadThread(currentThreadId);
     })
-    .catch(err => appAlert(err.message || 'Failed to send message. Please try again.'))
+    .catch(err => appAlert(err instanceof TypeError
+        ? 'Could not reach the server. Check your connection and try again.'
+        : err.message))
     .finally(() => { input.disabled = false; input.focus(); });
 }
 

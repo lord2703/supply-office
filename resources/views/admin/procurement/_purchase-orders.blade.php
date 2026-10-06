@@ -181,7 +181,7 @@
                                style="font-size:11.5px;font-weight:600;color:{{ $po->iar->status === 'rejected' ? '#DC2626' : '#1D4ED8' }};white-space:nowrap"
                                title="{{ $po->iar->status === 'for_inspection' ? 'Waiting for CCIS to inspect' : '' }}">
                                 <i class="fas fa-clipboard-check"></i> {{ $po->iar->iar_no }} ·
-                                {{ match($po->iar->status) { 'for_inspection' => 'CCIS inspecting', 'rejected' => 'Rejected — redeliver', default => ucfirst($po->iar->status) } }}
+                                {{ match($po->iar->status) { 'for_inspection' => 'CCIS inspecting', 'rejected' => 'Rejected, redeliver', default => ucfirst($po->iar->status) } }}
                             </a>
                             @endif
 

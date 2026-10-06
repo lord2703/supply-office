@@ -187,6 +187,41 @@ class SecurityAuditTest extends TestCase
         $this->get('http://localhost/up')->assertOk();      // the host's health check still works
     }
 
+    public function test_errors_never_show_code_or_technical_details(): void
+    {
+        config(['app.debug' => false]);   // as on the live server
+        Route::middleware('web')->get('/_test-crash', fn () => throw new \RuntimeException('SQLSTATE[42S02]: secret table detail'));
+
+        $page = $this->get('/_test-crash')->assertStatus(500)
+            ->assertSee('Something went wrong')->assertSee('contact the Supply Office');
+        foreach (['SQLSTATE', 'RuntimeException', 'secret table', base_path(), '.php', 'Stack trace'] as $leak) {
+            $page->assertDontSee($leak, false);
+        }
+
+        // Pages loaded by the app's scripts get a plain JSON message too
+        $json = $this->getJson('/_test-crash')->assertStatus(500)->assertExactJson(['message' => 'Server Error']);
+        $this->assertStringNotContainsString('SQLSTATE', $json->getContent());
+
+        // Other error codes use the same friendly page (e.g. opening a form-only address)
+        $this->get('/logout')->assertStatus(405)->assertSee('Request not accepted')->assertDontSee('MethodNotAllowed');
+    }
+
+    public function test_debug_mode_can_never_be_on_in_production(): void
+    {
+        $saved = [$_ENV, $_SERVER];
+        try {
+            foreach (['APP_ENV' => 'production', 'APP_DEBUG' => 'true'] as $key => $value) {
+                $_ENV[$key] = $_SERVER[$key] = $value;
+            }
+            $this->assertFalse((require config_path('app.php'))['debug']);
+
+            $_ENV['APP_ENV'] = $_SERVER['APP_ENV'] = 'local';
+            $this->assertTrue((require config_path('app.php'))['debug']);
+        } finally {
+            [$_ENV, $_SERVER] = $saved;
+        }
+    }
+
     public function test_sessions_revoke_signs_everyone_out(): void
     {
         config(['session.driver' => 'database']);

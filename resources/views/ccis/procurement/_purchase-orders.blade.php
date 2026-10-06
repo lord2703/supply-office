@@ -74,7 +74,7 @@
                     <td><span class="ccis-status {{ $poStatusClass }}">{{ ucfirst($po->status) }}</span></td>
                     <td>
                         @if(in_array($po->status, ['rejected', 'cancelled']))
-                            <span class="po-track-stopped"><i class="fas fa-ban"></i> Stopped — {{ $po->status }}</span>
+                            <span class="po-track-stopped"><i class="fas fa-ban"></i> Stopped ({{ $po->status }})</span>
                         @else
                             <div class="po-track">
                                 @foreach($poSteps as $i => [$label, $at])
@@ -88,11 +88,11 @@
                             @if($po->status === 'delivered' && $po->iar?->status === 'for_inspection')
                             <a href="{{ route('ccis.procurement.index', 'inspections') }}"
                                style="display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;color:#B45309">
-                                <i class="fas fa-clipboard-check"></i> Delivered — inspect it now
+                                <i class="fas fa-clipboard-check"></i> Delivered, inspect it now
                             </a>
                             @elseif($po->iar?->status === 'rejected')
                             <span style="display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;color:#DC2626">
-                                <i class="fas fa-rotate"></i> Rejected — waiting for redelivery
+                                <i class="fas fa-rotate"></i> Rejected, waiting for redelivery
                             </span>
                             @endif
                         @endif
@@ -185,7 +185,7 @@
                 <div class="ccis-form-group">
                     <label for="poFromPr">Approved Purchase Request <span class="ccis-req">*</span></label>
                     <select name="item_request_id" id="poFromPr" required>
-                        <option value="">— Select a Purchase Request —</option>
+                        <option value="">Select a Purchase Request</option>
                         @foreach($availablePrs as $apr)
                         <option value="{{ $apr->id }}" {{ old('item_request_id') == $apr->id ? 'selected' : '' }}
                                 data-desc="{{ $apr->item_description }}" data-cat="{{ $apr->category }}"
@@ -216,8 +216,8 @@
                 @else
                 <p style="font-size:12.5px;color:var(--ccis-muted);margin:0 0 14px;line-height:1.6">
                     <i class="fas fa-circle-info"></i>
-                    No approved Purchase Requests are waiting for a PO. Submit a Purchase Request first —
-                    once the Supply Office approves it, it appears here.
+                    No approved Purchase Requests are waiting for a PO. Submit a Purchase Request first.
+                    Once the Supply Office approves it, it will appear here.
                 </p>
                 @endif
                 <div class="ccis-form-group">

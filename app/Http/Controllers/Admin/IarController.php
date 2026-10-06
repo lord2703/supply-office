@@ -42,7 +42,7 @@ class IarController extends Controller
             Notification::notifyUser(
                 userId:  $iar->created_by,
                 type:    'po_delivered',
-                title:   'Item Redelivered — Please Inspect',
+                title:   'Item Redelivered: Please Inspect',
                 message: 'The Supply Office redelivered "' . $iar->item_description . '" for ' . $iar->iar_no . '.'
                     . (!empty($data['redelivery_note']) ? ' Note: ' . $data['redelivery_note'] : '')
                     . ' Please inspect it again.',
@@ -50,6 +50,6 @@ class IarController extends Controller
             );
         }
 
-        return back()->with('success', $iar->iar_no . ' marked as redelivered — CCIS will inspect it again.');
+        return back()->with('success', $iar->iar_no . ' marked as redelivered. CCIS will inspect it again.');
     }
 }

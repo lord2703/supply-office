@@ -36,7 +36,7 @@
 
     <div style="font-size:11.5px;font-weight:600;color:{{ $p['stage'] === 'received' ? $accent : ($myTurn ? '#B45309' : '#64748B') }}">
         @if($p['stage'] === 'received')
-            <i class="fas fa-circle-check"></i> Completed — received {{ $req->confirmed_received_at?->format('M d, Y') }}
+            <i class="fas fa-circle-check"></i> Completed, received {{ $req->confirmed_received_at?->format('M d, Y') }}
         @elseif($myTurn)
             <i class="fas fa-hand-point-right"></i> Your turn: {{ $p['todo'] }}
         @else

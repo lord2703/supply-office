@@ -83,7 +83,7 @@ class DeptRequestController extends Controller
             link:    '/ccis/procurement/purchase-requests'
         );
 
-        return back()->with('success', $req->pr_no . ' approved — CCIS can now raise its Purchase Order.');
+        return back()->with('success', $req->pr_no . ' approved. CCIS can now create its Purchase Order.');
     }
 
     // Mark an old stock-flow request as delivered and ask CCIS to confirm receipt.
@@ -141,13 +141,13 @@ class DeptRequestController extends Controller
         Notification::notifyUser(
             userId:  $req->requester_id,
             type:    'pr_approved',
-            title:   'Item Delivered — Please Confirm Receipt',
+            title:   'Item Delivered: Please Confirm Receipt',
             message: $req->quantity_approved . ' ' . $req->unit . ' of "' . $req->item_description
                      . '" has been delivered. Please confirm receipt in Purchase Requests.',
             link:    '/ccis/procurement/purchase-requests'
         );
 
-        return back()->with('success', '"' . $req->item_description . '" marked as delivered — CCIS has been notified.');
+        return back()->with('success', '"' . $req->item_description . '" marked as delivered. CCIS has been notified.');
     }
 
     // Disapprove a pending Purchase Request, with an optional reason.

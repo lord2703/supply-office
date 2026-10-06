@@ -136,7 +136,7 @@ class ProcurementController extends Controller
         });
 
         if (!$po) {
-            return back()->withErrors(['item_request_id' => 'That Purchase Request cannot be ordered — it is not approved yet or already has a PO.'])->withInput();
+            return back()->withErrors(['item_request_id' => 'That Purchase Request can\'t be ordered. It isn\'t approved yet, or it already has a PO.'])->withInput();
         }
 
         Notification::notifyAdmins(
@@ -239,7 +239,7 @@ class ProcurementController extends Controller
         Notification::notifyAdmins(
             'pr_approved',
             'Delivery Accepted by CCIS',
-            Auth::user()->name . ' inspected and accepted ' . $iar->iar_no . ' ("' . $iar->item_description . '") — '
+            Auth::user()->name . ' inspected and accepted ' . $iar->iar_no . ' ("' . $iar->item_description . '"): '
                 . $data['quantity_accepted'] . ' of ' . $iar->quantity_delivered . ($partial ? ' (partial).' : '.'),
             '/admin/procurement/inspections'
         );
@@ -284,7 +284,7 @@ class ProcurementController extends Controller
             '/admin/procurement/inspections'
         );
 
-        return back()->with('success', $iar->iar_no . ' rejected — the Supply Office has been told to redeliver.');
+        return back()->with('success', $iar->iar_no . ' rejected. The Supply Office has been asked to redeliver.');
     }
 
     // Request items the Supply Office already has in stock.
@@ -360,7 +360,7 @@ class ProcurementController extends Controller
             '/admin/procurement/requisitions'
         );
 
-        return back()->with('success', $ris->ris_no . ' submitted — the Supply Office will issue the items next.');
+        return back()->with('success', $ris->ris_no . ' submitted. The Supply Office will issue the items next.');
     }
 
     // Confirm receipt of an issued RIS: add the items to My Inventory and
@@ -402,7 +402,7 @@ class ProcurementController extends Controller
             '/admin/procurement/requisitions'
         );
 
-        return back()->with('success', 'Receipt confirmed — the items are now in My Inventory.'
+        return back()->with('success', 'Receipt confirmed. The items are now in My Inventory.'
             . ($ris->itemRequest ? ' ' . $ris->itemRequest->pr_no . ' is complete.' : ''));
     }
 

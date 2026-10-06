@@ -35,7 +35,7 @@
                 <h1 class="brand-heading">Keep every asset <span class="accent">accounted for.</span></h1>
                 <p class="brand-copy">
                     One system for inventory, purchase requests, and property records across
-                    the Tario-Lim Memorial Campus — built for the people who keep it running.
+                    the Tario-Lim Memorial Campus.
                 </p>
 
                 <ul class="feature-list">

@@ -167,7 +167,7 @@
                     Reason for rejection <span style="color:#DC2626">*</span>
                 </label>
                 <textarea name="remarks" id="rejectRemarks" class="ad-textarea" maxlength="1000"
-                          placeholder="Explain why this activity design is being rejected — the department will see this."></textarea>
+                          placeholder="Explain why this activity design is being rejected. The department will see this."></textarea>
                 <span id="rejectError" style="display:none;color:#DC2626;font-size:12px;margin-top:4px"></span>
             </div>
             <div class="ad-modal-foot">

@@ -103,7 +103,7 @@
                 <tr>
                     <td colspan="7" class="ccis-empty-row">
                         <i class="fas fa-clipboard-list" style="font-size:24px;opacity:0.3;display:block;margin-bottom:8px"></i>
-                        No activity designs yet — click "New Activity Design" above to create one.
+                        No activity designs yet. Click "New Activity Design" above to create one.
                     </td>
                 </tr>
                 @endforelse
@@ -116,7 +116,7 @@
 <div class="ccis-modal" id="attachPdfModal" style="display:none">
     <div class="ccis-modal-card" style="max-width:440px">
         <div class="ccis-modal-header">
-            <span><i class="fas fa-paperclip"></i> Attach PDF — <span id="attachPdfActivityName"></span></span>
+            <span><i class="fas fa-paperclip"></i> Attach PDF: <span id="attachPdfActivityName"></span></span>
             <button class="ccis-modal-close" onclick="closeAttachPdfModal()">
                 <i class="fas fa-xmark"></i>
             </button>
@@ -357,7 +357,7 @@
                 <div class="ccis-form-group">
                     <label for="reqActivitySelect">Activity Design <span style="color:#64748b;font-weight:400">(optional)</span></label>
                     <select name="activity_id" id="reqActivitySelect" onchange="refreshActivityCategoryHint()">
-                        <option value="">— No activity (standalone request) —</option>
+                        <option value="">No activity (standalone request)</option>
                         @foreach($activities as $activity)
                         <option value="{{ $activity->id }}" {{ old('activity_id') == $activity->id ? 'selected' : '' }}>
                             {{ $activity->name }}
@@ -367,7 +367,7 @@
                     </select>
                     @if($activities->isEmpty())
                     <p style="font-size:11.5px;color:#64748b;margin-top:5px">
-                        No Activity Designs yet — use the "New Activity Design" button above to upload one first.
+                        No Activity Designs yet. Use the "New Activity Design" button above to upload one first.
                     </p>
                     @endif
                 </div>
@@ -392,7 +392,7 @@
                 </div>
 
                 <div id="selectedItemsList">
-                    <div class="selected-items-empty" id="selectedItemsEmpty">No items added yet — search above.</div>
+                    <div class="selected-items-empty" id="selectedItemsEmpty">No items added yet. Search above to add one.</div>
                 </div>
 
                 <div class="ccis-form-group">
@@ -439,7 +439,7 @@
             <div class="ccis-modal-body">
                 <div style="background:#EAF3E4;border:1px solid #A9D18E;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#1E3A0F">
                     <i class="fas fa-circle-info"></i> If you have your department's Activity Design document (PDF), attach
-                    it now — you can also add it later. Once approved, you can submit Purchase Request items against it.
+                    it now, or add it later. Once approved, you can submit Purchase Request items against it.
                 </div>
 
                 <div class="ccis-form-group">
@@ -454,7 +454,7 @@
                 </div>
 
                 <div class="ccis-form-group">
-                    <label for="actAttachment">Activity Design PDF <span style="color:#64748b;font-weight:400">(optional — add now or later)</span></label>
+                    <label for="actAttachment">Activity Design PDF <span style="color:#64748b;font-weight:400">(optional, add now or later)</span></label>
                     <input type="file" name="attachment" id="actAttachment" accept="application/pdf">
                     <p style="font-size:11px;color:#64748b;margin-top:5px">PDF only, up to 10MB.</p>
                 </div>

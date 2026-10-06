@@ -242,13 +242,17 @@
 
         if (res.status === 419) {
             restore();
-            await appAlert('Your session expired. The page will reload — please try again.', 'Session expired');
+            await appAlert('Your session expired. The page will reload, then please try again.', 'Session expired');
             location.reload();
             return;
         }
         if (!res.ok) {
             restore();
-            appAlert(`The action could not be completed (error ${res.status}). Please try again.`, 'Something went wrong');
+            appAlert(res.status === 413 ? 'The file is too large. Please choose a smaller file.'
+                : res.status === 403 ? 'You don\'t have permission to do that.'
+                : res.status === 429 ? 'Too many requests. Please wait a moment and try again.'
+                : 'The action could not be completed. Please try again. If it keeps happening, contact the Supply Office.',
+                'Something went wrong');
             return;
         }
 

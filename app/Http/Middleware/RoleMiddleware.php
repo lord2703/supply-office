@@ -40,7 +40,7 @@ class RoleMiddleware
         }
 
         if (!in_array($user->role, $allowed, true)) {
-            abort(403, 'Unauthorized. You do not have permission to access this page.');
+            abort(403, "You don't have permission to open this page.");
         }
 
         return $next($request);

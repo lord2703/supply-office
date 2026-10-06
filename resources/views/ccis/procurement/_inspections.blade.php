@@ -22,7 +22,7 @@
 @if($toInspect->count())
 <div class="ccis-card" style="border-color:#FCD34D;background:#FFFBEB">
     <div class="ccis-card-title" style="margin-bottom:6px">
-        <i class="fas fa-truck-ramp-box" style="color:#B45309"></i> Delivered to You — Please Inspect
+        <i class="fas fa-truck-ramp-box" style="color:#B45309"></i> Delivered to You: Please Inspect
     </div>
     <p style="font-size:12.5px;color:var(--ccis-muted);margin:0 0 8px">
         Check that the items match the Purchase Order (item, quantity, condition), then accept or reject them.
@@ -144,7 +144,7 @@
                     <label for="iarAcceptQty">Quantity accepted <span style="color:#DC2626">*</span></label>
                     <input type="number" name="quantity_accepted" id="iarAcceptQty" min="1" required>
                     <p style="font-size:11.5px;color:var(--ccis-muted);margin-top:5px">
-                        <i class="fas fa-circle-info"></i> <span id="iarAcceptHint">Lower it if some items were missing — that records a partial delivery.</span>
+                        <i class="fas fa-circle-info"></i> <span id="iarAcceptHint">Lower it if some items were missing. This records a partial delivery.</span>
                     </p>
                 </div>
                 <div class="ccis-form-group">
@@ -177,7 +177,7 @@
                 <div class="ccis-form-group">
                     <label for="iarRejectReason">What's wrong with it? <span style="font-weight:500;color:var(--ccis-muted)">(optional)</span></label>
                     <textarea name="rejection_reason" id="iarRejectReason" rows="3" maxlength="1000"
-                              placeholder="e.g. Wrong size — A4 was ordered but Legal was delivered"></textarea>
+                              placeholder="e.g. Wrong size, A4 was ordered but Legal was delivered"></textarea>
                 </div>
             </div>
             <div class="ccis-modal-footer">
