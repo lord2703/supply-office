@@ -43,7 +43,7 @@ Create an empty MySQL database (for example `supply_office`), set `DB_DATABASE`,
 `DB_PASSWORD` in `.env`, then:
 
 ```bash
-php artisan migrate --seed    # tables + the admin and ccis accounts + sample inventory
+php artisan migrate --seed    # tables + the admin and ccis accounts + the CCIS department
 php artisan serve             # http://127.0.0.1:8000
 ```
 
