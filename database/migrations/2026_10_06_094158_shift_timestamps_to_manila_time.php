@@ -13,6 +13,10 @@ return new class extends Migration
     // Moves the timestamps forward 8 hours.
     public function up(): void
     {
+        if ($this->ranUnderOldName()) {
+            return;
+        }
+
         $this->shift(8);
     }
 
@@ -56,5 +60,11 @@ return new class extends Migration
                 DB::table($table)->whereNotNull($name)->update([$name => $expr]);
             }
         }
+    }
+
+    // Removes the record of this migration under its old file name, and returns true if it was there.
+    private function ranUnderOldName(): bool
+    {
+        return DB::table(config('database.migrations.table', 'migrations'))->where('migration', '2026_10_06_000100_shift_timestamps_to_manila_time')->delete() > 0;
     }
 };

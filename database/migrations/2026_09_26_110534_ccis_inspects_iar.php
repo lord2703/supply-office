@@ -10,6 +10,10 @@ return new class extends Migration {
     // Runs the migration.
     public function up(): void
     {
+        if ($this->ranUnderOldName()) {
+            return;
+        }
+
         Schema::table('iars', function (Blueprint $table) {
             $table->text('rejection_reason')->nullable()->after('remarks');
             $table->unsignedInteger('redelivery_count')->default(0)->after('rejection_reason');
@@ -39,5 +43,11 @@ return new class extends Migration {
         Schema::table('iars', function (Blueprint $table) {
             $table->dropColumn(['rejection_reason', 'redelivery_count', 'redelivered_at']);
         });
+    }
+
+    // Removes the record of this migration under its old file name, and returns true if it was there.
+    private function ranUnderOldName(): bool
+    {
+        return DB::table(config('database.migrations.table', 'migrations'))->where('migration', '2026_09_26_000000_ccis_inspects_iar')->delete() > 0;
     }
 };
