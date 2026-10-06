@@ -50,6 +50,8 @@
     <h2>How it is protected</h2>
     <ul>
         <li>Passwords are stored only in hashed form; nobody, including administrators, can read them.</li>
+        <li>New passwords are checked against passwords known from public data breaches (haveibeenpwned.com).
+            Only the first 5 characters of a scrambled code are sent, never the password or your name.</li>
         <li>Access is limited by role, and every action is recorded in the activity log.</li>
         <li>Uploaded files are private and open only to signed-in users.</li>
         <li>The connection is encrypted (HTTPS) when the system is used online.</li>

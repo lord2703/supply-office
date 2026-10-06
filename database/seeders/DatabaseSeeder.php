@@ -3,8 +3,6 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 use App\Models\Department;
 use App\Models\InventoryItem;
 
@@ -12,20 +10,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Users
-        User::updateOrCreate(['email' => 'admin@gmail.com'], [
-            'name'     => 'admin',
-            'password' => Hash::make('password'),
-            'role'     => 'admin',
-            'status'   => 'active',
-        ]);
-
-        User::updateOrCreate(['email' => 'ccis@gmail.com'], [
-            'name'     => 'ccis',
-            'password' => Hash::make('password'),
-            'role'     => 'ccis',
-            'status'   => 'active',
-        ]);
+        // Users (see UserSeeder for where the passwords come from)
+        $this->call(UserSeeder::class);
 
         // The CCIS department (the only department in the system)
         Department::updateOrCreate(

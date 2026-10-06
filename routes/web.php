@@ -28,12 +28,16 @@ use App\Http\Controllers\Ccis\ReportController          as CcisReport;
 use App\Http\Controllers\Ccis\InventoryController       as CcisInventory;
 use App\Http\Controllers\Ccis\ProcurementController     as CcisProcurement;
 
-// Public routes
-Route::get('/',        fn() => redirect()->route('login'));
-Route::get('/login',   [AuthController::class, 'showLogin'])->name('login');
+// Public routes (rate limited per IP; the login post has its own stricter limit).
+// tests/Feature/SecurityAuditTest.php fails if a new route skips the login check
+// without being added to its list of public routes.
 Route::post('/login',  [AuthController::class, 'login'])->middleware('throttle:login')->name('login.post');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-Route::view('/privacy', 'privacy')->name('privacy');
+Route::middleware('throttle:app')->group(function () {
+    Route::get('/',        fn() => redirect()->route('login'));
+    Route::get('/login',   [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::view('/privacy', 'privacy')->name('privacy');
+});
 
 Route::middleware('auth')->get('/ccis', fn() => redirect()->route('ccis.dashboard'));
 

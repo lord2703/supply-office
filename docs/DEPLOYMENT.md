@@ -40,10 +40,29 @@ SESSION_ENCRYPT=true
 # SESSION_SECURE_COOKIE defaults to true in production
 
 LOG_STACK=daily
+LOG_LEVEL=warning               # debug details stay out of the production logs
 TRUSTED_PROXIES=*               # behind the host's proxy; empty if reached directly
+# FORCE_HTTPS defaults to true in production (HTTP is redirected to HTTPS)
+
 BACKUP_KEEP_DAYS=14
+BACKUP_PASSWORD=...             # encrypts the backup zips; store a copy in the password manager
 # DB_DUMP_BINARY=/usr/bin/mysqldump   # only if mysqldump isn't on the PATH
+
+SEED_ADMIN_PASSWORD=...         # first passwords of the admin and ccis accounts (db:seed);
+SEED_CCIS_PASSWORD=...          # remove both lines once the accounts exist
 ```
+
+**The database user:** create one just for this app (not `root`) with a strong, unique password,
+allowed only from the app server, with rights on this database only:
+
+```sql
+CREATE USER 'supply_app'@'localhost' IDENTIFIED BY 'a-long-random-password';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES,
+      LOCK TABLES, SHOW VIEW, TRIGGER ON supply_office.* TO 'supply_app'@'localhost';
+```
+
+(`CREATE`, `ALTER`, `DROP` and `INDEX` are needed by `php artisan migrate`; `LOCK TABLES`, `SHOW VIEW`
+and `TRIGGER` by the backup.) Don't open the database port (3306) to the internet.
 
 | Environment | Purpose |
 |---|---|
@@ -64,8 +83,9 @@ php artisan view:cache
 
 Then:
 
-1. Sign in as `admin` / `password` and **change the password immediately**; do the same for `ccis`
-   (or create the real accounts and deactivate the sample ones).
+1. Sign in as `admin` with `SEED_ADMIN_PASSWORD` (if it wasn't set, `db:seed` printed a random
+   password once — copy it then). Change it from Profile, do the same for `ccis`, and remove the
+   `SEED_*` lines from `.env`. Running `db:seed` again never resets an existing account's password.
 2. Set the system name and institution in **Settings**.
 3. Make sure `storage/` and `bootstrap/cache/` are writable by the web server.
 4. Set up the scheduler (section 5).
@@ -99,6 +119,11 @@ Then:
 
 Backups older than `BACKUP_KEEP_DAYS` (default 14) are deleted automatically.
 
+**Encryption:** with `BACKUP_PASSWORD` set, everything in the zip is encrypted (AES-256), so a copied
+or stolen backup can't be read. Open it with [7-Zip](https://www.7-zip.org/) — Windows' built-in zip
+viewer can't open encrypted zips. **Keep the password in the password manager**: without it the
+backups can't be restored. The command says `encrypted` or `not encrypted` after each run.
+
 **Schedule:** the backup runs every day at **1:00 AM**, provided the scheduler runs every minute:
 
 - **Linux (cron):** `* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1`
@@ -110,12 +135,15 @@ Check that it works: `php artisan schedule:list` shows the next run; a new zip s
 `storage/app/backups` each day.
 
 **Keep a copy elsewhere.** The backups are on the same machine as the system. Once a week copy the
-newest zip to another place (a USB drive or the office's cloud drive).
+newest zip to another place that the server can't reach or delete — for example a USB drive that is
+unplugged afterwards, or the office's cloud drive (not a folder synced from the server). If the server
+is lost or hacked, that copy is the one you restore.
 
 ## 6. Restoring from a backup (recovery)
 
 1. `php artisan down`
-2. Unzip the backup.
+2. Unzip the backup (with 7-Zip and the `BACKUP_PASSWORD` if it is encrypted;
+   on Linux: `7z x backup-....zip`).
 3. Load the database (this replaces the current data):
    ```bash
    mysql -u USER -p DATABASE < database.sql
@@ -145,10 +173,60 @@ Test a restore now and then on a spare database, so you know the backups work.
 
 ## 9. Security checklist for going live
 
-- [ ] `APP_DEBUG=false`, `APP_ENV=production`
-- [ ] HTTPS working; the site redirects to HTTPS
-- [ ] Default passwords changed
-- [ ] `.env` not reachable from the web (the web root is `public/`)
-- [ ] `TRUSTED_PROXIES` matches the hosting setup
-- [ ] Scheduler running and a backup created
-- [ ] `composer audit` shows no issues
+- [ ] `APP_DEBUG=false`, `APP_ENV=production`, `LOG_LEVEL=warning`
+- [ ] `APP_KEY` generated on the server (not copied from a development computer)
+- [ ] HTTPS working and the certificate renews itself; `http://` redirects to `https://`
+      (if it loops instead, `TRUSTED_PROXIES` doesn't include the host's proxy)
+- [ ] The web server's document root is `public/`; directory listing is off
+- [ ] These return 403 or 404: `https://your-domain/.env`, `https://your-domain/.git/config`
+- [ ] An error page (e.g. `https://your-domain/no-such-page`) shows no file paths or code
+- [ ] Database: own user (not `root`), strong password, port 3306 not reachable from outside;
+      phpMyAdmin/Adminer removed or protected
+- [ ] `storage/` and `bootstrap/cache/` are the only folders the web server can write to
+- [ ] Seeded passwords changed and the `SEED_*` lines removed; no test accounts left
+- [ ] `composer install --no-dev` used; `composer audit` shows no issues
+- [ ] `BACKUP_PASSWORD` set and stored in the password manager; scheduler running; a backup
+      created and an off-site copy made
+- [ ] Checked with [securityheaders.com](https://securityheaders.com) and
+      [SSL Labs](https://www.ssllabs.com/ssltest/) (grade A expected)
+- [ ] The breach contact (section 10) is filled in
+
+## 10. If there is a security incident
+
+Examples: a password or the `.env` file leaked, a lost laptop that was signed in, strange entries in
+the Activity Log, or data that was changed by someone who shouldn't have access.
+
+**Breach contact** (fill in at handover):
+
+| Role | Name | Contact |
+|---|---|---|
+| Person responsible for the system (Supply Office) | | |
+| University Data Protection Officer (DPO) | | |
+| Technical contact (developer / IT) | | |
+
+### Step by step
+
+1. **Contain.** If data is being changed or taken, take the site offline: `php artisan down`.
+2. **Sign everyone out:** `php artisan sessions:revoke` (all sessions and "remember me" sign-ins).
+3. **Change what may have leaked:**
+   - *A user's password* — the admin sets a new one in Settings → Users (that user is signed out
+     everywhere), or deactivates the account.
+   - *`APP_KEY`* — run `php artisan key:generate --force`, then `php artisan config:cache`. Everyone
+     is signed out; nothing in the database depends on the key, so no data is lost.
+   - *Database password* — change it in MySQL
+     (`ALTER USER 'supply_app'@'localhost' IDENTIFIED BY 'new-password';`), put it in `DB_PASSWORD`,
+     then `php artisan config:cache`.
+   - *`BACKUP_PASSWORD`* — set a new one; new backups use it, older zips still need the old one.
+   - *Hosting, GitHub or e-mail accounts* — change those passwords and check that MFA is on.
+4. **Find out what happened.** Admin → Activity Log (who did what, when, from which IP — it can be
+   exported to CSV), the sign-in attempts and lockout alerts in the notifications, and
+   `storage/logs/`. Save copies before anything is deleted.
+5. **Repair.** Fix the cause, and if data was damaged restore the last clean backup (section 6).
+   Then `php artisan up`.
+6. **Report it (Data Privacy Act).** Tell the University's DPO right away. Under RA 10173 and NPC
+   Circular 16-03, when personal data was (or may have been) accessed by someone not allowed to,
+   and it could cause real harm to the people involved, the **National Privacy Commission must be
+   notified within 72 hours** of finding out, and the affected people must be told too. The DPO
+   decides and files the report; the developer provides what happened, what data, how many
+   people, and what was done about it.
+7. **Write it down** — date, what happened, what was done — and keep it with the system records.

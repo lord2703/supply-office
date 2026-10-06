@@ -391,4 +391,8 @@ flowchart TD
 `php artisan test` runs the feature tests in `tests/Feature` on an in-memory SQLite database:
 the full procurement chain, permissions, safeguards (double submits, deletion guards), security
 (headers, rate limits, private files, CSV, passwords) and the activity log, notifications, error
-pages and privacy notice.
+pages and privacy notice. `SecurityAuditTest` covers the security-audit items: every route except
+the public ones needs a login, breached passwords are refused, a password change signs out other
+sessions, users can't change their own role, PHP code renamed to `.pdf` is refused, the HTTPS
+redirect, `sessions:revoke`, and seeding without default passwords in production. The
+breached-password service is faked in tests, so they never use the internet.

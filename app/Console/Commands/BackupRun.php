@@ -10,6 +10,7 @@ use ZipArchive;
 /**
  * Backs up the database and the uploaded Activity Design PDFs into one zip
  * in storage/app/backups, and deletes backups older than BACKUP_KEEP_DAYS.
+ * The zip is encrypted when BACKUP_PASSWORD is set.
  * Scheduled daily in routes/console.php.
  */
 class BackupRun extends Command
@@ -37,23 +38,40 @@ class BackupRun extends Command
             $this->error("Could not create $zipFile");
             return self::FAILURE;
         }
-        $zip->addFile($sqlFile, 'database.sql');
-        $files = 0;
+        $entries = ['database.sql' => $sqlFile];
         foreach (['local' => storage_path('app/private'), 'public' => storage_path('app/public')] as $disk => $root) {
             $folder = "$root/activity-attachments";
             if (!is_dir($folder)) {
                 continue;
             }
             foreach (File::allFiles($folder) as $file) {
-                $zip->addFile($file->getPathname(), "files/$disk/activity-attachments/" . $file->getRelativePathname());
-                $files++;
+                $entries["files/$disk/activity-attachments/" . str_replace('\\', '/', $file->getRelativePathname())] = $file->getPathname();
             }
         }
-        $zip->close();
+
+        // With BACKUP_PASSWORD set, every file in the zip is AES-256 encrypted
+        // (open it with 7-Zip; Windows' built-in zip viewer can't).
+        $password = (string) env('BACKUP_PASSWORD', '');
+        foreach ($entries as $name => $path) {
+            $zip->addFile($path, $name);
+            if ($password !== '' && !$zip->setEncryptionName($name, ZipArchive::EM_AES_256, $password)) {
+                $zip->close();
+                File::delete([$sqlFile, $zipFile]);
+                $this->error('Could not encrypt the backup (PHP zip without AES support). Remove BACKUP_PASSWORD or update PHP.');
+                return self::FAILURE;
+            }
+        }
+        if (!$zip->close()) {
+            File::delete($sqlFile);
+            $this->error("Could not write $zipFile");
+            return self::FAILURE;
+        }
         File::delete($sqlFile);
 
-        $this->info(sprintf('Backup saved: %s (%s, %d uploaded file%s)',
-            $zipFile, $this->size(filesize($zipFile)), $files, $files === 1 ? '' : 's'));
+        $files = count($entries) - 1;
+        $this->info(sprintf('Backup saved: %s (%s, %d uploaded file%s, %s)',
+            $zipFile, $this->size(filesize($zipFile)), $files, $files === 1 ? '' : 's',
+            $password !== '' ? 'encrypted' : 'not encrypted — set BACKUP_PASSWORD to encrypt'));
 
         $this->prune($dir);
 

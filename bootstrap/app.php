@@ -18,13 +18,19 @@ return Application::configure(basePath: dirname(__DIR__))
         // IP with an X-Forwarded-For header.
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*') ?: null);
 
+        // Redirect HTTP to HTTPS in production (runs after the proxy is trusted).
+        $middleware->append(\App\Http\Middleware\ForceHttps::class);
+
         // Register the role middleware alias
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
 
         // Add security headers to every web response.
+        // AuthenticateSession signs a user out everywhere else once their
+        // password changes (their other sessions hold the old password hash).
         $middleware->web(append: [
+            \Illuminate\Session\Middleware\AuthenticateSession::class,
             \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\LogActivity::class,
         ]);

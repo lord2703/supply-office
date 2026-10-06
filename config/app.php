@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Send every visitor to HTTPS (and build HTTPS links). On by default in
+    // production; set FORCE_HTTPS=false only if the server has no SSL certificate.
+    'force_https' => (bool) env('FORCE_HTTPS', env('APP_ENV') === 'production'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

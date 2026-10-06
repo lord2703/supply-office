@@ -4,24 +4,35 @@ namespace App\Providers;
 
 use App\Models\Setting;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\NotPwnedVerifier;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // The breached-password check waits at most 5 seconds for the
+        // haveibeenpwned.com service; if it can't be reached the password is allowed.
+        $this->app->extend(UncompromisedVerifier::class,
+            fn ($verifier, $app) => new NotPwnedVerifier($app[HttpFactory::class], 5));
     }
 
     public function boot(): void
     {
-        if (config('app.env') === 'production') {
+        if (config('app.force_https')) {
             URL::forceScheme('https');
         }
+
+        // Rules for every new password: 8+ characters with letters and numbers,
+        // and not one found in known data breaches (only a partial hash is sent).
+        Password::defaults(fn () => Password::min(8)->letters()->numbers()->uncompromised());
 
         // Makes the Admin → Settings values available to every view as $appSettings.
         View::composer('*', fn ($view) => $view->with('appSettings', Setting::values()));

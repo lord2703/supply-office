@@ -89,6 +89,9 @@ class AuthController extends Controller
 
         $this->logAttempt($request, $user, successful: true, lockedOut: false);
 
+        // Drop a previous user's password check value (AuthenticateSession
+        // stores a fresh one for this user on the next request).
+        $request->session()->forget('password_hash_' . Auth::getDefaultDriver());
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
         ActivityLog::record('login', 'Signed in.');

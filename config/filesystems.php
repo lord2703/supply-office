@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Off: private PDFs are served only by ActivityAttachmentController,
+            // which checks the login, so Laravel's /storage/{path} routes aren't needed.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

@@ -15,6 +15,8 @@ For the Supply Office and CCIS testers. Do the scenarios in order on a test copy
 | A1 | Both | Sign in with your username and password | Your dashboard opens | | |
 | A2 | Both | Sign in with a wrong password 5 times | A wait message with a countdown appears | | |
 | A3 | Both | Profile → Change Password (letters + numbers, 8+ characters) | "Password changed"; the new password works | | |
+| A3b | Both | Try `Password123` as the new password | Refused: it appeared in a data leak | | |
+| A3c | Both | Sign in on two browsers, change the password in one, then click in the other | The other browser goes back to the sign-in page | | |
 | A4 | Admin | Settings → add a CCIS user, then set it Inactive | The inactive user can't sign in | | |
 | A5 | CCIS | Open an Admin address (e.g. `/admin/dashboard`) | "Access denied" page | | |
 

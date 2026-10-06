@@ -35,7 +35,7 @@ class ProfileController extends Controller
     {
         $request->validate([
             'current_password'      => 'required',
-            'password'              => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password'              => ['required', 'confirmed', Password::defaults()],
             'password_confirmation' => 'required',
         ]);
 
@@ -47,7 +47,9 @@ class ProfileController extends Controller
             ]);
         }
 
+        // Other sessions of this user are signed out on their next request
+        // (AuthenticateSession); this one stays signed in.
         $user->update(['password' => Hash::make($request->password)]);
-        return back()->with('success', 'Password changed successfully.');
+        return back()->with('success', 'Password changed successfully. You were signed out on other devices.');
     }
 }

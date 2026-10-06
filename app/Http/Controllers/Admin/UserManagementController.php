@@ -25,7 +25,7 @@ class UserManagementController extends Controller
         $data = $request->validate([
             'name'     => 'required|string|max:255|unique:users,name',
             'email'    => 'required|email|max:255|unique:users,email',
-            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => ['required', 'confirmed', Password::defaults()],
             'role'     => 'required|in:admin,ccis',
             'status'   => 'required|in:active,inactive',
         ]);
@@ -33,7 +33,8 @@ class UserManagementController extends Controller
         $data['password'] = Hash::make($data['password']);
         User::create($data);
 
-        return redirect()->route('admin.settings.index')->with('success', 'User created successfully.');
+        return redirect()->route('admin.settings.index')
+            ->with('success', "User \"{$data['name']}\" created (role: {$data['role']}, status: {$data['status']}).");
     }
 
     public function update(Request $request, User $user)
@@ -43,7 +44,7 @@ class UserManagementController extends Controller
             'email'    => 'required|email|max:255|unique:users,email,' . $user->id,
             'role'     => 'required|in:admin,ccis',
             'status'   => 'required|in:active,inactive',
-            'password' => ['nullable', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => ['nullable', 'confirmed', Password::defaults()],
         ]);
 
         // An admin can't change their own role or deactivate themselves.
@@ -66,6 +67,8 @@ class UserManagementController extends Controller
             ]);
         }
 
+        $changes = $this->describeChanges($user, $data);
+
         if (!empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
         } else {
@@ -74,7 +77,32 @@ class UserManagementController extends Controller
 
         $user->update($data);
 
-        return redirect()->route('admin.settings.index')->with('success', 'User updated successfully.');
+        // Changing the password signs the user out of their other sessions
+        // (AuthenticateSession). If admins change their own, keep this session.
+        if ($this->isSelf($user)) {
+            Auth::setUser($user);
+        }
+
+        // The message is shown to the admin and recorded in the Activity Log.
+        return redirect()->route('admin.settings.index')->with('success', $changes
+            ? "User \"{$user->name}\" updated: " . implode('; ', $changes) . '.'
+            : 'User updated successfully (no changes).');
+    }
+
+    /** What an update changes, e.g. ["role: ccis → admin", "password changed"]. */
+    private function describeChanges(User $user, array $data): array
+    {
+        $changes = [];
+        foreach (['name', 'email', 'role', 'status'] as $field) {
+            if ((string) $user->{$field} !== (string) $data[$field]) {
+                $changes[] = "$field: {$user->{$field}} → {$data[$field]}";
+            }
+        }
+        if (!empty($data['password'])) {
+            $changes[] = 'password changed';
+        }
+
+        return $changes;
     }
 
     public function destroy(User $user)
@@ -105,7 +133,7 @@ class UserManagementController extends Controller
 
         $user->delete();
 
-        return back()->with('success', 'User deleted successfully.');
+        return back()->with('success', "User \"{$user->name}\" ({$user->role}) deleted.");
     }
 
     private function isSelf(User $user): bool
