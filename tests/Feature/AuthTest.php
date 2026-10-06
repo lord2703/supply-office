@@ -57,4 +57,36 @@ class AuthTest extends TestCase
         $this->actingAs($user)->post(route('logout'))->assertRedirect(route('login'));
         $this->assertGuest();
     }
+
+    public function test_sign_in_animation_shows_once_after_a_correct_sign_in(): void
+    {
+        User::factory()->create(['name' => 'staff1', 'role' => 'ccis', 'status' => 'active']);
+
+        $this->post(route('login.post'), ['username' => 'staff1', 'password' => 'password'])
+            ->assertSessionHas('signed_in', true);
+        $this->get(route('ccis.dashboard'))->assertOk()
+            ->assertSee('id="signinTransition"', false)->assertSee('staff1')->assertSee('CCIS Portal');
+
+        // Only once: a reload or the next page doesn't show it again
+        $this->get(route('ccis.dashboard'))->assertOk()->assertDontSee('id="signinTransition"', false);
+
+        $this->post(route('logout'));
+        User::factory()->admin()->create(['name' => 'boss']);
+        $this->post(route('login.post'), ['username' => 'boss', 'password' => 'password']);
+        $this->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('id="signinTransition"', false)->assertSee('Supply Office');
+    }
+
+    public function test_sign_in_animation_never_shows_for_wrong_or_blocked_sign_ins(): void
+    {
+        User::factory()->create(['name' => 'staff1', 'status' => 'active']);
+        User::factory()->create(['name' => 'old', 'status' => 'inactive']);
+
+        foreach ([['staff1', 'wrong-password'], ['nobody', 'password'], ['old', 'password']] as [$username, $password]) {
+            $this->from(route('login'))->post(route('login.post'), ['username' => $username, 'password' => $password])
+                ->assertRedirect(route('login'))->assertSessionMissing('signed_in');
+            $this->get(route('login'))->assertDontSee('id="signinTransition"', false);
+            $this->assertGuest();
+        }
+    }
 }

@@ -12,8 +12,9 @@ For the Supply Office and CCIS testers. Do the scenarios in order on a test copy
 
 | # | Who | Steps | Expected | P/F | Remarks |
 |---|---|---|---|---|---|
-| A1 | Both | Sign in with your username and password | Your dashboard opens | | |
+| A1 | Both | Sign in with your username and password | A short welcome animation plays, then your dashboard opens | | |
 | A2 | Both | Sign in with a wrong password 5 times | A wait message with a countdown appears | | |
+| A2b | Both | Sign in with a wrong password once | An error message appears; no welcome animation | | |
 | A3 | Both | Profile → Change Password (letters + numbers, 8+ characters) | "Password changed"; the new password works | | |
 | A3b | Both | Try `Password123` as the new password | Refused: it appeared in a data leak | | |
 | A3c | Both | Sign in on two browsers, change the password in one, then click in the other | The other browser goes back to the sign-in page | | |

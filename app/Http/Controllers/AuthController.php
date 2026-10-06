@@ -87,7 +87,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
         ActivityLog::record('login', 'Signed in.');
 
-        return $this->redirectByRole($user->role);
+        return $this->redirectByRole($user->role)->with('signed_in', true);
     }
 
     // Signs the user out.

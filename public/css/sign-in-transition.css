@@ -1,0 +1,168 @@
+/* Sign-in transition */
+.signin-transition {
+    --c1: #9A3F14;
+    --c2: #D9622B;
+    --cx: 50%;
+    --cy: 45%;
+    --r: 150%;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at var(--cx) var(--cy), rgba(255, 255, 255, .14), transparent 55%),
+        linear-gradient(140deg, var(--c1), var(--c2));
+    color: #fff;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    clip-path: circle(var(--r) at var(--cx) var(--cy));
+    animation: signin-close .75s cubic-bezier(.65, 0, .35, 1) 1.25s forwards;
+    cursor: pointer;
+}
+.signin-transition.signin-ccis {
+    --c1: #14532D;
+    --c2: #16A34A;
+}
+
+.signin-center {
+    text-align: center;
+    padding: 0 16px;
+}
+
+.signin-mark {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    margin: 0 auto 22px;
+    animation: signin-pop .55s cubic-bezier(.2, .8, .2, 1) both;
+}
+.signin-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+.signin-ring circle {
+    fill: none;
+    stroke-width: 3;
+}
+.signin-ring-track {
+    stroke: rgba(255, 255, 255, .22);
+}
+.signin-ring-bar {
+    stroke: #fff;
+    stroke-linecap: round;
+    stroke-dasharray: 352;
+    stroke-dashoffset: 352;
+    animation: signin-ring .9s cubic-bezier(.65, 0, .35, 1) .2s forwards;
+}
+.signin-disc {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
+}
+.signin-logo {
+    width: 74%;
+    height: 74%;
+    object-fit: contain;
+}
+
+.signin-hello,
+.signin-name,
+.signin-portal {
+    margin: 0;
+    animation: signin-rise .5s cubic-bezier(.2, .8, .2, 1) both;
+}
+.signin-hello {
+    font-size: 15px;
+    font-weight: 500;
+    opacity: .9;
+    animation-delay: .3s;
+}
+.signin-name {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-size: clamp(26px, 6vw, 34px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    margin-top: 2px;
+    word-break: break-word;
+    animation-delay: .4s;
+}
+.signin-portal {
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .85;
+    animation-delay: .5s;
+}
+
+/* Dashboard content rises in as the overlay closes */
+body.signin-reveal :is(.page-body, .ccis-page-body) > * {
+    animation: signin-rise .55s cubic-bezier(.2, .8, .2, 1) both;
+    animation-delay: 1.55s;
+}
+body.signin-reveal :is(.page-body, .ccis-page-body) > *:nth-child(2) { animation-delay: 1.62s; }
+body.signin-reveal :is(.page-body, .ccis-page-body) > *:nth-child(3) { animation-delay: 1.69s; }
+body.signin-reveal :is(.page-body, .ccis-page-body) > *:nth-child(4) { animation-delay: 1.76s; }
+body.signin-reveal :is(.page-body, .ccis-page-body) > *:nth-child(n+5) { animation-delay: 1.83s; }
+
+body.signin-active {
+    overflow: hidden;
+}
+
+/* Skipped with a click or Esc */
+.signin-transition.signin-skip {
+    animation: signin-close .4s cubic-bezier(.65, 0, .35, 1) forwards;
+}
+.signin-transition.signin-skip * {
+    animation-delay: 0s !important;
+    animation-duration: .01s !important;
+}
+body.signin-skipped :is(.page-body, .ccis-page-body) > * {
+    animation-delay: .2s !important;
+}
+
+@keyframes signin-pop {
+    from { opacity: 0; transform: scale(.82); }
+    to   { opacity: 1; transform: scale(1); }
+}
+@keyframes signin-ring {
+    to { stroke-dashoffset: 0; }
+}
+@keyframes signin-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes signin-close {
+    to { clip-path: circle(0% at var(--cx) var(--cy)); visibility: hidden; }
+}
+@keyframes signin-fade {
+    to { opacity: 0; visibility: hidden; }
+}
+
+/* Reduced motion: a short fade only */
+@media (prefers-reduced-motion: reduce) {
+    .signin-transition,
+    .signin-transition.signin-skip {
+        clip-path: none;
+        animation: signin-fade .3s ease .9s forwards;
+    }
+    .signin-transition * {
+        animation: none !important;
+    }
+    .signin-ring-bar {
+        stroke-dashoffset: 0;
+    }
+    body.signin-reveal :is(.page-body, .ccis-page-body) > * {
+        animation: none;
+    }
+}
