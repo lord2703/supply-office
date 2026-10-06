@@ -1,17 +1,8 @@
-/* ============================================================
-   Supply Office — Login Page Scripts
-   public/js/login.js
-
-   Sections:
-   1. Password toggle
-   2. Client-side validation
-   3. Input focus label highlight
-   4. Lockout countdown (server-driven)
-   5. Auto-dismiss alerts
-   ============================================================ */
+/* Login page: password toggle, validation, focus highlight, lockout countdown
+   and auto-dismissing alerts. */
 
 
-/* ── 1. Password Toggle ────────────────────────────────────── */
+/* 1. Password Toggle */
 (function () {
     const toggleBtn  = document.getElementById('togglePw');
     const pwInput    = document.getElementById('password');
@@ -30,7 +21,7 @@
 })();
 
 
-/* ── 2. Client-Side Validation ─────────────────────────────── */
+/* 2. Client-Side Validation */
 (function () {
     const form            = document.getElementById('loginForm');
     const loginBtn        = document.getElementById('loginBtn');
@@ -110,7 +101,7 @@
 })();
 
 
-/* ── 3. Input Focus Label Highlight ────────────────────────── */
+/* 3. Input Focus Label Highlight */
 (function () {
     document.querySelectorAll('.input-wrapper input').forEach(input => {
         input.addEventListener('focus', () => {
@@ -123,17 +114,9 @@
 })();
 
 
-/* ── 4. Lockout Countdown ──────────────────────────────────────
-   The server flashes session('lockout_seconds') after too many
-   failed attempts. The blade form exposes it as:
-       <form ... data-lockout="{{ session('lockout_seconds', 0) }}">
-
-   While counting down:
-     • the Sign In button is disabled and shows the remaining time
-     • the red error alert's "wait N seconds" text ticks down live
-   This is UX only — the server enforces the real limit even if
-   someone disables or edits this script.
-   ────────────────────────────────────────────────────────────── */
+/* 4. Lockout countdown: while the form's data-lockout (seconds) is set, the
+   Sign In button is disabled and the error text counts down. The server
+   enforces the actual limit. */
 (function () {
     const form     = document.getElementById('loginForm');
     const loginBtn = document.getElementById('loginBtn');
@@ -184,12 +167,8 @@
 })();
 
 
-/* ── 5. Auto-Dismiss Alerts ────────────────────────────────────
-   Success alerts (e.g. "You have been logged out successfully.")
-   fade out after 3 seconds. Error alerts fade after 6 seconds —
-   EXCEPT during an active lockout, where the alert stays visible
-   because the countdown (section 4) is live-updating it.
-   ────────────────────────────────────────────────────────────── */
+/* 5. Success alerts fade after 3 s and error alerts after 6 s; an error stays
+   while a lockout countdown is running. */
 (function () {
     const form      = document.getElementById('loginForm');
     const lockedOut = form && parseInt(form.dataset.lockout || '0', 10) > 0;

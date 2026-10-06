@@ -16,7 +16,7 @@
 
     <div class="stage">
 
-        {{-- LEFT — product panel --}}
+        {{-- Left: product panel --}}
         <div class="panel-brand">
 
             <div class="orb orb-1" aria-hidden="true"></div>
@@ -66,7 +66,7 @@
             <p class="brand-footer">&copy; {{ date('Y') }} Supply Office &middot; UA&ndash;TLMC</p>
         </div>
 
-        {{-- RIGHT — sign-in panel --}}
+        {{-- Right: sign-in panel --}}
         <div class="panel-form">
             <div class="form-shell">
 

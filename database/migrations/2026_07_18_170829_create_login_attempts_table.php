@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Save as: database/migrations/2026_07_19_000001_create_login_attempts_table.php
-// Then run: php artisan migrate
+// One row per login attempt, used for the login lockout audit.
 
 return new class extends Migration {
     public function up(): void

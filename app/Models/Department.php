@@ -13,8 +13,7 @@ class Department extends Model
     }
 
     /**
-     * The system serves the CCIS department only and users have no
-     * department column, so every CCIS action is filed under this one row.
+     * Id of the CCIS department (created if missing). All CCIS records use it.
      */
     public static function ccisId(): int
     {

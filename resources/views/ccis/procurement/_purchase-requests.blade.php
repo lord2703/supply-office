@@ -1,6 +1,4 @@
-{{-- CCIS — Purchase Request tab of the Procurement page (formerly the
-     standalone "Purchase Requests" page). Includes Activity Designs, since
-     requests can be filed against them. Page JS: js/ccis/requests.js. --}}
+{{-- Purchase Request tab, including Activity Designs. Script: js/ccis/requests.js. --}}
 {{-- Stats --}}
 <div class="ccis-stat-grid" style="margin-bottom:20px">
     <div class="ccis-stat-card blue">
@@ -33,11 +31,7 @@
     </div>
 </div>
 
-{{-- ══════════════════════════════════════════════════════
-     ACTIVITY DESIGNS — proposing a new one is its own dedicated
-     flow (New Activity Design button + modal below), separate
-     from submitting Purchase Request items against an existing one.
-════════════════════════════════════════════════════════ --}}
+{{-- Activity Designs --}}
 <div class="ccis-card" style="margin-bottom:20px">
     <div class="ccis-card-header">
         <div class="ccis-card-title">
@@ -118,7 +112,7 @@
     </div>
 </div>
 
-{{-- ══ ATTACH/REPLACE PDF MODAL — for Activity Designs, at creation or later ══ --}}
+{{-- Attach / replace PDF modal --}}
 <div class="ccis-modal" id="attachPdfModal" style="display:none">
     <div class="ccis-modal-card" style="max-width:440px">
         <div class="ccis-modal-header">
@@ -208,7 +202,7 @@
                         'disapproved', 'cancelled'          => 'disapproved',
                         default                              => 'pending',
                     };
-                    // Unread = Supply Office messages CCIS hasn't opened yet.
+                    // Unread messages from the Supply Office
                     $unreadMsgCount = $req->messages->where('sender_role', 'admin')->where('is_read', false)->count();
                 @endphp
                 <tr data-req-row="{{ $req->id }}">
@@ -255,7 +249,7 @@
                             @if(in_array($req->status, ['disapproved', 'cancelled'], true))
                             <span style="color:#94a3b8;font-size:12px">Closed</span>
                             @endif
-                        {{-- Legacy: handled under the old from-stock flow --}}
+                        {{-- Requests on the old stock flow --}}
                         @elseif($req->isConfirmedReceived())
                             <span style="color:#15803D;font-size:12px"><i class="fas fa-circle-check"></i> Received {{ $req->confirmed_received_at->format('M d, Y') }}</span>
                         @elseif($req->isAwaitingConfirmation())
@@ -272,8 +266,7 @@
                     </td>
                     <td>
                         <div class="pr-actions">
-                            {{-- Legacy only: stock couldn't cover it → PO for the rest.
-                                 New PRs get their Raise PO button in the Progress column. --}}
+                            {{-- Old stock flow: raise a PO for what stock couldn't cover --}}
                             @if($req->legacy_stock_flow && !$req->po_generated && $req->procurementShortfall() > 0)
                             <a href="{{ route('ccis.procurement.index', 'purchase-orders') }}?from={{ $req->id }}"
                                class="ccis-btn ccis-btn-primary ccis-btn-sm"
@@ -345,9 +338,7 @@
     @endif
 </div>
 
-{{-- ══ PURCHASE REQUEST MODAL — items only. Activity Designs are ═══
-     proposed separately via the "New Activity Design" button/modal
-     above — this form just picks from ones that already exist. ══ --}}
+{{-- Purchase Request modal --}}
 <div class="ccis-modal" id="newRequestModal" style="display:none">
     <div class="ccis-modal-card">
         <div class="ccis-modal-header">
@@ -433,8 +424,7 @@
     </div>
 </div>
 
-{{-- ══ NEW ACTIVITY DESIGN MODAL — the activity itself plus, optionally,
-     its items — all in one place, one submission. ══ --}}
+{{-- New Activity Design modal --}}
 <div class="ccis-modal" id="newActivityModal" style="display:none">
     <div class="ccis-modal-card">
         <div class="ccis-modal-header">
@@ -479,7 +469,7 @@
     </div>
 </div>
 
-{{-- ══ DISAGREE MODAL ══════════════════════════════════ --}}
+{{-- Decline partial offer modal --}}
 <div class="ccis-modal" id="disagreeModal" style="display:none">
     <div class="ccis-modal-card" style="max-width:440px">
         <div class="ccis-modal-header">
@@ -509,7 +499,7 @@
     </div>
 </div>
 
-{{-- ══ MESSAGE THREAD MODAL ═══════════════════════════════ --}}
+{{-- Chat modal --}}
 <div class="ccis-modal" id="threadModal" style="display:none">
     <div class="ccis-modal-card" style="max-width:480px">
         <div class="ccis-modal-header">

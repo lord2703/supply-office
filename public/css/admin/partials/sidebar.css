@@ -1,25 +1,28 @@
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
 :root {
-    --orange:      #D9622B;
+    --orange: #D9622B;
     --orange-dark: #B84F1E;
-    --sidebar-bg:  #FDFBF7;
-    --sidebar-w:   210px;
-    --main-bg:     #F4F0E8;
-    --card-bg:     #FFFFFF;
-    --topbar-bg:   #FFFFFF;
-    --text:        #221D15;
-    --muted:       #6E6759;
-    --border:      rgba(35, 28, 18, 0.10);
-    --radius:      14px;
-    --shadow:      0 2px 14px rgba(80, 55, 30, 0.06);
-    --transition:  0.25s ease;
-
-    /* Stat colors — brand duo for neutral stats, semantic for alerts */
-    --brand:  #D9622B;
-    --green:  #2E8C5D;
-    --amber:  #D97706;
-    --red:    #DC2626;
+    --sidebar-bg: #FDFBF7;
+    --sidebar-w: 210px;
+    --main-bg: #F4F0E8;
+    --card-bg: #FFFFFF;
+    --topbar-bg: #FFFFFF;
+    --text: #221D15;
+    --muted: #6E6759;
+    --border: rgba(35, 28, 18, 0.10);
+    --radius: 14px;
+    --shadow: 0 2px 14px rgba(80, 55, 30, 0.06);
+    --transition: 0.25s ease;
+    /* Stat colours */
+    --brand: #D9622B;
+    --green: #2E8C5D;
+    --amber: #D97706;
+    --red: #DC2626;
 }
 
 html, body {
@@ -27,11 +30,13 @@ html, body {
     font-family: 'Inter', sans-serif;
     background: var(--main-bg);
     color: var(--text);
-    overflow-x: hidden; /* safety net: nothing on the page should force horizontal scroll on small screens */
+    overflow-x: hidden; /* prevent horizontal scrolling on small screens */
 }
 
 /* Locks background scroll while the mobile drawer is open */
-body.sidebar-locked { overflow: hidden; }
+body.sidebar-locked {
+    overflow: hidden;
+}
 
 /* Mobile backdrop shown behind the open sidebar drawer */
 .sidebar-overlay {
@@ -39,10 +44,11 @@ body.sidebar-locked { overflow: hidden; }
     position: fixed;
     inset: 0;
     background: rgba(35, 28, 18, 0.45);
-    z-index: 99; /* just under .sidebar's z-index: 100 */
+    z-index: 99; /* below the sidebar (z-index 100) */
     opacity: 0;
     transition: opacity var(--transition);
 }
+
 .sidebar-overlay.show {
     display: block;
     opacity: 1;
@@ -62,7 +68,8 @@ body.sidebar-locked { overflow: hidden; }
     display: flex;
     flex-direction: column;
     position: fixed;
-    top: 0; left: 0;
+    top: 0;
+    left: 0;
     z-index: 100;
     transition: transform var(--transition);
     overflow-y: auto;
@@ -99,7 +106,11 @@ body.sidebar-locked { overflow: hidden; }
     flex-shrink: 0;
 }
 
-.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
 
 .brand-name {
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -179,18 +190,28 @@ body.sidebar-locked { overflow: hidden; }
     border-color: var(--border);
 }
 
-.nav-item:hover .nav-title { opacity: 1; }
+.nav-item:hover .nav-title {
+    opacity: 1;
+}
 
-.nav-item:hover .nav-icon  { background: rgba(35,28,18,0.07); }
+.nav-item:hover .nav-icon {
+    background: rgba(35,28,18,0.07);
+}
 
 .nav-item.active {
     background: rgba(217, 98, 43, 0.10);
     border-color: rgba(217, 98, 43, 0.22);
 }
 
-.nav-item.active .nav-icon  { background: rgba(217, 98, 43, 0.16); color: var(--orange); }
+.nav-item.active .nav-icon {
+    background: rgba(217, 98, 43, 0.16);
+    color: var(--orange);
+}
 
-.nav-item.active .nav-title { color: var(--orange); opacity: 1; }
+.nav-item.active .nav-title {
+    color: var(--orange);
+    opacity: 1;
+}
 
 .sidebar-footer {
     padding: 6px 8px 10px;
@@ -215,40 +236,79 @@ body.sidebar-locked { overflow: hidden; }
     transition: all var(--transition);
 }
 
-.btn-logout:hover { background: rgba(220,38,38,0.14); border-color: rgba(220,38,38,0.3); }
+.btn-logout:hover {
+    background: rgba(220,38,38,0.14);
+    border-color: rgba(220,38,38,0.3);
+}
 
-.btn-logout i     { font-size: 12px; }
+.btn-logout i {
+    font-size: 12px;
+}
 
 @media (max-width: 1024px) {
-    .stat-grid  { grid-template-columns: repeat(2, 1fr); }
-    .chart-grid { grid-template-columns: 1fr; }
+    .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 768px) {
-    .sidebar         { transform: translateX(-100%); }
-    .sidebar.open    { transform: translateX(0); }
-    /* The topbar is sticky and, at this width, spans the full viewport
-       width at z-index:200 (above the sidebar's z-index:100). Without
-       this, the drawer's own top 64px (its logo/brand row) render
-       underneath the topbar and get visually clipped the moment it
-       opens — the nav list appears to start abruptly with no header. */
-    .sidebar         { top: 64px; height: calc(100vh - 64px); min-height: calc(100vh - 64px); }
-    .main            { margin-left: 0; }
-    .sidebar-toggle  { display: flex; }
-    .inv-layout      { grid-template-columns: 1fr; }
-    .inv-side        { position: static; }
-    .stat-grid       { grid-template-columns: repeat(2, 1fr); }
-    .page-body       { padding: 16px; }
-    .topbar          { padding: 0 16px; }
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    /* Start the drawer below the sticky topbar (z-index 200) so its brand row
+           isn't hidden behind it */
+    .sidebar {
+        top: 64px;
+        height: calc(100vh - 64px);
+        min-height: calc(100vh - 64px);
+    }
+
+    .main {
+        margin-left: 0;
+    }
+
+    .sidebar-toggle {
+        display: flex;
+    }
+
+    .inv-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .inv-side {
+        position: static;
+    }
+
+    .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .page-body {
+        padding: 16px;
+    }
+
+    .topbar {
+        padding: 0 16px;
+    }
 }
 
 @media (max-width: 480px) {
-    .stat-grid { grid-template-columns: 1fr; }
+    .stat-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (min-width: 769px) {
-    /* The overlay only ever makes sense once the sidebar becomes an
-       off-canvas drawer (<=768px). Guards against it lingering visible
-       if the window is resized up while "open". */
-    .sidebar-overlay { display: none !important; }
+    /* The backdrop is only used on mobile widths */
+    .sidebar-overlay {
+        display: none !important;
+    }
 }

@@ -1,10 +1,6 @@
-/* ============================================================
-   CCIS — Procurement page (PO / IAR / RIS)
-   public/js/ccis/procurement.js
-   ============================================================ */
+/* CCIS Procurement page (Purchase Order, Inspection and Requisition tabs). */
 
-/* ── Purchase Order — show the chosen Purchase Request's details ──
-   Read-only: the server takes item/category/unit/quantity from the PR. */
+/* Purchase Order: show the chosen Purchase Request's details (read-only). */
 (function () {
     const select = document.getElementById('poFromPr');
     if (!select) return;
@@ -19,8 +15,7 @@
     select.addEventListener('change', fill);
     fill();
 
-    // "Raise PO" on the Purchase Requests page links here with ?from=<id>
-    // — open the New PO modal with that request already picked.
+    // ?from=<id> (from "Raise PO") opens the New PO modal with that request selected.
     const from = new URLSearchParams(window.location.search).get('from');
     if (from && [...select.options].some(o => o.value === from)) {
         select.value = from;
@@ -29,7 +24,7 @@
     }
 })();
 
-/* ── Edit a pending Purchase Order (delivery terms + remarks) ── */
+/* Edit a pending Purchase Order (delivery terms + remarks) */
 function openEditPo(btn) {
     const d = btn.dataset;
     document.getElementById('editPoForm').action   = d.url;
@@ -37,7 +32,7 @@ function openEditPo(btn) {
     document.getElementById('editPoItem').value     = d.item;
     document.getElementById('editPoRemarks').value  = d.remarks || '';
 
-    // Keep a value saved earlier even if it's no longer one of the listed options
+    // Keep a saved value even if it isn't one of the listed options
     const terms = document.getElementById('editPoTerms');
     if (d.terms && ![...terms.options].some(o => o.value === d.terms)) {
         terms.add(new Option(d.terms, d.terms));
@@ -48,7 +43,7 @@ function openEditPo(btn) {
     setTimeout(() => terms.focus(), 50);
 }
 
-/* ── Inspection (IAR) — accept or reject what was delivered ── */
+/* Inspection (IAR): accept or reject a delivery */
 function openIarAccept(btn) {
     const d   = btn.dataset;
     const qty = document.getElementById('iarAcceptQty');
@@ -72,7 +67,7 @@ function openIarReject(btn) {
     setTimeout(() => document.getElementById('iarRejectReason').focus(), 50);
 }
 
-/* ── Requisition — show available stock for the selected item ── */
+/* Requisition: show available stock for the selected item */
 (function () {
     const select    = document.getElementById('risItem');
     const stockDisp = document.getElementById('risAvailableStock');
@@ -88,7 +83,7 @@ function openIarReject(btn) {
     });
 })();
 
-/* ── Close any modal on overlay click ── */
+/* Close any modal on overlay click */
 document.querySelectorAll('.ccis-modal').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });

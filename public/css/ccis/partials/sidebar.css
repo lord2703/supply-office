@@ -1,20 +1,24 @@
 :root {
-    --ccis-primary:      #16A34A;
+    --ccis-primary: #16A34A;
     --ccis-primary-dark: #15803D;
-    --ccis-primary-xd:   #14532d;
-    --ccis-light:        #F0FDF4;
-    --ccis-accent:       #22C55E;
-    --ccis-sidebar-bg:   #052e16;
+    --ccis-primary-xd: #14532d;
+    --ccis-light: #F0FDF4;
+    --ccis-accent: #22C55E;
+    --ccis-sidebar-bg: #052e16;
     --ccis-sidebar-text: #bbf7d0;
     --ccis-sidebar-mute: #86efac;
-    --ccis-text:         #0f172a;
-    --ccis-muted:        #64748b;
-    --ccis-border:       #e2e8f0;
-    --ccis-radius:       12px;
-    --ccis-shadow:       0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --ccis-text: #0f172a;
+    --ccis-muted: #64748b;
+    --ccis-border: #e2e8f0;
+    --ccis-radius: 12px;
+    --ccis-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
 body {
     font-family: 'Inter', sans-serif;
@@ -26,7 +30,9 @@ body {
 }
 
 /* Locks background scroll while the mobile drawer is open */
-body.ccis-sidebar-locked { overflow: hidden; }
+body.ccis-sidebar-locked {
+    overflow: hidden;
+}
 
 .ccis-layout {
     display: flex;
@@ -41,7 +47,8 @@ body.ccis-sidebar-locked { overflow: hidden; }
     flex-direction: column;
     flex-shrink: 0;
     position: fixed;
-    top: 0; left: 0;
+    top: 0;
+    left: 0;
     z-index: 100;
     transition: transform 0.3s;
 }
@@ -54,10 +61,13 @@ body.ccis-sidebar-locked { overflow: hidden; }
 }
 
 .ccis-brand-icon {
-    width: 40px; height: 40px;
+    width: 40px;
+    height: 40px;
     background: var(--ccis-primary);
     border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 18px;
     color: #fff;
     flex-shrink: 0;
@@ -85,7 +95,10 @@ body.ccis-sidebar-locked { overflow: hidden; }
     margin: 4px 16px;
 }
 
-.ccis-nav { flex: 1; padding: 8px 10px; }
+.ccis-nav {
+    flex: 1;
+    padding: 8px 10px;
+}
 
 .ccis-nav-label {
     font-size: 10px;
@@ -123,8 +136,11 @@ body.ccis-sidebar-locked { overflow: hidden; }
 }
 
 .ccis-nav-icon {
-    width: 30px; height: 30px;
-    display: flex; align-items: center; justify-content: center;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 8px;
     background: rgba(255,255,255,0.08);
     font-size: 13px;
@@ -132,7 +148,9 @@ body.ccis-sidebar-locked { overflow: hidden; }
     transition: background 0.18s;
 }
 
-.ccis-nav-item.active .ccis-nav-icon { background: rgba(255,255,255,0.2); }
+.ccis-nav-item.active .ccis-nav-icon {
+    background: rgba(255,255,255,0.2);
+}
 
 .ccis-badge {
     margin-left: auto;
@@ -159,10 +177,13 @@ body.ccis-sidebar-locked { overflow: hidden; }
 }
 
 .ccis-user-avatar {
-    width: 36px; height: 36px;
+    width: 36px;
+    height: 36px;
     background: var(--ccis-primary);
     border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: #fff;
     font-size: 14px;
     flex-shrink: 0;
@@ -192,49 +213,53 @@ body.ccis-sidebar-locked { overflow: hidden; }
     font-weight: 600;
     font-family: 'Inter', sans-serif;
     cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     transition: all 0.2s;
 }
 
-.ccis-logout:hover { background: rgba(239,68,68,0.25); color: #fff; }
+.ccis-logout:hover {
+    background: rgba(239,68,68,0.25);
+    color: #fff;
+}
 
-/* Mobile backdrop shown behind the open sidebar drawer.
-   FIX: there was previously no dimmed backdrop at all, so the drawer
-   had no obvious "tap outside to close" affordance on touch devices. */
+/* Mobile backdrop shown behind the open sidebar drawer */
 .ccis-sidebar-overlay {
     display: none;
     position: fixed;
     inset: 0;
     background: rgba(5, 46, 22, 0.45);
-    z-index: 99; /* just under .ccis-sidebar's z-index: 100 */
+    z-index: 99; /* below the sidebar (z-index 100) */
     opacity: 0;
     transition: opacity 0.3s;
 }
+
 .ccis-sidebar-overlay.show {
     display: block;
     opacity: 1;
 }
 
 @media (max-width: 768px) {
-    .ccis-sidebar      { transform: translateX(-100%); }
-    .ccis-sidebar.open { transform: translateX(0); }
-    /* FIX: the ccis-topbar sits at z-index:50, below the sidebar's
-       z-index:100. Since both start at x:0 at this width (.ccis-main
-       has margin-left:0), the opened drawer was rendering directly on
-       top of the topbar's own hamburger button and breadcrumb — so
-       once open, there was no visible way to tap the toggle again to
-       close it (only the click-outside fallback on the sliver of page
-       still showing to the right of the 240px drawer). Starting the
-       drawer below the topbar avoids the overlap entirely. */
     .ccis-sidebar {
-        top: 60px; /* matches .ccis-topbar's height */
+        transform: translateX(-100%);
+    }
+
+    .ccis-sidebar.open {
+        transform: translateX(0);
+    }
+    /* Start the drawer below the topbar so the toggle button stays visible */
+    .ccis-sidebar {
+        top: 60px; /* the topbar's height */
         height: calc(100vh - 60px);
         min-height: calc(100vh - 60px);
     }
 }
 
 @media (min-width: 769px) {
-    /* Guards against the overlay lingering visible if the window is
-       resized up past mobile width while the drawer is "open". */
-    .ccis-sidebar-overlay { display: none !important; }
+    /* Hide the backdrop above mobile width */
+    .ccis-sidebar-overlay {
+        display: none !important;
+    }
 }

@@ -1,7 +1,4 @@
-/* public/js/admin/purchase-order.js — Admin PO tab: approve/reject a
-   CCIS-submitted Purchase Order, then Process/Deliver/Cancel as before.
-   Creation (the old Create-PO form) moved to CCIS — see
-   public/js/ccis/procurement.js. */
+/* Admin Purchase Order tab: approve/cost, reject and deliver modals, and filters. */
 
 function openDeliverModal(id, poNo) {
     document.getElementById('deliverPoNo').value  = poNo;
@@ -10,8 +7,7 @@ function openDeliverModal(id, poNo) {
     document.getElementById('deliverModal').style.display = 'flex';
 }
 
-/* ── Cost modal — the Supply Office sets the PO's actual unit cost when
-   approving it, and can correct it while the PO is approved/processing. ── */
+/* Cost modal: sets the unit cost when approving, or changes it later. */
 const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let poCostQty = 0;
 
@@ -40,7 +36,7 @@ function updatePoCostTotal() {
     document.getElementById('poCostTotal').textContent = peso(unit * poCostQty);
 }
 
-/* ── Reject modal — remarks required ── */
+/* Reject modal (a reason is required) */
 function openPoRejectModal(id, itemDescription) {
     document.getElementById('poRejectForm').action = '/admin/po/' + id + '/reject';
     document.getElementById('poRejectInfo').textContent = `Rejecting "${itemDescription}":`;
@@ -66,7 +62,7 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });
 
-// ── Reopen the modal that actually failed validation ──
+// Reopen the modal whose form failed validation
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
     const modalId = window.PAGE_CONFIG.isDeliverError ? 'deliverModal' : null;
     if (modalId) {

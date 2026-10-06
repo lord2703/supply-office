@@ -33,9 +33,8 @@ class Transaction extends Model
     }
 
     /**
-     * Stock-outs written by the procurement flow (an issued RIS, or a
-     * legacy partial-offer delivery). Deleting one would put stock back
-     * while the RIS still says "issued", so only manual ones are deletable.
+     * Stock-outs created by an issued RIS or an old partial-offer delivery.
+     * These can't be deleted from the Transactions page.
      */
     public function isFromProcurement(): bool
     {

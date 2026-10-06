@@ -46,22 +46,18 @@ class AuthController extends Controller
             'password.min'      => 'Password must be at least 6 characters.',
         ]);
 
-        // SECURITY: keyed by IP ONLY — not username. If it were
-        // username+IP, an attacker could rotate through usernames
-        // (admin, ccis, test, ...) and never trip the counter, since
-        // each username would start its own count from zero. Keying
-        // by IP alone means it doesn't matter WHO they claim to be —
-        // the same attacker on the same connection gets locked out.
+        // Failures are counted per IP address, not per username, so trying
+        // different usernames doesn't reset the count.
         $key = $this->throttleKey($request);
 
-        /* ── 1. Currently locked out? ─────────────────────────── */
+        // 1. Stop if this IP is locked out.
         $state = $this->getState($key);
 
         if ($state['locked_until'] > time()) {
             return $this->lockedResponse($request, $state['locked_until'] - time());
         }
 
-        /* ── 2. Check credentials ─────────────────────────────── */
+        // 2. Check the username and password.
         $user = User::where('name', $request->username)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
@@ -87,7 +83,7 @@ class AuthController extends Controller
                 ->withErrors(['username' => 'Your account has been deactivated. Contact the administrator.']);
         }
 
-        /* ── 3. Success — clear this IP's counter, log in ──────── */
+        // 3. Clear this IP's failure count and log in.
         Cache::forget($key);
 
         $this->logAttempt($request, $user, successful: true, lockedOut: false);
@@ -106,9 +102,7 @@ class AuthController extends Controller
         return redirect()->route('login')->with('status', 'You have been logged out successfully.');
     }
 
-    /* ══════════════════════════════════════════════════════════
-       Throttling helpers — all keyed by IP address alone
-    ══════════════════════════════════════════════════════════ */
+    // Login throttling helpers (counted per IP address).
 
     private function throttleKey(Request $request): string
     {

@@ -9,12 +9,11 @@ use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-// Supply Office review of Activity Design proposals from departments.
+// Supply Office review of Activity Design proposals.
 
 class ActivityDesignController extends Controller
 {
-    // The list lives in the Procurement page's "Activity Design" tab
-    // (ProcurementController); this URL is kept so notification links land there.
+    // Redirects to the Activity Design tab of the Procurement page.
     public function index()
     {
         return redirect()->route('admin.procurement.index', 'activity-designs');
@@ -23,8 +22,7 @@ class ActivityDesignController extends Controller
     // Data for the Procurement page's Activity Design tab.
     public static function listingData(): array
     {
-        // Pending first, then approved, then rejected (portable CASE rather
-        // than MySQL-only FIELD()).
+        // Pending first, then approved, then rejected.
         $activities = Activity::with(['department', 'creator', 'reviewer', 'itemRequests'])
             ->withCount('itemRequests')
             ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END")
@@ -63,7 +61,7 @@ class ActivityDesignController extends Controller
 
     public function reject(Request $request, Activity $activity)
     {
-        // Remarks are REQUIRED when rejecting — the department deserves to know why.
+        // A reason is required when rejecting.
         $data = $request->validate(
             ['remarks' => 'required|string|min:5|max:1000'],
             ['remarks.required' => 'Please state the reason for rejecting this activity design.',
@@ -90,9 +88,7 @@ class ActivityDesignController extends Controller
         return back()->with('success', 'Activity design "' . $activity->name . '" rejected with remarks.');
     }
 
-    // ── "Print" now just opens the department's own uploaded PDF —
-    // there's no structured data to lay out anymore, the PDF IS the
-    // document.
+    // Opens the uploaded Activity Design PDF.
     public function printView(Activity $activity)
     {
         if (!$activity->attachment_path) {

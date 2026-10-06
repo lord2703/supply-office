@@ -34,7 +34,7 @@
     </div>
 </div>
 
-{{-- RIS Table — full width (creation lives on the CCIS side) --}}
+{{-- Requisitions table --}}
         <div class="section-card">
             <div class="section-header">
                 <div class="section-title-row">

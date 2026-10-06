@@ -15,7 +15,7 @@ return new class extends Migration
             $table->integer('quantity')->default(0);
             $table->timestamps();
 
-            // One row per department+item — quantity accumulates as more is issued over time.
+            // One row per department and item.
             $table->unique(['department_id', 'inventory_item_id']);
         });
     }

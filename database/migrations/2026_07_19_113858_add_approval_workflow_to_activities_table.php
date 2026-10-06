@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Save as: database/migrations/2026_07_19_100000_add_approval_workflow_to_activities_table.php
+// Adds the review status, remarks and reviewer to activities.
 
 return new class extends Migration
 {
@@ -19,8 +19,7 @@ return new class extends Migration
             $table->timestamp('reviewed_at')->nullable()->after('reviewed_by');
         });
 
-        // Existing activities were created before the approval workflow
-        // existed — treat them as already approved so nothing breaks.
+        // Existing activities are marked approved.
         \Illuminate\Support\Facades\DB::table('activities')->update(['status' => 'approved']);
     }
 

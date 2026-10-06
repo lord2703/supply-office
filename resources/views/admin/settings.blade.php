@@ -34,7 +34,7 @@
 
 <div class="settings-layout">
 
-    {{-- ══ SYSTEM SETTINGS ════════════════════════════ --}}
+    {{-- System settings --}}
     <div class="section-card">
         <div class="section-title-row" style="margin-bottom:20px">
             <i class="fas fa-gear"></i>
@@ -89,7 +89,7 @@
         </form>
     </div>
 
-    {{-- ══ USER MANAGEMENT ════════════════════════════ --}}
+    {{-- User management --}}
     <div class="inv-layout" style="margin-top:24px">
 
         {{-- Left: Users Table --}}

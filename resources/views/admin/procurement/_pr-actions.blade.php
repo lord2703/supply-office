@@ -1,8 +1,6 @@
-{{-- Admin next-step link for a Purchase Request, shown inside the shared
-     tracker (partials.pr-progress) only when it's the Supply Office's turn.
-     Approve/Disapprove for a pending PR are in the row's Actions column, so
-     this only points to the tab where the PO / IAR / RIS step is done.
-     Receives $req and $p (ItemRequest::procurementProgress()). --}}
+{{-- Link to the tab where the Supply Office's next step for this Purchase
+     Request is done. Shown inside partials.pr-progress on the Supply Office's
+     turn. Receives $req and $p (ItemRequest::procurementProgress()). --}}
 @php
     $adminTab = match($p['stage']) {
         'po_review', 'po_delivery' => ['purchase-orders', 'Open Purchase Order'],

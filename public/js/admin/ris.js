@@ -1,7 +1,4 @@
-/* ============================================================
-   Supply Office — RIS Page Scripts
-   public/js/admin/ris.js
-   ============================================================ */
+/* Admin Requisition (RIS) tab: issue modal and filters. */
 
 const RISForm = (() => {
 
@@ -32,7 +29,7 @@ const RISForm = (() => {
 })();
 
 
-/* ── Filters ───────────────────────────────────────────── */
+/* Filters */
 (function () {
     const search = document.getElementById('searchInput');
     const status = document.getElementById('statusFilter');
@@ -41,7 +38,7 @@ const RISForm = (() => {
     function filter() {
         const q    = search.value.toLowerCase();
         const stat = status.value;
-        // Looked up on every filter so rows replaced after an action are included.
+        // Rows are looked up on each filter, so rows replaced after an action are included.
         document.querySelectorAll('#risTable tbody tr').forEach(row => {
             const matchQ    = row.textContent.toLowerCase().includes(q);
             const matchStat = !stat || row.dataset.status === stat;
@@ -53,7 +50,7 @@ const RISForm = (() => {
     status.addEventListener('change', filter);
 })();
 
-// ── Reopen the Issue modal if its validation failed ─────
+// Reopen the Issue modal if its validation failed
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors && window.PAGE_CONFIG.isIssueError) {
     document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('issueModal').style.display = 'flex';

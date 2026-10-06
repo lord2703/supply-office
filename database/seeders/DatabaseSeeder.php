@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // ── Users ────────────────────────────────────────────
+        // Users
         User::updateOrCreate(['email' => 'admin@gmail.com'], [
             'name'     => 'admin',
             'password' => Hash::make('password'),
@@ -27,17 +27,13 @@ class DatabaseSeeder extends Seeder
             'status'   => 'active',
         ]);
 
-        // ── Department ────────────────────────────────────────
-        // The system serves CCIS exclusively. The Department model/table is
-        // kept only because Activities, RIS, Item Requests, Transactions,
-        // and Department Inventories still reference department_id as a
-        // foreign key — but there is only ever one row now.
+        // The CCIS department (the only department in the system)
         Department::updateOrCreate(
             ['name' => 'CCIS'],
             ['description' => 'College of Computing and Information Sciences']
         );
 
-        // ── Inventory Items ───────────────────────────────────
+        // Inventory items
         $items = [
             ['name' => 'A4 Bond Paper',    'category' => 'Stationery',  'unit' => 'reams', 'quantity' => 100, 'reorder_level' => 20],
             ['name' => 'Ballpen (Blue)',    'category' => 'Stationery',  'unit' => 'pcs',   'quantity' => 200, 'reorder_level' => 50],

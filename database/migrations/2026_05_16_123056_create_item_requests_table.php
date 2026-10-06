@@ -1,5 +1,4 @@
 <?php
-// ── FILE 1: 2026_05_16_000001_create_item_requests_table.php ──
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

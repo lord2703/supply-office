@@ -9,18 +9,14 @@
     <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
     @if($tab === 'activity-designs')
-    {{-- Activity Design tab — the former standalone page's own styles. --}}
+    {{-- Activity Design tab styles --}}
     <link rel="stylesheet" href="{{ asset('css/admin/ccis-requests.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/activity-designs.css') }}">
     @elseif($tab === 'purchase-requests')
-    {{-- The Purchase Request tab is the former standalone "CCIS Requests"
-         page — it keeps its own stylesheet, loaded alone so the PO/IAR/RIS
-         styles can't clash with it. --}}
+    {{-- Purchase Request tab styles --}}
     <link rel="stylesheet" href="{{ asset('css/admin/ccis-requests.css') }}">
     @else
-    {{-- PO/IAR/RIS stylesheets — safe to load together since only one
-         tab's markup is ever in the DOM at a time (see @if/@elseif below),
-         and they already share the same admin design system. --}}
+    {{-- Purchase Order, IAR and RIS tab styles --}}
     <link rel="stylesheet" href="{{ asset('css/admin/pr.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/purchase-order.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin/iar.css') }}">
@@ -39,10 +35,7 @@
         @include('admin.partials.topbar', ['pageTitle' => 'Procurement'])
         <div class="page-body">
 
-            {{-- ══ TAB NAVIGATION ══════════════════════════════════
-                 Full page navigation per tab (not AJAX) — each tab's
-                 own data, modals, and JS load fresh, so nothing from
-                 one tab can collide with another's element IDs. ══ --}}
+            {{-- Tabs (each tab is its own page load) --}}
             <div class="procurement-tabs">
                 <a href="{{ route('admin.procurement.index', 'purchase-requests') }}"
                    class="procurement-tab {{ $tab === 'purchase-requests' ? 'active' : '' }}">
@@ -94,9 +87,7 @@
     </main>
 </div>
 
-{{-- Only the active tab's PAGE_CONFIG + JS load — each tab's script
-     sets window.PAGE_CONFIG itself, so loading more than one at once would
-     have the last one silently clobber the others. --}}
+{{-- Only the active tab's PAGE_CONFIG and script are loaded. --}}
 @if($tab === 'purchase-requests')
 <script>
 window.PAGE_CONFIG = {

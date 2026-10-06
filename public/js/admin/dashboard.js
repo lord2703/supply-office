@@ -1,4 +1,4 @@
-/* public/js/admin/dashboard.js — extracted from dashboard.blade.php inline script */
+/* Admin dashboard: stat count-up and charts. */
 
 // Count-up animation
 document.querySelectorAll('.stat-value[data-count]').forEach(el => {

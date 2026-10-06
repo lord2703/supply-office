@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
-// Users are managed on the Settings page (SettingsController::index).
+// Create, update and delete user accounts (shown on the Settings page).
 class UserManagementController extends Controller
 {
     public function index()
@@ -45,8 +45,7 @@ class UserManagementController extends Controller
             'password' => 'nullable|min:8|confirmed',
         ]);
 
-        /* ── Guard 1: you can't demote or deactivate yourself ──
-           Otherwise an admin can lock themselves out mid-session. */
+        // An admin can't change their own role or deactivate themselves.
         if ($this->isSelf($user)) {
             if ($data['role'] !== $user->role) {
                 return back()->withErrors(['error' => 'You cannot change your own role.']);
@@ -56,10 +55,7 @@ class UserManagementController extends Controller
             }
         }
 
-        /* ── Guard 2: never demote/deactivate the last admin ──
-           If this user is currently the only active admin, and the
-           update would remove their admin power, block it. Otherwise
-           nobody can manage the system anymore. */
+        // The last active admin can't be demoted or deactivated.
         $losingAdminPower = $user->role === 'admin'
             && ($data['role'] !== 'admin' || $data['status'] !== 'active');
 
@@ -86,16 +82,15 @@ class UserManagementController extends Controller
             return back()->withErrors(['error' => 'You cannot delete your own account.']);
         }
 
-        /* ── Guard: never delete the last active admin ── */
+        // The last active admin can't be deleted.
         if ($user->role === 'admin' && $user->status === 'active' && $this->isLastActiveAdmin($user)) {
             return back()->withErrors([
                 'error' => 'This is the last active admin account. Create another admin first before deleting it.',
             ]);
         }
 
-        /* ── Guard: keep users who have records ──
-           The database cascades a user's delete to their Purchase Requests,
-           chat messages and Activity Designs. Deactivating keeps the history. */
+        // Users with purchase requests, messages or activity designs can't be
+        // deleted, because the database would delete those records too.
         $hasRecords = ItemRequest::where('requester_id', $user->id)->exists()
             || Activity::where('created_by', $user->id)->exists()
             || RequestMessage::where('sender_id', $user->id)->exists();

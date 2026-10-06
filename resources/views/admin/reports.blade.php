@@ -32,7 +32,7 @@
     </button>
 </div>
 
-{{-- ══ INVENTORY REPORT ════════════════════════════════ --}}
+{{-- Inventory report --}}
 <div id="tab-inventory">
     <div class="section-card">
         <div class="section-header">
@@ -125,7 +125,7 @@
     </div>
 </div>
 
-{{-- ══ IUR REPORT ══════════════════════════════════════ --}}
+{{-- IUR report --}}
 <div id="tab-iur" style="display:none">
     <div class="section-card" style="margin-bottom:20px">
         <div class="section-title-row" style="margin-bottom:16px">

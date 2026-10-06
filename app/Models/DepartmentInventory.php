@@ -14,10 +14,7 @@ class DepartmentInventory extends Model
     public function inventoryItem()  { return $this->belongsTo(InventoryItem::class); }
 
     /**
-     * Add to (or create) this department's on-hand quantity for an item.
-     * Called when CCIS confirms it received issued items
-     * (Ccis\ProcurementController::confirmRisReceived, and the legacy
-     * Ccis\RequestController::confirmReceived).
+     * Add to this department's quantity of an item, creating the row if needed.
      */
     public static function addStock(int $departmentId, int $inventoryItemId, int $quantity): self
     {

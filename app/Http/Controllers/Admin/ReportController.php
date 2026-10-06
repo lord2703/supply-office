@@ -63,8 +63,7 @@ class ReportController extends Controller
     }
 
     /**
-     * Validated IUR date filter, so garbage URL input (?date_from=banana)
-     * shows a clean validation error instead of an error page.
+     * Validate and return the IUR date range.
      *
      * @return array{0: ?string, 1: ?string}
      */

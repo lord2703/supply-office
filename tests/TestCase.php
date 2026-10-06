@@ -8,11 +8,9 @@ use RuntimeException;
 abstract class TestCase extends BaseTestCase
 {
     /**
-     * Tests use RefreshDatabase, which wipes the database they run on.
-     * Pin them to an in-memory SQLite database in code — environment
-     * variables alone are not enough, because a DB_CONNECTION already set
-     * in the shell wins over phpunit.xml and would point them at the real
-     * MySQL database.
+     * Runs every test on an in-memory SQLite database. RefreshDatabase wipes
+     * the database a test runs on, and a DB_CONNECTION set in the shell would
+     * otherwise override phpunit.xml and point the tests at the real database.
      */
     public function createApplication()
     {

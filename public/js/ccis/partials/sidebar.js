@@ -1,14 +1,5 @@
-/* public/js/ccis/partials/sidebar.js — sidebar open/close toggle
-   Split out of topbar.js so the sidebar owns its own behavior.
-   Note: the toggle *button* (#ccisToggle) lives in the topbar's
-   markup, not the sidebar's — wrapping in DOMContentLoaded means
-   this works correctly regardless of which partial's HTML the
-   browser has parsed first.
-
-   FIX: added a dimmed backdrop (#ccisSidebarOverlay), body-scroll
-   lock while the drawer is open, Escape-to-close, and a reset if the
-   window is resized back up to desktop width while "open" — matching
-   what the admin-side drawer already needed. */
+/* CCIS sidebar: opens and closes the mobile drawer. The toggle button is in
+   the topbar, so this runs after DOMContentLoaded. */
 
 document.addEventListener('DOMContentLoaded', function() {
 

@@ -16,17 +16,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-// Procurement (PR → PO → IAR → RIS) belongs to CCIS end-to-end, same as
-// PPMP: CCIS initiates every stage, Admin/Supply Office only views,
-// approves, or rejects. The Purchase Request itself is CCIS's item
-// request (Ccis\RequestController, shown on the Purchase Request tab). The
-// Supply Office delivers the PO to CCIS, and CCIS inspects it (IAR
-// accept/reject); a rejected delivery is redelivered by the Supply Office
-// on the same IAR (Admin\IarController::redeliver).
-//
-// Every action that moves stock or creates the next document locks its
-// row and re-checks the status inside a transaction, so a double click
-// (or two open tabs) can't apply it twice.
+// CCIS procurement: raise POs from approved Purchase Requests, inspect
+// deliveries (IAR), request issues (RIS), confirm receipt and print.
+// Actions that move stock or create the next document lock their row and
+// re-check its status, so they apply only once.
 class ProcurementController extends Controller
 {
     private const TABS = ['purchase-requests', 'purchase-orders', 'inspections', 'requisitions'];
@@ -38,8 +31,7 @@ class ProcurementController extends Controller
         }
 
         $data = match ($tab) {
-            // Purchase Requests = CCIS's item requests (+ Activity Designs);
-            // RequestController handles their submit/agree/chat actions.
+            // The Purchase Request tab's data comes from RequestController.
             'purchase-requests' => app(RequestController::class)->listingData(),
             'purchase-orders'   => $this->purchaseOrdersData(),
             'inspections'       => $this->inspectionsData(),
@@ -55,8 +47,7 @@ class ProcurementController extends Controller
 
         $pos = $mine()->with(['approver', 'iar', 'itemRequest'])->latest()->paginate(Setting::perPage());
 
-        // This CCIS user's approved Purchase Requests that don't have a PO
-        // yet — offered as the source when creating a PO.
+        // Approved Purchase Requests without a PO, offered in the New PO form.
         $availablePrs = $this->procurableRequests()->get()
             ->filter(fn(ItemRequest $r) => $r->procurementShortfall() > 0)
             ->values();
@@ -102,18 +93,17 @@ class ProcurementController extends Controller
     private function procurableRequests()
     {
         return ItemRequest::where('requester_id', Auth::id())
-            // approved = every new PR; the rest = legacy stock-flow leftovers
+            // 'approved' is the normal case; the others are old stock-flow requests
             ->whereIn('status', ['approved', 'disapproved', 'cancelled', 'partial_agreed'])
             ->where('po_generated', false)
             ->latest();
     }
 
-    // ── Create a Purchase Order — no cost/supplier input, CCIS doesn't
-    // have supplier pricing visibility. Admin fills that in on approval. ──
+    // Raise a Purchase Order from an approved Purchase Request. The Supply
+    // Office sets the cost when it approves the PO.
     public function storePo(Request $request)
     {
-        // A PO is always raised from an approved Purchase Request — its item,
-        // category, unit and quantity come from that PR, not free text.
+        // Item, category, unit and quantity are copied from the Purchase Request.
         $data = $request->validate([
             'item_request_id' => 'required|integer',
             'delivery_terms'  => 'nullable|string|max:255',
@@ -160,8 +150,7 @@ class ProcurementController extends Controller
         return back()->with('success', $po->po_no . ' submitted for Supply Office review.');
     }
 
-    // ── Edit a PO the Supply Office hasn't reviewed yet. Only delivery
-    // terms and remarks — item, unit and quantity come from the PR. ──
+    // Edit the delivery terms and remarks of a PO that is still pending.
     public function updatePo(Request $request, PurchaseOrder $po)
     {
         abort_if((int) $po->created_by !== (int) Auth::id(), 403);
@@ -190,10 +179,8 @@ class ProcurementController extends Controller
         return back()->with('success', $po->po_no . ' updated.');
     }
 
-    // ── CCIS inspects what the Supply Office delivered (IAR). The IAR is
-    // created when Admin marks the PO delivered. Accepting records the
-    // accepted quantity into Supply Office stock, which is then released
-    // to CCIS through the RIS. ──
+    // Accept a delivery after inspection. The accepted quantity is added to
+    // Supply Office stock and later issued to CCIS through an RIS.
     public function acceptIar(Request $request, Iar $iar)
     {
         abort_if((int) $iar->created_by !== (int) Auth::id(), 403);
@@ -210,7 +197,7 @@ class ProcurementController extends Controller
         $partial = (int) $data['quantity_accepted'] < (int) $iar->quantity_delivered;
 
         $accepted = DB::transaction(function () use ($iar, $data, $partial) {
-            // Lock and re-check so a double submit can't add the stock twice.
+            // Lock and re-check the IAR so stock is added only once.
             $iar = Iar::lockForUpdate()->find($iar->id);
             if (!$iar || $iar->status !== 'for_inspection') {
                 return false;
@@ -225,9 +212,7 @@ class ProcurementController extends Controller
                 'inspected_at'      => now(),
             ]);
 
-            // Into the PR's own catalog item when there is one (the PO
-            // description may differ), else matched/created by name. It
-            // leaves Supply Office stock again when the RIS is issued.
+            // Add to the Purchase Request's catalog item, or match/create one by name.
             $po   = $iar->purchaseOrder;
             $item = InventoryItem::find($po?->itemRequest?->inventory_item_id)
                  ?? InventoryItem::where('name', $iar->item_description)->first();
@@ -302,7 +287,7 @@ class ProcurementController extends Controller
         return back()->with('success', $iar->iar_no . ' rejected — the Supply Office has been told to redeliver.');
     }
 
-    // ── Create a Requisition/Issue Slip for stock the Supply Office has ──
+    // Request items the Supply Office already has in stock.
     public function storeRis(Request $request)
     {
         $data = $request->validate([
@@ -327,8 +312,7 @@ class ProcurementController extends Controller
         return back()->with('success', $ris->ris_no . ' submitted successfully.');
     }
 
-    // ── IAR accepted → CCIS requests its issue. Creates the RIS for the
-    // accepted quantity, linked back to the IAR and its Purchase Request. ──
+    // Create an RIS for the accepted quantity of an IAR.
     public function requestRisFromIar(Iar $iar)
     {
         abort_if((int) $iar->created_by !== (int) Auth::id(), 403);
@@ -379,14 +363,14 @@ class ProcurementController extends Controller
         return back()->with('success', $ris->ris_no . ' submitted — the Supply Office will issue the items next.');
     }
 
-    // ── CCIS confirms it physically received an issued RIS. This is the
-    // last step of a PR: credits "My Inventory" and closes the PR. ──
+    // Confirm receipt of an issued RIS: add the items to My Inventory and
+    // complete the Purchase Request.
     public function confirmRisReceived(Ris $ris)
     {
         abort_if((int) $ris->requested_by !== (int) Auth::id(), 403);
 
         $confirmed = DB::transaction(function () use ($ris) {
-            // Lock and re-check so a double submit can't credit My Inventory twice.
+            // Lock and re-check the RIS so My Inventory is credited only once.
             $ris = Ris::lockForUpdate()->find($ris->id);
             if (!$ris || !$ris->isAwaitingReceipt()) {
                 return false;
@@ -422,9 +406,7 @@ class ProcurementController extends Controller
             . ($ris->itemRequest ? ' ' . $ris->itemRequest->pr_no . ' is complete.' : ''));
     }
 
-    // ── Print views — CCIS can print its own documents. Reuses the Admin
-    // print templates (standalone pages, no admin layout), but checks
-    // ownership here since the admin.*.print routes are admin-only. ──
+    // Printable PO, IAR and RIS for the CCIS user who owns them.
     public function printPo(PurchaseOrder $po)
     {
         abort_if((int) $po->created_by !== (int) Auth::id(), 403);

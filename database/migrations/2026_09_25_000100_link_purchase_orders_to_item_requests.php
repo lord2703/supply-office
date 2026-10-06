@@ -5,14 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * CCIS's item requests (the "CCIS Requests" / "My Requests" pages) ARE
- * the Purchase Request now — the separate purchase_requests flow on the
- * Procurement page was a duplicate. A PO is raised from whichever part
- * of a request the Supply Office couldn't fill from stock, so the PO
- * links back to the item request instead.
- *
- * purchase_requests / purchase_orders.purchase_request_id are left in
- * place (not dropped) so existing records aren't lost.
+ * Links each purchase order to the item request (Purchase Request) it
+ * was raised from, and marks item requests that have a PO.
  */
 return new class extends Migration
 {

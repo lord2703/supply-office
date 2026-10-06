@@ -60,7 +60,7 @@
                     <option value="cancelled"   {{ $status === 'cancelled'   ? 'selected' : '' }}>Cancelled</option>
                 </select>
             </div>
-            {{-- Activity filter — new, ties reports to a specific Activity Design --}}
+            {{-- Activity filter --}}
             <div class="ccis-form-group" style="margin:0;min-width:180px">
                 <label for="rptActivity">Activity</label>
                 <select name="activity_id" id="rptActivity" class="filter-select">

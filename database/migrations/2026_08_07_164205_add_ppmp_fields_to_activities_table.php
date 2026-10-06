@@ -5,12 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Brings the Activity Design table in line with the University's PPMP
- * (Project Procurement Management Plan) Excel form. The Excel tracks, per
- * procurement package: Object of Expenditure, Recommended Mode of
- * Procurement, Pre-Procurement Conference, Start/End of Procurement
- * Activity, Expected Delivery/Implementation Period, Source of Funds, and
- * Budget Code — none of which previously existed on `activities`.
+ * Adds the PPMP (Project Procurement Management Plan) form fields to
+ * activities: object of expenditure, mode of procurement, pre-procurement
+ * conference, procurement start/end, expected delivery, source of funds
+ * and budget code.
  */
 return new class extends Migration
 {

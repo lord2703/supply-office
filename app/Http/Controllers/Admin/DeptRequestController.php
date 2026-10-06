@@ -14,13 +14,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-// Handles CCIS's Purchase Requests (item requests). This is the two-party
-// model — CCIS submits, Supply Office (admin) handles — the old
-// separate "ppmp" reviewer role has been folded into admin.
+// Supply Office actions on CCIS Purchase Requests: approve, disapprove,
+// mark delivered (old stock flow) and chat.
 class DeptRequestController extends Controller
 {
-    // The list lives in the Procurement page's "Purchase Request" tab now
-    // (ProcurementController); this URL is kept so old links still land there.
+    // Redirects to the Purchase Request tab of the Procurement page.
     public function index()
     {
         return redirect()->route('admin.procurement.index', 'purchase-requests');
@@ -35,7 +33,7 @@ class DeptRequestController extends Controller
         return compact('requests') + self::statCounts();
     }
 
-    // ── Live JSON for stat-card polling ───────────────
+    // Stat-card counts for live polling.
     public function liveData()
     {
         return response()->json(self::statCounts() + [
@@ -53,18 +51,15 @@ class DeptRequestController extends Controller
         ];
     }
 
-    // ── Approve the Purchase Request (with the estimated unit cost) ──
-    // No stock moves here: an approved PR goes on to PO → delivery →
-    // IAR → RIS, and CCIS confirms receipt at the end.
+    // Approve a pending Purchase Request with its estimated unit cost.
+    // No stock moves here; the request continues through PO, IAR and RIS.
     public function approve(Request $request, ItemRequest $req)
     {
         if ($req->status !== 'pending') {
             return back()->with('error', 'This request has already been handled.');
         }
 
-        // The Supply Office owns pricing: it confirms (or sets, for custom
-        // items) the estimated unit cost here. The actual cost is set when
-        // the PO is approved (PurchaseOrderController::approve / updateCost).
+        // Estimated unit cost; the actual cost is set when the PO is approved.
         $data = $request->validate(
             ['unit_cost' => 'required|numeric|min:0'],
             ['unit_cost.required' => 'Enter the estimated unit cost for ' . $req->pr_no . '.']
@@ -91,17 +86,14 @@ class DeptRequestController extends Controller
         return back()->with('success', $req->pr_no . ' approved — CCIS can now raise its Purchase Order.');
     }
 
-    // ── Mark an approved/fulfilled request as delivered ──
-    // Notifies CCIS, who then confirms actual physical receipt themselves
-    // (RequestController::confirmReceived on the CCIS side).
+    // Mark an old stock-flow request as delivered and ask CCIS to confirm receipt.
     public function markDelivered(ItemRequest $req)
     {
-        // Only for requests handled under the old from-stock flow — new PRs
-        // are delivered through PO → IAR → RIS instead.
+        // Only requests on the old stock flow are delivered here.
         if (!$req->legacy_stock_flow) {
             return back()->with('error', 'This request is delivered through its PO, IAR and RIS.');
         }
-        // Locked and re-checked so a double submit can't deduct stock twice.
+        // Lock and re-check the request so stock is deducted only once.
         $error = DB::transaction(function () use ($req) {
             $req = ItemRequest::lockForUpdate()->find($req->id);
 
@@ -112,9 +104,8 @@ class DeptRequestController extends Controller
                 return 'This item has already been marked delivered.';
             }
 
-            // A full approval under the old flow already deducted stock. An
-            // agreed partial offer never did — deduct the agreed quantity
-            // now, as it physically leaves the Supply Office.
+            // An agreed partial offer deducts its stock here; a full approval
+            // deducted it when it was approved.
             if ($req->status === 'partial_agreed') {
                 $item = $req->inventoryItem ? InventoryItem::lockForUpdate()->find($req->inventory_item_id) : null;
                 if (!$item || $item->quantity < $req->quantity_approved) {
@@ -159,7 +150,7 @@ class DeptRequestController extends Controller
         return back()->with('success', '"' . $req->item_description . '" marked as delivered — CCIS has been notified.');
     }
 
-    // ── Disapprove the Purchase Request ────────────────
+    // Disapprove a pending Purchase Request, with an optional reason.
     public function disapprove(Request $request, ItemRequest $req)
     {
         $data = $request->validate(['message' => 'nullable|string|max:500']);
@@ -193,7 +184,7 @@ class DeptRequestController extends Controller
         return back()->with('success', $req->pr_no . ' disapproved.');
     }
 
-    // ── Admin sends a chat message ────────────────────
+    // Send a chat message to CCIS about this request.
     public function message(Request $request, ItemRequest $req)
     {
         $request->validate(['message' => 'required|string|max:1000']);
@@ -216,12 +207,11 @@ class DeptRequestController extends Controller
         return response()->json(['success' => true]);
     }
 
-    // ── Get messages — admin sees the full ccis <-> admin
-    // conversation (no internal-only layer anymore)
+    // Return the chat thread for this request.
     public function getMessages(ItemRequest $req)
     {
-        // Opening the thread = seen: mark CCIS's messages read (clears the
-        // Chat badge) and the matching bell notifications too.
+        // Opening the thread marks CCIS's messages and the related bell
+        // notifications as read.
         $req->messages()->where('sender_role', '!=', 'admin')->where('is_read', false)->update(['is_read' => true]);
         Notification::markChatRead(Auth::id(), $req);
 

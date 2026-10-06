@@ -27,7 +27,7 @@
         <div class="stat-icon"><i class="fas fa-right-left"></i></div>
         <div class="stat-info">
             <span class="stat-label">Total Transactions</span>
-            {{-- data-stat="total" — updated live --}}
+            {{-- updated by live polling --}}
             <span class="stat-value" data-stat="total">{{ $totalTxn }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-right-left"></i></div>
@@ -36,7 +36,7 @@
         <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
         <div class="stat-info">
             <span class="stat-label">Today</span>
-            {{-- data-stat="today" — updated live --}}
+            {{-- updated by live polling --}}
             <span class="stat-value" data-stat="today">{{ $todayTxn }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-calendar-day"></i></div>
@@ -45,7 +45,7 @@
         <div class="stat-icon"><i class="fas fa-boxes-stacked"></i></div>
         <div class="stat-info">
             <span class="stat-label">Total Issued</span>
-            {{-- data-stat="issued" — updated live --}}
+            {{-- updated by live polling --}}
             <span class="stat-value" data-stat="issued">{{ $totalIssued }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-boxes-stacked"></i></div>
@@ -138,7 +138,7 @@
     @endif
 </div>
 
-{{-- ── Record Stock-Out Modal ── --}}
+{{-- Record stock-out modal --}}
 <div class="modal-overlay" id="recordModal" style="display:none">
     <div class="modal-card" style="max-width:480px;width:95%">
         <div class="modal-header">

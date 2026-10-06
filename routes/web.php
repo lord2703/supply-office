@@ -26,9 +26,7 @@ use App\Http\Controllers\Ccis\ReportController          as CcisReport;
 use App\Http\Controllers\Ccis\InventoryController       as CcisInventory;
 use App\Http\Controllers\Ccis\ProcurementController     as CcisProcurement;
 
-/* ══════════════════════════════════════════════════════
-   PUBLIC
-══════════════════════════════════════════════════════ */
+// Public routes
 Route::get('/',        fn() => redirect()->route('login'));
 Route::get('/login',   [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login',  [AuthController::class, 'login'])->name('login.post');
@@ -36,19 +34,14 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->get('/ccis', fn() => redirect()->route('ccis.dashboard'));
 
-/* ══════════════════════════════════════════════════════
-   NOTIFICATIONS — shared by admin and ccis alike
-   (scoped internally by Auth::id(), not by role)
-══════════════════════════════════════════════════════ */
+// Notifications (admin and CCIS, scoped to the logged-in user)
 Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/fetch',          [NotificationController::class, 'fetch'])->name('fetch');
     Route::post('/{notification}/read', [NotificationController::class, 'markRead'])->name('read');
     Route::post('/mark-all-read', [NotificationController::class, 'markAllRead'])->name('markAllRead');
 });
 
-/* ══════════════════════════════════════════════════════
-   CCIS ONLY
-══════════════════════════════════════════════════════ */
+// CCIS routes
 Route::middleware(['auth', 'role:ccis'])
     ->prefix('ccis')
     ->name('ccis.')
@@ -61,7 +54,7 @@ Route::middleware(['auth', 'role:ccis'])
         Route::post('/activities',              [CcisRequestCtrl::class, 'storeActivity'])->name('activities.store');
         Route::post('/activities/{activity}/attach-pdf', [CcisRequestCtrl::class, 'attachPdf'])->name('activities.attach-pdf');
 
-        // Static routes BEFORE wildcard {req}
+        // Static routes before the {req} wildcard
         Route::get('/requests/live',            [CcisRequestCtrl::class, 'liveData'])->name('requests.live');
         Route::get('/requests',                 [CcisRequestCtrl::class, 'index'])->name('requests.index');
         Route::post('/requests',                [CcisRequestCtrl::class, 'store'])->name('requests.store');
@@ -76,14 +69,8 @@ Route::middleware(['auth', 'role:ccis'])
         Route::put('/profile',          [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
-        // Procurement (PR / PO / IAR / RIS) — per the client, this belongs
-        // to CCIS end-to-end just like PPMP. CCIS submits the PR (the
-        // "Purchase Requests" page, requests.* above), raises a PO for
-        // whatever stock couldn't cover, inspects deliveries (IAR accept/
-        // reject) and creates RIS; Admin/Supply Office only views,
-        // approves, or rejects each one — see Admin\DeptRequestController,
-        // Admin\PurchaseOrderController, Admin\RisController, Admin\IarController.
-        // Print routes — static paths BEFORE the {tab?} wildcard
+        // Procurement: Purchase Orders, Inspection (IAR) and Requisitions (RIS).
+        // Print routes come before the {tab?} wildcard.
         Route::get('/procurement/po/{po}/print',   [CcisProcurement::class, 'printPo'])->name('procurement.po.print');
         Route::get('/procurement/iar/{iar}/print', [CcisProcurement::class, 'printIar'])->name('procurement.iar.print');
         Route::get('/procurement/ris/{ris}/print', [CcisProcurement::class, 'printRis'])->name('procurement.ris.print');
@@ -98,11 +85,7 @@ Route::middleware(['auth', 'role:ccis'])
         Route::post('/procurement/ris/{ris}/confirm-received', [CcisProcurement::class, 'confirmRisReceived'])->name('procurement.ris.confirm-received');
     });
 
-/* ══════════════════════════════════════════════════════
-   ADMIN ONLY — now covers Purchase Requests, Purchase Orders,
-   IAR/RIS, and Department Requests, formerly split off under a
-   separate ppmp role/portal
-══════════════════════════════════════════════════════ */
+// Admin (Supply Office) routes
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
@@ -144,19 +127,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::put('/profile',          [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
-        // Procurement — consolidated tabbed page (PO/IAR/RIS in one
-        // sidebar entry). The individual routes below handle every
-        // approve/reject/print action — this only adds the tabbed GET view.
-        //
-        // Purchase Requests are CCIS's item requests, reviewed on the
-        // "Purchase Requests" page (ccis-requests.* routes below). The old
-        // standalone PR tab/PrController duplicated that flow and was removed.
+        // Procurement page (tabbed)
         Route::get('/procurement/{tab?}', [ProcurementController::class, 'index'])->name('procurement.index');
 
-        // Purchase Order — creation moved to CCIS (see ccis.procurement.po.store).
-        // Admin approves/rejects, then still owns Process → Deliver → Cancel
-        // (only Admin knows when the supplier actually ships/arrives).
-        // Marking a PO delivered creates its IAR for CCIS to inspect.
+        // Purchase Orders
         Route::post('/po/{po}/approve', [PurchaseOrderController::class, 'approve'])->name('po.approve');
         Route::post('/po/{po}/reject',  [PurchaseOrderController::class, 'reject'])->name('po.reject');
         Route::get('/po/{po}/print',    [PurchaseOrderController::class, 'printView'])->name('po.print');
@@ -165,27 +139,22 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/po/{po}/deliver',      [PurchaseOrderController::class, 'deliver'])->name('po.deliver');
         Route::post('/po/{po}/cancel',       [PurchaseOrderController::class, 'cancel'])->name('po.cancel');
 
-        // IAR — CCIS inspects (ccis.procurement.iar.accept/reject); the
-        // Supply Office redelivers a rejected delivery for re-inspection.
+        // Inspection (IAR)
         Route::get('/iar/{iar}/print',       [IarController::class, 'printView'])->name('iar.print');
         Route::post('/iar/{iar}/redeliver',  [IarController::class, 'redeliver'])->name('iar.redeliver');
 
-        // RIS — creation moved to CCIS (see ccis.procurement.ris.store).
-        // issue()/deny() ARE the approve/reject actions here.
+        // Requisitions (RIS)
         Route::get('/ris/{ris}/print',  [RisController::class, 'printView'])->name('ris.print');
         Route::post('/ris/{ris}/issue', [RisController::class, 'issue'])->name('ris.issue');
         Route::post('/ris/{ris}/deny',  [RisController::class, 'deny'])->name('ris.deny');
 
-        // Activity Designs (PPMP) — reviewed in the Procurement page's
-        // "Activity Design" tab; the GET below just redirects there so
-        // notification links keep working.
+        // Activity Designs (the GET redirects to the Procurement tab)
         Route::get('/activity-designs',                     [ActivityDesignController::class, 'index'])->name('activity-designs.index');
         Route::post('/activity-designs/{activity}/approve', [ActivityDesignController::class, 'approve'])->name('activity-designs.approve');
         Route::post('/activity-designs/{activity}/reject',  [ActivityDesignController::class, 'reject'])->name('activity-designs.reject');
         Route::get('/activity-designs/{activity}/print',    [ActivityDesignController::class, 'printView'])->name('activity-designs.print');
 
-        // Purchase Requests from CCIS (URLs/route names stay "ccis-requests"
-        // so existing links keep working) — static routes BEFORE {req} wildcard
+        // Purchase Requests (static routes before the {req} wildcard)
         Route::get('/ccis-requests/live',                 [DeptRequestController::class, 'liveData'])->name('ccis-requests.live');
         Route::get('/ccis-requests',                       [DeptRequestController::class, 'index'])->name('ccis-requests.index');
         Route::post('/ccis-requests/{req}/approve',        [DeptRequestController::class, 'approve'])->name('ccis-requests.approve');

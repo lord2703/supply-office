@@ -1,17 +1,92 @@
-/* public/css/admin/prints/report-print.css — extracted inline styles */
+/* Print styles: report */
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: Arial, sans-serif; font-size: 13px; color: #111; padding: 30px; }
-        .header { text-align: center; margin-bottom: 20px; }
-        .header h1 { font-size: 18px; font-weight: 700; }
-        .header p  { font-size: 12px; color: #555; margin-top: 4px; }
-        .meta { display: flex; gap: 30px; margin-bottom: 16px; font-size: 12px; color: #555; flex-wrap: wrap; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th { background: #111318; color: #fff; padding: 9px 12px; text-align: left; font-size: 11px; letter-spacing: 0.5px; }
-        td { padding: 8px 12px; border-bottom: 1px solid #eee; }
-        tr:nth-child(even) td { background: #f9f9f9; }
-        .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
-        .in  { background:#dcfce7; color:#16A34A; }
-        .low { background:#fef9c3; color:#92400e; }
-        .out { background:#fee2e2; color:#DC2626; }
-        @media print { body { padding: 0; } }
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: #111;
+    padding: 30px;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.header p {
+    font-size: 12px;
+    color: #555;
+    margin-top: 4px;
+}
+
+.meta {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: #555;
+    flex-wrap: wrap;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th {
+    background: #111318;
+    color: #fff;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #eee;
+}
+
+tr:nth-child(even) td {
+    background: #f9f9f9;
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.in {
+    background: #dcfce7;
+    color: #16A34A;
+}
+
+.low {
+    background: #fef9c3;
+    color: #92400e;
+}
+
+.out {
+    background: #fee2e2;
+    color: #DC2626;
+}
+
+@media print {
+    body {
+        padding: 0;
+    }
+}

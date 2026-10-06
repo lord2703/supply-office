@@ -1,6 +1,6 @@
-/* public/js/admin/transactions.js — extracted from transactions.blade.php inline script */
+/* Admin transactions page: live stats, stock-out modal and search. */
 
-// ── Live polling ──────────────────────────────────────
+// Live polling
 window.livePollUrl = window.PAGE_CONFIG.liveUrl;
 window.onLiveData  = function(data) {
     document.querySelectorAll('[data-stat="total"]').forEach(el => el.textContent = data.total);
@@ -8,7 +8,7 @@ window.onLiveData  = function(data) {
     document.querySelectorAll('[data-stat="issued"]').forEach(el => el.textContent = data.total_issued);
 };
 
-// ── Stock helper ──────────────────────────────────────
+// Stock helper
 function updateStock(sel) {
     const opt  = sel.options[sel.selectedIndex];
     const qty  = opt.dataset.qty  || 0;
@@ -24,7 +24,7 @@ function updateStock(sel) {
     }
 }
 
-// ── Search ────────────────────────────────────────────
+// Search
 document.getElementById('txnSearch').addEventListener('input', function() {
     const q = this.value.toLowerCase();
     document.querySelectorAll('#txnTable tbody tr').forEach(row => {
@@ -32,7 +32,7 @@ document.getElementById('txnSearch').addEventListener('input', function() {
     });
 });
 
-// ── Open modal if validation failed ──────────────────
+// Reopen the modal if validation failed
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
     document.getElementById('recordModal').style.display = 'flex';
 }

@@ -4,14 +4,13 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Save as: database/migrations/2026_07_20_000000_remove_suppliers_feature.php
+// Removes the suppliers table and the columns that reference it.
 
 return new class extends Migration
 {
     public function up(): void
     {
-        // Drop the foreign keys FIRST — MySQL won't let you drop
-        // the suppliers table while these still reference it.
+        // Drop the foreign keys before the suppliers table.
         Schema::table('purchase_orders', function (Blueprint $table) {
             $table->dropConstrainedForeignId('supplier_id');
         });

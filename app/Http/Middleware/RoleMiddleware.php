@@ -21,8 +21,7 @@ class RoleMiddleware
 
         $user = Auth::user();
 
-        // Deactivated while logged in — end the session. The login form
-        // shows errors under 'username'.
+        // Log out deactivated users.
         if ($user->status === 'inactive') {
             Auth::logout();
             $request->session()->invalidate();
@@ -32,7 +31,7 @@ class RoleMiddleware
                 ->withErrors(['username' => 'Your account has been deactivated. Contact the administrator.']);
         }
 
-        // Flatten roles — handles both 'admin,ccis' and separate args
+        // Accepts 'admin,ccis' or separate arguments
         $allowed = [];
         foreach ($roles as $role) {
             foreach (explode(',', $role) as $r) {

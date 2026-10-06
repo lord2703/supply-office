@@ -20,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        // Admin → Settings values (system name, institution, ...) for every page.
+        // Makes the Admin → Settings values available to every view as $appSettings.
         View::composer('*', fn ($view) => $view->with('appSettings', Setting::values()));
     }
 }

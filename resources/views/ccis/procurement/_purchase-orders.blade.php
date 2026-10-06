@@ -1,4 +1,4 @@
-{{-- CCIS — Purchase Order tab --}}
+{{-- Purchase Order tab --}}
 <div class="ccis-stat-grid">
     <div class="ccis-stat-card blue">
         <div class="ccis-stat-icon"><i class="fas fa-file-contract"></i></div>
@@ -41,8 +41,7 @@
                         default                 => 'pending',
                     };
 
-                    // How far along the Supply Office has moved this PO —
-                    // Submitted → Approved → Processing → Delivered → Inspected.
+                    // Progress: Submitted → Approved → Processing → Delivered → Inspected
                     $poInspected = $po->iar && $po->iar->isAccepted();
                     $poReached = match(true) {
                         $poInspected                  => 4,
@@ -100,7 +99,7 @@
                     </td>
                     <td>{{ $po->created_at->format('M d, Y') }}</td>
                     <td>
-                        {{-- Editable only while the Supply Office hasn't reviewed it --}}
+                        {{-- Editable until the Supply Office reviews it --}}
                         @if($po->status === 'pending')
                         <button type="button" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Edit PO"
                                 onclick="openEditPo(this)"
@@ -130,8 +129,7 @@
     @endif
 </div>
 
-{{-- Edit PO Modal — only delivery terms and remarks: the item, unit and
-     quantity come from the Purchase Request and can't be changed here. --}}
+{{-- Edit PO modal (delivery terms and remarks) --}}
 <div class="ccis-modal" id="editPoModal" style="display:none">
     <div class="ccis-modal-card" style="max-width:480px">
         <div class="ccis-modal-header">
@@ -182,8 +180,7 @@
         <form method="POST" action="{{ route('ccis.procurement.po.store') }}">
             @csrf
             <div class="ccis-modal-body">
-                {{-- A PO is always for an approved Purchase Request — the item
-                     details come from that PR (read-only here). --}}
+                {{-- Item details are copied from the chosen Purchase Request. --}}
                 @if($availablePrs->count())
                 <div class="ccis-form-group">
                     <label for="poFromPr">Approved Purchase Request <span class="ccis-req">*</span></label>

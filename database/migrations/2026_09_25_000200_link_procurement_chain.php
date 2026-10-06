@@ -6,16 +6,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Every Purchase Request now runs the full chain:
+ * Links the procurement chain:
  *   PR (approved) → PO → delivered → IAR (accepted) → RIS (issued) → CCIS confirms receipt
  *
- * - item_requests.legacy_stock_flow: requests the Supply Office had already
- *   handled under the old "approve/partial from stock → mark delivered"
- *   flow. They keep working the old way so nothing in progress gets stuck.
- * - ris.item_request_id / ris.iar_id: a RIS raised from an accepted IAR,
- *   tying the issue back to the PR it fulfils.
- * - ris.received_at: CCIS confirms physical receipt of issued items (this
- *   is when they're credited to the department's own inventory).
+ * - item_requests.legacy_stock_flow: requests handled by the earlier
+ *   "approve from stock → mark delivered" flow.
+ * - ris.item_request_id / ris.iar_id: the PR and IAR an RIS was raised from.
+ * - ris.received_at: when CCIS confirmed receipt (credited to its inventory).
  */
 return new class extends Migration
 {
@@ -33,7 +30,7 @@ return new class extends Migration
                 ->constrained('iars')->nullOnDelete();
             $table->timestamp('received_at')->nullable()->after('issued_at');
         });
-        // Already-issued slips were credited at issue time under the old flow.
+        // Slips issued before this migration are marked as received.
         DB::table('ris')->where('status', 'issued')->update(['received_at' => DB::raw('issued_at')]);
     }
 

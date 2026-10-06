@@ -1,8 +1,4 @@
-/* public/css/ccis/activity-designs.css
-   Styles for the "Activity Designs" table on the CCIS "My Requests" page.
-   Mirrors the University's PPMP Excel layout — same treatment as the
-   admin-side Activity Designs table (public/css/admin/activity-designs.css),
-   minus the modal/action-button styles this read-only view doesn't need. */
+/* CCIS Activity Designs table (laid out like the PPMP form) */
 
 .ad-badge {
     display: inline-flex;
@@ -29,14 +25,14 @@
     color: #991B1B;
 }
 
-/* ── Live PPMP-matching table ──────────────────────────── */
-/* #activityTable (ID selector) is used throughout this block specifically
-   to out-specificity requests.css's ".ccis-table thead th" rule (which sets
-   a white background) — a plain ".ppmp-live-table th" class rule loses that
-   fight and only the rowspan'd first row would end up green. */
+/* Live PPMP-matching table */
+
+/* #activityTable is used so these rules win over requests.css's
+   ".ccis-table thead th" background */
 .ppmp-live-table {
     font-size: 12px;
 }
+
 #activityTable.ppmp-live-table thead th {
     background: #A9D18E;
     color: #1E3A0F;
@@ -47,10 +43,12 @@
     text-align: left;
     letter-spacing: normal;
 }
+
 #activityTable.ppmp-live-table thead tr:first-child th {
     background: #375623;
     color: #fff;
 }
+
 #activityTable.ppmp-live-table td {
     padding: 7px 8px;
     font-size: 12px;

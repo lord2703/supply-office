@@ -1,11 +1,9 @@
-{{-- Mobile backdrop: dims the page and closes the drawer on tap.
-     FIX: there was previously no way to dismiss the open drawer by
-     tapping outside of it in a discoverable way on touch devices. --}}
+{{-- Mobile backdrop: dims the page and closes the drawer on tap. --}}
 <div class="ccis-sidebar-overlay" id="ccisSidebarOverlay"></div>
 
 <aside class="ccis-sidebar" id="ccisSidebar">
         <div class="ccis-brand">
-            {{-- UA Logo replacing the old laptop-code icon --}}
+            {{-- UA logo --}}
             <div class="ccis-brand-icon" style="background:#fff;padding:4px;overflow:hidden;">
                 <img src="{{ asset('images/ua-logo.png') }}" alt="UA Logo" style="width:100%;height:100%;object-fit:contain;">
             </div>
@@ -26,15 +24,14 @@
                 <span>Dashboard</span>
             </a>
 
-            {{-- Procurement — Purchase Requests / PO / IAR / RIS. Per the
-                 client, CCIS initiates these; Admin only views/approves/rejects. --}}
+            {{-- Procurement: Purchase Requests, PO, IAR and RIS --}}
             <a href="{{ route('ccis.procurement.index') }}"
                class="ccis-nav-item {{ request()->routeIs('ccis.procurement.*') ? 'active' : '' }}">
                 <div class="ccis-nav-icon"><i class="fas fa-file-invoice"></i></div>
                 <span>Procurement</span>
                 @php
-                    // Purchase Requests awaiting a decision (incl. partial offers
-                    // waiting on CCIS) + own POs/RIS still pending review.
+                    // Requests awaiting a decision (including partial offers), plus own POs
+                    // and RIS pending review and deliveries waiting for inspection.
                     $procPending = \App\Models\ItemRequest::where('requester_id', Auth::id())->whereIn('status', ['pending', 'reviewing', 'partial_offered'])->count()
                                  + \App\Models\PurchaseOrder::where('created_by', Auth::id())->where('status', 'pending')->count()
                                  + \App\Models\Ris::where('requested_by', Auth::id())->where('status', 'pending')->count()

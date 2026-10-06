@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Schema ->change() instead of raw ALTER ... MODIFY so this also runs on
-// SQLite (the test database); on MySQL it produces the same statement.
+// Adds 'processing' to purchase_orders.status.
 return new class extends Migration
 {
     public function up(): void

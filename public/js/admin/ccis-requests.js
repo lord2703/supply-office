@@ -1,9 +1,8 @@
-/* public/js/admin/ccis-requests.js — CCIS Requests (admin side) */
+/* Admin Purchase Request tab: approve/disapprove modals, chat, filters and live stat polling. */
 
 let currentThreadId = null;
 
-// ── Admin action modals ──────────────────────────────────
-// ── Approve a PR — the Supply Office sets the estimated unit cost ──
+// Approve modal (sets the estimated unit cost)
 let prApproveQty = 0;
 function openPrApprove(btn) {
     const d = btn.dataset;
@@ -30,7 +29,7 @@ function openDisapprove(id, item) {
     document.getElementById('disapproveModal').style.display = 'flex';
 }
 
-// ── Thread modal ──────────────────────────────────────
+// Thread modal
 function openThread(id) {
     currentThreadId = id;
     document.getElementById('msgThread').innerHTML =
@@ -82,8 +81,7 @@ function loadThread(id) {
     });
 }
 
-// Opening a thread marks it seen server-side — drop its unread badge and
-// refresh the bell, like Messenger.
+// Opening a thread marks it read: remove its unread badge and refresh the bell.
 function markThreadSeen(id) {
     document.querySelectorAll(`[data-unread-for="${id}"]`).forEach(el => el.remove());
     if (typeof window.refreshNotifications === 'function') window.refreshNotifications();
@@ -125,7 +123,7 @@ document.getElementById('msgInput')?.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
 });
 
-// ── Status filter ─────────────────────────────────────
+// Status filter
 document.getElementById('statusFilter')?.addEventListener('change', function () {
     const val = this.value;
     document.querySelectorAll('#reqTable tbody tr').forEach(row => {
@@ -140,12 +138,12 @@ document.getElementById('searchInput')?.addEventListener('input', function () {
     });
 });
 
-// ── Close on backdrop ─────────────────────────────────
+// Close on backdrop
 document.querySelectorAll('.modal-overlay').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });
 
-// ── Stat polling ──────────────────────────────────────
+// Stat polling
 (function () {
     function poll() {
         fetch(window.PAGE_CONFIG.liveUrl, {

@@ -149,7 +149,7 @@
     @endif
 </div>
 
-{{-- Redeliver Modal — the correct item was brought to CCIS --}}
+{{-- Redeliver modal --}}
 <div class="modal-overlay" id="redeliverModal" style="display:none">
     <div class="modal-card" style="max-width:460px;width:95%">
         <div class="modal-header">

@@ -5,18 +5,11 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Two independent changes bundled together:
- *
- * 1. Activity Design becomes a required PDF attachment (the department's
- *    own existing PPMP format) instead of a form filled out in the system.
- *    The old structured PPMP columns (object_of_expenditure,
- *    mode_of_procurement, etc.) are NOT dropped — they're just no longer
- *    written to by the UI. Leaving them in place avoids a destructive
- *    migration and costs nothing (a few unused nullable columns).
- *
- * 2. Delivery confirmation: admin marks an approved item as delivered,
- *    CCIS (the department secretary) confirms actual receipt. Two
- *    timestamps capture this — when null, that stage hasn't happened yet.
+ * Adds:
+ * 1. activities.attachment_path / attachment_original_name for the
+ *    Activity Design PDF.
+ * 2. item_requests.delivered_at / delivered_by / confirmed_received_at:
+ *    when the Supply Office delivered the item and when CCIS confirmed it.
  */
 return new class extends Migration
 {

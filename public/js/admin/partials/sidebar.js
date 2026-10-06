@@ -1,17 +1,5 @@
-/* public/js/admin/partials/sidebar.js — sidebar open/close toggle
-   Split out of topbar.js so the sidebar owns its own behavior.
-   Note: the toggle *button* (#sidebarToggle) lives in the topbar's
-   markup, not the sidebar's — wrapping in DOMContentLoaded means
-   this works correctly regardless of which partial's HTML the
-   browser has parsed first.
-
-   FIX (mobile responsiveness bug): this file previously looked for
-   #ccisToggle / #ccisSidebar, which don't exist in the admin markup
-   (the admin partial uses #sidebarToggle / #sidebar). Because of that
-   mismatch, tapping the hamburger button on mobile did nothing at all
-   — the sidebar could never be opened on phones/small tablets. Fixed
-   below, and a dimmed backdrop + body-scroll lock were added so the
-   mobile drawer behaves like a proper off-canvas menu. */
+/* Admin sidebar: opens and closes the mobile drawer. The toggle button is in
+   the topbar, so this runs after DOMContentLoaded. */
 
 document.addEventListener('DOMContentLoaded', function() {
 
@@ -51,9 +39,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (e.key === 'Escape') closeSidebar();
     });
 
-    // If the viewport is resized back up to desktop width while the
-    // drawer is open, reset state so it doesn't stay "open" (and the
-    // body doesn't stay scroll-locked) once it's no longer an overlay.
+    // Reset the drawer when the window is resized to desktop width.
     window.addEventListener('resize', () => {
         if (window.innerWidth > 768) closeSidebar();
     });

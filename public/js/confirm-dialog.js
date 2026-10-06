@@ -1,23 +1,17 @@
-/* ============================================================
-   Confirm / notice dialog — shared by the Admin and CCIS portals
-   public/js/confirm-dialog.js
-
-   Replaces the browser's native confirm()/alert() boxes with one styled,
-   accessible dialog. Loaded from each portal's topbar partial with the
-   portal's accent colour:
+/* Styled confirm/notice dialog used instead of the browser's confirm()/alert().
+   Loaded by each portal's topbar with that portal's accent colour:
        <script src=".../confirm-dialog.js" data-accent="#D9622B"></script>
 
-   Usage on a form (no inline JS needed):
+   On a form:
        <form method="POST" action="..."
-             data-confirm="Approve PR-0027? CCIS will then raise its PO."
+             data-confirm="Approve PR-0027?"
              data-confirm-title="Approve Purchase Request"
              data-confirm-ok="Approve"
              data-confirm-variant="success">   (success | danger | primary)
 
    From JS:
        appConfirm({ title, message, confirmText, variant }).then(ok => ...)
-       appAlert('Message', 'Title')
-   ============================================================ */
+       appAlert('Message', 'Title') */
 (function () {
     const script = document.currentScript;
     const accent = (script && script.dataset.accent) || '#2563EB';
@@ -30,26 +24,131 @@
     };
 
     const css = `
-.appdlg-backdrop{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;
-  padding:16px;background:rgba(15,23,42,.45);opacity:0;transition:opacity .15s ease}
-.appdlg-backdrop.open{opacity:1}
-.appdlg{width:100%;max-width:420px;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.25);
-  font-family:'Inter',system-ui,sans-serif;transform:translateY(8px) scale(.98);transition:transform .15s ease;overflow:hidden}
-.appdlg-backdrop.open .appdlg{transform:none}
-.appdlg-body{display:flex;gap:14px;padding:22px 22px 18px}
-.appdlg-icon{flex:0 0 44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px}
-.appdlg-title{margin:2px 0 6px;font-size:16px;font-weight:700;color:#0F172A;line-height:1.3}
-.appdlg-msg{margin:0;font-size:13.5px;color:#475569;line-height:1.55;white-space:pre-line}
-.appdlg-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;background:#F8FAFC;border-top:1px solid #E2E8F0}
-.appdlg-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;font:600 13px 'Inter',system-ui,sans-serif;
-  cursor:pointer;border:1.5px solid transparent;transition:filter .15s,background .15s}
-.appdlg-btn:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px}
-.appdlg-cancel{background:#fff;border-color:#E2E8F0;color:#334155}
-.appdlg-cancel:hover{background:#F1F5F9}
-.appdlg-ok{color:#fff}
-.appdlg-ok:hover{filter:brightness(.93)}
-@media (max-width:480px){.appdlg-foot{flex-direction:column-reverse}.appdlg-btn{justify-content:center}}
-@media (prefers-reduced-motion:reduce){.appdlg-backdrop,.appdlg{transition:none}}`;
+    .appdlg-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(15,23,42,.45);
+        opacity: 0;
+        transition: opacity .15s ease;
+    }
+
+    .appdlg-backdrop.open {
+        opacity: 1;
+    }
+
+    .appdlg {
+        width: 100%;
+        max-width: 420px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 20px 50px rgba(15,23,42,.25);
+        font-family: 'Inter',system-ui,sans-serif;
+        transform: translateY(8px) scale(.98);
+        transition: transform .15s ease;
+        overflow: hidden;
+    }
+
+    .appdlg-backdrop.open .appdlg {
+        transform: none;
+    }
+
+    .appdlg-body {
+        display: flex;
+        gap: 14px;
+        padding: 22px 22px 18px;
+    }
+
+    .appdlg-icon {
+        flex: 0 0 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+    }
+
+    .appdlg-title {
+        margin: 2px 0 6px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0F172A;
+        line-height: 1.3;
+    }
+
+    .appdlg-msg {
+        margin: 0;
+        font-size: 13.5px;
+        color: #475569;
+        line-height: 1.55;
+        white-space: pre-line;
+    }
+
+    .appdlg-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 14px 22px;
+        background: #F8FAFC;
+        border-top: 1px solid #E2E8F0;
+    }
+
+    .appdlg-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 18px;
+        border-radius: 10px;
+        font: 600 13px 'Inter',system-ui,sans-serif;
+        cursor: pointer;
+        border: 1.5px solid transparent;
+        transition: filter .15s,background .15s;
+    }
+
+    .appdlg-btn:focus-visible {
+        outline: 3px solid rgba(37,99,235,.35);
+        outline-offset: 2px;
+    }
+
+    .appdlg-cancel {
+        background: #fff;
+        border-color: #E2E8F0;
+        color: #334155;
+    }
+
+    .appdlg-cancel:hover {
+        background: #F1F5F9;
+    }
+
+    .appdlg-ok {
+        color: #fff;
+    }
+
+    .appdlg-ok:hover {
+        filter: brightness(.93);
+    }
+
+    @media (max-width:480px) {
+        .appdlg-foot {
+            flex-direction: column-reverse;
+        }
+
+        .appdlg-btn {
+            justify-content: center;
+        }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+        .appdlg-backdrop, .appdlg {
+            transition: none;
+        }
+    }
+`;
     const style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);

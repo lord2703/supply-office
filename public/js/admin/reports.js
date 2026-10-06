@@ -1,6 +1,6 @@
-/* public/js/admin/reports.js — extracted from reports.blade.php inline script */
+/* Admin reports page: tabs, inventory filters and IUR search. */
 
-// ── Tab switch ────────────────────────────────────────
+// Tab switch
 function switchTab(tab, btn) {
     document.getElementById('tab-inventory').style.display = tab === 'inventory' ? '' : 'none';
     document.getElementById('tab-iur').style.display       = tab === 'iur'       ? '' : 'none';
@@ -8,14 +8,14 @@ function switchTab(tab, btn) {
     btn.classList.add('active');
 }
 
-// ── Auto-switch to IUR if filter was applied ──────────
+// Show the IUR tab when its filter was applied
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.showIur) {
     document.addEventListener('DOMContentLoaded', function() {
         switchTab('iur', document.querySelectorAll('.report-tab')[1]);
     });
 }
 
-// ── Inventory filters ─────────────────────────────────
+// Inventory filters
 const search   = document.getElementById('reportSearch');
 const catFil   = document.getElementById('categoryFilter');
 const statFil  = document.getElementById('statusFilter');
@@ -36,7 +36,7 @@ search?.addEventListener('input',  applyInventoryFilter);
 catFil?.addEventListener('change', applyInventoryFilter);
 statFil?.addEventListener('change',applyInventoryFilter);
 
-// ── IUR search ────────────────────────────────────────
+// IUR search
 document.getElementById('iurSearch')?.addEventListener('input', function() {
     const q = this.value.toLowerCase();
     document.querySelectorAll('#iurTable tbody tr').forEach(row => {

@@ -13,8 +13,7 @@ class ReportController extends Controller
 {
     public function index(Request $request)
     {
-        // Validate filters so garbage URL input (?date_from=banana)
-        // shows a clean validation error instead of a 500 page.
+        // Invalid filter values show a validation error.
         $request->validate([
             'date_from'   => 'nullable|date',
             'date_to'     => 'nullable|date|after_or_equal:date_from',
@@ -28,8 +27,7 @@ class ReportController extends Controller
         $status     = $request->input('status');
         $activityId = $request->input('activity_id');
 
-        // Base scope: ONLY this user's requests. All filters below can
-        // only narrow within that — never widen it.
+        // Only this user's requests.
         $query = ItemRequest::where('requester_id', $uid)
             ->with(['inventoryItem', 'department', 'activity']);
 
@@ -48,16 +46,13 @@ class ReportController extends Controller
             'pending'     => $requests->whereNotIn('status', ItemRequest::DECIDED_STATUSES)->count(),
             'disapproved' => $requests->whereIn('status', ['disapproved', 'cancelled'])->count(),
 
-            // Per-request fallback: use the approved quantity when the
-            // admin set one (e.g. partial), otherwise the requested
-            // quantity. (The old `sum() ?? sum()` never fell back,
-            // because sum() returns 0, not null.)
+            // Approved quantity when set, otherwise the requested quantity.
             'total_qty'   => $approvedRequests->sum(
                 fn($r) => $r->quantity_approved ?? $r->quantity_requested
             ),
         ];
 
-        // For the Activity filter dropdown — every Activity Design this department has created.
+        // Activity Designs for the filter dropdown.
         $activities = Activity::where('department_id', Department::ccisId())->orderBy('name')->get();
 
         return view('ccis.reports', compact(

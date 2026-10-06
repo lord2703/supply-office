@@ -1,4 +1,4 @@
-/* public/js/ccis/requests.js — extracted from requests.blade.php inline script */
+/* CCIS Purchase Request tab: item picker, request and Activity Design modals, chat and live polling. */
 
 let currentThreadId = null;
 let itemTempIdSeq    = 0;
@@ -12,16 +12,10 @@ function allowedActivityCategories() {
     return (window.PAGE_CONFIG?.activityAllowedCategories || []).map(c => c.toLowerCase());
 }
 
-// ── Item search-and-click-to-add widget — DUAL SCOPE ──────────────
-// The Purchase Request modal ("req") and the New Activity Design modal
-// ("act") each have their own independent item picker. "req" is always
-// standalone (no category restriction). "act" is always activity-scoped,
-// so it always enforces the PPMP rule (Food/Tokens/Tarpaulins/
-// Venue-Accommodation only).
-// Only one item picker now — Activity Design creation has no items of its
-// own anymore (just Name/Date/PDF). Items are always requested via this
-// one Purchase Request picker, optionally scoped to an Activity Design
-// picked from the dropdown.
+// Item picker for the Purchase Request modal: search the catalog and click
+// to add, or add a typed item that isn't in the catalog. With an Activity
+// Design selected, only Food, Tokens, Tarpaulins and Venue/Accommodation
+// are allowed.
 const PICKER = {
     req: { search: 'itemSearchInput', results: 'itemSearchResults', list: 'selectedItemsList', empty: 'selectedItemsEmpty' },
 };
@@ -36,9 +30,7 @@ function pickerEls(scope) {
     };
 }
 
-// ── Is the current submission attached to an Activity Design? ─
-// True whenever an existing activity is picked from the dropdown — the
-// PPMP rule (Food/Tokens/Tarpaulins/Venue-Accommodation only) applies then.
+// True when an Activity Design is selected (the category rule applies).
 function isActivityMode() {
     const sel = document.getElementById('reqActivitySelect');
     return !!(sel && sel.value);
@@ -60,10 +52,7 @@ function handleItemSearchInput(scope, rawValue) {
         ? catalog.filter(it => allowed.includes((it.category || '').toLowerCase()))
         : catalog;
 
-    // Empty box (including on focus, before typing anything) — show the
-    // whole catalog to browse, not just filtered results. Without this,
-    // someone who doesn't already know an item's exact name has nothing
-    // to click and no way to discover what's actually available.
+    // Empty box: list the whole catalog so items can be browsed.
     const isBrowsing = q === '';
     const matches = isBrowsing
         ? pool.slice(0, 50)
@@ -93,8 +82,7 @@ function handleItemSearchInput(scope, rawValue) {
         </div>`;
     }).join('');
 
-    // No exact/near match — offer to add the typed text as a brand-new item.
-    // Only makes sense once something's actually been typed.
+    // No match: offer to add the typed text as a new item.
     if (!isBrowsing) {
         const exactMatch = pool.some(it => it.name.toLowerCase() === q);
         if (!exactMatch) {
@@ -135,7 +123,7 @@ function addCatalogItemTo(scope, id, name, category, unit, quantity, unitPrice) 
             + name + '" is categorized as "' + category + '".');
         return;
     }
-    // Prevent adding the same catalog item twice — just point at the existing row instead.
+    // Don't add the same catalog item twice; highlight the existing row instead.
     const existing = list.querySelector(`.selected-item-row[data-inv-id="${id}"]`);
     if (existing) {
         existing.querySelector('.sir-qty')?.focus();
@@ -177,9 +165,7 @@ function addSelectedItemRowTo(scope, it) {
         <button type="button" class="sir-remove" onclick="removeSelectedItemRowFrom('${scope}', this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
     `;
     } else if (isActivityMode()) {
-        // Custom item under an Activity Design — category must be one of the
-        // 4 PPMP-allowed values, so give a restricted dropdown instead of
-        // leaving it uncategorized.
+        // Custom item under an Activity Design: choose from the allowed categories.
         const options = (window.PAGE_CONFIG?.activityAllowedCategories || [])
             .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
         row.innerHTML = `
@@ -219,7 +205,7 @@ function resetPicker(scope) {
     list.innerHTML = `<div class="selected-items-empty" id="${cfg.empty}">No items added yet — search above.</div>`;
 }
 
-// ── Purchase Request modal — items, optionally scoped to an Activity Design ──
+// Purchase Request modal
 function openBlankRequestModal() {
     resetPicker('req');
     document.getElementById('reqActivitySelect').value = '';
@@ -228,9 +214,7 @@ function openBlankRequestModal() {
     setTimeout(() => pickerEls('req').search?.focus(), 50);
 }
 
-// Used by the validation-error auto-reopen for the Purchase Request form —
-// does NOT reset item rows or the activity selection (old() restores the
-// dropdown's selected value server-side) so it just shows the modal.
+// Shows the modal without resetting it (used to reopen it after a validation error).
 function openNewRequestModal() {
     document.getElementById('newRequestModal').style.display = 'flex';
     refreshActivityCategoryHint();
@@ -243,9 +227,7 @@ function prepNewRequestSubmit() {
         return false;
     }
 
-    // Safety net — the search picker and click-to-add already prevent most
-    // mismatches, but this catches items added before an Activity was
-    // chosen, or a custom item whose category select was left blank.
+    // Check the category rule again before submitting.
     if (isActivityMode()) {
         const allowed = allowedActivityCategories();
         const bad = [];
@@ -267,7 +249,7 @@ function prepNewRequestSubmit() {
     return true;
 }
 
-// ── Disagree modal ────────────────────────────────────
+// Decline partial offer modal
 function openDisagreeModal(id, item, qty, unit) {
     document.getElementById('disagreeInfo').innerHTML =
         `The Supply Office offered <strong>${qty} ${unit}</strong> of "<strong>${item}</strong>". Declining will cancel the request.`;
@@ -275,7 +257,7 @@ function openDisagreeModal(id, item, qty, unit) {
     document.getElementById('disagreeModal').style.display = 'flex';
 }
 
-// ── Thread modal — CCIS ↔ Supply Office ──────────
+// Chat modal
 function openThread(id) {
     currentThreadId = id;
     const thread = document.getElementById('msgThread');
@@ -315,8 +297,7 @@ function loadThread(id) {
     }).catch(() => {});
 }
 
-// Opening a thread marks it seen server-side — drop its unread badge and
-// refresh the bell, like Messenger.
+// Opening a thread marks it read: remove its unread badge and refresh the bell.
 function markThreadSeen(id) {
     document.querySelectorAll(`[data-unread-for="${id}"]`).forEach(el => el.remove());
     if (typeof window.refreshNotifications === 'function') window.refreshNotifications();
@@ -345,7 +326,7 @@ document.getElementById('msgInput')?.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
 });
 
-// ── Search ────────────────────────────────────────────
+// Search
 document.getElementById('reqSearch')?.addEventListener('input', function () {
     const q = this.value.toLowerCase();
     document.querySelectorAll('#reqTable tbody tr').forEach(row => {
@@ -353,7 +334,7 @@ document.getElementById('reqSearch')?.addEventListener('input', function () {
     });
 });
 
-// ── Live polling ──────────────────────────────────────
+// Live polling
 window.livePollUrl = window.PAGE_CONFIG.liveUrl;
 window.onLiveData  = function(data) {
     document.querySelectorAll('[data-stat="total"]').forEach(el      => el.textContent = data.total);
@@ -376,16 +357,13 @@ window.onLiveData  = function(data) {
     });
 };
 
-// ── Close modals on backdrop ──────────────────────────
+// Close modals on backdrop
 document.querySelectorAll('.ccis-modal').forEach(m => {
     m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
 });
 
-// ── Auto-open modal if validation errors ──────────────
-// Note: item lines are not restored from old() input on validation failure
-// (repeatable array fields are non-trivial to reconstruct client-side) —
-// whichever modal reopens does so with its item list empty; every other
-// field keeps its previously typed value via old().
+// Reopen the modal whose form failed validation. Item rows aren't restored;
+// other fields keep their values via old().
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
     document.addEventListener('DOMContentLoaded', () => {
         if (window.PAGE_CONFIG.activityFormHasErrors) {
@@ -396,15 +374,13 @@ if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
     });
 }
 
-// ── New Activity Design modal ──────────────────────────
-// Fresh open (button click) — reset the item picker.
+// New Activity Design modal (opened fresh)
 function openBlankActivityModal() {
     document.getElementById('newActivityForm').reset();
     document.getElementById('newActivityModal').style.display = 'flex';
 }
 
-// Used by the validation-error auto-reopen — same reasoning as
-// openNewRequestModal above (preserves old() input, just shows the modal).
+// Shows the modal without resetting it (used to reopen it after a validation error).
 function openNewActivityModal() {
     document.getElementById('newActivityModal').style.display = 'flex';
 }
@@ -417,7 +393,7 @@ document.getElementById('newActivityModal')?.addEventListener('click', e => {
     if (e.target.id === 'newActivityModal') closeNewActivityModal();
 });
 
-// ── Attach/Replace PDF modal — for an Activity Design at any point ──
+// Attach / replace PDF modal
 function openAttachPdfModal(activityId, activityName) {
     document.getElementById('attachPdfActivityName').textContent = activityName;
     document.getElementById('attachPdfForm').action = '/ccis/activities/' + activityId + '/attach-pdf';

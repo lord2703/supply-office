@@ -1,9 +1,6 @@
-/* ============================================================
-   Supply Office — Activity Designs (Admin)
-   public/css/admin/activity-designs.css
-   ============================================================ */
+/* Admin activity designs page styles */
 
-/* ── Excel-style grid ─────────────────────────────── */
+/* Excel-style grid */
 .excel-table {
     width: 100%;
     border-collapse: collapse;
@@ -32,10 +29,15 @@
     color: #1E293B;
 }
 
-.excel-table tbody tr:nth-child(even) td { background: #FAFBFC; }
-.excel-table tbody tr:hover td { background: #F0F9FF; }
+.excel-table tbody tr:nth-child(even) td {
+    background: #FAFBFC;
+}
 
-/* ── Status badge ─────────────────────────────────── */
+.excel-table tbody tr:hover td {
+    background: #F0F9FF;
+}
+
+/* Status badge */
 .ad-badge {
     display: inline-flex;
     align-items: center;
@@ -53,7 +55,7 @@
     border-radius: 50%;
 }
 
-/* ── Rejection remarks callout ────────────────────── */
+/* Rejection remarks callout */
 .ad-remarks {
     font-size: 12px;
     color: #991B1B;
@@ -64,7 +66,7 @@
     margin-top: 4px;
 }
 
-/* ── Reject modal ─────────────────────────────────── */
+/* Reject modal */
 .ad-modal {
     position: fixed;
     inset: 0;
@@ -95,7 +97,9 @@
     color: #0F172A;
 }
 
-.ad-modal-body { padding: 18px; }
+.ad-modal-body {
+    padding: 18px;
+}
 
 .ad-modal-foot {
     display: flex;
@@ -115,8 +119,15 @@
     cursor: pointer;
 }
 
-.ad-btn-ghost { background: #F1F5F9; color: #475569; }
-.ad-btn-danger { background: #DC2626; color: #fff; }
+.ad-btn-ghost {
+    background: #F1F5F9;
+    color: #475569;
+}
+
+.ad-btn-danger {
+    background: #DC2626;
+    color: #fff;
+}
 
 .ad-textarea {
     width: 100%;

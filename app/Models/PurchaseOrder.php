@@ -17,7 +17,7 @@ class PurchaseOrder extends Model {
         'iar_generated' => 'boolean',
     ];
 
-    // The CCIS request (Purchase Request) this PO procures the shortfall of.
+    // The Purchase Request this PO was raised from.
     public function itemRequest()     { return $this->belongsTo(ItemRequest::class); }
     public function creator()         { return $this->belongsTo(User::class, 'created_by'); }
     public function approver()        { return $this->belongsTo(User::class, 'approved_by'); }

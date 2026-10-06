@@ -1,6 +1,4 @@
-{{-- Mobile backdrop: dims the page and closes the drawer on tap.
-     Added because the drawer previously had no way to be dismissed
-     by tapping outside of it in a discoverable way on touch devices. --}}
+{{-- Mobile backdrop: dims the page and closes the drawer on tap. --}}
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <aside class="sidebar" id="sidebar">
@@ -48,9 +46,8 @@
             <div class="nav-icon"><i class="fas fa-file-invoice"></i></div>
             <span class="nav-title">Procurement</span>
             @php
-                // Purchase Requests + Activity Designs from CCIS, POs and RIS
-                // awaiting Supply Office review, and deliveries CCIS rejected
-                // (waiting to be redelivered).
+                // Pending purchase requests, activity designs, POs and RIS, plus
+                // deliveries CCIS rejected (waiting to be redelivered).
                 $procPending = \App\Models\ItemRequest::where('status', 'pending')->count()
                              + \App\Models\Activity::where('status', 'pending')->count()
                              + \App\Models\PurchaseOrder::where('status', 'pending')->count()

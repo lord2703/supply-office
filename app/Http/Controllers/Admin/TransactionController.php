@@ -29,8 +29,7 @@ class TransactionController extends Controller
         ));
     }
 
-    // ── Manual stock-out (every transaction is filed under CCIS, the only
-    // department this system serves). ──
+    // Record a manual stock-out for the CCIS department.
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -40,7 +39,7 @@ class TransactionController extends Controller
             'remarks'           => 'nullable|string|max:500',
         ]);
 
-        // Locked and re-checked so two stock-outs at once can't overdraw it.
+        // Lock the item so two stock-outs at once can't overdraw it.
         $error = DB::transaction(function () use ($data) {
             $item = InventoryItem::lockForUpdate()->find($data['inventory_item_id']);
             if ($item->quantity < $data['quantity']) {

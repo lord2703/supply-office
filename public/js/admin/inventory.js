@@ -1,4 +1,4 @@
-/* public/js/admin/inventory.js — extracted from inventory.blade.php inline script */
+/* Admin inventory page: add/edit item form and search. */
 
 function openEdit(item) {
     document.getElementById('formTitle').textContent    = 'Edit Item';

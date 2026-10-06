@@ -1,4 +1,4 @@
-{{-- ══ STAT CARDS ══════════════════════════════════════ --}}
+{{-- Stat cards --}}
 <div class="stat-grid" style="margin-bottom:20px">
     <div class="stat-card stat-blue">
         <div class="stat-icon"><i class="fas fa-file-contract"></i></div>
@@ -34,7 +34,7 @@
     </div>
 </div>
 
-{{-- ══ PO TABLE ═════════════════════════════════════════ --}}
+{{-- Purchase orders table --}}
 <div class="section-card">
     <div class="section-header">
         <div class="section-title-row">
@@ -114,7 +114,7 @@
                     <td>
                         <div class="action-btns">
 
-                            {{-- Pending → Approve or Reject --}}
+                            {{-- Pending: approve or reject --}}
                             @if($po->status === 'pending')
                             <button type="button" class="btn-approve" title="Approve & set cost"
                                     onclick="openPoCostModal(this)" data-mode="approve"
@@ -129,8 +129,7 @@
                             </button>
                             @endif
 
-                            {{-- Approved / Processing → Supply Office can still correct the cost
-                                 (e.g. supplier price changed) until the PO is delivered --}}
+                            {{-- Approved / processing: change the cost --}}
                             @if(in_array($po->status, ['approved', 'processing'], true))
                             <button type="button" class="btn-edit" title="Edit cost"
                                     onclick="openPoCostModal(this)" data-mode="edit"
@@ -141,7 +140,7 @@
                             </button>
                             @endif
 
-                            {{-- Approved → Process or Cancel --}}
+                            {{-- Approved: process or cancel --}}
                             @if($po->status === 'approved')
                             <form method="POST" action="{{ route('admin.po.process', $po->id) }}"
                   data-confirm="Mark {{ $po->po_no }} as processing with the supplier?" data-confirm-title="Start Processing" data-confirm-ok="Mark Processing" data-confirm-variant="primary">
@@ -160,7 +159,7 @@
                             </form>
                             @endif
 
-                            {{-- Processing → Deliver --}}
+                            {{-- Processing: deliver --}}
                             @if($po->status === 'processing')
                             <button class="btn-approve" title="Mark as Delivered"
                                     onclick="openDeliverModal({{ $po->id }}, '{{ $po->po_no }}')">
@@ -176,7 +175,7 @@
                             </form>
                             @endif
 
-                            {{-- Delivered → its IAR is with CCIS for inspection --}}
+                            {{-- Delivered: link to its IAR --}}
                             @if($po->status === 'delivered' && $po->iar)
                             <a href="{{ route('admin.procurement.index', 'inspections') }}"
                                style="font-size:11.5px;font-weight:600;color:{{ $po->iar->status === 'rejected' ? '#DC2626' : '#1D4ED8' }};white-space:nowrap"
@@ -186,7 +185,7 @@
                             </a>
                             @endif
 
-                            {{-- Print — always available --}}
+                            {{-- Print --}}
                             <a href="{{ route('admin.po.print', $po->id) }}"
                                target="_blank" class="btn-edit" title="Print PO">
                                 <i class="fas fa-print"></i>
@@ -211,7 +210,7 @@
     @endif
 </div>
 
-{{-- ══ APPROVE PO MODAL — Admin sets unit cost once a supplier/price is settled ══ --}}
+{{-- Approve modal (sets the unit cost) --}}
 <div class="modal-overlay" id="poApproveModal" style="display:none">
     <div class="modal-card" style="max-width:440px;width:95%">
         <div class="modal-header">
@@ -243,7 +242,7 @@
     </div>
 </div>
 
-{{-- ══ REJECT PO MODAL — remarks required ══ --}}
+{{-- Reject modal (a reason is required) --}}
 <div class="modal-overlay" id="poRejectModal" style="display:none">
     <div class="modal-card" style="max-width:440px;width:95%">
         <div class="modal-header">
@@ -270,7 +269,7 @@
     </div>
 </div>
 
-{{-- ══ DELIVER MODAL ════════════════════════════════════ --}}
+{{-- Deliver modal --}}
 <div class="modal-overlay" id="deliverModal" style="display:none">
     <div class="modal-card">
         <div class="modal-header">

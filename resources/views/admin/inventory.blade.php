@@ -68,7 +68,7 @@
                                 {{ $item->name }}
                                 <span class="inv-sub">{{ $item->category }}</span>
                             </td>
-                            {{-- Quantity: plain value, no +/- buttons --}}
+                            {{-- Quantity --}}
                             <td style="white-space:nowrap">
                                 <span class="qty-val" data-item-qty="{{ $item->id }}">{{ $item->quantity }}</span>
                                 <span class="inv-unit">{{ $item->unit }}</span>

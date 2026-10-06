@@ -27,12 +27,12 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
-    // ── Role Helpers ──────────────────────────────────
+    // Role helpers
     public function isAdmin(): bool  { return $this->role === 'admin'; }
     public function isCcis(): bool   { return $this->role === 'ccis'; }
     public function isActive(): bool { return $this->status === 'active'; }
 
-    // ── Relationships ─────────────────────────────────
+    // Relationships
     public function itemRequests()
     {
         return $this->hasMany(ItemRequest::class, 'requester_id');

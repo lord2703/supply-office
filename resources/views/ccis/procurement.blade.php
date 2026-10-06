@@ -27,20 +27,14 @@
         @include('ccis.partials.topbar', ['pageTitle' => 'Procurement'])
         <div class="ccis-page-body">
 
-            {{-- ══ TAB NAVIGATION ══
-                 Full page navigation per tab (not AJAX) — same approach as
-                 Admin's Procurement page, for the same reason: each tab's
-                 own data/modals/JS load fresh, nothing collides. ══ --}}
+            {{-- Tabs (each tab is its own page load) --}}
             <div class="procurement-tabs">
-                {{-- POs are raised from whatever part of a Purchase Request
-                     stock couldn't cover ("Raise PO" on that tab). --}}
                 <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}"
                    class="procurement-tab {{ $tab === 'purchase-requests' ? 'active' : '' }}">
                     <i class="fas fa-file-invoice"></i> Purchase Request
                     @php
-                        // PRs waiting on CCIS's next move (raise PO, confirm
-                        // delivery, request RIS, confirm receipt) + legacy
-                        // partial offers awaiting agree/decline.
+                        // Purchase Requests waiting on CCIS's next step, plus partial
+                        // offers waiting for an answer.
                         $prAction = \App\Models\ItemRequest::where('requester_id', Auth::id())
                             ->whereIn('status', ['approved', 'partial_offered'])
                             ->whereNull('confirmed_received_at')
@@ -99,10 +93,7 @@
 window.PAGE_CONFIG = {
     liveUrl: @json(route('ccis.requests.live')),
     hasValidationErrors: @json($errors->any()),
-    {{-- The Activity Design form's fields ('name', 'attachment') don't
-         overlap with the Purchase Request form's fields at all, so
-         checking for errors on those is a reliable way to tell which
-         modal to reopen. --}}
+    {{-- Errors on 'name' or 'attachment' come from the Activity Design form. --}}
     activityFormHasErrors: @json($errors->hasAny(['name', 'attachment'])),
     activityAllowedCategories: @json(\App\Models\Activity::ALLOWED_ITEM_CATEGORIES),
 };

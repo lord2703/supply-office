@@ -6,9 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * System settings edited on Admin → Settings, stored as key/value rows
- * (in the database rather than the cache, so clearing the cache can't
- * wipe them).
+ * System settings from Admin → Settings, stored as key/value rows.
  */
 class Setting extends Model
 {

@@ -5,8 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-// Schema ->change() instead of raw ALTER ... MODIFY so this also runs on
-// SQLite (the test database); on MySQL it produces the same statements.
+// Limits users.role to admin and ccis; 'ppmp' users become 'ccis'.
 return new class extends Migration
 {
     private function role(array $values, string $default): void

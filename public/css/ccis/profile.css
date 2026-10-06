@@ -1,25 +1,26 @@
-/* ============================================================
-   CCIS — Profile Styles
-   public/css/ccis/profile.css
-   ============================================================ */
+/* CCIS profile page styles */
 
 :root {
-    --ccis-primary:      #16A34A;
+    --ccis-primary: #16A34A;
     --ccis-primary-dark: #15803D;
-    --ccis-primary-xd:   #14532d;
-    --ccis-light:        #F0FDF4;
-    --ccis-accent:       #22C55E;
-    --ccis-sidebar-bg:   #052e16;
+    --ccis-primary-xd: #14532d;
+    --ccis-light: #F0FDF4;
+    --ccis-accent: #22C55E;
+    --ccis-sidebar-bg: #052e16;
     --ccis-sidebar-text: #bbf7d0;
     --ccis-sidebar-mute: #86efac;
-    --ccis-text:         #0f172a;
-    --ccis-muted:        #64748b;
-    --ccis-border:       #e2e8f0;
-    --ccis-radius:       12px;
-    --ccis-shadow:       0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --ccis-text: #0f172a;
+    --ccis-muted: #64748b;
+    --ccis-border: #e2e8f0;
+    --ccis-radius: 12px;
+    --ccis-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
 body {
     font-family: 'Inter', sans-serif;
@@ -57,7 +58,12 @@ body {
     cursor: not-allowed;
 }
 
-.ccis-form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.ccis-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 14px;
+}
 
 .ccis-form-group label {
     font-size: 12.5px;
@@ -87,7 +93,9 @@ body {
     background: #fff;
 }
 
-.ccis-req { color: #dc2626; }
+.ccis-req {
+    color: #dc2626;
+}
 
 .ccis-modal {
     position: fixed;
@@ -111,8 +119,15 @@ body {
 }
 
 @keyframes ccisModalIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .ccis-modal-header {
@@ -125,35 +140,56 @@ body {
     font-weight: 700;
 }
 
-.ccis-modal-header i { color: var(--ccis-primary); margin-right: 6px; }
-
-.ccis-modal-close {
-    background: none; border: none; font-size: 15px;
-    color: var(--ccis-muted); cursor: pointer;
-    padding: 4px 8px; border-radius: 6px; transition: all 0.15s;
+.ccis-modal-header i {
+    color: var(--ccis-primary);
+    margin-right: 6px;
 }
 
-.ccis-modal-close:hover { background: var(--ccis-light); }
+.ccis-modal-close {
+    background: none;
+    border: none;
+    font-size: 15px;
+    color: var(--ccis-muted);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: all 0.15s;
+}
 
-.ccis-modal-body { padding: 20px 22px; max-height: 70vh; overflow-y: auto; }
+.ccis-modal-close:hover {
+    background: var(--ccis-light);
+}
+
+.ccis-modal-body {
+    padding: 20px 22px;
+    max-height: 70vh;
+    overflow-y: auto;
+}
 
 .ccis-modal-footer {
-    display: flex; gap: 10px; justify-content: flex-end;
-    padding: 14px 22px; border-top: 1px solid var(--ccis-border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    padding: 14px 22px;
+    border-top: 1px solid var(--ccis-border);
     background: #FAFBFC;
 }
 
 .ccis-alert-success {
-    display: flex; align-items: center; gap: 8px;
-    padding: 11px 14px; margin-bottom: 16px;
-    background: #DCFCE7; border: 1px solid #BBF7D0;
-    border-radius: 9px; color: #15803D; font-size: 13px; font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 14px;
+    margin-bottom: 16px;
+    background: #DCFCE7;
+    border: 1px solid #BBF7D0;
+    border-radius: 9px;
+    color: #15803D;
+    font-size: 13px;
+    font-weight: 500;
 }
 
-/* ── Profile info grid — was an inline style in the blade,
-   which meant no external media query could override it ──
-   FIX: bare 1fr tracks don't actually shrink below their content's
-   natural width unless written as minmax(0, 1fr). */
+/* Profile info grid */
 .ccis-profile-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -161,14 +197,25 @@ body {
     margin-bottom: 16px;
 }
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
+/* RESPONSIVE */
 @media (max-width: 640px) {
-    .ccis-profile-grid { grid-template-columns: minmax(0, 1fr); }
-    .ccis-card         { padding: 16px; }
-    .ccis-modal-card   { max-width: 100%; }
-    .ccis-modal-body   { padding: 16px; }
-    .ccis-modal-header,
-    .ccis-modal-footer { padding: 14px 16px; }
+    .ccis-profile-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ccis-card {
+        padding: 16px;
+    }
+
+    .ccis-modal-card {
+        max-width: 100%;
+    }
+
+    .ccis-modal-body {
+        padding: 16px;
+    }
+
+    .ccis-modal-header, .ccis-modal-footer {
+        padding: 14px 16px;
+    }
 }

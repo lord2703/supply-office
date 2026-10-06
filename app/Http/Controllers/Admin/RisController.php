@@ -11,9 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-// CCIS creates the Requisition/Issue Slip (Ccis\ProcurementController::storeRis
-// and ::requestRisFromIar); the Supply Office issues (approves) or denies it here.
-// The page itself is Admin\ProcurementController's Requisition tab.
+// Supply Office actions on Requisition and Issue Slips: print, issue and deny.
 class RisController extends Controller
 {
     public function printView(Ris $ris)
@@ -22,8 +20,7 @@ class RisController extends Controller
         return view('admin.prints.print-ris', ['printRis' => $ris]);
     }
 
-    // ── Issue — this IS the "approve" action for a RIS: Admin confirms
-    // stock is available and releases it. ──
+    // Issue the requested items: deduct Supply Office stock and record a stock-out.
     public function issue(Request $request, Ris $ris)
     {
         if ($ris->status !== 'pending') {
@@ -35,7 +32,7 @@ class RisController extends Controller
             'remarks'         => 'nullable|string|max:1000',
         ]);
 
-        // Locked and re-checked so a double submit can't deduct the stock twice.
+        // Lock and re-check the RIS and item so stock is deducted only once.
         $error = DB::transaction(function () use ($ris, $data) {
             $ris  = Ris::lockForUpdate()->find($ris->id);
             if (!$ris || $ris->status !== 'pending') {
@@ -70,8 +67,7 @@ class RisController extends Controller
                 'type'              => 'stock_out',
             ]);
 
-            // The department's own inventory ("My Inventory") is credited
-            // when CCIS confirms receipt (Ccis\ProcurementController::confirmRisReceived).
+            // CCIS's own inventory is credited when CCIS confirms receipt.
             return null;
         });
 
@@ -87,7 +83,7 @@ class RisController extends Controller
         return back()->with('success', $ris->ris_no . ' issued and inventory updated.');
     }
 
-    // ── Deny — this IS the "reject" action for a RIS. ──
+    // Deny a pending requisition.
     public function deny(Ris $ris)
     {
         if (!$this->transition($ris, ['pending'], ['status' => 'denied'])) {

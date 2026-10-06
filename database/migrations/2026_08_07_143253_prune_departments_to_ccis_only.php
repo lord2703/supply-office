@@ -4,22 +4,18 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The system serves CCIS exclusively now. This migration:
- *   1. Ensures a single "CCIS" department row exists.
- *   2. Re-points every row in activities / ris / item_requests /
- *      transactions / department_inventories that references some OTHER
- *      department onto that CCIS row, so no data is lost.
- *   3. Deletes every department row except CCIS.
- *
- * Safe to run even if extra departments were never actually used —
- * the reassignment steps simply affect zero rows in that case.
+ * Keeps only the CCIS department:
+ *   1. Makes sure a "CCIS" department row exists.
+ *   2. Moves records of any other department (activities, ris,
+ *      item_requests, transactions, department_inventories) to CCIS.
+ *   3. Deletes every other department.
  */
 return new class extends Migration
 {
     public function up(): void
     {
         DB::transaction(function () {
-            // ── 1. Resolve (or create) the one true CCIS department ──
+            // 1. Find or create the CCIS department
             $ccis = DB::table('departments')->where('name', 'CCIS')->first();
 
             if (!$ccis) {
@@ -38,19 +34,19 @@ return new class extends Migration
                 ->pluck('id');
 
             if ($otherDeptIds->isEmpty()) {
-                return; // nothing to migrate — already clean
+                return; // only CCIS exists
             }
 
-            // ── 2a. Simple re-point: activities, ris, item_requests, transactions ──
+            // 2a. Move activities, ris, item_requests and transactions to CCIS
             foreach (['activities', 'ris', 'item_requests', 'transactions'] as $table) {
                 DB::table($table)
                     ->whereIn('department_id', $otherDeptIds)
                     ->update(['department_id' => $ccisId]);
             }
 
-            // ── 2b. department_inventories needs care: unique(department_id, inventory_item_id).
-            // For every stray row, merge its quantity into the CCIS row for the same
-            // item (creating it if needed), then drop the stray row.
+            // 2b. department_inventories is unique per (department, item): add each
+            // other department's quantity to the CCIS row for the same item, then
+            // delete the other row.
             $strayRows = DB::table('department_inventories')
                 ->whereIn('department_id', $otherDeptIds)
                 ->get();
@@ -76,15 +72,13 @@ return new class extends Migration
                 }
             }
 
-            // ── 3. Drop every department except CCIS ──
+            // 3. Delete every department except CCIS
             DB::table('departments')->whereIn('id', $otherDeptIds)->delete();
         });
     }
 
     public function down(): void
     {
-        // Irreversible by design — the removed departments' identities
-        // (Registrar, Accounting, Finance, CBM, Supply Unit, HR, IT) are not
-        // restored. Re-seed manually via DatabaseSeeder if ever needed.
+        // Not reversible: deleted departments are not restored.
     }
 };

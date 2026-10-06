@@ -35,10 +35,8 @@ class InventoryController extends Controller
     }
 
     /**
-     * Latest actual unit cost each item was bought at — from accepted
-     * deliveries (IAR) of approved POs. Shown next to the standard price so
-     * the Supply Office can decide whether to update it; never applied
-     * automatically. Same item matching as Ccis\ProcurementController::acceptIar.
+     * Latest unit cost each item was bought at, from accepted IARs of
+     * approved POs. Shown beside the standard price; never applied automatically.
      *
      * @return array<int, array{cost: float, date: \Illuminate\Support\Carbon, po: string}>
      */
@@ -88,9 +86,8 @@ class InventoryController extends Controller
 
     public function destroy(InventoryItem $item)
     {
-        // The database cascades an item's delete to its transactions, RIS
-        // and CCIS's "My Inventory" rows, so an item with any history is
-        // kept — deleting it would silently erase those records.
+        // Items with transactions, requisitions, requests or department stock
+        // can't be deleted, because the database would delete those records too.
         $inUse = Transaction::where('inventory_item_id', $item->id)->exists()
             || Ris::where('inventory_item_id', $item->id)->exists()
             || ItemRequest::where('inventory_item_id', $item->id)->exists()

@@ -1,16 +1,4 @@
-/* public/js/admin/partials/topbar.js — date, notifications, live-poll
-   (sidebar toggle lives in sidebar.js)
-
-   FIX (broken on admin side): this file previously targeted #ccisDate,
-   #ccisNotifBtn, #ccisNotifDropdown, #ccisNotifBadge, #ccisNotifList,
-   #ccisMarkAll and #ccisNotifWrap — none of which exist in the admin
-   topbar markup (which uses #currentDate, #notifBtn, #notifDropdown,
-   #notifBadge, #notifList, #markAllRead, #notifWrapper). Because of
-   that mismatch the date never rendered and the notification bell was
-   completely non-functional on every admin page. IDs corrected below,
-   and the generated notification markup now uses the real CSS classes
-   already defined in topbar.css (.notif-item, .notif-icon, .notif-body,
-   etc.) instead of inline styles. */
+/* Admin topbar: date, notification bell and live page-data polling. */
 
 document.addEventListener('DOMContentLoaded', function() {
 
@@ -103,8 +91,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Poll notifications every 10 seconds
     fetchNotifs();
     setInterval(fetchNotifs, 10000);
-    // Lets pages refresh the bell right away (e.g. after opening a chat
-    // marks its message notifications read) instead of waiting for the poll.
+    // Lets a page refresh the bell immediately (e.g. after opening a chat).
     window.refreshNotifications = fetchNotifs;
 
     // Live page-data polling

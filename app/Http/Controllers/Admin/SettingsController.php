@@ -17,9 +17,7 @@ class SettingsController extends Controller
         return view('admin.settings', compact('settings', 'users'));
     }
 
-    // System name → sidebar & breadcrumb, institution → print footers,
-    // low-stock threshold → default reorder level for new items,
-    // per page → rows in every paginated table.
+    // Save the system name, institution, low-stock threshold and rows per page.
     public function update(Request $request)
     {
         $data = $request->validate([

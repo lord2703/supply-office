@@ -5,11 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The PPMP Excel has an "Item Name / Qty / Unit / Unit Cost" block per line,
- * with unit cost × qty producing that item's total budget. `item_requests`
- * already has item_description/quantity_requested/unit — this adds the
- * missing unit_cost so an Activity's total estimated budget can be computed
- * the same way the Excel does.
+ * Adds unit_cost to item_requests so an Activity's total budget can be
+ * computed as unit cost × quantity, as on the PPMP form.
  */
 return new class extends Migration
 {

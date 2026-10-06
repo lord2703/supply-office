@@ -1,7 +1,4 @@
-/* ============================================================
-   Supply Office — Activity Designs (Admin)
-   public/js/admin/activity-designs.js
-   ============================================================ */
+/* Admin Activity Design tab: reject modal and search. */
 
 function openRejectModal(id, name) {
     document.getElementById('rejectInfo').innerHTML =
@@ -29,10 +26,8 @@ function validateReject() {
     return true;
 }
 
-// ── Simple client-side search across the grid ─────────
-// Rows are grouped per activity (multiple <tr> can share one activity via
-// rowspan cells), so search must show/hide whole groups together — hiding
-// a single row within a group would orphan its rowspan'd cells.
+// Search. Rows of one activity share rowspan cells, so a whole group is
+// shown or hidden together.
 document.addEventListener('DOMContentLoaded', function () {
     const searchInput = document.getElementById('searchInput');
     if (!searchInput) return;

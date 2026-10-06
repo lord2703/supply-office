@@ -6,9 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-// System settings used to live only in the cache ('system_settings'),
-// where clearing the cache wiped them. Keep them in a table instead and
-// carry over whatever was saved.
+// Creates the settings table and copies over any settings saved in the cache.
 return new class extends Migration
 {
     public function up(): void

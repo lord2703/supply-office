@@ -7,9 +7,9 @@ class Ris extends Model {
         'inventory_item_id','department_id','requested_by',
         'issued_by','quantity_requested','quantity_issued',
         'purpose','remarks','status','issued_at',
-        // Set when raised from an accepted IAR — ties it back to the PR.
+        // Set when created from an accepted IAR.
         'item_request_id','iar_id',
-        // CCIS confirmed physical receipt (credited to My Inventory then).
+        // When CCIS confirmed receipt.
         'received_at',
     ];
     protected $casts = ['issued_at' => 'datetime', 'received_at' => 'datetime'];

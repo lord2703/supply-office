@@ -111,7 +111,7 @@
     </div>
 </div>
 
-{{-- ── Change Password Modal ─────────────────────── --}}
+{{-- Change password modal --}}
 <div class="modal-overlay" id="passwordModal" style="display:none">
     <div class="modal-card">
         <div class="modal-header">

@@ -1,5 +1,4 @@
-{{-- Activity Design (PPMP) proposals from CCIS — tab of the Procurement
-     page. Actions: admin.activity-designs.* (ActivityDesignController). --}}
+{{-- Activity Design tab of the Procurement page (actions: ActivityDesignController). --}}
 {{-- Stat Cards --}}
 <div class="stat-grid" style="margin-bottom:20px">
     <div class="stat-card stat-blue">
@@ -153,7 +152,7 @@
     @endif
 </div>
 
-{{-- ══ REJECT MODAL — remarks required ═══════════════════ --}}
+{{-- Reject modal (a reason is required) --}}
 <div class="ad-modal" id="rejectModal">
     <div class="ad-modal-card">
         <div class="ad-modal-head">

@@ -8,14 +8,14 @@
 </head>
 <body>
 
-    {{-- ── Print Header ── --}}
+    {{-- Print header --}}
     <div class="print-header">
         <h1>University of Antique — Tario-Lim Memorial Campus</h1>
         <h2>Issue Utilization Report (IUR)</h2>
         <p>Supply Management Office &nbsp;·&nbsp; Generated: {{ now()->format('F d, Y h:i A') }}</p>
     </div>
 
-    {{-- ── Meta Info ── --}}
+    {{-- Report details --}}
     <div class="meta-grid">
         <div><span>Date From:</span> {{ $dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('M d, Y') : 'All Dates' }}</div>
         <div><span>Date To:</span>   {{ $dateTo   ? \Carbon\Carbon::parse($dateTo)->format('M d, Y')   : 'All Dates' }}</div>
@@ -24,7 +24,7 @@
         <div><span>Prepared By:</span> {{ Auth::user()->name }}</div>
     </div>
 
-    {{-- ── Transactions Table ── --}}
+    {{-- Transactions table --}}
     <table>
         <thead>
             <tr>
@@ -62,7 +62,7 @@
         </tbody>
     </table>
 
-    {{-- ── Summary Cards ── --}}
+    {{-- Summary cards --}}
     @if($transactions->count())
     <div class="summary-section">
         <div class="summary-card">
@@ -76,7 +76,7 @@
     </div>
     @endif
 
-    {{-- ── Signatories ── --}}
+    {{-- Signatories --}}
     <div class="signatories">
         <div class="sig-box">
             <div class="sig-line"></div>

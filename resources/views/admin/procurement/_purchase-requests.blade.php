@@ -1,5 +1,4 @@
-{{-- Purchase Requests from CCIS — tab of the Procurement page.
-     Actions post to the admin.ccis-requests.* routes (DeptRequestController). --}}
+{{-- Purchase Request tab of the Procurement page (actions: DeptRequestController). --}}
 {{-- Stat Cards --}}
 <div class="stat-grid" style="margin-bottom:20px">
     <div class="stat-card stat-blue">
@@ -133,7 +132,7 @@
                             @if(in_array($req->status, ['disapproved', 'cancelled'], true))
                             <span style="color:#94a3b8;font-size:12px">Closed</span>
                             @endif
-                        {{-- Legacy: handled under the old from-stock flow --}}
+                        {{-- Requests on the old stock flow --}}
                         @elseif($req->isConfirmedReceived())
                             <span style="color:#15803D;font-size:12px"><i class="fas fa-circle-check"></i> Confirmed {{ $req->confirmed_received_at->format('M d, Y') }}</span>
                         @elseif($req->isAwaitingConfirmation())
@@ -153,7 +152,7 @@
                     <td>
                         <div class="pr-actions">
                             @if($req->status === 'pending')
-                                {{-- Approve = Supply Office confirms the estimated cost --}}
+                                {{-- Approve (sets the estimated unit cost) --}}
                                 <button type="button" class="btn-action btn-approve-act"
                                         onclick="openPrApprove(this)"
                                         data-url="{{ route('admin.ccis-requests.approve', $req->id) }}"
@@ -169,12 +168,12 @@
                                 </button>
                             @endif
 
-                            {{-- Chat / thread button --}}
+                            {{-- Chat --}}
                             <button class="btn-action"
                                     style="background:#3B82F6;color:#fff;position:relative"
                                     onclick="openThread({{ $req->id }})">
                                 <i class="fas fa-message"></i> Chat
-                                {{-- Unread = CCIS messages the Supply Office hasn't opened yet. --}}
+                                {{-- Unread messages from CCIS --}}
                                 @php $unreadMsgCount = $req->messages->where('sender_role', '!=', 'admin')->where('is_read', false)->count(); @endphp
                                 @if($unreadMsgCount > 0)
                                 <span data-unread-for="{{ $req->id }}" title="Unread messages"
@@ -202,7 +201,7 @@
     @endif
 </div>
 
-{{-- ══ APPROVE MODAL — Supply Office sets the estimated unit cost ══ --}}
+{{-- Approve modal (sets the estimated unit cost) --}}
 <div class="modal-overlay" id="prApproveModal" style="display:none">
     <div class="modal-card" style="max-width:440px;width:95%">
         <div class="modal-header">
@@ -240,7 +239,7 @@
     </div>
 </div>
 
-{{-- ══ DISAPPROVE MODAL ════════════════════════ --}}
+{{-- Disapprove modal --}}
 <div class="modal-overlay" id="disapproveModal" style="display:none">
     <div class="modal-card" style="max-width:440px;width:95%">
         <div class="modal-header">
@@ -273,7 +272,7 @@
     </div>
 </div>
 
-{{-- ══ THREAD / CHAT MODAL ════════════════════════════ --}}
+{{-- Chat modal --}}
 <div class="modal-overlay" id="threadModal" style="display:none">
     <div class="modal-card" style="max-width:520px;width:95%;display:flex;flex-direction:column;max-height:85vh">
         <div class="modal-header">

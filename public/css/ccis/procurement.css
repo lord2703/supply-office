@@ -1,5 +1,4 @@
-/* public/css/ccis/procurement.css — tab bar for CCIS's consolidated
-   Purchase Request / Purchase Order / Inspection / Requisition page */
+/* CCIS Procurement page: tab bar and Purchase Order progress tracker */
 
 .procurement-tabs {
     display: flex;
@@ -23,9 +22,13 @@
     transition: color 0.15s, border-color 0.15s;
 }
 
-.procurement-tab i { font-size: 13px; }
+.procurement-tab i {
+    font-size: 13px;
+}
 
-.procurement-tab:hover { color: #334155; }
+.procurement-tab:hover {
+    color: #334155;
+}
 
 .procurement-tab.active {
     color: var(--ccis-primary, #16A34A);
@@ -41,8 +44,8 @@
     border-radius: 10px;
     line-height: 1.4;
 }
-/* ── PO progress tracker — lets CCIS monitor where each PO is while
-   the Supply Office moves it along (approve → process → deliver → inspect) ── */
+
+/* PO progress tracker: approve → process → deliver → inspect */
 .po-track {
     display: flex;
     align-items: center;
@@ -74,7 +77,9 @@
     z-index: 0;
 }
 
-.po-track-step:first-child::before { display: none; }
+.po-track-step:first-child::before {
+    display: none;
+}
 
 .po-track-dot {
     width: 16px;
@@ -86,14 +91,23 @@
     z-index: 1;
 }
 
-.po-track-step.done { color: var(--ccis-primary, #16A34A); }
-.po-track-step.done::before { background: var(--ccis-primary, #16A34A); }
+.po-track-step.done {
+    color: var(--ccis-primary, #16A34A);
+}
+
+.po-track-step.done::before {
+    background: var(--ccis-primary, #16A34A);
+}
+
 .po-track-step.done .po-track-dot {
     background: var(--ccis-primary, #16A34A);
     border-color: var(--ccis-primary, #16A34A);
 }
 
-.po-track-step.current { color: #B45309; }
+.po-track-step.current {
+    color: #B45309;
+}
+
 .po-track-step.current .po-track-dot {
     border-color: #F59E0B;
     box-shadow: 0 0 0 3px #FEF3C7;
@@ -105,16 +119,29 @@
     color: #DC2626;
 }
 
+/* Purchase Request table: secondary details (date, activity, needed-by,
+   approved qty) sit under the main value */
+.pr-table th {
+    white-space: nowrap;
+}
 
-/* ── Purchase Request table (Procurement → Purchase Request tab) ──
-   Six columns; secondary details (date, activity, needed-by, approved
-   qty) sit under the main value so rows stay aligned in narrow panels.
-   Mirrors the Admin table (public/css/admin/ccis-requests.css). */
-.pr-table th { white-space: nowrap; }
-.pr-table td { vertical-align: middle; }
-.pr-table .pr-no-cell { white-space: nowrap; }
-.pr-table .pr-id { font-weight: 700; font-size: 12px; }
-.pr-table .pr-item-cell { font-weight: 600; }
+.pr-table td {
+    vertical-align: middle;
+}
+
+.pr-table .pr-no-cell {
+    white-space: nowrap;
+}
+
+.pr-table .pr-id {
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.pr-table .pr-item-cell {
+    font-weight: 600;
+}
+
 .pr-table .pr-sub {
     display: block;
     margin-top: 3px;
@@ -122,16 +149,31 @@
     font-weight: 500;
     color: var(--ccis-muted, #64748B);
 }
-.pr-table .pr-qty-cell { white-space: nowrap; }
-.pr-table .pr-approved { color: #15803D; font-weight: 600; }
-.pr-table .ccis-status { white-space: nowrap; }
+
+.pr-table .pr-qty-cell {
+    white-space: nowrap;
+}
+
+.pr-table .pr-approved {
+    color: #15803D;
+    font-weight: 600;
+}
+
+.pr-table .ccis-status {
+    white-space: nowrap;
+}
+
 .pr-table .pr-actions {
     display: flex;
     flex-direction: column;
     gap: 6px;
     width: 118px;
 }
-.pr-table .pr-actions form { margin: 0; }
+
+.pr-table .pr-actions form {
+    margin: 0;
+}
+
 .pr-table .pr-actions .ccis-btn {
     width: 100%;
     justify-content: center;

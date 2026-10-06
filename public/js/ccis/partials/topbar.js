@@ -1,5 +1,4 @@
-/* public/js/ccis/partials/topbar.js — date, notifications, live-poll
-   (sidebar toggle now lives in sidebar.js) */
+/* CCIS topbar: date, notification bell and live page-data polling. */
 
 document.addEventListener('DOMContentLoaded', function() {
 
@@ -86,8 +85,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Poll notifications every 10 seconds
     fetchNotifs();
     setInterval(fetchNotifs, 10000);
-    // Lets pages refresh the bell right away (e.g. after opening a chat
-    // marks its message notifications read) instead of waiting for the poll.
+    // Lets a page refresh the bell immediately (e.g. after opening a chat).
     window.refreshNotifications = fetchNotifs;
 
     // Live page-data polling

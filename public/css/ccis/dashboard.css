@@ -1,25 +1,26 @@
-/* ============================================================
-   CCIS — Dashboard Styles
-   public/css/ccis/dashboard.css
-   ============================================================ */
+/* CCIS dashboard page styles */
 
 :root {
-    --ccis-primary:      #16A34A;
+    --ccis-primary: #16A34A;
     --ccis-primary-dark: #15803D;
-    --ccis-primary-xd:   #14532d;
-    --ccis-light:        #F0FDF4;
-    --ccis-accent:       #22C55E;
-    --ccis-sidebar-bg:   #052e16;
+    --ccis-primary-xd: #14532d;
+    --ccis-light: #F0FDF4;
+    --ccis-accent: #22C55E;
+    --ccis-sidebar-bg: #052e16;
     --ccis-sidebar-text: #bbf7d0;
     --ccis-sidebar-mute: #86efac;
-    --ccis-text:         #0f172a;
-    --ccis-muted:        #64748b;
-    --ccis-border:       #e2e8f0;
-    --ccis-radius:       12px;
-    --ccis-shadow:       0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --ccis-text: #0f172a;
+    --ccis-muted: #64748b;
+    --ccis-border: #e2e8f0;
+    --ccis-radius: 12px;
+    --ccis-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
 body {
     font-family: 'Inter', sans-serif;
@@ -30,11 +31,7 @@ body {
     overflow-x: hidden;
 }
 
-/* FIX: bare 1fr grid tracks have a hidden built-in minimum size equal
-   to their content's natural width, so they don't actually shrink
-   below that unless minmax(0, 1fr) is used — this was letting the
-   stat cards force the whole page wider than the viewport on narrow
-   screens. Applied throughout this file. */
+/* minmax(0, 1fr) lets grid columns shrink on narrow screens */
 .ccis-stat-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -56,27 +53,54 @@ body {
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.ccis-stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.ccis-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
 
 .ccis-stat-icon {
-    width: 48px; height: 48px;
+    width: 48px;
+    height: 48px;
     border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 20px;
     flex-shrink: 0;
 }
 
-.ccis-stat-label { font-size: 12px; color: var(--ccis-muted); font-weight: 600; }
+.ccis-stat-label {
+    font-size: 12px;
+    color: var(--ccis-muted);
+    font-weight: 600;
+}
 
-.ccis-stat-value { font-size: 28px; font-weight: 800; color: var(--ccis-text); line-height: 1.1; }
+.ccis-stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--ccis-text);
+    line-height: 1.1;
+}
 
-.ccis-stat-card.green .ccis-stat-icon  { background: #dcfce7; color: var(--ccis-primary); }
+.ccis-stat-card.green .ccis-stat-icon {
+    background: #dcfce7;
+    color: var(--ccis-primary);
+}
 
-.ccis-stat-card.amber .ccis-stat-icon  { background: #fef9c3; color: #a16207; }
+.ccis-stat-card.amber .ccis-stat-icon {
+    background: #fef9c3;
+    color: #a16207;
+}
 
-.ccis-stat-card.blue  .ccis-stat-icon  { background: #dbeafe; color: #1d4ed8; }
+.ccis-stat-card.blue .ccis-stat-icon {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
 
-.ccis-stat-card.red   .ccis-stat-icon  { background: #fee2e2; color: #dc2626; }
+.ccis-stat-card.red .ccis-stat-icon {
+    background: #fee2e2;
+    color: #dc2626;
+}
 
 .ccis-card {
     background: #fff;
@@ -106,16 +130,21 @@ body {
 }
 
 .ccis-card-title i {
-    width: 30px; height: 30px;
+    width: 30px;
+    height: 30px;
     background: var(--ccis-light);
     border: 1px solid #BBF7D0;
     border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 13px;
     color: var(--ccis-primary);
 }
 
-.ccis-table-wrapper { overflow-x: auto; }
+.ccis-table-wrapper {
+    overflow-x: auto;
+}
 
 .ccis-table {
     width: 100%;
@@ -141,11 +170,19 @@ body {
     vertical-align: middle;
 }
 
-.ccis-table tbody tr:hover { background: var(--ccis-light); }
+.ccis-table tbody tr:hover {
+    background: var(--ccis-light);
+}
 
-.ccis-table tbody tr:last-child td { border-bottom: none; }
+.ccis-table tbody tr:last-child td {
+    border-bottom: none;
+}
 
-.ccis-empty-row { text-align: center; padding: 40px; color: var(--ccis-muted); }
+.ccis-empty-row {
+    text-align: center;
+    padding: 40px;
+    color: var(--ccis-muted);
+}
 
 .ccis-status {
     display: inline-flex;
@@ -158,19 +195,40 @@ body {
     white-space: nowrap;
 }
 
-.ccis-status.pending         { background: #FEF9C3; color: #A16207; }
+.ccis-status.pending {
+    background: #FEF9C3;
+    color: #A16207;
+}
 
-.ccis-status.reviewing       { background: #DBEAFE; color: #1D4ED8; }
+.ccis-status.reviewing {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
 
-.ccis-status.approved        { background: #DCFCE7; color: #15803D; }
+.ccis-status.approved {
+    background: #DCFCE7;
+    color: #15803D;
+}
 
-.ccis-status.partial_offered { background: #FED7AA; color: #C2410C; }
+.ccis-status.partial_offered {
+    background: #FED7AA;
+    color: #C2410C;
+}
 
-.ccis-status.partial_agreed  { background: #E0E7FF; color: #4338CA; }
+.ccis-status.partial_agreed {
+    background: #E0E7FF;
+    color: #4338CA;
+}
 
-.ccis-status.disapproved     { background: #FEE2E2; color: #DC2626; }
+.ccis-status.disapproved {
+    background: #FEE2E2;
+    color: #DC2626;
+}
 
-.ccis-status.cancelled       { background: #F1F5F9; color: #64748B; }
+.ccis-status.cancelled {
+    background: #F1F5F9;
+    color: #64748B;
+}
 
 .ccis-btn {
     display: inline-flex;
@@ -194,20 +252,23 @@ body {
     color: var(--ccis-primary);
 }
 
-.ccis-btn-outline:hover { background: #dcfce7; }
+.ccis-btn-outline:hover {
+    background: #dcfce7;
+}
 
-.ccis-btn-sm { padding: 6px 12px; font-size: 12px; }
+.ccis-btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+}
 
-/* ── Dashboard content grid (Recent Requests + Notifications) ──
-   Previously an inline style in the blade file, which meant no
-   external media query could ever override it. */
+/* Dashboard content grid: Recent Requests + Notifications */
 .ccis-dashboard-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
     gap: 20px;
 }
 
-/* ── Welcome banner ──────────────────────────────────── */
+/* Welcome banner */
 .ccis-welcome-banner {
     background: linear-gradient(135deg, #14532d, #15803D);
     border-radius: 14px;
@@ -219,28 +280,65 @@ body {
     flex-wrap: wrap;
     gap: 16px;
 }
-.ccis-welcome-banner h2 { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 4px; }
-.ccis-welcome-banner p  { font-size: 13.5px; color: #bbf7d0; }
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
+.ccis-welcome-banner h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.ccis-welcome-banner p {
+    font-size: 13.5px;
+    color: #bbf7d0;
+}
+
+/* RESPONSIVE */
 @media (max-width: 1024px) {
-    .ccis-stat-grid       { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ccis-dashboard-grid  { grid-template-columns: minmax(0, 1fr); }
+    .ccis-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ccis-dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 @media (max-width: 768px) {
-    .ccis-stat-grid    { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .ccis-stat-card    { padding: 16px; gap: 12px; }
-    .ccis-stat-value   { font-size: 22px; }
-    .ccis-card         { padding: 16px; }
-    .ccis-card-header  { flex-direction: column; align-items: stretch; }
-    .ccis-welcome-banner { padding: 20px; }
+    .ccis-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .ccis-stat-card {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .ccis-stat-value {
+        font-size: 22px;
+    }
+
+    .ccis-card {
+        padding: 16px;
+    }
+
+    .ccis-card-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ccis-welcome-banner {
+        padding: 20px;
+    }
 }
 
 @media (max-width: 480px) {
-    .ccis-stat-grid { grid-template-columns: minmax(0, 1fr); }
-    .ccis-table thead th,
-    .ccis-table tbody td { padding: 9px 10px; }
+    .ccis-stat-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ccis-table thead th, .ccis-table tbody td {
+        padding: 9px 10px;
+    }
 }

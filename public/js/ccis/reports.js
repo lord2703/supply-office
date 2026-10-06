@@ -1,4 +1,4 @@
-/* public/js/ccis/reports.js — extracted from reports.blade.php inline script */
+/* CCIS reports page: filters and print. */
 
 document.getElementById('rptSearch')?.addEventListener('input', function() {
     const q = this.value.toLowerCase();
@@ -30,9 +30,6 @@ function printReport() {
     body += `<h2>CCIS Department — Supply Request Report</h2>`;
     body += `<div class="sub">Generated: ${new Date().toLocaleString()}</div>`;
     body += `<div class="meta"><span><strong>Requested By:</strong> ${window.PAGE_CONFIG.userName}</span><span><strong>Period:</strong> ${period}</span><span><strong>Total Records:</strong> ${rows.length}</span></div>`;
-    // FIX: header row now includes "Activity", matching the table's actual
-    // 10 columns (it was previously 9 headers for 10 data cells, so every
-    // column from Activity onward printed shifted one header to the left).
     body += `<table><thead><tr><th>#</th><th>Item</th><th>Activity</th><th>Category</th><th>Qty Req.</th><th>Qty Approved</th><th>Unit</th><th>Purpose</th><th>Date</th><th>Status</th></tr></thead><tbody>`;
 
     rows.forEach((r, i) => {

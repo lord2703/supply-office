@@ -1,4 +1,4 @@
-/* public/js/admin/profile.js — extracted from profile.blade.php inline script */
+/* Admin profile page: edit toggle and change-password modal. */
 
 // Profile edit toggle
 function toggleEdit() {

@@ -7,10 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 abstract class Controller
 {
     /**
-     * Move a record to a new status only if it is still in one of $from —
-     * checked and written in one UPDATE, so two clicks (or two open tabs)
-     * can't both apply, and a stale page can't overwrite a newer status.
-     * On success the model is refreshed with $changes.
+     * Change a record's status only if it is still in one of $from. The
+     * check and the update run as one query, so a double click or an outdated
+     * page can't apply the change twice. Refreshes the model on success.
      */
     protected function transition(Model $model, array $from, array $changes): bool
     {

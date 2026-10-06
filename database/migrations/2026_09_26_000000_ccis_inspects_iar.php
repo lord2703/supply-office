@@ -5,9 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-// CCIS now inspects deliveries (IAR). The Supply Office delivers; if CCIS
-// rejects, the Supply Office redelivers on the same PO/IAR and CCIS
-// inspects again. The IAR is created when the PO is marked delivered.
+// Adds rejection_reason, redelivery_count and redelivered_at to iars, and
+// creates the IAR for delivered POs that don't have one.
 return new class extends Migration {
     public function up(): void
     {
@@ -17,8 +16,7 @@ return new class extends Migration {
             $table->timestamp('redelivered_at')->nullable()->after('redelivery_count');
         });
 
-        // Delivered POs still waiting on the old "Confirm Delivery" step get
-        // their IAR now, so they go straight to CCIS inspection.
+        // Delivered POs without an IAR get one for CCIS to inspect.
         $waiting = DB::table('purchase_orders')
             ->where('status', 'delivered')->where('iar_generated', false)->get();
 

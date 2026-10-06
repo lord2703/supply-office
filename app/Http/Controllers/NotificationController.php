@@ -8,8 +8,7 @@ use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
 {
-    // Return unread count + recent notifications as JSON (for topbar bell)
-    // Shared by both Admin and CCIS — scoped to the logged-in user only.
+    // Unread count and the 10 latest notifications for the bell (current user only).
     public function fetch()
     {
         $notifications = Notification::where('user_id', Auth::id())
@@ -17,7 +16,7 @@ class NotificationController extends Controller
             ->limit(10)
             ->get();
 
-        // Count every unread one, not just those among the 10 shown.
+        // Unread count across all of them, not only the 10 shown.
         $unread = Notification::where('user_id', Auth::id())->where('is_read', false)->count();
 
         return response()->json([

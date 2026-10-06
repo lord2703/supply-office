@@ -1,8 +1,6 @@
-/* public/js/admin/settings.js — extracted from settings.blade.php inline script */
+/* Admin settings page: add/edit user form. */
 
-// ════════════════════════════════════════════════════════
-// USER FORM
-// ════════════════════════════════════════════════════════
+// User form
 function openEditUser(u) {
     document.getElementById('userFormTitle').textContent = 'Edit User';
     document.getElementById('userFormMethod').value      = 'PUT';

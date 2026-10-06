@@ -1,7 +1,4 @@
-{{-- CCIS — Inspection (IAR) tab. The Supply Office delivers the PO to
-     CCIS; CCIS inspects it here and accepts or rejects it. A rejected
-     delivery comes back after the Supply Office redelivers it
-     (Admin\IarController::redeliver). --}}
+{{-- Inspection (IAR) tab: CCIS accepts or rejects what the Supply Office delivered. --}}
 <div class="ccis-stat-grid">
     <div class="ccis-stat-card blue">
         <div class="ccis-stat-icon"><i class="fas fa-clipboard-list"></i></div>
@@ -97,7 +94,7 @@
                         <div class="ccis-row-actions">
                         @if($iar->status === 'for_inspection')
                         @include('ccis.procurement._iar-inspect-buttons', ['iar' => $iar])
-                        {{-- Accepted → next step is issuing it to CCIS (RIS) --}}
+                        {{-- Accepted: request the issue (RIS) --}}
                         @elseif($iar->isAccepted() && !$iar->activeRis())
                         <form method="POST" action="{{ route('ccis.procurement.iar.request-ris', $iar->id) }}"
                   data-confirm="Ask the Supply Office to issue these items to you?" data-confirm-title="Request Issue (RIS)" data-confirm-ok="Request Issue" data-confirm-variant="primary">

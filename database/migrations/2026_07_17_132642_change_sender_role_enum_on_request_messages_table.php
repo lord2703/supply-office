@@ -16,7 +16,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        // Old 'ppmp' office messages become 'admin' (PPMP was merged into admin).
+        // 'ppmp' messages become 'admin'.
         $this->senderRole(['ccis', 'ppmp', 'admin']);
         DB::table('request_messages')->where('sender_role', 'ppmp')->update(['sender_role' => 'admin']);
         $this->senderRole(['ccis', 'admin']);

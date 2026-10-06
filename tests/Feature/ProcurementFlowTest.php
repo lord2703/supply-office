@@ -30,8 +30,7 @@ class ProcurementFlowTest extends TestCase
 
         $this->admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
         $this->ccis  = User::factory()->create(['role' => 'ccis', 'status' => 'active']);
-        // Users have no department column — CCIS actions fall back to the
-        // department named "CCIS" (Ccis\ProcurementController::departmentId).
+        // CCIS records are filed under the department named "CCIS" (Department::ccisId).
         $this->dept  = Department::firstOrCreate(['name' => 'CCIS']);
 
         $this->paper = InventoryItem::create([

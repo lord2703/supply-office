@@ -1,7 +1,6 @@
-/* public/js/admin/iar.js
-   CCIS inspects deliveries; the Supply Office redelivers rejected ones. */
+/* Admin Inspection (IAR) tab: redeliver modal and filters. */
 
-// ── Redeliver a delivery CCIS rejected ──────────────────
+// Redeliver modal
 function openRedeliver(btn) {
     const d = btn.dataset;
     document.getElementById('redeliverForm').action       = d.url;
@@ -12,7 +11,7 @@ function openRedeliver(btn) {
     document.getElementById('redeliverModal').style.display = 'flex';
 }
 
-// ── Filters ────────────────────────────────────────────
+// Filters
 function applyFilters() {
     const status = document.getElementById('statusFilter').value;
     const q      = document.getElementById('searchInput').value.toLowerCase();
@@ -26,7 +25,7 @@ function applyFilters() {
 document.getElementById('statusFilter')?.addEventListener('change', applyFilters);
 document.getElementById('searchInput')?.addEventListener('input', applyFilters);
 
-// ── Close modal on backdrop click ───────────────────────
+// Close modal on backdrop click
 document.querySelectorAll('.modal-overlay').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });

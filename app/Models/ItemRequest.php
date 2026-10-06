@@ -15,14 +15,11 @@ class ItemRequest extends Model
         'quantity_requested', 'quantity_approved', 'unit_cost',
         'purpose', 'needed_date', 'remarks',
         'status', 'handled_by', 'ppmp_message', 'handled_at',
-        // ── Delivery confirmation: admin marks delivered, CCIS (the
-        // department secretary) confirms actual physical receipt. ──
+        // Old stock flow: when the Supply Office delivered it and CCIS confirmed receipt.
         'delivered_at', 'delivered_by', 'confirmed_received_at',
-        // Set once CCIS raises a Purchase Order for the part of this
-        // request the Supply Office couldn't fill from stock.
+        // True while the request has an active Purchase Order.
         'po_generated',
-        // Handled under the old "approve from stock → mark delivered" flow
-        // before every PR went through PO → IAR → RIS.
+        // Requests handled by the old 'approve from stock' flow.
         'legacy_stock_flow',
     ];
 
@@ -75,9 +72,8 @@ class ItemRequest extends Model
     }
 
     /**
-     * How much of this request still needs a Purchase Order. Every approved
-     * PR is procured in full; legacy (old stock-flow) requests only for the
-     * part stock couldn't cover.
+     * How much of this request needs a Purchase Order: all of an approved
+     * request, or the part stock couldn't cover for old stock-flow requests.
      */
     public function procurementShortfall(): int
     {
@@ -93,9 +89,7 @@ class ItemRequest extends Model
     }
 
     /**
-     * The PO currently carrying this PR — ignores rejected/cancelled POs.
-     * A delivery CCIS rejected on inspection stays on the same PO: the
-     * Supply Office redelivers it (Admin\IarController::redeliver).
+     * The request's current Purchase Order, ignoring rejected and cancelled ones.
      */
     public function activePurchaseOrder(): ?PurchaseOrder
     {
@@ -122,8 +116,7 @@ class ItemRequest extends Model
         $iar = $po?->iar;
         $ris = $iar?->activeRis();
 
-        // $todo = what the actor sees ("Your turn: ..."), $label = what the
-        // other side sees while waiting on them.
+        // $todo is shown to the side whose turn it is, $label to the other side.
         [$stage, $step, $todo, $label, $actor] = match(true) {
             $this->status === 'pending'                       => ['pr_review',        0, 'Approve or disapprove this PR',   'Waiting for Supply Office approval', 'admin'],
             !$po                                              => ['raise_po',         1, 'Raise a Purchase Order',          'Waiting for CCIS to raise the PO',   'ccis'],

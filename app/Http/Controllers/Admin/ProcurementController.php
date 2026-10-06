@@ -9,11 +9,9 @@ use App\Models\Ris;
 use App\Models\Setting;
 
 /**
- * The Supply Office's Procurement page: Purchase Request / Activity Design /
- * Purchase Order / Inspection (IAR) / Requisition (RIS) tabs. Each tab's
- * actions live in their own controller (DeptRequestController,
- * ActivityDesignController, PurchaseOrderController, IarController,
- * RisController); this one only builds each tab's data.
+ * Supply Office Procurement page. Builds the data for each tab; the
+ * tabs' actions are in DeptRequestController, ActivityDesignController,
+ * PurchaseOrderController, IarController and RisController.
  */
 class ProcurementController extends Controller
 {

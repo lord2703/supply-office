@@ -19,7 +19,7 @@ use Illuminate\Validation\Rule;
 
 class RequestController extends Controller
 {
-    // ── Status label map (internal → CCIS-friendly) ───
+    // Status labels and classes shown to CCIS.
     private function ccisStatusLabel(string $status): string
     {
         return match($status) {
@@ -53,8 +53,7 @@ class RequestController extends Controller
         return (int) $req->requester_id === (int) Auth::id();
     }
 
-    // The list lives in the Procurement page's "Purchase Request" tab now
-    // (Ccis\ProcurementController); this URL is kept so old links land there.
+    // Redirects to the Purchase Request tab of the Procurement page.
     public function index()
     {
         return redirect()->route('ccis.procurement.index', 'purchase-requests');
@@ -86,7 +85,7 @@ class RequestController extends Controller
         );
     }
 
-    // ── Live JSON for polling ─────────────────────────
+    // Request statuses and counts for live polling.
     public function liveData()
     {
         $requests = ItemRequest::where('requester_id', Auth::id())->latest()->get();
@@ -106,10 +105,7 @@ class RequestController extends Controller
         ]);
     }
 
-    // ── Propose a new Activity Design ──
-    // Per the client: the department already has its own PPMP document
-    // format, so an Activity Design here is just Name + Date + that document
-    // as an optional PDF (it can also be attached later — attachPdf()).
+    // Submit an Activity Design: a name, an optional date and an optional PDF.
     public function storeActivity(Request $request)
     {
         $data = $request->validate([
@@ -148,9 +144,8 @@ class RequestController extends Controller
         return back()->with('success', 'Activity design "' . $activity->name . '" submitted for Supply Office review.');
     }
 
-    // ── Submit a Purchase Request (one or more items at once) ─
-    // Items can be requested standalone or against an existing Activity
-    // Design of this department (Activity Designs are created by storeActivity()).
+    // Submit a Purchase Request with one or more items, optionally under one
+    // of the department's Activity Designs.
     public function store(Request $request)
     {
         $departmentId = Department::ccisId();
@@ -175,8 +170,8 @@ class RequestController extends Controller
 
         $activityId = $data['activity_id'] ?? null;
 
-        // ── Enforce the PPMP rule: items attached to an Activity Design are
-        // limited to Food / Tokens / Tarpaulins / Venue-Accommodation.
+        // Items under an Activity Design must be Food, Tokens, Tarpaulins or
+        // Venue/Accommodation.
         if ($activityId) {
             $allowed = array_map('strtolower', Activity::ALLOWED_ITEM_CATEGORIES);
             $invalidLabels = [];
@@ -266,8 +261,7 @@ class RequestController extends Controller
             : 'Purchase request submitted. The Supply Office will review it shortly.');
     }
 
-    // ── Attach the Activity Design PDF later, once it's ready ──
-    // Replaces or adds the attachment on an existing Activity Design.
+    // Attach or replace the PDF of an Activity Design.
     public function attachPdf(Request $request, Activity $activity)
     {
         abort_if((int) $activity->department_id !== Department::ccisId(), 403);
@@ -288,7 +282,7 @@ class RequestController extends Controller
             'attachment_original_name' => $request->file('attachment')->getClientOriginalName(),
         ]);
 
-        // Remove the replaced file only once the new one is saved.
+        // Delete the old file after the new one is saved.
         if ($oldPath) {
             Storage::disk('public')->delete($oldPath);
         }
@@ -296,8 +290,7 @@ class RequestController extends Controller
         return back()->with('success', 'PDF attached to "' . $activity->name . '".');
     }
 
-    // ── Legacy stock flow: CCIS confirms receipt of an item the Supply
-    // Office marked as delivered (new PRs end with the RIS receipt instead). ──
+    // Old stock flow: confirm receipt of a delivered request and add it to My Inventory.
     public function confirmReceived(ItemRequest $req)
     {
         if (!$this->ownsRequest($req)) {
@@ -305,7 +298,7 @@ class RequestController extends Controller
         }
 
         $confirmed = DB::transaction(function () use ($req) {
-            // Lock and re-check so a double submit can't credit the stock twice.
+            // Lock and re-check the request so stock is credited only once.
             $fresh = ItemRequest::lockForUpdate()->find($req->id);
             if (!$fresh || !$fresh->isAwaitingConfirmation()) {
                 return false;
@@ -339,7 +332,7 @@ class RequestController extends Controller
         return back()->with('success', 'Receipt confirmed for "' . $req->item_description . '".');
     }
 
-    // ── Legacy stock flow: CCIS agrees to a partial offer ──
+    // Old stock flow: accept a partial offer.
     public function agree(ItemRequest $req)
     {
         if (!$this->ownsRequest($req) || $req->status !== 'partial_offered') {
@@ -367,7 +360,7 @@ class RequestController extends Controller
         return back()->with('success', 'You agreed to the partial offer. The Supply Office will process your request.');
     }
 
-    // ── Legacy stock flow: CCIS declines a partial offer ──
+    // Old stock flow: decline a partial offer and cancel the request.
     public function disagree(Request $request, ItemRequest $req)
     {
         $request->validate(['reason' => 'required|string|max:500']);
@@ -395,7 +388,7 @@ class RequestController extends Controller
         return back()->with('success', 'You have declined the offer. Request cancelled.');
     }
 
-    // ── CCIS sends a message ──────────────────────────
+    // Send a chat message to the Supply Office about this request.
     public function message(Request $request, ItemRequest $req)
     {
         if (!$this->ownsRequest($req)) {
@@ -421,15 +414,15 @@ class RequestController extends Controller
         return response()->json(['success' => true]);
     }
 
-    // ── Get messages — CCIS ↔ Supply Office thread ────
+    // Return the chat thread for this request.
     public function getMessages(ItemRequest $req)
     {
         if (!$this->ownsRequest($req)) {
             return response()->json([], 403);
         }
 
-        // Opening the thread = seen: mark the Supply Office's messages read
-        // (clears the Chat badge) and the matching bell notifications too.
+        // Opening the thread marks the Supply Office's messages and the related
+        // bell notifications as read.
         $req->messages()->where('sender_role', 'admin')->where('is_read', false)->update(['is_read' => true]);
         Notification::markChatRead(Auth::id(), $req);
 

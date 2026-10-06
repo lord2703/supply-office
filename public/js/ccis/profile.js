@@ -1,4 +1,4 @@
-/* public/js/ccis/profile.js — extracted from profile.blade.php inline script */
+/* CCIS profile page: edit toggle and change-password modal. */
 
 function toggleEdit() {
     const fields  = ['profileName', 'profileEmail'];
