@@ -193,6 +193,42 @@
             if (wasIdle) updatePolls();
         }, { passive: true, capture: true }));
 
+    // Page messages fade out by themselves: success after 4 seconds, errors after 5.
+    const FADING_ALERTS = [
+        ['.alert-success-msg, .ccis-alert-success, .notif-page-alert', 4000],
+        ['.alert-error-msg, .ccis-alert-error', 5000],
+    ];
+
+    // Fades out a message after a delay and then removes it.
+    function fadeAlert(el, delay) {
+        if (el.dataset.fading) return;
+        el.dataset.fading = '1';
+        setTimeout(() => {
+            el.style.transition = 'opacity .45s ease, max-height .45s ease, margin .45s ease, padding .45s ease';
+            el.style.overflow = 'hidden';
+            el.style.maxHeight = el.offsetHeight + 'px';
+            void el.offsetHeight;
+            el.style.opacity = '0';
+            el.style.maxHeight = '0';
+            el.style.marginTop = el.style.marginBottom = '0';
+            el.style.paddingTop = el.style.paddingBottom = '0';
+            setTimeout(() => el.remove(), 500);
+        }, delay);
+    }
+
+    // Starts the fade for every message in a part of the page.
+    function fadeAlerts(root) {
+        FADING_ALERTS.forEach(([selector, delay]) => {
+            if (root.matches?.(selector)) fadeAlert(root, delay);
+            root.querySelectorAll?.(selector).forEach(el => fadeAlert(el, delay));
+        });
+    }
+
+    fadeAlerts(document);
+    new MutationObserver(changes => changes.forEach(c => c.addedNodes.forEach(node => {
+        if (node.nodeType === 1) fadeAlerts(node);
+    }))).observe(document.documentElement, { childList: true, subtree: true });
+
     // Adds labels to icon buttons and modals for screen readers.
     function labelControls(root) {
         (root || document).querySelectorAll('button, a').forEach(el => {

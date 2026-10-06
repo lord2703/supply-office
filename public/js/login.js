@@ -187,6 +187,6 @@
     document.querySelectorAll('.alert-success').forEach(el => dismiss(el, 3000));
 
     if (!lockedOut) {
-        document.querySelectorAll('.alert-error').forEach(el => dismiss(el, 6000));
+        document.querySelectorAll('.alert-error').forEach(el => dismiss(el, 5000));
     }
 })();
