@@ -29,7 +29,7 @@
         border-left: 4px solid var(--t);
         font: 500 13.5px/1.45 'Inter',system-ui,sans-serif;
         color: #1E293B;
-        pointer-events: auto;
+        pointer-events: none;
         opacity: 0;
         transform: translateY(8px);
         transition: opacity .2s,transform .2s;
@@ -91,9 +91,15 @@
     document.head.appendChild(style);
 
     let toastWrap;
-    // Shows a short message.
+    // Checks if the page already shows this message as a banner.
+    function shownOnPage(message) {
+        return [...document.querySelectorAll('.alert-success-msg, .ccis-alert-success, .notif-page-alert, .alert-error-msg, .ccis-alert-error')]
+            .some(el => el.offsetParent !== null && el.textContent.includes(message));
+    }
+
+    // Shows a short message, unless the page already shows it.
     function toast(message, type = 'success') {
-        if (!message) return;
+        if (!message || shownOnPage(message)) return;
         if (!toastWrap) {
             toastWrap = document.createElement('div');
             toastWrap.className = 'app-toast-wrap';
@@ -110,7 +116,7 @@
         void t.offsetWidth;
         t.classList.add('show');
         setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 250); },
-                   type === 'error' ? 6000 : 3500);
+                   type === 'error' ? 5000 : 3500);
     }
     window.appToast = toast;
 
@@ -180,6 +186,7 @@
         }
         if (typeof window.refreshNotifications === 'function') window.refreshNotifications();
         if (typeof window.labelControls === 'function') window.labelControls();
+        if (typeof window.fadeAlerts === 'function') window.fadeAlerts(document, true);
     }
 
     // Sends a form in the background.

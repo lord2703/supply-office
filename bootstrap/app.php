@@ -22,10 +22,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
 
-        // Signs out other sessions after a password change, adds the security
-        // headers and records actions in the activity log.
+        // Signs out other sessions after a password change, keeps result messages
+        // for the next page, adds the security headers and records actions in the
+        // activity log.
         $middleware->web(append: [
             \Illuminate\Session\Middleware\AuthenticateSession::class,
+            \App\Http\Middleware\PreserveFlash::class,
             \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\LogActivity::class,
         ]);

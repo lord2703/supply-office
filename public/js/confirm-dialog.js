@@ -158,10 +158,16 @@
     const IDLE_AFTER = 15 * 60 * 1000;
     const polls = [];
     let lastActivity = Date.now();
+    let holdUntil = 0;
 
     // Checks if nobody has used the page for a while.
     function isIdle() {
         return Date.now() - lastActivity > IDLE_AFTER;
+    }
+
+    // Checks if a form is being sent; live checks wait so they don't get in its way.
+    function sendingForm() {
+        return Date.now() < holdUntil || !!document.querySelector('form.is-submitting');
     }
 
     // Starts or stops every live check depending on whether the page is in use.
@@ -170,7 +176,10 @@
         polls.forEach(p => {
             if (active && !p.timer) {
                 p.fn();
-                p.timer = setInterval(() => (isIdle() ? updatePolls() : p.fn()), p.ms);
+                p.timer = setInterval(() => {
+                    if (isIdle()) updatePolls();
+                    else if (!sendingForm()) p.fn();
+                }, p.ms);
             } else if (!active && p.timer) {
                 clearInterval(p.timer);
                 p.timer = null;
@@ -184,6 +193,7 @@
         updatePolls();
     };
 
+    window.addEventListener('submit', () => { holdUntil = Date.now() + 3000; }, true);
     document.addEventListener('visibilitychange', updatePolls);
     window.addEventListener('focus', updatePolls);
     ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(type =>
@@ -193,41 +203,55 @@
             if (wasIdle) updatePolls();
         }, { passive: true, capture: true }));
 
-    // Page messages fade out by themselves: success after 4 seconds, errors after 5.
+    // Page messages fade in, stay a few seconds and fade out: success 4 seconds, errors 5.
     const FADING_ALERTS = [
         ['.alert-success-msg, .ccis-alert-success, .notif-page-alert', 4000],
         ['.alert-error-msg, .ccis-alert-error', 5000],
     ];
+    const ANY_ALERT = FADING_ALERTS.map(([selector]) => selector).join(', ');
+    const alertTimers = new WeakMap();
 
-    // Fades out a message after a delay and then removes it.
-    function fadeAlert(el, delay) {
-        if (el.dataset.fading) return;
-        el.dataset.fading = '1';
-        setTimeout(() => {
-            el.style.transition = 'opacity .45s ease, max-height .45s ease, margin .45s ease, padding .45s ease';
-            el.style.overflow = 'hidden';
-            el.style.maxHeight = el.offsetHeight + 'px';
-            void el.offsetHeight;
-            el.style.opacity = '0';
-            el.style.maxHeight = '0';
-            el.style.marginTop = el.style.marginBottom = '0';
-            el.style.paddingTop = el.style.paddingBottom = '0';
-            setTimeout(() => el.remove(), 500);
-        }, delay);
+    // Gets how long a message stays on screen.
+    function alertTime(el) {
+        return (FADING_ALERTS.find(([selector]) => el.matches(selector)) || [null, 4000])[1];
     }
 
-    // Starts the fade for every message in a part of the page.
-    function fadeAlerts(root) {
-        FADING_ALERTS.forEach(([selector, delay]) => {
-            if (root.matches?.(selector)) fadeAlert(root, delay);
-            root.querySelectorAll?.(selector).forEach(el => fadeAlert(el, delay));
-        });
+    // Fades a message in, and when its time is up fades it out and removes it.
+    function fadeAlert(el, restart) {
+        if (alertTimers.has(el) && !restart) return;
+        clearTimeout(alertTimers.get(el));
+        el.getAnimations().forEach(a => a.cancel());
+        el.style.overflow = '';
+        el.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 400, easing: 'ease-out' });
+
+        alertTimers.set(el, setTimeout(() => {
+            const fadeOut = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' });
+            fadeOut.onfinish = () => {
+                el.style.overflow = 'hidden';
+                const close = el.animate(
+                    [{ height: el.offsetHeight + 'px' },
+                     { height: 0, marginTop: 0, marginBottom: 0, paddingTop: 0, paddingBottom: 0, borderWidth: 0 }],
+                    { duration: 250, easing: 'ease', fill: 'forwards' });
+                close.onfinish = () => el.remove();
+            };
+        }, alertTime(el) - 600));
     }
+
+    // Starts the fade for every message in a part of the page; restart begins their time again.
+    function fadeAlerts(root, restart) {
+        if (root.matches?.(ANY_ALERT)) fadeAlert(root, restart);
+        root.querySelectorAll?.(ANY_ALERT).forEach(el => fadeAlert(el, restart));
+    }
+    window.fadeAlerts = fadeAlerts;
 
     fadeAlerts(document);
-    new MutationObserver(changes => changes.forEach(c => c.addedNodes.forEach(node => {
-        if (node.nodeType === 1) fadeAlerts(node);
-    }))).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(changes => changes.forEach(c => {
+        c.addedNodes.forEach(node => { if (node.nodeType === 1) fadeAlerts(node); });
+        // A message area that is reused for a new message starts over.
+        const host = (c.target.nodeType === 1 ? c.target : c.target.parentElement)?.closest(ANY_ALERT);
+        if (host && host.isConnected) fadeAlert(host, true);
+    })).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
     // Adds labels to icon buttons and modals for screen readers.
     function labelControls(root) {

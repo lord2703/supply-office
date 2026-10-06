@@ -202,4 +202,24 @@ class SafeguardsTest extends TestCase
         $this->actingAs($this->admin)->get(route('admin.reports.export', ['type' => 'iur']))->assertOk();
         $this->actingAs($this->admin)->get(route('admin.reports.export'))->assertOk();
     }
+
+    public function test_background_checks_do_not_use_up_the_result_message(): void
+    {
+        $item = ['name' => 'Bond Paper A4', 'category' => 'Paper', 'unit' => 'ream', 'quantity' => 20, 'reorder_level' => 10];
+
+        // A notification check and a live-data check arrive between saving and showing the page
+        $this->actingAs($this->admin)->from(route('admin.inventory.index'))
+            ->post(route('admin.inventory.store'), $item)->assertSessionHas('success');
+        $this->getJson(route('notifications.fetch'))->assertOk();
+        $this->getJson(route('admin.inventory.live'))->assertOk();
+        $this->get(route('admin.inventory.index'))->assertOk()->assertSee('Item added successfully.');
+
+        // The page shows it once only
+        $this->get(route('admin.inventory.index'))->assertOk()->assertDontSee('Item added successfully.');
+
+        // Validation errors survive a background check too
+        $this->from(route('admin.inventory.index'))->post(route('admin.inventory.store'), ['name' => ''] + $item);
+        $this->getJson(route('notifications.fetch'))->assertOk();
+        $this->get(route('admin.inventory.index'))->assertOk()->assertSee('alert-error-msg', false);
+    }
 }

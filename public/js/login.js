@@ -162,7 +162,7 @@
     tick();
 })();
 
-// Hide alerts after a few seconds
+// Alerts fade in, then fade out after a few seconds
 (function () {
     const form      = document.getElementById('loginForm');
     const lockedOut = form && parseInt(form.dataset.lockout || '0', 10) > 0;
@@ -183,6 +183,10 @@
             setTimeout(() => el.remove(), 500);
         }, delayMs);
     }
+
+    document.querySelectorAll('.alert-success, .alert-error').forEach(el =>
+        el.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 400, easing: 'ease-out' }));
 
     document.querySelectorAll('.alert-success').forEach(el => dismiss(el, 3000));
 
