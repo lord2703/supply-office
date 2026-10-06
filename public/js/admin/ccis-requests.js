@@ -28,7 +28,7 @@ function updatePrApproveTotal() {
 function openDisapprove(id, item) {
     document.getElementById('disapproveInfo').innerHTML =
         'You are about to disapprove the Purchase Request for <strong>"' + escapeHtml(item) + '"</strong>.';
-    document.getElementById('disapproveForm').action = '/admin/ccis-requests/' + id + '/disapprove';
+    document.getElementById('disapproveForm').action = appUrl('/admin/ccis-requests/' + id + '/disapprove');
     document.getElementById('disapproveModal').style.display = 'flex';
 }
 
@@ -39,18 +39,25 @@ function openThread(id) {
     document.getElementById('msgThread').innerHTML =
         '<div style="text-align:center;color:var(--muted);font-size:13px;padding:24px"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
     document.getElementById('threadModal').style.display = 'flex';
+    lastThreadData = null;
     loadThread(id);
 }
 
-// Loads the chat messages.
-function loadThread(id) {
-    fetch('/admin/ccis-requests/' + id + '/messages', {
+let lastThreadData = null;
+
+// Loads the chat messages; a quiet reload only redraws when something changed.
+function loadThread(id, quiet = false) {
+    fetch(appUrl('/admin/ccis-requests/' + id + '/messages'), {
         headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
     })
     .then(r => r.json())
     .then(msgs => {
+        const data = JSON.stringify(msgs);
+        if (quiet && data === lastThreadData) return;
+        lastThreadData = data;
         markThreadSeen(id);
         const thread = document.getElementById('msgThread');
+        const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60;
 
         if (!msgs.length) {
             thread.innerHTML = `
@@ -78,9 +85,10 @@ function loadThread(id) {
                 </div>`;
         }).join('');
 
-        thread.scrollTop = thread.scrollHeight;
+        if (!quiet || atBottom) thread.scrollTop = thread.scrollHeight;
     })
     .catch(() => {
+        if (quiet) return;
         document.getElementById('msgThread').innerHTML =
             '<div style="text-align:center;color:#DC2626;font-size:13px;padding:20px">Failed to load messages. Please try again.</div>';
     });
@@ -100,7 +108,7 @@ function sendMessage() {
 
     input.disabled = true;
 
-    fetch('/admin/ccis-requests/' + currentThreadId + '/message', {
+    fetch(appUrl('/admin/ccis-requests/' + currentThreadId + '/message'), {
         method: 'POST',
         headers: {
             'Content-Type':     'application/json',
@@ -165,6 +173,12 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
             });
         }).catch(() => {});
     }
-    poll();
-    setInterval(poll, 20000);
+    livePoll(poll, 10000);
 })();
+
+// Shows new chat messages while a chat is open
+livePoll(() => {
+    if (currentThreadId && document.getElementById('threadModal')?.style.display === 'flex') {
+        loadThread(currentThreadId, true);
+    }
+}, 3000);

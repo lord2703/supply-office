@@ -151,6 +151,48 @@
     // Allows only links inside this app.
     window.safeAppLink = link => (typeof link === 'string' && /^\/(?!\/)/.test(link)) ? link : '#';
 
+    // Builds an address inside this app, so it also works when the app is in a subfolder.
+    window.appUrl = path => (typeof path === 'string' && /^\/(?!\/)/.test(path)) ? (window.APP_BASE || '') + path : path;
+
+    // Live checks: they run only while the tab is shown and someone is using the page.
+    const IDLE_AFTER = 15 * 60 * 1000;
+    const polls = [];
+    let lastActivity = Date.now();
+
+    // Checks if nobody has used the page for a while.
+    function isIdle() {
+        return Date.now() - lastActivity > IDLE_AFTER;
+    }
+
+    // Starts or stops every live check depending on whether the page is in use.
+    function updatePolls() {
+        const active = !document.hidden && !isIdle();
+        polls.forEach(p => {
+            if (active && !p.timer) {
+                p.fn();
+                p.timer = setInterval(() => (isIdle() ? updatePolls() : p.fn()), p.ms);
+            } else if (!active && p.timer) {
+                clearInterval(p.timer);
+                p.timer = null;
+            }
+        });
+    }
+
+    // Runs fn now and then every ms milliseconds while the page is in use.
+    window.livePoll = function (fn, ms) {
+        polls.push({ fn, ms, timer: null });
+        updatePolls();
+    };
+
+    document.addEventListener('visibilitychange', updatePolls);
+    window.addEventListener('focus', updatePolls);
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(type =>
+        window.addEventListener(type, () => {
+            const wasIdle = isIdle();
+            lastActivity = Date.now();
+            if (wasIdle) updatePolls();
+        }, { passive: true, capture: true }));
+
     // Adds labels to icon buttons and modals for screen readers.
     function labelControls(root) {
         (root || document).querySelectorAll('button, a').forEach(el => {

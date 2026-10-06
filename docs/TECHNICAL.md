@@ -389,6 +389,11 @@ flowchart TD
 - **Rate limits** (`AppServiceProvider`) — sign-in 10/min per IP and per username; signed-in
   page loads 300/min and actions 60/min per user; chat 20/min; uploads 10/min.
 - **Settings** — `Setting::values()` (system name, institution, low-stock threshold, rows per page).
+- **Live updates** — `livePoll()` in `public/js/confirm-dialog.js` runs every live check: notifications
+  and live page data every 5 s, an open chat every 3 s. Checks run only in the tab being viewed, start
+  again at once when the tab is shown, and pause after 15 minutes without mouse or keyboard use, so the
+  session can still time out. `appUrl()` builds every script address from the app's location, so the
+  system also works in a subfolder.
 
 ## 10. Tests
 

@@ -15,7 +15,7 @@ function openEditUser(u) {
     document.getElementById('uSubmitLabel').textContent  = 'Update User';
     document.getElementById('uSubmitBtn').className      = 'btn-add btn-update';
     document.getElementById('uCancelBtn').style.display  = 'flex';
-    document.getElementById('userForm').action           = '/admin/settings/users/' + u.id;
+    document.getElementById('userForm').action           = appUrl('/admin/settings/users/' + u.id);
     document.getElementById('userFormCard').scrollIntoView({ behavior:'smooth' });
 }
 

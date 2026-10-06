@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function fetchNotifs() {
         if (!notifBadge || !notifList) return;
 
-        fetch('/notifications/fetch', {
+        fetch(appUrl('/notifications/fetch'), {
             headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
         })
         .then(r => r.json())
@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
             notifList.innerHTML = data.notifications.map(n => `
-                <a class="notif-item ${n.is_read ? '' : 'unread'}" href="${escapeHtml(safeAppLink(n.link))}"
+                <a class="notif-item ${n.is_read ? '' : 'unread'}" href="${escapeHtml(appUrl(safeAppLink(n.link)))}"
                    onclick="markNotifRead(${Number(n.id)}, this)">
                     <div class="notif-icon" style="background:${escapeHtml(n.color)}20">
                         <i class="${escapeHtml(n.icon)}" style="color:${escapeHtml(n.color)}"></i>
@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Marks a notification as read.
     window.markNotifRead = function(id, el) {
-        fetch(`/notifications/${id}/read`, {
+        fetch(appUrl(`/notifications/${id}/read`), {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.getElementById('markAllRead')?.addEventListener('click', e => {
         e.stopPropagation();
-        fetch('/notifications/mark-all-read', {
+        fetch(appUrl('/notifications/mark-all-read'), {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
@@ -89,9 +89,8 @@ document.addEventListener('DOMContentLoaded', function() {
             notifDropdown.style.display = 'none';
     });
 
-    // Check for notifications every 10 seconds
-    fetchNotifs();
-    setInterval(fetchNotifs, 10000);
+    // Check for notifications every 5 seconds
+    livePoll(fetchNotifs, 5000);
     window.refreshNotifications = fetchNotifs;
 
     // Live page updates
@@ -105,7 +104,6 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => window.onLiveData(data))
             .catch(() => {});
         }
-        pollPageData();
-        setInterval(pollPageData, 10000);
+        livePoll(pollPageData, 5000);
     }
 });

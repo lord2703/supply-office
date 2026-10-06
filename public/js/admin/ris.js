@@ -11,7 +11,7 @@ const RISForm = (() => {
         document.getElementById('issueRisId').value      = r.id;
         document.getElementById('issueQty').value       = '';
         document.getElementById('issueQty').max         = r.quantity_requested;
-        form.action = '/admin/ris/' + r.id + '/issue';
+        form.action = appUrl('/admin/ris/' + r.id + '/issue');
         modal.style.display = 'flex';
     }
 

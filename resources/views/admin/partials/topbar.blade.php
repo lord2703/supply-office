@@ -173,6 +173,7 @@
 })();
 </script>
 
+<script>window.APP_BASE = @json(request()->getBaseUrl());</script>
 <script src="{{ asset('js/admin/partials/topbar.js') }}"></script>
 {{-- Styled confirm and notice dialogs --}}
 <script src="{{ asset('js/confirm-dialog.js') }}" data-accent="#D9622B"></script>

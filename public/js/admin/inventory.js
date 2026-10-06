@@ -13,7 +13,7 @@ function openEdit(item) {
     document.getElementById('submitLabel').textContent  = 'Update Item';
     document.getElementById('submitBtn').className      = 'btn-add btn-update';
     document.getElementById('cancelEdit').style.display = 'flex';
-    document.getElementById('itemForm').action          = '/admin/inventory/' + item.id;
+    document.getElementById('itemForm').action          = appUrl('/admin/inventory/' + item.id);
     document.getElementById('itemFormCard').scrollIntoView({ behavior: 'smooth' });
 }
 

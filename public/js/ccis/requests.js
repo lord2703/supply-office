@@ -253,7 +253,7 @@ function prepNewRequestSubmit() {
 function openDisagreeModal(id, item, qty, unit) {
     document.getElementById('disagreeInfo').innerHTML =
         `The Supply Office offered <strong>${escapeHtml(qty)} ${escapeHtml(unit)}</strong> of "<strong>${escapeHtml(item)}</strong>". Declining will cancel the request.`;
-    document.getElementById('disagreeForm').action = '/ccis/requests/' + id + '/disagree';
+    document.getElementById('disagreeForm').action = appUrl('/ccis/requests/' + id + '/disagree');
     document.getElementById('disagreeModal').style.display = 'flex';
 }
 
@@ -264,18 +264,25 @@ function openThread(id) {
     const thread = document.getElementById('msgThread');
     thread.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;font-size:13px"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
     document.getElementById('threadModal').style.display = 'flex';
+    lastThreadData = null;
     loadThread(id);
 }
 
-// Loads the chat messages.
-function loadThread(id) {
-    fetch('/ccis/requests/' + id + '/messages', {
+let lastThreadData = null;
+
+// Loads the chat messages; a quiet reload only redraws when something changed.
+function loadThread(id, quiet = false) {
+    fetch(appUrl('/ccis/requests/' + id + '/messages'), {
         headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
     })
     .then(r => r.json())
     .then(messages => {
+        const data = JSON.stringify(messages);
+        if (quiet && data === lastThreadData) return;
+        lastThreadData = data;
         markThreadSeen(id);
         const thread = document.getElementById('msgThread');
+        const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60;
         if (!messages.length) {
             thread.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;font-size:13px"><i class="fas fa-comment-slash" style="font-size:22px;display:block;margin-bottom:8px;opacity:.4"></i>No messages yet.</div>';
             return;
@@ -295,7 +302,7 @@ function loadThread(id) {
                 </div>
             </div>`;
         }).join('');
-        thread.scrollTop = thread.scrollHeight;
+        if (!quiet || atBottom) thread.scrollTop = thread.scrollHeight;
     }).catch(() => {});
 }
 
@@ -312,7 +319,7 @@ function sendMessage() {
     if (!msg || !currentThreadId) return;
     const csrf  = document.querySelector('meta[name="csrf-token"]')?.content || '';
     input.disabled = true;
-    fetch('/ccis/requests/' + currentThreadId + '/message', {
+    fetch(appUrl('/ccis/requests/' + currentThreadId + '/message'), {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -412,7 +419,7 @@ document.getElementById('newActivityModal')?.addEventListener('click', e => {
 // Opens the attach PDF modal.
 function openAttachPdfModal(activityId, activityName) {
     document.getElementById('attachPdfActivityName').textContent = activityName;
-    document.getElementById('attachPdfForm').action = '/ccis/activities/' + activityId + '/attach-pdf';
+    document.getElementById('attachPdfForm').action = appUrl('/ccis/activities/' + activityId + '/attach-pdf');
     document.getElementById('attachPdfFile').value = '';
     document.getElementById('attachPdfModal').style.display = 'flex';
 }
@@ -425,3 +432,10 @@ function closeAttachPdfModal() {
 document.getElementById('attachPdfModal')?.addEventListener('click', e => {
     if (e.target.id === 'attachPdfModal') closeAttachPdfModal();
 });
+
+// Shows new chat messages while a chat is open
+livePoll(() => {
+    if (currentThreadId && document.getElementById('threadModal')?.style.display === 'flex') {
+        loadThread(currentThreadId, true);
+    }
+}, 3000);

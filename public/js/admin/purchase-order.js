@@ -4,7 +4,7 @@
 function openDeliverModal(id, poNo) {
     document.getElementById('deliverPoNo').value  = poNo;
     document.getElementById('deliverPoId').value  = id;
-    document.getElementById('deliverForm').action = '/admin/po/' + id + '/deliver';
+    document.getElementById('deliverForm').action = appUrl('/admin/po/' + id + '/deliver');
     document.getElementById('deliverModal').style.display = 'flex';
 }
 
@@ -41,7 +41,7 @@ function updatePoCostTotal() {
 
 // Opens the reject modal.
 function openPoRejectModal(id, itemDescription) {
-    document.getElementById('poRejectForm').action = '/admin/po/' + id + '/reject';
+    document.getElementById('poRejectForm').action = appUrl('/admin/po/' + id + '/reject');
     document.getElementById('poRejectInfo').textContent = `Rejecting "${itemDescription}":`;
     document.getElementById('poRejectRemarks').value = '';
     document.getElementById('poRejectModal').style.display = 'flex';
