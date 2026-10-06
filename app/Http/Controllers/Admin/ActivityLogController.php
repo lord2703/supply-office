@@ -9,9 +9,10 @@ use App\Models\User;
 use App\Support\CsvExport;
 use Illuminate\Http\Request;
 
-// Audit trail viewer: who did what, when and from where.
+// Shows and exports the activity log.
 class ActivityLogController extends Controller
 {
+    // Shows the activity log page.
     public function index(Request $request)
     {
         return view('admin.activity-log', [
@@ -21,6 +22,7 @@ class ActivityLogController extends Controller
         ]);
     }
 
+    // Downloads the filtered activity log as a CSV file.
     public function export(Request $request)
     {
         return CsvExport::download('activity_log_',
@@ -38,6 +40,7 @@ class ActivityLogController extends Controller
             ]));
     }
 
+    // Builds the activity log query from the filters.
     private function filtered(Request $request)
     {
         $request->validate([

@@ -2,31 +2,37 @@
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
+// Requisition and Issue Slip (RIS).
 class Ris extends Model {
     protected $fillable = [
         'inventory_item_id','department_id','requested_by',
         'issued_by','quantity_requested','quantity_issued',
         'purpose','remarks','status','issued_at',
-        // Set when created from an accepted IAR.
         'item_request_id','iar_id',
-        // When CCIS confirmed receipt.
         'received_at',
     ];
     protected $casts = ['issued_at' => 'datetime', 'received_at' => 'datetime'];
 
+    // Gets the inventory item.
     public function inventoryItem() { return $this->belongsTo(InventoryItem::class); }
+    // Gets the department.
     public function department()    { return $this->belongsTo(Department::class); }
+    // Gets the user who requested it.
     public function requestedBy()   { return $this->belongsTo(User::class, 'requested_by'); }
+    // Gets the admin who issued it.
     public function issuedBy()      { return $this->belongsTo(User::class, 'issued_by'); }
+    // Gets the Purchase Request.
     public function itemRequest()   { return $this->belongsTo(ItemRequest::class); }
+    // Gets the IAR it was made from.
     public function iar()           { return $this->belongsTo(Iar::class); }
 
+    // Gets the RIS number.
     public function getRisNoAttribute(): string
     {
         return 'RIS-' . str_pad($this->id, 4, '0', STR_PAD_LEFT);
     }
 
-    /** Issued by the Supply Office but not yet confirmed received by CCIS. */
+    // Checks if it was issued but not yet confirmed received.
     public function isAwaitingReceipt(): bool
     {
         return $this->status === 'issued' && $this->received_at === null;

@@ -14,7 +14,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/** Security headers, rate limits, private uploads, CSV export and passwords. */
+// Security tests.
 class SecurityTest extends TestCase
 {
     use RefreshDatabase;
@@ -52,10 +52,8 @@ class SecurityTest extends TestCase
         }
         $this->actingAs($user)->postJson(route('notifications.markAllRead'))->assertStatus(429);
 
-        // Reading pages has its own, larger allowance
         $this->actingAs($user)->getJson(route('notifications.fetch'))->assertOk();
 
-        // Another user is not affected
         $this->actingAs(User::factory()->create())->postJson(route('notifications.markAllRead'))->assertOk();
     }
 

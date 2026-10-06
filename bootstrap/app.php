@@ -11,24 +11,19 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Trust the hosting proxy so $request->ip() is the visitor's real IP
-        // (login limits are counted per IP). TRUSTED_PROXIES is '*' by default
-        // (behind a hosting proxy); set it to the proxy's IP, or to an empty
-        // value when the app is reached directly, so visitors can't fake their
-        // IP with an X-Forwarded-For header.
+        // Trusts the hosting proxy set in TRUSTED_PROXIES.
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*') ?: null);
 
-        // Redirect HTTP to HTTPS in production (runs after the proxy is trusted).
+        // Redirects HTTP to HTTPS.
         $middleware->append(\App\Http\Middleware\ForceHttps::class);
 
-        // Register the role middleware alias
+        // Role check used as role:admin or role:ccis.
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
 
-        // Add security headers to every web response.
-        // AuthenticateSession signs a user out everywhere else once their
-        // password changes (their other sessions hold the old password hash).
+        // Signs out other sessions after a password change, adds the security
+        // headers and records actions in the activity log.
         $middleware->web(append: [
             \Illuminate\Session\Middleware\AuthenticateSession::class,
             \App\Http\Middleware\SecurityHeaders::class,
@@ -36,5 +31,4 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
     })->create();

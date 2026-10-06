@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
+// Activity log entry.
 class ActivityLog extends Model
 {
     public const UPDATED_AT = null;
@@ -15,12 +16,13 @@ class ActivityLog extends Model
         'description', 'ip_address', 'user_agent',
     ];
 
+    // Gets the user who did the action.
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    /** Add a row for the signed-in user and the current request. */
+    // Saves an activity log entry.
     public static function record(string $action, ?string $description = null, ?string $subject = null,
                                   string $status = 'success', ?User $user = null): self
     {
@@ -40,7 +42,7 @@ class ActivityLog extends Model
         ]);
     }
 
-    /** "admin.po.approve" → "PO approve" */
+    // Turns the action name into a readable label.
     public function getActionLabelAttribute(): string
     {
         $words = Str::of($this->action)

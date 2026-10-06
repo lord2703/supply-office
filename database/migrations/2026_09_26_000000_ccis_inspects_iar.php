@@ -5,9 +5,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-// Adds rejection_reason, redelivery_count and redelivered_at to iars, and
-// creates the IAR for delivered POs that don't have one.
+// Adds the rejection and redelivery columns to iars.
 return new class extends Migration {
+    // Runs the migration.
     public function up(): void
     {
         Schema::table('iars', function (Blueprint $table) {
@@ -16,7 +16,6 @@ return new class extends Migration {
             $table->timestamp('redelivered_at')->nullable()->after('redelivery_count');
         });
 
-        // Delivered POs without an IAR get one for CCIS to inspect.
         $waiting = DB::table('purchase_orders')
             ->where('status', 'delivered')->where('iar_generated', false)->get();
 
@@ -34,6 +33,7 @@ return new class extends Migration {
         }
     }
 
+    // Reverses the migration.
     public function down(): void
     {
         Schema::table('iars', function (Blueprint $table) {

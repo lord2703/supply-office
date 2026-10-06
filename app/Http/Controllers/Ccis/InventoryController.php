@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\DepartmentInventory;
 
+// CCIS inventory.
 class InventoryController extends Controller
 {
-    // "My Inventory": what the CCIS department has received (credited when
-    // CCIS confirms receipt of an issued RIS).
+    // Shows the CCIS inventory page.
     public function index()
     {
         $stock = DepartmentInventory::where('department_id', Department::ccisId())

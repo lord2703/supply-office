@@ -8,6 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Daily backup of the database and uploaded files (needs the scheduler:
-// `php artisan schedule:run` every minute — see docs/DEPLOYMENT.md).
+// Runs the backup every day at 1:00 AM.
 Schedule::command('backup:run')->dailyAt('01:00')->withoutOverlapping();

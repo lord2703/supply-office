@@ -1,10 +1,10 @@
-/* Admin Requisition (RIS) tab: issue modal and filters. */
+// Requisition (RIS) tab of the admin Procurement page.
 
 const RISForm = (() => {
-
     const modal = document.getElementById('issueModal');
     const form  = document.getElementById('issueForm');
 
+    // Opens the issue modal.
     function openIssue(r) {
         document.getElementById('issueItem').value      = r.inventory_item?.name ?? '—';
         document.getElementById('issueRequested').value = r.quantity_requested;
@@ -15,6 +15,7 @@ const RISForm = (() => {
         modal.style.display = 'flex';
     }
 
+    // Closes a modal.
     function closeModal() {
         modal.style.display = 'none';
         form.reset();
@@ -28,17 +29,16 @@ const RISForm = (() => {
     return { openIssue, closeModal };
 })();
 
-
-/* Filters */
+// Filters
 (function () {
     const search = document.getElementById('searchInput');
     const status = document.getElementById('statusFilter');
     if (!search || !status) return;
 
+    // Filters the RIS rows.
     function filter() {
         const q    = search.value.toLowerCase();
         const stat = status.value;
-        // Rows are looked up on each filter, so rows replaced after an action are included.
         document.querySelectorAll('#risTable tbody tr').forEach(row => {
             const matchQ    = row.textContent.toLowerCase().includes(q);
             const matchStat = !stat || row.dataset.status === stat;
@@ -50,7 +50,7 @@ const RISForm = (() => {
     status.addEventListener('change', filter);
 })();
 
-// Reopen the Issue modal if its validation failed
+// Reopen the issue modal when it has errors
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors && window.PAGE_CONFIG.isIssueError) {
     document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('issueModal').style.display = 'flex';

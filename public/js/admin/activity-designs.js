@@ -1,5 +1,6 @@
-/* Admin Activity Design tab: reject modal and search. */
+// Activity Design tab of the admin Procurement page.
 
+// Opens the reject modal of an Activity Design.
 function openRejectModal(id, name) {
     document.getElementById('rejectInfo').innerHTML =
         'You are rejecting the activity design <strong>"' + escapeHtml(name) + '"</strong>. ' +
@@ -11,10 +12,12 @@ function openRejectModal(id, name) {
     setTimeout(() => document.getElementById('rejectRemarks').focus(), 60);
 }
 
+// Closes the reject modal.
 function closeRejectModal() {
     document.getElementById('rejectModal').style.display = 'none';
 }
 
+// Checks that a reason was entered before rejecting.
 function validateReject() {
     const val = document.getElementById('rejectRemarks').value.trim();
     const err = document.getElementById('rejectError');
@@ -26,8 +29,7 @@ function validateReject() {
     return true;
 }
 
-// Search. Rows of one activity share rowspan cells, so a whole group is
-// shown or hidden together.
+// Search
 document.addEventListener('DOMContentLoaded', function () {
     const searchInput = document.getElementById('searchInput');
     if (!searchInput) return;

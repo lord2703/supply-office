@@ -17,12 +17,11 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\NotPwnedVerifier;
 use Tests\TestCase;
 
-/** Items from security-audit-checklist.md. */
+// Tests for the security audit checklist items.
 class SecurityAuditTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** The only routes that open without signing in. */
     private const PUBLIC_ROUTES = ['/', 'login', 'logout', 'privacy', 'up'];
 
     public function test_every_route_needs_a_login_except_the_public_ones(): void
@@ -45,7 +44,6 @@ class SecurityAuditTest extends TestCase
             }
         }
 
-        // Laravel's own /storage/{path} file routes are switched off
         $this->assertNotContains('storage/{path}', $public);
     }
 
@@ -73,7 +71,6 @@ class SecurityAuditTest extends TestCase
         $ccis = User::factory()->create();
         $this->actingAs($ccis)->get(route('ccis.dashboard'))->assertOk();
 
-        // The password is changed somewhere else (another device, or by the admin)
         $ccis->forceFill(['password' => Hash::make('Changed2024x')])->save();
 
         $this->get(route('ccis.dashboard'))->assertRedirect(route('login'));
@@ -83,7 +80,7 @@ class SecurityAuditTest extends TestCase
     public function test_signing_in_as_someone_else_in_the_same_browser_works(): void
     {
         $admin = User::factory()->admin()->create(['name' => 'boss']);
-        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();   // stores admin's check value
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
 
         $ccis = User::factory()->create(['name' => 'staff1']);
         $this->post(route('login.post'), ['username' => 'staff1', 'password' => 'password']);
@@ -133,14 +130,12 @@ class SecurityAuditTest extends TestCase
 
     public function test_users_cannot_change_their_own_role(): void
     {
-        // Extra fields in the profile form are ignored
         $ccis = User::factory()->create();
         $this->actingAs($ccis)->put(route('ccis.profile.update'), [
             'name' => $ccis->name, 'email' => $ccis->email, 'role' => 'admin', 'status' => 'active',
         ]);
         $this->assertSame('ccis', $ccis->fresh()->role);
 
-        // An admin can't demote or deactivate themselves from Settings
         $admin = User::factory()->admin()->create();
         User::factory()->admin()->create();
         foreach ([['role' => 'ccis', 'status' => 'active'], ['role' => 'admin', 'status' => 'inactive']] as $change) {
@@ -154,8 +149,6 @@ class SecurityAuditTest extends TestCase
     {
         Storage::fake('local');
 
-        // A real file, so its type is read from the content (a fake file
-        // would take it from the name)
         $path = storage_path('framework/testing/renamed-' . uniqid() . '.pdf');
         @mkdir(dirname($path), 0777, true);
         file_put_contents($path, "<?php echo 'not a PDF'; ?>\n");
@@ -167,7 +160,6 @@ class SecurityAuditTest extends TestCase
 
         $this->assertSame(0, Activity::count());
 
-        // A real PDF still goes through
         file_put_contents($path, "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
         $pdf = new UploadedFile($path, 'design.pdf', 'application/pdf', null, true);
         $this->post(route('ccis.activities.store'), ['name' => 'CCIS Day', 'attachment' => $pdf])
@@ -178,18 +170,18 @@ class SecurityAuditTest extends TestCase
 
     public function test_http_redirects_to_https_when_enabled(): void
     {
-        $this->get('http://localhost/login')->assertOk();   // off outside production
+        $this->get('http://localhost/login')->assertOk();
 
         config(['app.force_https' => true]);
         $this->get('http://localhost/login?x=1')->assertStatus(301)->assertRedirect('https://localhost/login?x=1');
         $this->post('http://localhost/login')->assertStatus(308);
         $this->get('https://localhost/login')->assertOk();
-        $this->get('http://localhost/up')->assertOk();      // the host's health check still works
+        $this->get('http://localhost/up')->assertOk();
     }
 
     public function test_errors_never_show_code_or_technical_details(): void
     {
-        config(['app.debug' => false]);   // as on the live server
+        config(['app.debug' => false]);
         Route::middleware('web')->get('/_test-crash', fn () => throw new \RuntimeException('SQLSTATE[42S02]: secret table detail'));
 
         $page = $this->get('/_test-crash')->assertStatus(500)
@@ -198,11 +190,9 @@ class SecurityAuditTest extends TestCase
             $page->assertDontSee($leak, false);
         }
 
-        // Pages loaded by the app's scripts get a plain JSON message too
         $json = $this->getJson('/_test-crash')->assertStatus(500)->assertExactJson(['message' => 'Server Error']);
         $this->assertStringNotContainsString('SQLSTATE', $json->getContent());
 
-        // Other error codes use the same friendly page (e.g. opening a form-only address)
         $this->get('/logout')->assertStatus(405)->assertSee('Request not accepted')->assertDontSee('MethodNotAllowed');
     }
 
@@ -244,7 +234,7 @@ class SecurityAuditTest extends TestCase
     {
         $this->seed(UserSeeder::class);
         $admin = User::where('name', 'admin')->first();
-        $this->assertTrue(Hash::check('password', $admin->password));   // development default
+        $this->assertTrue(Hash::check('password', $admin->password));
 
         $admin->update(['password' => Hash::make('Changed2024x')]);
         $this->seed(UserSeeder::class);

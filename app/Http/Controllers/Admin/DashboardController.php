@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\InventoryItem;
 use App\Models\Transaction;
 
+// Supply Office dashboard.
 class DashboardController extends Controller
 {
+    // Shows the dashboard.
     public function index()
     {
         $totalItems = InventoryItem::count();

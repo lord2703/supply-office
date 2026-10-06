@@ -1,6 +1,4 @@
-{{-- Link to the tab where the Supply Office's next step for this Purchase
-     Request is done. Shown inside partials.pr-progress on the Supply Office's
-     turn. Receives $req and $p (ItemRequest::procurementProgress()). --}}
+{{-- Supply Office's next-step button for a Purchase Request. --}}
 @php
     $adminTab = match($p['stage']) {
         'po_review', 'po_delivery' => ['purchase-orders', 'Open Purchase Order'],

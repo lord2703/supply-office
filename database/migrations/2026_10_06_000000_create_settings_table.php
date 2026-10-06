@@ -6,9 +6,10 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-// Creates the settings table and copies over any settings saved in the cache.
+// Creates the settings table.
 return new class extends Migration
 {
+    // Runs the migration.
     public function up(): void
     {
         Schema::create('settings', function (Blueprint $table) {
@@ -29,6 +30,7 @@ return new class extends Migration
         }
     }
 
+    // Reverses the migration.
     public function down(): void
     {
         Schema::dropIfExists('settings');

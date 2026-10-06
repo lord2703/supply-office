@@ -8,17 +8,14 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
-/**
- * Signs every user out on every device: deletes all sessions and clears the
- * "remember me" tokens. For emergencies, e.g. a leaked password or APP_KEY
- * (see docs/DEPLOYMENT.md, "If there is a security incident").
- */
+// Signs out every user on every device.
 class SessionsRevoke extends Command
 {
     protected $signature = 'sessions:revoke {--force : Don\'t ask for confirmation}';
 
     protected $description = 'Sign out all users on all devices';
 
+    // Deletes all sessions and clears the "remember me" tokens.
     public function handle(): int
     {
         if (!$this->option('force') && !$this->confirm('Sign out ALL users on all devices?')) {
@@ -33,7 +30,6 @@ class SessionsRevoke extends Command
             default    => null,
         };
 
-        // Without this, a "remember me" cookie would sign the user straight back in.
         $users = User::whereNotNull('remember_token')->update(['remember_token' => null]);
 
         if ($sessions === null) {
@@ -49,6 +45,7 @@ class SessionsRevoke extends Command
         return self::SUCCESS;
     }
 
+    // Deletes the session files and returns how many there were.
     private function deleteSessionFiles(): int
     {
         $files = array_filter(File::files(config('session.files')), fn ($f) => $f->getFilename() !== '.gitignore');

@@ -4,7 +4,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Creates the purchase_orders table.
 return new class extends Migration {
+    // Runs the migration.
     public function up(): void {
         Schema::create('purchase_orders', function (Blueprint $table) {
             $table->id();
@@ -25,5 +27,6 @@ return new class extends Migration {
             $table->timestamps();
         });
     }
+    // Reverses the migration.
     public function down(): void { Schema::dropIfExists('purchase_orders'); }
 };

@@ -1,14 +1,4 @@
-{{-- Purchase Request progress tracker: PR → PO → Delivered → IAR → RIS → Received.
-     Used by both portals; the stage logic is ItemRequest::procurementProgress().
-
-     Params:
-       $req      ItemRequest with purchaseOrders.iar.requisitions loaded
-       $side     'admin' | 'ccis' — whose view this is (colours, "Your turn")
-       $actions  optional view with that portal's next-step buttons, shown
-                 on $side's turn; it receives $req and $p:
-                   ccis.procurement._pr-actions / admin.procurement._pr-actions
-
-     Styles are inline because the two portals load different stylesheets. --}}
+{{-- Purchase Request progress tracker. --}}
 @php
     $p = $req->procurementProgress();
     $steps = ['PR', 'PO', 'Delivered', 'IAR', 'RIS', 'Received'];

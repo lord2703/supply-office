@@ -12,14 +12,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
-// Create, update and delete user accounts (shown on the Settings page).
+// Creates, updates and deletes user accounts.
 class UserManagementController extends Controller
 {
+    // Redirects to the settings page.
     public function index()
     {
         return redirect()->route('admin.settings.index');
     }
 
+    // Creates a user account.
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -37,6 +39,7 @@ class UserManagementController extends Controller
             ->with('success', "User \"{$data['name']}\" created (role: {$data['role']}, status: {$data['status']}).");
     }
 
+    // Updates a user account.
     public function update(Request $request, User $user)
     {
         $data = $request->validate([
@@ -47,7 +50,6 @@ class UserManagementController extends Controller
             'password' => ['nullable', 'confirmed', Password::defaults()],
         ]);
 
-        // An admin can't change their own role or deactivate themselves.
         if ($this->isSelf($user)) {
             if ($data['role'] !== $user->role) {
                 return back()->withErrors(['error' => 'You cannot change your own role.']);
@@ -57,7 +59,6 @@ class UserManagementController extends Controller
             }
         }
 
-        // The last active admin can't be demoted or deactivated.
         $losingAdminPower = $user->role === 'admin'
             && ($data['role'] !== 'admin' || $data['status'] !== 'active');
 
@@ -77,19 +78,16 @@ class UserManagementController extends Controller
 
         $user->update($data);
 
-        // Changing the password signs the user out of their other sessions
-        // (AuthenticateSession). If admins change their own, keep this session.
         if ($this->isSelf($user)) {
             Auth::setUser($user);
         }
 
-        // The message is shown to the admin and recorded in the Activity Log.
         return redirect()->route('admin.settings.index')->with('success', $changes
             ? "User \"{$user->name}\" updated: " . implode('; ', $changes) . '.'
             : 'User updated successfully (no changes).');
     }
 
-    /** What an update changes, e.g. ["role: ccis → admin", "password changed"]. */
+    // Lists what an update changes on a user account.
     private function describeChanges(User $user, array $data): array
     {
         $changes = [];
@@ -105,21 +103,19 @@ class UserManagementController extends Controller
         return $changes;
     }
 
+    // Deletes a user account.
     public function destroy(User $user)
     {
         if ($this->isSelf($user)) {
             return back()->withErrors(['error' => 'You cannot delete your own account.']);
         }
 
-        // The last active admin can't be deleted.
         if ($user->role === 'admin' && $user->status === 'active' && $this->isLastActiveAdmin($user)) {
             return back()->withErrors([
                 'error' => 'This is the last active admin account. Create another admin first before deleting it.',
             ]);
         }
 
-        // Users with purchase requests, messages or activity designs can't be
-        // deleted, because the database would delete those records too.
         $hasRecords = ItemRequest::where('requester_id', $user->id)->exists()
             || Activity::where('created_by', $user->id)->exists()
             || RequestMessage::where('sender_id', $user->id)->exists();
@@ -136,12 +132,13 @@ class UserManagementController extends Controller
         return back()->with('success', "User \"{$user->name}\" ({$user->role}) deleted.");
     }
 
+    // Checks if the account is the signed-in user.
     private function isSelf(User $user): bool
     {
         return (int) Auth::id() === (int) $user->id;
     }
 
-    /** True if no OTHER active admin exists besides this user. */
+    // Checks if the account is the only active admin.
     private function isLastActiveAdmin(User $user): bool
     {
         return ! User::where('role', 'admin')

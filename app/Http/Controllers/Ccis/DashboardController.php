@@ -7,8 +7,10 @@ use App\Models\ItemRequest;
 use App\Models\Notification;
 use Illuminate\Support\Facades\Auth;
 
+// CCIS dashboard.
 class DashboardController extends Controller
 {
+    // Shows the dashboard.
     public function index()
     {
         $uid = Auth::id();

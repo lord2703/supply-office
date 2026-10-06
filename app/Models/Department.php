@@ -4,17 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Department.
 class Department extends Model
 {
     protected $fillable = ['name', 'description'];
 
+    // Gets its transactions.
     public function transactions() {
         return $this->hasMany(Transaction::class);
     }
 
-    /**
-     * Id of the CCIS department (created if missing). All CCIS records use it.
-     */
+    // Gets the CCIS department ID, creating the department if missing.
     public static function ccisId(): int
     {
         return static::firstOrCreate(

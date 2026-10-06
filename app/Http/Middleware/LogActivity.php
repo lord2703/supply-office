@@ -9,14 +9,10 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
-/**
- * Records every completed action in the audit trail (activity_logs): any
- * POST/PUT/DELETE by a signed-in user that ends with a success message, or
- * an error message when the action was refused (e.g. "already processed").
- * The message shown to the user becomes the log description.
- */
+// Records actions in the activity log.
 class LogActivity
 {
+    // Logs a finished form action.
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
@@ -41,14 +37,14 @@ class LogActivity
                     $status
                 );
             } catch (Throwable $e) {
-                report($e);   // never block the action itself
+                report($e);
             }
         }
 
         return $response;
     }
 
-    /** The record the action was on, e.g. "PO-0020" or "User: ccis". */
+    // Gets the record number or name the action was on.
     private function subject(Request $request): ?string
     {
         foreach ($request->route()?->parameters() ?? [] as $value) {

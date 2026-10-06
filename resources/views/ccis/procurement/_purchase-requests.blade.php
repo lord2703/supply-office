@@ -1,4 +1,4 @@
-{{-- Purchase Request tab, including Activity Designs. Script: js/ccis/requests.js. --}}
+{{-- Purchase Request tab, including Activity Designs. --}}
 {{-- Stats --}}
 <div class="ccis-stat-grid" style="margin-bottom:20px">
     <div class="ccis-stat-card blue">
@@ -244,7 +244,7 @@
                     </td>
                     <td>
                         @if(!$req->legacy_stock_flow)
-                            {{-- PR → PO → Delivered → IAR → RIS → Received, with the next action --}}
+                            {{-- Progress tracker with the next action --}}
                             @include('partials.pr-progress', ['req' => $req, 'side' => 'ccis', 'actions' => 'ccis.procurement._pr-actions'])
                             @if(in_array($req->status, ['disapproved', 'cancelled'], true))
                             <span style="color:#64748b;font-size:12px">Closed</span>

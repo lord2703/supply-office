@@ -1,4 +1,4 @@
-{{-- Purchase Request tab of the Procurement page (actions: DeptRequestController). --}}
+{{-- Purchase Request tab of the Procurement page. --}}
 {{-- Stat Cards --}}
 <div class="stat-grid" style="margin-bottom:20px">
     <div class="stat-card stat-blue">

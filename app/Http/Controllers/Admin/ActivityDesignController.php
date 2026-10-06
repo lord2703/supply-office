@@ -9,8 +9,7 @@ use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-// Supply Office review of Activity Design proposals.
-
+// Supply Office review of Activity Designs.
 class ActivityDesignController extends Controller
 {
     // Redirects to the Activity Design tab of the Procurement page.
@@ -19,10 +18,9 @@ class ActivityDesignController extends Controller
         return redirect()->route('admin.procurement.index', 'activity-designs');
     }
 
-    // Data for the Procurement page's Activity Design tab.
+    // Gets the data for the Activity Design tab.
     public static function listingData(): array
     {
-        // Pending first, then approved, then rejected.
         $activities = Activity::with(['department', 'creator', 'reviewer', 'itemRequests'])
             ->withCount('itemRequests')
             ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END")
@@ -38,6 +36,7 @@ class ActivityDesignController extends Controller
         ];
     }
 
+    // Approves an Activity Design.
     public function approve(Activity $activity)
     {
         if (!$this->transition($activity, ['pending'], [
@@ -59,9 +58,9 @@ class ActivityDesignController extends Controller
         return back()->with('success', 'Activity design "' . $activity->name . '" approved.');
     }
 
+    // Rejects an Activity Design with a reason.
     public function reject(Request $request, Activity $activity)
     {
-        // A reason is required when rejecting.
         $data = $request->validate(
             ['remarks' => 'required|string|min:5|max:1000'],
             ['remarks.required' => 'Please state the reason for rejecting this activity design.',

@@ -1,32 +1,22 @@
-/* Shows a banner when the browser lacks features this app needs:
-   CSS custom properties, CSS Grid, flexbox gap, optional chaining (?.) and
-   nullish coalescing (??). Written in ES5 with inline styles so the banner
-   still works on the old browsers it warns about.
-
-   Minimum versions:
-     Chrome / Edge   84+   (Aug 2020)
-     Firefox         74+   (Mar 2020)
-     Safari / iOS    14.1+ (Apr 2021)
-     Opera           70+
-     Samsung Internet 14+
-     Internet Explorer: not supported. */
+// Shows a notice when the browser is too old for the system.
 (function () {
     'use strict';
 
+    // Checks for CSS variables.
     function supportsCustomProps() {
         try {
             return !!(window.CSS && CSS.supports && CSS.supports('--test-var', '0'));
         } catch (e) { return false; }
     }
 
+    // Checks for CSS Grid.
     function supportsGrid() {
         try {
             return !!(window.CSS && CSS.supports && CSS.supports('display', 'grid'));
         } catch (e) { return false; }
     }
 
-    // CSS.supports('gap') also passes on engines that only support grid gap,
-    // so render a hidden flex row and measure whether the gap applies.
+    // Checks for flexbox gap.
     function supportsFlexGap() {
         try {
             var flex = document.createElement('div');
@@ -44,19 +34,15 @@
         } catch (e) { return false; }
     }
 
-    // Test ?. and ?? inside Function() so an engine that can't parse them
-    // throws here instead of failing to load this whole file. Only a
-    // SyntaxError means "unsupported"; the site's Content-Security-Policy
-    // blocks Function() itself on modern browsers (an EvalError), and those
-    // browsers support both features.
+    // Checks for the ?. and ?? operators.
     function supportsModernJs() {
         try {
-            // eslint-disable-next-line no-new-func
             new Function('const x = {}; return x?.y ?? "ok";')();
             return true;
         } catch (e) { return !(e instanceof SyntaxError); }
     }
 
+    // Shows the notice.
     function showBanner() {
         var bar = document.createElement('div');
         bar.setAttribute('role', 'alert');
@@ -82,12 +68,14 @@
 
         var closeBtn = document.getElementById('browserWarnClose');
         if (closeBtn) {
+            // Closes the notice.
             closeBtn.onclick = function () {
                 bar.parentNode.removeChild(bar);
             };
         }
     }
 
+    // Runs a function once the page is loaded.
     function ready(fn) {
         if (document.body) { fn(); }
         else { document.addEventListener('DOMContentLoaded', fn); }

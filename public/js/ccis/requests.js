@@ -1,20 +1,19 @@
-/* CCIS Purchase Request tab: item picker, request and Activity Design modals, chat and live polling. */
+// Purchase Request tab of the CCIS Procurement page.
 
 let currentThreadId = null;
 let itemTempIdSeq    = 0;
 
+// Gets the categories allowed under an Activity Design.
 function allowedActivityCategories() {
     return (window.PAGE_CONFIG?.activityAllowedCategories || []).map(c => c.toLowerCase());
 }
 
-// Item picker for the Purchase Request modal: search the catalog and click
-// to add, or add a typed item that isn't in the catalog. With an Activity
-// Design selected, only Food, Tokens, Tarpaulins and Venue/Accommodation
-// are allowed.
+// Item picker
 const PICKER = {
     req: { search: 'itemSearchInput', results: 'itemSearchResults', list: 'selectedItemsList', empty: 'selectedItemsEmpty' },
 };
 
+// Gets the item picker elements of a form.
 function pickerEls(scope) {
     const cfg = PICKER[scope];
     return {
@@ -25,17 +24,19 @@ function pickerEls(scope) {
     };
 }
 
-// True when an Activity Design is selected (the category rule applies).
+// Checks if an Activity Design is selected.
 function isActivityMode() {
     const sel = document.getElementById('reqActivitySelect');
     return !!(sel && sel.value);
 }
 
+// Shows or hides the category hint.
 function refreshActivityCategoryHint() {
     const hint = document.getElementById('activityCategoryHint');
     if (hint) hint.style.display = isActivityMode() ? 'block' : 'none';
 }
 
+// Shows the items that match the search.
 function handleItemSearchInput(scope, rawValue) {
     const { results } = pickerEls(scope);
     const q = rawValue.trim().toLowerCase();
@@ -47,7 +48,6 @@ function handleItemSearchInput(scope, rawValue) {
         ? catalog.filter(it => allowed.includes((it.category || '').toLowerCase()))
         : catalog;
 
-    // Empty box: list the whole catalog so items can be browsed.
     const isBrowsing = q === '';
     const matches = isBrowsing
         ? pool.slice(0, 50)
@@ -77,7 +77,6 @@ function handleItemSearchInput(scope, rawValue) {
         </div>`;
     }).join('');
 
-    // No match: offer to add the typed text as a new item.
     if (!isBrowsing) {
         const exactMatch = pool.some(it => it.name.toLowerCase() === q);
         if (!exactMatch) {
@@ -104,6 +103,7 @@ document.addEventListener('click', e => {
     });
 });
 
+// Clears the item search.
 function resetItemSearchBox(scope) {
     const { search, results } = pickerEls(scope);
     search.value = '';
@@ -111,6 +111,7 @@ function resetItemSearchBox(scope) {
     search.focus();
 }
 
+// Adds a catalog item to the list.
 function addCatalogItemTo(scope, id, name, category, unit, quantity, unitPrice) {
     const { list } = pickerEls(scope);
     if (isActivityMode() && !allowedActivityCategories().includes((category || '').toLowerCase())) {
@@ -118,7 +119,6 @@ function addCatalogItemTo(scope, id, name, category, unit, quantity, unitPrice) 
             + name + '" is categorized as "' + category + '".');
         return;
     }
-    // Don't add the same catalog item twice; highlight the existing row instead.
     const existing = list.querySelector(`.selected-item-row[data-inv-id="${id}"]`);
     if (existing) {
         existing.querySelector('.sir-qty')?.focus();
@@ -129,11 +129,13 @@ function addCatalogItemTo(scope, id, name, category, unit, quantity, unitPrice) 
     resetItemSearchBox(scope);
 }
 
+// Adds a typed item that is not in the catalog.
 function addCustomItemPromptTo(scope, name) {
     addSelectedItemRowTo(scope, { type: 'custom', name, category: '', unit: '' });
     resetItemSearchBox(scope);
 }
 
+// Adds an item row to the list.
 function addSelectedItemRowTo(scope, it) {
     const { cfg, list } = pickerEls(scope);
     document.getElementById(cfg.empty)?.remove();
@@ -160,7 +162,6 @@ function addSelectedItemRowTo(scope, it) {
         <button type="button" class="sir-remove" onclick="removeSelectedItemRowFrom('${scope}', this)" title="Remove"><i class="fas fa-trash" style="font-size:11px"></i></button>
     `;
     } else if (isActivityMode()) {
-        // Custom item under an Activity Design: choose from the allowed categories.
         const options = (window.PAGE_CONFIG?.activityAllowedCategories || [])
             .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
         row.innerHTML = `
@@ -187,6 +188,7 @@ function addSelectedItemRowTo(scope, it) {
     list.appendChild(row);
 }
 
+// Removes an item row.
 function removeSelectedItemRowFrom(scope, btn) {
     const { cfg, list } = pickerEls(scope);
     btn.closest('.selected-item-row').remove();
@@ -195,12 +197,14 @@ function removeSelectedItemRowFrom(scope, btn) {
     }
 }
 
+// Clears the item list.
 function resetPicker(scope) {
     const { cfg, list } = pickerEls(scope);
     list.innerHTML = `<div class="selected-items-empty" id="${cfg.empty}">No items added yet. Search above to add one.</div>`;
 }
 
 // Purchase Request modal
+// Opens an empty Purchase Request modal.
 function openBlankRequestModal() {
     resetPicker('req');
     document.getElementById('reqActivitySelect').value = '';
@@ -209,20 +213,20 @@ function openBlankRequestModal() {
     setTimeout(() => pickerEls('req').search?.focus(), 50);
 }
 
-// Shows the modal without resetting it (used to reopen it after a validation error).
+// Opens the Purchase Request modal without clearing it.
 function openNewRequestModal() {
     document.getElementById('newRequestModal').style.display = 'flex';
     refreshActivityCategoryHint();
     setTimeout(() => pickerEls('req').search?.focus(), 50);
 }
 
+// Checks the items before the request is sent.
 function prepNewRequestSubmit() {
     if (!document.querySelector('#selectedItemsList .selected-item-row')) {
         appAlert('Please add at least one item. Search above and click a result to add it.');
         return false;
     }
 
-    // Check the category rule again before submitting.
     if (isActivityMode()) {
         const allowed = allowedActivityCategories();
         const bad = [];
@@ -244,7 +248,8 @@ function prepNewRequestSubmit() {
     return true;
 }
 
-// Decline partial offer modal
+// Decline partial offer
+// Opens the decline modal of a partial offer.
 function openDisagreeModal(id, item, qty, unit) {
     document.getElementById('disagreeInfo').innerHTML =
         `The Supply Office offered <strong>${escapeHtml(qty)} ${escapeHtml(unit)}</strong> of "<strong>${escapeHtml(item)}</strong>". Declining will cancel the request.`;
@@ -252,7 +257,8 @@ function openDisagreeModal(id, item, qty, unit) {
     document.getElementById('disagreeModal').style.display = 'flex';
 }
 
-// Chat modal
+// Chat
+// Opens the chat of a request.
 function openThread(id) {
     currentThreadId = id;
     const thread = document.getElementById('msgThread');
@@ -261,6 +267,7 @@ function openThread(id) {
     loadThread(id);
 }
 
+// Loads the chat messages.
 function loadThread(id) {
     fetch('/ccis/requests/' + id + '/messages', {
         headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
@@ -292,12 +299,13 @@ function loadThread(id) {
     }).catch(() => {});
 }
 
-// Opening a thread marks it read: remove its unread badge and refresh the bell.
+// Removes the unread badge of a chat and refreshes the bell.
 function markThreadSeen(id) {
     document.querySelectorAll(`[data-unread-for="${id}"]`).forEach(el => el.remove());
     if (typeof window.refreshNotifications === 'function') window.refreshNotifications();
 }
 
+// Sends a chat message.
 function sendMessage() {
     const input = document.getElementById('msgInput');
     const msg   = input.value.trim();
@@ -315,8 +323,6 @@ function sendMessage() {
     })
     .then(async res => {
         if (!res.ok) {
-            // Show the server's text only for messages written for users
-            // (validation, too many messages); never technical details.
             const data = [422, 429].includes(res.status) ? await res.json().catch(() => ({})) : {};
             throw new Error(res.status === 419
                 ? 'Your session expired. Refresh the page and try again.'
@@ -343,8 +349,9 @@ document.getElementById('reqSearch')?.addEventListener('input', function () {
     });
 });
 
-// Live polling
+// Live updates
 window.livePollUrl = window.PAGE_CONFIG.liveUrl;
+// Updates the statuses and buttons.
 window.onLiveData  = function(data) {
     document.querySelectorAll('[data-stat="total"]').forEach(el      => el.textContent = data.total);
     document.querySelectorAll('[data-stat="pending"]').forEach(el    => el.textContent = data.pending);
@@ -352,13 +359,11 @@ window.onLiveData  = function(data) {
     document.querySelectorAll('[data-stat="disapproved"]').forEach(el=> el.textContent = data.disapproved);
 
     data.requests.forEach(req => {
-        // Update status badge with friendly label
         const badge = document.querySelector('[data-req-status="' + req.id + '"]');
         if (badge) {
             badge.className  = 'ccis-status ' + req.status_class;
             badge.textContent = req.status_label;
         }
-        // Show/hide agree+decline buttons
         const agreeEl    = document.querySelector('[data-req-agree="'    + req.id + '"]');
         const disagreeEl = document.querySelector('[data-req-disagree="' + req.id + '"]');
         if (agreeEl)    agreeEl.style.display    = req.status === 'partial_offered' ? '' : 'none';
@@ -366,13 +371,12 @@ window.onLiveData  = function(data) {
     });
 };
 
-// Close modals on backdrop
+// Close modals on backdrop click
 document.querySelectorAll('.ccis-modal').forEach(m => {
     m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
 });
 
-// Reopen the modal whose form failed validation. Item rows aren't restored;
-// other fields keep their values via old().
+// Reopen the modal whose form has errors
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
     document.addEventListener('DOMContentLoaded', () => {
         if (window.PAGE_CONFIG.activityFormHasErrors) {
@@ -383,17 +387,19 @@ if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
     });
 }
 
-// New Activity Design modal (opened fresh)
+// Activity Design modal
+// Opens an empty Activity Design modal.
 function openBlankActivityModal() {
     document.getElementById('newActivityForm').reset();
     document.getElementById('newActivityModal').style.display = 'flex';
 }
 
-// Shows the modal without resetting it (used to reopen it after a validation error).
+// Opens the Activity Design modal without clearing it.
 function openNewActivityModal() {
     document.getElementById('newActivityModal').style.display = 'flex';
 }
 
+// Closes the Activity Design modal.
 function closeNewActivityModal() {
     document.getElementById('newActivityModal').style.display = 'none';
 }
@@ -402,7 +408,8 @@ document.getElementById('newActivityModal')?.addEventListener('click', e => {
     if (e.target.id === 'newActivityModal') closeNewActivityModal();
 });
 
-// Attach / replace PDF modal
+// Attach PDF modal
+// Opens the attach PDF modal.
 function openAttachPdfModal(activityId, activityName) {
     document.getElementById('attachPdfActivityName').textContent = activityName;
     document.getElementById('attachPdfForm').action = '/ccis/activities/' + activityId + '/attach-pdf';
@@ -410,6 +417,7 @@ function openAttachPdfModal(activityId, activityName) {
     document.getElementById('attachPdfModal').style.display = 'flex';
 }
 
+// Closes the attach PDF modal.
 function closeAttachPdfModal() {
     document.getElementById('attachPdfModal').style.display = 'none';
 }

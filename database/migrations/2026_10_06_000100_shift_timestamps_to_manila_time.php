@@ -4,25 +4,25 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-// The app now runs on Asia/Manila time (config/app.php). Timestamps saved
-// before that are in UTC, so they are moved forward 8 hours to match.
+// Moves the old UTC timestamps to Manila time.
 return new class extends Migration
 {
-    /** Framework tables that are left as they are. */
     private const SKIP = ['migrations', 'cache', 'cache_locks', 'sessions', 'jobs', 'job_batches',
                           'failed_jobs', 'password_reset_tokens'];
 
+    // Moves the timestamps forward 8 hours.
     public function up(): void
     {
         $this->shift(8);
     }
 
+    // Moves the timestamps back 8 hours.
     public function down(): void
     {
         $this->shift(-8);
     }
 
-    /** This database's own tables, each once (MySQL lists every database's tables). */
+    // Gets this database's own tables.
     public static function tables(): array
     {
         $schema = DB::getDriverName() === 'sqlite' ? 'main' : DB::connection()->getDatabaseName();
@@ -36,6 +36,7 @@ return new class extends Migration
         return $names->values()->all();
     }
 
+    // Moves every timestamp by the given hours.
     private function shift(int $hours): void
     {
         $sqlite = DB::getDriverName() === 'sqlite';

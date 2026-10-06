@@ -5,17 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Links the procurement chain:
- *   PR (approved) → PO → delivered → IAR (accepted) → RIS (issued) → CCIS confirms receipt
- *
- * - item_requests.legacy_stock_flow: requests handled by the earlier
- *   "approve from stock → mark delivered" flow.
- * - ris.item_request_id / ris.iar_id: the PR and IAR an RIS was raised from.
- * - ris.received_at: when CCIS confirmed receipt (credited to its inventory).
- */
+// Links each RIS to its Purchase Request and IAR.
 return new class extends Migration
 {
+    // Runs the migration.
     public function up(): void
     {
         Schema::table('item_requests', function (Blueprint $table) {
@@ -30,10 +23,10 @@ return new class extends Migration
                 ->constrained('iars')->nullOnDelete();
             $table->timestamp('received_at')->nullable()->after('issued_at');
         });
-        // Slips issued before this migration are marked as received.
         DB::table('ris')->where('status', 'issued')->update(['received_at' => DB::raw('issued_at')]);
     }
 
+    // Reverses the migration.
     public function down(): void
     {
         Schema::table('ris', function (Blueprint $table) {

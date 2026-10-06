@@ -1,4 +1,4 @@
-/* Admin dashboard: stat count-up and charts. */
+// Admin dashboard.
 
 // Count-up animation
 document.querySelectorAll('.stat-value[data-count]').forEach(el => {
@@ -12,7 +12,7 @@ document.querySelectorAll('.stat-value[data-count]').forEach(el => {
     }, 16);
 });
 
-// Bar Chart
+// Bar chart
 new Chart(document.getElementById('barChart'), {
     type: 'bar',
     data: {
@@ -34,7 +34,7 @@ new Chart(document.getElementById('barChart'), {
     }
 });
 
-// Line Chart
+// Line chart
 new Chart(document.getElementById('lineChart'), {
     type: 'line',
     data: {

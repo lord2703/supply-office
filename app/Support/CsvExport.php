@@ -4,14 +4,10 @@ namespace App\Support;
 
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+// CSV downloads.
 class CsvExport
 {
-    /**
-     * Stream a CSV download named "<prefix><timestamp>.csv".
-     *
-     * @param  array<int, string>                $header
-     * @param  iterable<int, array<int, mixed>>  $rows
-     */
+    // Streams a CSV download.
     public static function download(string $filePrefix, array $header, iterable $rows): StreamedResponse
     {
         return response()->stream(function () use ($header, $rows) {
@@ -27,11 +23,7 @@ class CsvExport
         ]);
     }
 
-    /**
-     * Text starting with = + - @ (or a tab/CR) is run as a formula by Excel
-     * and other spreadsheet apps; prefix it with ' so it shows as text.
-     * Numbers are left as they are.
-     */
+    // Stops a cell from running as a spreadsheet formula.
     public static function cell(mixed $value): mixed
     {
         if (is_string($value) && $value !== '' && !is_numeric($value)

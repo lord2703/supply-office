@@ -17,9 +17,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
+// CCIS Purchase Requests and Activity Designs.
 class RequestController extends Controller
 {
-    // Status labels and classes shown to CCIS.
+    // Gets the status label shown to CCIS.
     private function ccisStatusLabel(string $status): string
     {
         return match($status) {
@@ -38,6 +39,7 @@ class RequestController extends Controller
         };
     }
 
+    // Gets the CSS class of a status.
     private function ccisStatusClass(string $status): string
     {
         return match($status) {
@@ -48,6 +50,7 @@ class RequestController extends Controller
         };
     }
 
+    // Checks if the request belongs to the signed-in user.
     private function ownsRequest(ItemRequest $req): bool
     {
         return (int) $req->requester_id === (int) Auth::id();
@@ -59,7 +62,7 @@ class RequestController extends Controller
         return redirect()->route('ccis.procurement.index', 'purchase-requests');
     }
 
-    // Data for the Procurement page's Purchase Request tab.
+    // Gets the data for the Purchase Request tab.
     public function listingData(): array
     {
         $requests = ItemRequest::where('requester_id', Auth::id())
@@ -85,7 +88,7 @@ class RequestController extends Controller
         );
     }
 
-    // Request statuses and counts for live polling.
+    // Returns the request statuses and counts for live updates.
     public function liveData()
     {
         $requests = ItemRequest::where('requester_id', Auth::id())->latest()->get();
@@ -105,13 +108,13 @@ class RequestController extends Controller
         ]);
     }
 
-    // Submit an Activity Design: a name, an optional date and an optional PDF.
+    // Submits an Activity Design.
     public function storeActivity(Request $request)
     {
         $data = $request->validate([
             'name'          => 'required|string|max:255',
             'activity_date' => 'nullable|date',
-            'attachment'    => 'nullable|file|mimes:pdf|mimetypes:application/pdf|max:10240', // 10MB, private disk
+            'attachment'    => 'nullable|file|mimes:pdf|mimetypes:application/pdf|max:10240',
         ], [
             'attachment.mimes'     => 'The attachment must be a PDF file.',
             'attachment.mimetypes' => 'The attachment must be a PDF file.',
@@ -145,8 +148,7 @@ class RequestController extends Controller
         return back()->with('success', 'Activity design "' . $activity->name . '" submitted for Supply Office review.');
     }
 
-    // Submit a Purchase Request with one or more items, optionally under one
-    // of the department's Activity Designs.
+    // Submits Purchase Request items.
     public function store(Request $request)
     {
         $departmentId = Department::ccisId();
@@ -171,8 +173,6 @@ class RequestController extends Controller
 
         $activityId = $data['activity_id'] ?? null;
 
-        // Items under an Activity Design must be Food, Tokens, Tarpaulins or
-        // Venue/Accommodation.
         if ($activityId) {
             $allowed = array_map('strtolower', Activity::ALLOWED_ITEM_CATEGORIES);
             $invalidLabels = [];
@@ -212,7 +212,6 @@ class RequestController extends Controller
                     $itemUnit        = $item->unit;
                     $isCustom        = false;
                     $inventoryItemId = $item->id;
-                    // Snapshot the catalog's current price at request time.
                     $unitCost        = $item->unit_price;
                 } else {
                     $itemDescription = $line['custom_item_name'];
@@ -262,7 +261,7 @@ class RequestController extends Controller
             : 'Purchase request submitted. The Supply Office will review it shortly.');
     }
 
-    // Attach or replace the PDF of an Activity Design.
+    // Attaches or replaces the PDF of an Activity Design.
     public function attachPdf(Request $request, Activity $activity)
     {
         abort_if((int) $activity->department_id !== Department::ccisId(), 403);
@@ -284,16 +283,15 @@ class RequestController extends Controller
             'attachment_original_name' => $request->file('attachment')->getClientOriginalName(),
         ]);
 
-        // Delete the old file after the new one is saved.
         if ($oldPath) {
             Storage::disk('local')->delete($oldPath);
-            Storage::disk('public')->delete($oldPath);   // uploaded before private storage
+            Storage::disk('public')->delete($oldPath);
         }
 
         return back()->with('success', 'PDF attached to "' . $activity->name . '".');
     }
 
-    // Old stock flow: confirm receipt of a delivered request and add it to My Inventory.
+    // Confirms receipt of a delivered request.
     public function confirmReceived(ItemRequest $req)
     {
         if (!$this->ownsRequest($req)) {
@@ -301,7 +299,6 @@ class RequestController extends Controller
         }
 
         $confirmed = DB::transaction(function () use ($req) {
-            // Lock and re-check the request so stock is credited only once.
             $fresh = ItemRequest::lockForUpdate()->find($req->id);
             if (!$fresh || !$fresh->isAwaitingConfirmation()) {
                 return false;
@@ -309,7 +306,6 @@ class RequestController extends Controller
 
             $fresh->update(['confirmed_received_at' => now()]);
 
-            // Custom (non-catalog) items have no inventory record to credit.
             if ($fresh->inventory_item_id && $fresh->quantity_approved > 0) {
                 DepartmentInventory::addStock(
                     (int) ($fresh->department_id ?? Department::ccisId()),
@@ -335,7 +331,7 @@ class RequestController extends Controller
         return back()->with('success', 'Receipt confirmed for "' . $req->item_description . '".');
     }
 
-    // Old stock flow: accept a partial offer.
+    // Accepts a partial offer.
     public function agree(ItemRequest $req)
     {
         if (!$this->ownsRequest($req) || $req->status !== 'partial_offered') {
@@ -363,7 +359,7 @@ class RequestController extends Controller
         return back()->with('success', 'You agreed to the partial offer. The Supply Office will process your request.');
     }
 
-    // Old stock flow: decline a partial offer and cancel the request.
+    // Declines a partial offer and cancels the request.
     public function disagree(Request $request, ItemRequest $req)
     {
         $request->validate(['reason' => 'required|string|max:500']);
@@ -391,7 +387,7 @@ class RequestController extends Controller
         return back()->with('success', 'You have declined the offer. Request cancelled.');
     }
 
-    // Send a chat message to the Supply Office about this request.
+    // Sends a chat message to the Supply Office.
     public function message(Request $request, ItemRequest $req)
     {
         if (!$this->ownsRequest($req)) {
@@ -417,15 +413,13 @@ class RequestController extends Controller
         return response()->json(['success' => true]);
     }
 
-    // Return the chat thread for this request.
+    // Returns the chat messages of a request.
     public function getMessages(ItemRequest $req)
     {
         if (!$this->ownsRequest($req)) {
             return response()->json([], 403);
         }
 
-        // Opening the thread marks the Supply Office's messages and the related
-        // bell notifications as read.
         $req->messages()->where('sender_role', 'admin')->where('is_read', false)->update(['is_read' => true]);
         Notification::markChatRead(Auth::id(), $req);
 

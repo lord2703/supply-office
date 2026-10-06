@@ -17,7 +17,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Guards against data loss, double submits and stale actions. */
+// Tests for double submits and other safeguards.
 class SafeguardsTest extends TestCase
 {
     use RefreshDatabase;
@@ -25,6 +25,7 @@ class SafeguardsTest extends TestCase
     private User $admin;
     private User $ccis;
 
+    // Creates the users.
     protected function setUp(): void
     {
         parent::setUp();
@@ -32,6 +33,7 @@ class SafeguardsTest extends TestCase
         $this->ccis  = User::factory()->create();
     }
 
+    // Creates an inventory item.
     private function item(int $qty = 50): InventoryItem
     {
         return InventoryItem::create([
@@ -137,10 +139,10 @@ class SafeguardsTest extends TestCase
 
         foreach (range(1, 12) as $i) $this->item();
         $page = $this->actingAs($this->admin)->get(route('admin.inventory.index'))->assertOk();
-        $page->assertSee('CCIS Supply Desk');                          // sidebar / breadcrumb
+        $page->assertSee('CCIS Supply Desk');
         $page->assertSee('name="reorder_level"', false);
-        $page->assertSee('value="7"', false);                         // default reorder level
-        $this->assertSame(10, $page->viewData('items')->perPage());   // rows per page
+        $page->assertSee('value="7"', false);
+        $this->assertSame(10, $page->viewData('items')->perPage());
     }
 
     public function test_stale_po_actions_cannot_override_a_newer_status(): void
@@ -151,7 +153,6 @@ class SafeguardsTest extends TestCase
         ]);
 
         $this->actingAs($this->admin)->post(route('admin.po.deliver', $po), ['signatory' => 'X'])->assertSessionHas('success');
-        // A second tab still showing "processing" tries to cancel, then deliver again
         $this->actingAs($this->admin)->post(route('admin.po.cancel', $po))->assertSessionHas('error');
         $this->actingAs($this->admin)->post(route('admin.po.deliver', $po), ['signatory' => 'X'])->assertSessionHas('error');
 
@@ -175,7 +176,6 @@ class SafeguardsTest extends TestCase
         $this->actingAs($this->ccis)->post(route('ccis.procurement.ris.confirm-received', $ris))->assertSessionHas('error');
         $this->assertSame(4, (int) DepartmentInventory::where('inventory_item_id', $item->id)->value('quantity'), 'credited once');
 
-        // A denied-after-issue click can't flip it back
         $this->actingAs($this->admin)->post(route('admin.ris.deny', $ris))->assertSessionHas('error');
         $this->assertSame('issued', $ris->fresh()->status);
     }

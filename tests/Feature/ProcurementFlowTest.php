@@ -11,10 +11,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * PR → PO → Supply Office delivers → CCIS inspects (IAR) → RIS → CCIS
- * confirms receipt, including a rejected delivery that is redelivered.
- */
+// Procurement process tests.
 class ProcurementFlowTest extends TestCase
 {
     use RefreshDatabase;
@@ -24,13 +21,13 @@ class ProcurementFlowTest extends TestCase
     private Department $dept;
     private InventoryItem $paper;
 
+    // Creates the users and the CCIS department.
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
         $this->ccis  = User::factory()->create(['role' => 'ccis', 'status' => 'active']);
-        // CCIS records are filed under the department named "CCIS" (Department::ccisId).
         $this->dept  = Department::firstOrCreate(['name' => 'CCIS']);
 
         $this->paper = InventoryItem::create([
@@ -39,6 +36,7 @@ class ProcurementFlowTest extends TestCase
         ]);
     }
 
+    // Creates a pending Purchase Request.
     private function pendingPr(int $qty = 20): ItemRequest
     {
         return ItemRequest::create([
@@ -49,6 +47,7 @@ class ProcurementFlowTest extends TestCase
         ]);
     }
 
+    // Gets the current step of a request and whose turn it is.
     private function stage(ItemRequest $pr): array
     {
         $p = $pr->fresh()->load('purchaseOrders.iar.requisitions')->procurementProgress();
@@ -61,13 +60,11 @@ class ProcurementFlowTest extends TestCase
         $pr = $this->pendingPr();
         $this->assertSame(['pr_review', 'admin'], $this->stage($pr));
 
-        // 1. Supply Office approves the PR
         $this->actingAs($this->admin)
             ->post(route('admin.ccis-requests.approve', $pr), ['unit_cost' => 2])
             ->assertSessionHas('success');
         $this->assertSame(['raise_po', 'ccis'], $this->stage($pr));
 
-        // 2. CCIS raises the PO from it
         $this->actingAs($this->ccis)
             ->post(route('ccis.procurement.po.store'), ['item_request_id' => $pr->id])
             ->assertSessionHas('success');
@@ -75,7 +72,6 @@ class ProcurementFlowTest extends TestCase
         $this->assertSame(20, (int) $po->quantity);
         $this->assertSame(['po_review', 'admin'], $this->stage($pr));
 
-        // 3. Supply Office approves, processes and delivers it
         $this->actingAs($this->admin)->post(route('admin.po.approve', $po), ['unit_cost' => 2])->assertSessionHas('success');
         $this->assertSame(40.0, (float) $po->fresh()->total_cost);
         $this->actingAs($this->admin)->post(route('admin.po.process', $po))->assertSessionHas('success');
@@ -86,7 +82,6 @@ class ProcurementFlowTest extends TestCase
         $this->assertSame('for_inspection', $iar->status);
         $this->assertSame(['inspection', 'ccis'], $this->stage($pr));
 
-        // 4. CCIS rejects it with a reason — nothing enters stock
         $this->actingAs($this->ccis)
             ->post(route('ccis.procurement.iar.reject', $iar), ['rejection_reason' => 'Wrong size'])
             ->assertSessionHas('success');
@@ -95,13 +90,11 @@ class ProcurementFlowTest extends TestCase
         $this->assertSame(['redelivery', 'admin'], $this->stage($pr));
         $this->assertTrue(Notification::where('user_id', $this->admin->id)->where('message', 'like', '%Wrong size%')->exists());
 
-        // 5. Supply Office redelivers → back to CCIS
         $this->actingAs($this->admin)->post(route('admin.iar.redeliver', $iar))->assertSessionHas('success');
         $this->assertSame('for_inspection', $iar->fresh()->status);
         $this->assertSame(1, (int) $iar->fresh()->redelivery_count);
         $this->assertSame(['inspection', 'ccis'], $this->stage($pr));
 
-        // 6. CCIS accepts → Supply Office stock goes up
         $this->actingAs($this->ccis)
             ->post(route('ccis.procurement.iar.accept', $iar), ['quantity_accepted' => 20])
             ->assertSessionHas('success');
@@ -109,7 +102,6 @@ class ProcurementFlowTest extends TestCase
         $this->assertSame(70, $this->paper->fresh()->quantity);
         $this->assertSame(['request_ris', 'ccis'], $this->stage($pr));
 
-        // 7. CCIS requests the issue, Supply Office issues it
         $this->actingAs($this->ccis)->post(route('ccis.procurement.iar.request-ris', $iar))->assertSessionHas('success');
         $ris = $iar->fresh()->requisitions()->first();
         $this->assertSame(['ris_review', 'admin'], $this->stage($pr));
@@ -118,7 +110,6 @@ class ProcurementFlowTest extends TestCase
         $this->assertSame(50, $this->paper->fresh()->quantity);
         $this->assertSame(['confirm_receipt', 'ccis'], $this->stage($pr));
 
-        // 8. CCIS confirms receipt → My Inventory, PR complete
         $this->actingAs($this->ccis)->post(route('ccis.procurement.ris.confirm-received', $ris))->assertSessionHas('success');
         $this->assertSame(['received', ''], $this->stage($pr));
         $this->assertSame(20, (int) DepartmentInventory::where('department_id', $this->dept->id)
@@ -129,7 +120,6 @@ class ProcurementFlowTest extends TestCase
     {
         $pr = $this->pendingPr();
 
-        // No PO before the PR is approved
         $this->actingAs($this->ccis)
             ->post(route('ccis.procurement.po.store'), ['item_request_id' => $pr->id])
             ->assertSessionHasErrors('item_request_id');
@@ -138,12 +128,10 @@ class ProcurementFlowTest extends TestCase
         $this->actingAs($this->ccis)->post(route('ccis.procurement.po.store'), ['item_request_id' => $pr->id]);
         $po = $pr->fresh()->purchaseOrders()->first();
 
-        // Only one PO per PR
         $this->actingAs($this->ccis)
             ->post(route('ccis.procurement.po.store'), ['item_request_id' => $pr->id])
             ->assertSessionHasErrors('item_request_id');
 
-        // Can't deliver before processing
         $this->actingAs($this->admin)->post(route('admin.po.approve', $po), ['unit_cost' => 2]);
         $this->actingAs($this->admin)->post(route('admin.po.deliver', $po), ['signatory' => 'X'])->assertSessionHas('error');
 
@@ -151,7 +139,6 @@ class ProcurementFlowTest extends TestCase
         $this->actingAs($this->admin)->post(route('admin.po.deliver', $po), ['signatory' => 'X']);
         $iar = $po->fresh()->iar;
 
-        // Accepting more than delivered fails; accepting twice only adds stock once
         $this->actingAs($this->ccis)->post(route('ccis.procurement.iar.accept', $iar), ['quantity_accepted' => 21])
             ->assertSessionHasErrors('quantity_accepted');
         $this->actingAs($this->ccis)->post(route('ccis.procurement.iar.accept', $iar), ['quantity_accepted' => 20]);
@@ -159,7 +146,6 @@ class ProcurementFlowTest extends TestCase
             ->assertSessionHas('error');
         $this->assertSame(70, $this->paper->fresh()->quantity);
 
-        // Only a rejected delivery can be redelivered
         $this->actingAs($this->admin)->post(route('admin.iar.redeliver', $iar))->assertSessionHas('error');
     }
 

@@ -30,7 +30,7 @@ body {
 }
 
 .ccis-main {
-    min-width: 0; /* lets the title area shrink on narrow screens */
+    min-width: 0;
     flex: 1;
     margin-left: 240px;
     min-height: 100vh;
@@ -190,7 +190,7 @@ body {
     top: calc(100% + 10px);
     right: 0;
     width: 320px;
-    max-width: calc(100vw - 32px); /* keeps the panel on-screen on narrow phones */
+    max-width: calc(100vw - 32px);
     background: #fff;
     border: 1px solid var(--ccis-border);
     border-radius: 14px;

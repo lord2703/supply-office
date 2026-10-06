@@ -7,21 +7,17 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use App\Models\User;
 
-/**
- * Creates the admin and ccis accounts if they don't exist yet (an existing
- * account's password is never reset). The passwords come from
- * SEED_ADMIN_PASSWORD / SEED_CCIS_PASSWORD in .env; without them, "password"
- * is used on a development computer and a random password (printed once)
- * in production.
- */
+// Creates the admin and ccis accounts.
 class UserSeeder extends Seeder
 {
+    // Creates both accounts.
     public function run(): void
     {
         $this->account('admin', 'admin@gmail.com', 'admin', env('SEED_ADMIN_PASSWORD'));
         $this->account('ccis', 'ccis@gmail.com', 'ccis', env('SEED_CCIS_PASSWORD'));
     }
 
+    // Creates one account if it does not exist yet.
     private function account(string $name, string $email, string $role, ?string $password): void
     {
         if (User::where('email', $email)->orWhere('name', $name)->exists()) {

@@ -1,4 +1,4 @@
-/* CCIS reports page: filters and print. */
+// CCIS reports page.
 
 document.getElementById('rptSearch')?.addEventListener('input', function() {
     const q = this.value.toLowerCase();
@@ -7,6 +7,7 @@ document.getElementById('rptSearch')?.addEventListener('input', function() {
     });
 });
 
+// Opens the printable report.
 function printReport() {
     const rows = Array.from(document.querySelectorAll('#rptTable tbody tr'))
                       .filter(r => r.style.display !== 'none');
@@ -107,7 +108,6 @@ function printReport() {
         }
     </style></head><body>`;
 
-    // Table text and the user's name are escaped before being written into the page.
     body += `<img src="${location.origin}/images/ua-logo.png" alt="University of Antique logo" class="print-logo">`;
     body += `<h1>University of Antique — Tario-Lim Memorial Campus</h1>`;
     body += `<h2>CCIS Department — Supply Request Report</h2>`;
@@ -125,5 +125,6 @@ function printReport() {
     const w = window.open('', '_blank');
     w.document.write(body);
     w.document.close();
+    // Prints the report once it is loaded.
     w.onload = () => w.print();
 }

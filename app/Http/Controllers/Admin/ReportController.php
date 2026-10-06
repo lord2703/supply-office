@@ -8,8 +8,10 @@ use App\Models\Transaction;
 use App\Support\CsvExport;
 use Illuminate\Http\Request;
 
+// Supply Office reports.
 class ReportController extends Controller
 {
+    // Shows the reports page.
     public function index(Request $request)
     {
         [$dateFrom, $dateTo] = $this->dateRange($request);
@@ -22,6 +24,7 @@ class ReportController extends Controller
         ]);
     }
 
+    // Shows the printable report.
     public function printView(Request $request)
     {
         if ($request->input('type') === 'iur') {
@@ -37,6 +40,7 @@ class ReportController extends Controller
         return view('admin.prints.report-print', ['items' => $this->inventoryItems()]);
     }
 
+    // Downloads the report as a CSV file.
     public function export(Request $request)
     {
         if ($request->input('type') === 'iur') {
@@ -63,11 +67,7 @@ class ReportController extends Controller
             ]));
     }
 
-    /**
-     * Validate and return the IUR date range.
-     *
-     * @return array{0: ?string, 1: ?string}
-     */
+    // Gets the date range of the report.
     private function dateRange(Request $request): array
     {
         $request->validate([
@@ -78,12 +78,13 @@ class ReportController extends Controller
         return [$request->input('date_from'), $request->input('date_to')];
     }
 
+    // Gets the inventory items for the report.
     private function inventoryItems()
     {
         return InventoryItem::orderBy('category')->orderBy('name')->get();
     }
 
-    // IUR (Issue Utilization Report): every stock-out in the date range.
+    // Gets the stock-outs for the Issue Utilization Report.
     private function iurTransactions(?string $dateFrom, ?string $dateTo)
     {
         return Transaction::with(['inventoryItem', 'processor'])
@@ -92,6 +93,7 @@ class ReportController extends Controller
             ->latest()->get();
     }
 
+    // Downloads rows as a CSV file.
     private function csv(string $filePrefix, array $header, iterable $rows)
     {
         return CsvExport::download($filePrefix, $header, $rows);

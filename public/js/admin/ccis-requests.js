@@ -1,9 +1,10 @@
-/* Admin Purchase Request tab: approve/disapprove modals, chat, filters and live stat polling. */
+// Purchase Request tab of the admin Procurement page.
 
 let currentThreadId = null;
 
-// Approve modal (sets the estimated unit cost)
+// Approve modal
 let prApproveQty = 0;
+// Opens the approve modal of a Purchase Request.
 function openPrApprove(btn) {
     const d = btn.dataset;
     prApproveQty = Number(d.qty) || 0;
@@ -16,12 +17,14 @@ function openPrApprove(btn) {
     setTimeout(() => document.getElementById('prApproveCost').focus(), 50);
 }
 
+// Updates the total in the approve modal.
 function updatePrApproveTotal() {
     const unit = parseFloat(document.getElementById('prApproveCost').value) || 0;
     document.getElementById('prApproveTotal').textContent =
         '₱' + (unit * prApproveQty).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+// Opens the disapprove modal.
 function openDisapprove(id, item) {
     document.getElementById('disapproveInfo').innerHTML =
         'You are about to disapprove the Purchase Request for <strong>"' + escapeHtml(item) + '"</strong>.';
@@ -29,7 +32,8 @@ function openDisapprove(id, item) {
     document.getElementById('disapproveModal').style.display = 'flex';
 }
 
-// Thread modal
+// Chat
+// Opens the chat of a request.
 function openThread(id) {
     currentThreadId = id;
     document.getElementById('msgThread').innerHTML =
@@ -38,6 +42,7 @@ function openThread(id) {
     loadThread(id);
 }
 
+// Loads the chat messages.
 function loadThread(id) {
     fetch('/admin/ccis-requests/' + id + '/messages', {
         headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
@@ -81,12 +86,13 @@ function loadThread(id) {
     });
 }
 
-// Opening a thread marks it read: remove its unread badge and refresh the bell.
+// Removes the unread badge of a chat and refreshes the bell.
 function markThreadSeen(id) {
     document.querySelectorAll(`[data-unread-for="${id}"]`).forEach(el => el.remove());
     if (typeof window.refreshNotifications === 'function') window.refreshNotifications();
 }
 
+// Sends a chat message.
 function sendMessage() {
     const input = document.getElementById('msgInput');
     const text  = input.value.trim();
@@ -106,8 +112,6 @@ function sendMessage() {
     })
     .then(async res => {
         if (!res.ok) {
-            // Show the server's text only for messages written for users
-            // (validation, too many messages); never technical details.
             const data = [422, 429].includes(res.status) ? await res.json().catch(() => ({})) : {};
             throw new Error(res.status === 419
                 ? 'Your session expired. Refresh the page and try again.'
@@ -141,13 +145,14 @@ document.getElementById('searchInput')?.addEventListener('input', function () {
     });
 });
 
-// Close on backdrop
+// Close modals on backdrop click
 document.querySelectorAll('.modal-overlay').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });
 
-// Stat polling
+// Live stat counts
 (function () {
+    // Updates the stat counts.
     function poll() {
         fetch(window.PAGE_CONFIG.liveUrl, {
             headers: { 'Accept': 'application/json' }

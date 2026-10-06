@@ -6,13 +6,10 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
+// Base class of the tests.
 abstract class TestCase extends BaseTestCase
 {
-    /**
-     * Runs every test on an in-memory SQLite database. RefreshDatabase wipes
-     * the database a test runs on, and a DB_CONNECTION set in the shell would
-     * otherwise override phpunit.xml and point the tests at the real database.
-     */
+    // Starts the app on an in-memory test database.
     public function createApplication()
     {
         $app = parent::createApplication();
@@ -30,12 +27,11 @@ abstract class TestCase extends BaseTestCase
         return $app;
     }
 
+    // Blocks real internet calls during the tests.
     protected function setUp(): void
     {
         parent::setUp();
 
-        // No real internet calls: the breached-password check finds nothing
-        // unless a test fakes a match.
         Http::preventStrayRequests();
         Http::fake(['api.pwnedpasswords.com/*' => Http::response('')]);
     }

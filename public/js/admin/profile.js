@@ -1,6 +1,6 @@
-/* Admin profile page: edit toggle and change-password modal. */
+// Admin profile page.
 
-// Profile edit toggle
+// Switches the profile form between view and edit.
 function toggleEdit() {
     const fields  = ['profileName', 'profileEmail'];
     const saveRow = document.getElementById('saveRow');
@@ -12,10 +12,11 @@ function toggleEdit() {
     if (!editing) document.getElementById('profileName').focus();
 }
 
-// Password modal
+// Opens the change password modal.
 function openPasswordModal() {
     document.getElementById('passwordModal').style.display = 'flex';
 }
+// Closes the change password modal.
 function closePasswordModal() {
     document.getElementById('passwordModal').style.display = 'none';
     document.getElementById('passwordModal').querySelector('form').reset();
@@ -25,7 +26,7 @@ document.getElementById('passwordModal').addEventListener('click', function(e) {
     if (e.target === this) closePasswordModal();
 });
 
-// Password toggle
+// Shows or hides a password.
 function togglePw(id, btn) {
     const input = document.getElementById(id);
     const hide  = input.type === 'password';
@@ -35,7 +36,7 @@ function togglePw(id, btn) {
         : '<i class="fas fa-eye"></i>';
 }
 
-// Auto-open modal if password errors exist
+// Reopen the modal when the password has errors
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasPasswordErrors) {
     document.addEventListener('DOMContentLoaded', () => openPasswordModal());
 }

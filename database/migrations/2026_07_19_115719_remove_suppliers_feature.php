@@ -4,13 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Removes the suppliers table and the columns that reference it.
-
+// Removes the suppliers table and its columns.
 return new class extends Migration
 {
+    // Runs the migration.
     public function up(): void
     {
-        // Drop the foreign keys before the suppliers table.
         Schema::table('purchase_orders', function (Blueprint $table) {
             $table->dropConstrainedForeignId('supplier_id');
         });
@@ -22,6 +21,7 @@ return new class extends Migration
         Schema::dropIfExists('suppliers');
     }
 
+    // Reverses the migration.
     public function down(): void
     {
         Schema::create('suppliers', function (Blueprint $table) {

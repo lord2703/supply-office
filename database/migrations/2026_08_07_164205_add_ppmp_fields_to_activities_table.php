@@ -4,14 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Adds the PPMP (Project Procurement Management Plan) form fields to
- * activities: object of expenditure, mode of procurement, pre-procurement
- * conference, procurement start/end, expected delivery, source of funds
- * and budget code.
- */
+// Adds the PPMP columns to activities.
 return new class extends Migration
 {
+    // Runs the migration.
     public function up(): void
     {
         Schema::table('activities', function (Blueprint $table) {
@@ -26,6 +22,7 @@ return new class extends Migration
         });
     }
 
+    // Reverses the migration.
     public function down(): void
     {
         Schema::table('activities', function (Blueprint $table) {

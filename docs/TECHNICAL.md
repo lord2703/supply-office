@@ -14,7 +14,7 @@ extension) display them as pictures.
 | Server | PHP 8.3, Laravel 13 (MVC) |
 | Database | MySQL 8 |
 | Pages | Blade templates, plain CSS, vanilla JavaScript |
-| Libraries in the browser | Font Awesome 6.5 (icons), Chart.js 4.5 (dashboard charts), idiomorph (page updates without reload) |
+| Libraries in the browser | Font Awesome 6.5 (icons), Chart.js 4.5 (dashboard charts), idiomorph 0.7.4 (page updates without reload; `public/js/vendor/idiomorph.js`) |
 
 It is a single web application (monolith): the server renders every page; JavaScript adds the
 background form submission, live polling of counts and notifications, chat and dialogs.

@@ -1,5 +1,4 @@
-{{-- Accept / Reject buttons for an IAR waiting for inspection; they open the
-     modals in _inspections (ccis/procurement.js). --}}
+{{-- Accept and reject buttons for a delivery waiting for inspection. --}}
 <div class="ccis-row-actions">
     <button type="button" class="ccis-btn ccis-btn-primary ccis-btn-sm"
             onclick="openIarAccept(this)"

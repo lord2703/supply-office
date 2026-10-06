@@ -6,20 +6,19 @@ use Illuminate\Database\Seeder;
 use App\Models\Department;
 use App\Models\InventoryItem;
 
+// Fills the database with the starting data.
 class DatabaseSeeder extends Seeder
 {
+    // Adds the accounts, the CCIS department and sample inventory.
     public function run(): void
     {
-        // Users (see UserSeeder for where the passwords come from)
         $this->call(UserSeeder::class);
 
-        // The CCIS department (the only department in the system)
         Department::updateOrCreate(
             ['name' => 'CCIS'],
             ['description' => 'College of Computing and Information Sciences']
         );
 
-        // Inventory items
         $items = [
             ['name' => 'A4 Bond Paper',    'category' => 'Stationery',  'unit' => 'reams', 'quantity' => 100, 'reorder_level' => 20],
             ['name' => 'Ballpen (Blue)',    'category' => 'Stationery',  'unit' => 'pcs',   'quantity' => 200, 'reorder_level' => 50],

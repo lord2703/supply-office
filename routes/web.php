@@ -28,9 +28,7 @@ use App\Http\Controllers\Ccis\ReportController          as CcisReport;
 use App\Http\Controllers\Ccis\InventoryController       as CcisInventory;
 use App\Http\Controllers\Ccis\ProcurementController     as CcisProcurement;
 
-// Public routes (rate limited per IP; the login post has its own stricter limit).
-// tests/Feature/SecurityAuditTest.php fails if a new route skips the login check
-// without being added to its list of public routes.
+// Public pages
 Route::post('/login',  [AuthController::class, 'login'])->middleware('throttle:login')->name('login.post');
 Route::middleware('throttle:app')->group(function () {
     Route::get('/',        fn() => redirect()->route('login'));
@@ -41,7 +39,7 @@ Route::middleware('throttle:app')->group(function () {
 
 Route::middleware('auth')->get('/ccis', fn() => redirect()->route('ccis.dashboard'));
 
-// Notifications (admin and CCIS, scoped to the logged-in user)
+// Notifications
 Route::middleware(['auth', 'throttle:app'])->prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/',               [NotificationController::class, 'index'])->name('index');
     Route::get('/fetch',          [NotificationController::class, 'fetch'])->name('fetch');
@@ -50,7 +48,7 @@ Route::middleware(['auth', 'throttle:app'])->prefix('notifications')->name('noti
     Route::post('/mark-all-read', [NotificationController::class, 'markAllRead'])->name('markAllRead');
 });
 
-// Activity Design PDFs (private files; admin and CCIS only)
+// Activity Design PDFs
 Route::middleware(['auth', 'role:admin,ccis', 'throttle:app'])
     ->get('/activity-designs/{activity}/attachment', [ActivityAttachmentController::class, 'show'])
     ->name('activity-designs.attachment');
@@ -64,11 +62,11 @@ Route::middleware(['auth', 'role:ccis', 'throttle:app'])
         Route::get('/reports',                  [CcisReport::class,      'index'])->name('reports.index');
         Route::get('/inventory',                [CcisInventory::class,   'index'])->name('inventory.index');
 
-        // Activity Designs — propose for Supply Office review
+        // Activity Designs
         Route::post('/activities',              [CcisRequestCtrl::class, 'storeActivity'])->middleware('throttle:uploads')->name('activities.store');
         Route::post('/activities/{activity}/attach-pdf', [CcisRequestCtrl::class, 'attachPdf'])->middleware('throttle:uploads')->name('activities.attach-pdf');
 
-        // Static routes before the {req} wildcard
+        // Purchase Requests
         Route::get('/requests/live',            [CcisRequestCtrl::class, 'liveData'])->name('requests.live');
         Route::get('/requests',                 [CcisRequestCtrl::class, 'index'])->name('requests.index');
         Route::post('/requests',                [CcisRequestCtrl::class, 'store'])->name('requests.store');
@@ -83,8 +81,7 @@ Route::middleware(['auth', 'role:ccis', 'throttle:app'])
         Route::put('/profile',          [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
-        // Procurement: Purchase Orders, Inspection (IAR) and Requisitions (RIS).
-        // Print routes come before the {tab?} wildcard.
+        // Procurement: Purchase Orders, Inspection (IAR) and Requisitions (RIS)
         Route::get('/procurement/po/{po}/print',   [CcisProcurement::class, 'printPo'])->name('procurement.po.print');
         Route::get('/procurement/iar/{iar}/print', [CcisProcurement::class, 'printIar'])->name('procurement.iar.print');
         Route::get('/procurement/ris/{ris}/print', [CcisProcurement::class, 'printRis'])->name('procurement.ris.print');
@@ -128,7 +125,7 @@ Route::middleware(['auth', 'role:admin', 'throttle:app'])
         Route::get('/reports/export',             [ReportController::class, 'export'])->name('reports.export');
         Route::get('/reports',                    [ReportController::class, 'index'])->name('reports.index');
 
-        // Activity log (audit trail)
+        // Activity log
         Route::get('/activity-log',               [ActivityLogController::class, 'index'])->name('activity-log.index');
         Route::get('/activity-log/export',        [ActivityLogController::class, 'export'])->name('activity-log.export');
 
@@ -145,7 +142,7 @@ Route::middleware(['auth', 'role:admin', 'throttle:app'])
         Route::put('/profile',          [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
-        // Procurement page (tabbed)
+        // Procurement page
         Route::get('/procurement/{tab?}', [ProcurementController::class, 'index'])->name('procurement.index');
 
         // Purchase Orders
@@ -166,13 +163,13 @@ Route::middleware(['auth', 'role:admin', 'throttle:app'])
         Route::post('/ris/{ris}/issue', [RisController::class, 'issue'])->name('ris.issue');
         Route::post('/ris/{ris}/deny',  [RisController::class, 'deny'])->name('ris.deny');
 
-        // Activity Designs (the GET redirects to the Procurement tab)
+        // Activity Designs
         Route::get('/activity-designs',                     [ActivityDesignController::class, 'index'])->name('activity-designs.index');
         Route::post('/activity-designs/{activity}/approve', [ActivityDesignController::class, 'approve'])->name('activity-designs.approve');
         Route::post('/activity-designs/{activity}/reject',  [ActivityDesignController::class, 'reject'])->name('activity-designs.reject');
         Route::get('/activity-designs/{activity}/print',    [ActivityDesignController::class, 'printView'])->name('activity-designs.print');
 
-        // Purchase Requests (static routes before the {req} wildcard)
+        // Purchase Requests
         Route::get('/ccis-requests/live',                 [DeptRequestController::class, 'liveData'])->name('ccis-requests.live');
         Route::get('/ccis-requests',                       [DeptRequestController::class, 'index'])->name('ccis-requests.index');
         Route::post('/ccis-requests/{req}/approve',        [DeptRequestController::class, 'approve'])->name('ccis-requests.approve');

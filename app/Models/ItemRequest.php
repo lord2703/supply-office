@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Purchase Request.
 class ItemRequest extends Model
 {
-    /** Statuses where the Supply Office has decided; anything else counts as "pending". */
     public const DECIDED_STATUSES = ['approved', 'disapproved', 'cancelled'];
 
     protected $fillable = [
@@ -15,11 +15,8 @@ class ItemRequest extends Model
         'quantity_requested', 'quantity_approved', 'unit_cost',
         'purpose', 'needed_date', 'remarks',
         'status', 'handled_by', 'ppmp_message', 'handled_at',
-        // Old stock flow: when the Supply Office delivered it and CCIS confirmed receipt.
         'delivered_at', 'delivered_by', 'confirmed_received_at',
-        // True while the request has an active Purchase Order.
         'po_generated',
-        // Requests handled by the old 'approve from stock' flow.
         'legacy_stock_flow',
     ];
 
@@ -34,47 +31,61 @@ class ItemRequest extends Model
         'legacy_stock_flow'      => 'boolean',
     ];
 
+    // Gets the CCIS user who made it.
     public function requester()     { return $this->belongsTo(User::class, 'requester_id'); }
+    // Gets the admin who handled it.
     public function handler()       { return $this->belongsTo(User::class, 'handled_by'); }
+    // Gets the admin who delivered it.
     public function deliverer()     { return $this->belongsTo(User::class, 'delivered_by'); }
+    // Gets the inventory item.
     public function inventoryItem() { return $this->belongsTo(InventoryItem::class); }
+    // Gets the department.
     public function department()    { return $this->belongsTo(Department::class); }
+    // Gets its Activity Design.
     public function activity()      { return $this->belongsTo(Activity::class); }
+    // Gets its chat messages.
     public function messages()      { return $this->hasMany(RequestMessage::class)->orderBy('created_at'); }
+    // Gets its POs.
     public function purchaseOrders(){ return $this->hasMany(PurchaseOrder::class); }
+    // Gets its requisitions.
     public function requisitions()  { return $this->hasMany(Ris::class); }
 
+    // Filters the requests waiting for a decision.
     public function scopeAwaitingDecision($query)
     {
         return $query->whereNotIn('status', self::DECIDED_STATUSES);
     }
 
+    // Checks if it is pending.
     public function isPending()        { return $this->status === 'pending'; }
+    // Checks if a partial offer was made.
     public function isPartialOffered() { return $this->status === 'partial_offered'; }
+    // Checks if it is approved.
     public function isApproved()       { return $this->status === 'approved'; }
+    // Checks if it is disapproved.
     public function isDisapproved()    { return $this->status === 'disapproved'; }
+    // Checks if it is cancelled.
     public function isCancelled()      { return $this->status === 'cancelled'; }
 
-    /** Delivered by admin but not yet confirmed received by CCIS. */
+    // Checks if it was delivered but not yet confirmed.
     public function isAwaitingConfirmation(): bool
     {
         return $this->delivered_at !== null && $this->confirmed_received_at === null;
     }
 
+    // Checks if receipt was confirmed.
     public function isConfirmedReceived(): bool
     {
         return $this->confirmed_received_at !== null;
     }
 
+    // Gets the PR number.
     public function getPrNoAttribute(): string
     {
         return 'PR-' . str_pad($this->id, 4, '0', STR_PAD_LEFT);
     }
 
-    /**
-     * How much of this request needs a Purchase Order: all of an approved
-     * request, or the part stock couldn't cover for old stock-flow requests.
-     */
+    // Gets the quantity that still needs a PO.
     public function procurementShortfall(): int
     {
         if ($this->legacy_stock_flow) {
@@ -88,9 +99,7 @@ class ItemRequest extends Model
         return $this->status === 'approved' ? (int) $this->quantity_requested : 0;
     }
 
-    /**
-     * The request's current Purchase Order, ignoring rejected and cancelled ones.
-     */
+    // Gets its current PO, ignoring rejected and cancelled ones.
     public function activePurchaseOrder(): ?PurchaseOrder
     {
         return $this->purchaseOrders
@@ -99,13 +108,7 @@ class ItemRequest extends Model
             ->first();
     }
 
-    /**
-     * Where this PR is in PR → PO → Delivered → IAR → RIS → Received, and
-     * whose move it is. Null for closed requests and legacy stock-flow ones.
-     * Needs purchaseOrders.iar.requisitions loaded to avoid extra queries.
-     *
-     * @return array{stage:string, step:int, todo:string, label:string, actor:string, po:?PurchaseOrder, iar:?Iar, ris:?Ris}|null
-     */
+    // Gets the current step of the request and whose turn it is.
     public function procurementProgress(): ?array
     {
         if ($this->legacy_stock_flow || in_array($this->status, ['disapproved', 'cancelled'], true)) {
@@ -116,13 +119,11 @@ class ItemRequest extends Model
         $iar = $po?->iar;
         $ris = $iar?->activeRis();
 
-        // $todo is shown to the side whose turn it is, $label to the other side.
         [$stage, $step, $todo, $label, $actor] = match(true) {
             $this->status === 'pending'                       => ['pr_review',        0, 'Approve or disapprove this PR',   'Waiting for Supply Office approval', 'admin'],
             !$po                                              => ['raise_po',         1, 'Raise a Purchase Order',          'Waiting for CCIS to raise the PO',   'ccis'],
             $po->status === 'pending'                         => ['po_review',        1, 'Review the Purchase Order',       'PO waiting for approval',            'admin'],
             in_array($po->status, ['approved', 'processing']) => ['po_delivery',      2, 'Process and deliver the PO',      'Awaiting supplier delivery',         'admin'],
-            // The IAR is created when the Supply Office marks the PO delivered.
             !$iar                                             => ['po_delivery',      2, 'Process and deliver the PO',      'Awaiting supplier delivery',         'admin'],
             $iar->status === 'for_inspection'                 => ['inspection',       3, 'Inspect the delivery (IAR)',      'Waiting for CCIS to inspect the delivery', 'ccis'],
             $iar->status === 'rejected'                       => ['redelivery',       3, 'Redeliver the correct item',      'Rejected on inspection, waiting for redelivery', 'admin'],
@@ -135,6 +136,7 @@ class ItemRequest extends Model
         return compact('stage', 'step', 'todo', 'label', 'actor', 'po', 'iar', 'ris');
     }
 
+    // Gets the status label.
     public function getStatusLabelAttribute(): string
     {
         return match($this->status) {
@@ -149,7 +151,7 @@ class ItemRequest extends Model
         };
     }
 
-    /** Mirrors the PPMP Excel's per-line "Total Amount" (Unit Cost × Qty). */
+    // Gets the unit cost times quantity.
     public function getTotalAmountAttribute(): float
     {
         return (float) ($this->unit_cost ?? 0) * $this->quantity_requested;

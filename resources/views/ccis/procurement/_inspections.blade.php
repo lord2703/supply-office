@@ -1,4 +1,4 @@
-{{-- Inspection (IAR) tab: CCIS accepts or rejects what the Supply Office delivered. --}}
+{{-- Inspection (IAR) tab. --}}
 <div class="ccis-stat-grid">
     <div class="ccis-stat-card blue">
         <div class="ccis-stat-icon"><i class="fas fa-clipboard-list"></i></div>

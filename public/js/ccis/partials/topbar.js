@@ -1,7 +1,6 @@
-/* CCIS topbar: date, notification bell and live page-data polling. */
+// CCIS top bar: date, notifications and live page updates.
 
 document.addEventListener('DOMContentLoaded', function() {
-
     // Date
     document.getElementById('ccisDate').textContent = new Date().toLocaleDateString('en-US',{
         weekday:'short', year:'numeric', month:'long', day:'numeric'
@@ -15,6 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let lastUnread = 0;
 
+    // Loads the notifications.
     function fetchNotifs() {
         fetch('/notifications/fetch', {
             headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}
@@ -34,7 +34,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 notifList.innerHTML = '<div class="ccis-notif-empty"><i class="fas fa-bell-slash"></i><p>No notifications</p></div>';
                 return;
             }
-            // Titles and messages can contain user-typed text: always escaped.
             notifList.innerHTML = data.notifications.map(n => `
                 <a class="ccis-notif-item ${n.is_read ? '' : 'unread'}" href="${escapeHtml(safeAppLink(n.link))}"
                    onclick="ccisMarkRead(${Number(n.id)},this)">
@@ -51,6 +50,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }).catch(()=>{});
     }
 
+    // Marks a notification as read.
     window.ccisMarkRead = function(id, el) {
         fetch(`/notifications/${id}/read`, {
             method:'POST',
@@ -83,14 +83,14 @@ document.addEventListener('DOMContentLoaded', function() {
             notifDropdown.style.display = 'none';
     });
 
-    // Poll notifications every 10 seconds
+    // Check for notifications every 10 seconds
     fetchNotifs();
     setInterval(fetchNotifs, 10000);
-    // Lets a page refresh the bell immediately (e.g. after opening a chat).
     window.refreshNotifications = fetchNotifs;
 
-    // Live page-data polling
+    // Live page updates
     if (window.livePollUrl && typeof window.onLiveData === 'function') {
+        // Gets the latest page data for live updates.
         function pollPageData() {
             fetch(window.livePollUrl, {
                 headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}

@@ -2,6 +2,7 @@
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
+// Purchase Order (PO).
 class PurchaseOrder extends Model {
     protected $fillable = [
         'item_request_id', 'item_description',
@@ -17,15 +18,21 @@ class PurchaseOrder extends Model {
         'iar_generated' => 'boolean',
     ];
 
-    // The Purchase Request this PO was raised from.
+    // Gets the Purchase Request it was made from.
     public function itemRequest()     { return $this->belongsTo(ItemRequest::class); }
+    // Gets the user who made it.
     public function creator()         { return $this->belongsTo(User::class, 'created_by'); }
+    // Gets the admin who approved it.
     public function approver()        { return $this->belongsTo(User::class, 'approved_by'); }
+    // Gets its IAR.
     public function iar()             { return $this->hasOne(Iar::class); }
 
+    // Checks if it is pending.
     public function isPending()  { return $this->status === 'pending'; }
+    // Checks if it is rejected.
     public function isRejected() { return $this->status === 'rejected'; }
 
+    // Gets the PO number.
     public function getPoNoAttribute(): string
     {
         return 'PO-' . str_pad($this->id, 4, '0', STR_PAD_LEFT);

@@ -4,8 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Creates the users, password_reset_tokens and sessions tables.
 return new class extends Migration
 {
+    // Runs the migration.
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
@@ -35,6 +37,7 @@ return new class extends Migration
         });
     }
 
+    // Reverses the migration.
     public function down(): void
     {
         Schema::dropIfExists('users');

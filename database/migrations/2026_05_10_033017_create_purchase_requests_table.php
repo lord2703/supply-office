@@ -4,7 +4,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Creates the purchase_requests table.
 return new class extends Migration {
+    // Runs the migration.
     public function up(): void {
         Schema::create('purchase_requests', function (Blueprint $table) {
             $table->id();
@@ -26,5 +28,6 @@ return new class extends Migration {
             $table->timestamps();
         });
     }
+    // Reverses the migration.
     public function down(): void { Schema::dropIfExists('purchase_requests'); }
 };

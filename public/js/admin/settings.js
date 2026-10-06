@@ -1,6 +1,6 @@
-/* Admin settings page: add/edit user form. */
+// Admin settings page.
 
-// User form
+// Fills the form to edit a user.
 function openEditUser(u) {
     document.getElementById('userFormTitle').textContent = 'Edit User';
     document.getElementById('userFormMethod').value      = 'PUT';
@@ -19,6 +19,7 @@ function openEditUser(u) {
     document.getElementById('userFormCard').scrollIntoView({ behavior:'smooth' });
 }
 
+// Clears the form for a new user.
 function resetUserForm() {
     document.getElementById('userFormTitle').textContent = 'Add New User';
     document.getElementById('userFormMethod').value      = 'POST';

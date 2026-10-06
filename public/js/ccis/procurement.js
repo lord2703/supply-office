@@ -1,10 +1,10 @@
-/* CCIS Procurement page (Purchase Order, Inspection and Requisition tabs). */
+// CCIS Procurement page: Purchase Order, Inspection and Requisition tabs.
 
-/* Purchase Order: show the chosen Purchase Request's details (read-only). */
 (function () {
     const select = document.getElementById('poFromPr');
     if (!select) return;
 
+    // Shows the details of the chosen Purchase Request.
     function fill() {
         const opt = select.options[select.selectedIndex];
         document.getElementById('poItemDesc').value = opt?.dataset.desc || '';
@@ -15,7 +15,7 @@
     select.addEventListener('change', fill);
     fill();
 
-    // ?from=<id> (from "Raise PO") opens the New PO modal with that request selected.
+    // Open the New PO modal from a ?from= link
     const from = new URLSearchParams(window.location.search).get('from');
     if (from && [...select.options].some(o => o.value === from)) {
         select.value = from;
@@ -24,7 +24,7 @@
     }
 })();
 
-/* Edit a pending Purchase Order (delivery terms + remarks) */
+// Opens the edit modal of a pending PO.
 function openEditPo(btn) {
     const d = btn.dataset;
     document.getElementById('editPoForm').action   = d.url;
@@ -32,7 +32,6 @@ function openEditPo(btn) {
     document.getElementById('editPoItem').value     = d.item;
     document.getElementById('editPoRemarks').value  = d.remarks || '';
 
-    // Keep a saved value even if it isn't one of the listed options
     const terms = document.getElementById('editPoTerms');
     if (d.terms && ![...terms.options].some(o => o.value === d.terms)) {
         terms.add(new Option(d.terms, d.terms));
@@ -43,7 +42,7 @@ function openEditPo(btn) {
     setTimeout(() => terms.focus(), 50);
 }
 
-/* Inspection (IAR): accept or reject a delivery */
+// Opens the accept modal of a delivery.
 function openIarAccept(btn) {
     const d   = btn.dataset;
     const qty = document.getElementById('iarAcceptQty');
@@ -57,6 +56,7 @@ function openIarAccept(btn) {
     setTimeout(() => qty.focus(), 50);
 }
 
+// Opens the reject modal of a delivery.
 function openIarReject(btn) {
     const d = btn.dataset;
     document.getElementById('iarRejectForm').action     = d.url;
@@ -67,7 +67,7 @@ function openIarReject(btn) {
     setTimeout(() => document.getElementById('iarRejectReason').focus(), 50);
 }
 
-/* Requisition: show available stock for the selected item */
+// Show the stock of the selected item
 (function () {
     const select    = document.getElementById('risItem');
     const stockDisp = document.getElementById('risAvailableStock');
@@ -83,7 +83,7 @@ function openIarReject(btn) {
     });
 })();
 
-/* Close any modal on overlay click */
+// Close modals on overlay click
 document.querySelectorAll('.ccis-modal').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });

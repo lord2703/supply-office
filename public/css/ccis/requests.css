@@ -280,7 +280,7 @@ body {
     color: #334155;
 }
 
-/* Soft "document link" buttons (e.g. RIS-0012 · Received in a table row) */
+/* Document link buttons */
 .ccis-btn-info {
     background: #EFF6FF;
     border: 1px solid #BFDBFE;
@@ -372,7 +372,7 @@ body {
     border: 1px solid var(--ccis-border);
     border-radius: 9px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-    max-height: 168px; /* about 3 rows, then scroll */
+    max-height: 168px;
     overflow-y: auto;
     z-index: 20;
 }
@@ -672,8 +672,7 @@ body {
     }
 }
 
-/* "Submit Purchase Request" AND "New Activity Design" modals —
-   matched to the CCIS sidebar's actual color, not a separate green. */
+/* Submit Purchase Request and New Activity Design modals */
 #newRequestModal .ccis-modal-header,
 #newActivityModal .ccis-modal-header {
     background: var(--ccis-sidebar-bg);

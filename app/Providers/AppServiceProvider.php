@@ -14,42 +14,33 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\NotPwnedVerifier;
 use Illuminate\Validation\Rules\Password;
 
+// App setup.
 class AppServiceProvider extends ServiceProvider
 {
+    // Registers services.
     public function register(): void
     {
-        // The breached-password check waits at most 5 seconds for the
-        // haveibeenpwned.com service; if it can't be reached the password is allowed.
         $this->app->extend(UncompromisedVerifier::class,
             fn ($verifier, $app) => new NotPwnedVerifier($app[HttpFactory::class], 5));
     }
 
+    // Sets up HTTPS, the password rules, the settings and the rate limits.
     public function boot(): void
     {
         if (config('app.force_https')) {
             URL::forceScheme('https');
         }
 
-        // Rules for every new password: 8+ characters with letters and numbers,
-        // and not one found in known data breaches (only a partial hash is sent).
         Password::defaults(fn () => Password::min(8)->letters()->numbers()->uncompromised());
 
-        // Makes the Admin → Settings values available to every view as $appSettings.
         View::composer('*', fn ($view) => $view->with('appSettings', Setting::values()));
 
         $this->configureRateLimiting();
     }
 
-    /**
-     * Request limits, used as throttle:<name> on the routes.
-     *   login   — login form posts per IP (on top of the escalating lockout)
-     *   app     — every signed-in request: page loads/polling and actions
-     *   chat    — chat messages
-     *   uploads — Activity Design PDF uploads
-     */
+    // Sets the request limits.
     private function configureRateLimiting(): void
     {
-        // Per IP, and per username so a faked IP can't keep guessing one account.
         RateLimiter::for('login', function (Request $request) {
             $tooMany = fn (Request $request, array $headers) =>
                 back()->withInput($request->only('username', 'remember'))
@@ -79,7 +70,7 @@ class AppServiceProvider extends ServiceProvider
                 ->response($this->tooManyRequests(...)));
     }
 
-    /** Response when a limit is hit: JSON for scripts, a flash message for forms. */
+    // Returns the response when a limit is reached.
     private function tooManyRequests(Request $request, array $headers)
     {
         $message = 'Too many requests. Please wait a moment and try again.';

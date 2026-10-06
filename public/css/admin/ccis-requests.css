@@ -542,7 +542,7 @@ html, body {
     transform: translateY(-1px);
 }
 
-/* Button that opens a create modal (New Request, Create PO, Record) */
+/* Button that opens a create modal */
 .btn-new {
     display: inline-flex;
     align-items: center;
@@ -999,8 +999,7 @@ html, body {
     opacity: 0.9;
 }
 
-/* Purchase Request table: secondary details (date, requester, needed-by,
-   approved qty) sit under the main value */
+/* Secondary details under the main value */
 .pr-table th {
     white-space: nowrap;
 }

@@ -7,18 +7,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use ZipArchive;
 
-/**
- * Backs up the database and the uploaded Activity Design PDFs into one zip
- * in storage/app/backups, and deletes backups older than BACKUP_KEEP_DAYS.
- * The zip is encrypted when BACKUP_PASSWORD is set.
- * Scheduled daily in routes/console.php.
- */
+// Backs up the database and the uploaded PDFs into a zip file.
 class BackupRun extends Command
 {
     protected $signature = 'backup:run {--keep= : Days of backups to keep (default: BACKUP_KEEP_DAYS or 14)}';
 
     protected $description = 'Back up the database and uploaded files';
 
+    // Runs the backup and deletes old backups.
     public function handle(): int
     {
         $dir = storage_path('app/backups');
@@ -49,8 +45,6 @@ class BackupRun extends Command
             }
         }
 
-        // With BACKUP_PASSWORD set, every file in the zip is AES-256 encrypted
-        // (open it with 7-Zip; Windows' built-in zip viewer can't).
         $password = (string) env('BACKUP_PASSWORD', '');
         foreach ($entries as $name => $path) {
             $zip->addFile($path, $name);
@@ -78,6 +72,7 @@ class BackupRun extends Command
         return self::SUCCESS;
     }
 
+    // Saves the database to an SQL file.
     private function dumpDatabase(string $sqlFile): bool
     {
         $connection = config('database.default');
@@ -93,7 +88,6 @@ class BackupRun extends Command
             return false;
         }
 
-        // The password goes through MYSQL_PWD so it never shows in the process list.
         $result = Process::env(['MYSQL_PWD' => (string) $db['password']])
             ->timeout(600)
             ->run([
@@ -117,6 +111,7 @@ class BackupRun extends Command
         return true;
     }
 
+    // Deletes backups older than the number of days to keep.
     private function prune(string $dir): void
     {
         $keep = (int) ($this->option('keep') ?: env('BACKUP_KEEP_DAYS', 14));
@@ -130,6 +125,7 @@ class BackupRun extends Command
         }
     }
 
+    // Formats a file size in KB or MB.
     private function size(int $bytes): string
     {
         return $bytes >= 1048576 ? round($bytes / 1048576, 1) . ' MB' : round($bytes / 1024) . ' KB';

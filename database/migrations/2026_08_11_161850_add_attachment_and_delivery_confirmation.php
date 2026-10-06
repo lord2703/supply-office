@@ -4,15 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Adds:
- * 1. activities.attachment_path / attachment_original_name for the
- *    Activity Design PDF.
- * 2. item_requests.delivered_at / delivered_by / confirmed_received_at:
- *    when the Supply Office delivered the item and when CCIS confirmed it.
- */
+// Adds the PDF columns to activities and the delivery dates to item_requests.
 return new class extends Migration
 {
+    // Runs the migration.
     public function up(): void
     {
         Schema::table('activities', function (Blueprint $table) {
@@ -28,6 +23,7 @@ return new class extends Migration
         });
     }
 
+    // Reverses the migration.
     public function down(): void
     {
         Schema::table('activities', function (Blueprint $table) {

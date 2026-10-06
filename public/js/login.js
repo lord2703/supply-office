@@ -1,8 +1,6 @@
-/* Login page: password toggle, validation, focus highlight, lockout countdown
-   and auto-dismissing alerts. */
+// Login page.
 
-
-/* 1. Password Toggle */
+// Show or hide the password
 (function () {
     const toggleBtn  = document.getElementById('togglePw');
     const pwInput    = document.getElementById('password');
@@ -20,8 +18,7 @@
     });
 })();
 
-
-/* 2. Client-Side Validation */
+// Check the form before sending
 (function () {
     const form            = document.getElementById('loginForm');
     const loginBtn        = document.getElementById('loginBtn');
@@ -34,6 +31,7 @@
 
     if (!form) return;
 
+    // Shows an error under a field.
     function setError(group, errorEl, msg) {
         if (!group || !errorEl) return;
         group.classList.add('has-error');
@@ -45,6 +43,7 @@
         }
     }
 
+    // Clears the error of a field.
     function clearError(group, errorEl) {
         if (!group || !errorEl) return;
         group.classList.remove('has-error');
@@ -60,7 +59,6 @@
     pwInput?.addEventListener('input',       () => clearError(pwGroup, pwError));
 
     form.addEventListener('submit', function (e) {
-        // Blocked while a lockout countdown is running
         if (form.dataset.lockedOut === '1') {
             e.preventDefault();
             return;
@@ -100,8 +98,7 @@
     });
 })();
 
-
-/* 3. Input Focus Label Highlight */
+// Highlight the focused field
 (function () {
     document.querySelectorAll('.input-wrapper input').forEach(input => {
         input.addEventListener('focus', () => {
@@ -113,10 +110,7 @@
     });
 })();
 
-
-/* 4. Lockout countdown: while the form's data-lockout (seconds) is set, the
-   Sign In button is disabled and the error text counts down. The server
-   enforces the actual limit. */
+// Lockout countdown
 (function () {
     const form     = document.getElementById('loginForm');
     const loginBtn = document.getElementById('loginBtn');
@@ -136,12 +130,14 @@
     form.dataset.lockedOut = '1';
     loginBtn.disabled = true;
 
+    // Formats seconds as minutes and seconds.
     function fmt(s) {
         if (s < 60) return s + 's';
         const m = Math.floor(s / 60), r = s % 60;
         return m + 'm ' + (r < 10 ? '0' : '') + r + 's';
     }
 
+    // Counts down the lockout.
     function tick() {
         if (remaining <= 0) {
             form.dataset.lockedOut = '0';
@@ -166,19 +162,17 @@
     tick();
 })();
 
-
-/* 5. Success alerts fade after 3 s and error alerts after 6 s; an error stays
-   while a lockout countdown is running. */
+// Hide alerts after a few seconds
 (function () {
     const form      = document.getElementById('loginForm');
     const lockedOut = form && parseInt(form.dataset.lockout || '0', 10) > 0;
 
+    // Hides an alert.
     function dismiss(el, delayMs) {
         setTimeout(() => {
             el.style.transition = 'opacity .45s ease, max-height .45s ease, margin .45s ease, padding .45s ease';
             el.style.overflow   = 'hidden';
             el.style.maxHeight  = el.offsetHeight + 'px';
-            // Force a reflow so the transition starts from the measured height
             void el.offsetHeight;
             el.style.opacity    = '0';
             el.style.maxHeight  = '0';

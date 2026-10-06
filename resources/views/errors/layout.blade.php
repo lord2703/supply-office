@@ -1,4 +1,4 @@
-{{-- Shared layout for the error pages. Standalone: no database or login needed. --}}
+{{-- Layout of the error pages. --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

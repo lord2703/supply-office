@@ -1,6 +1,6 @@
-/* Admin reports page: tabs, inventory filters and IUR search. */
+// Admin reports page.
 
-// Tab switch
+// Switches between the report tabs.
 function switchTab(tab, btn) {
     document.getElementById('tab-inventory').style.display = tab === 'inventory' ? '' : 'none';
     document.getElementById('tab-iur').style.display       = tab === 'iur'       ? '' : 'none';
@@ -8,7 +8,7 @@ function switchTab(tab, btn) {
     btn.classList.add('active');
 }
 
-// Show the IUR tab when its filter was applied
+// Show the IUR tab when its filter was used
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.showIur) {
     document.addEventListener('DOMContentLoaded', function() {
         switchTab('iur', document.querySelectorAll('.report-tab')[1]);
@@ -20,6 +20,7 @@ const search   = document.getElementById('reportSearch');
 const catFil   = document.getElementById('categoryFilter');
 const statFil  = document.getElementById('statusFilter');
 
+// Filters the inventory report.
 function applyInventoryFilter() {
     const q    = search?.value.toLowerCase() || '';
     const cat  = catFil?.value  || '';

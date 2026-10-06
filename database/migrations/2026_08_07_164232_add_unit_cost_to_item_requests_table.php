@@ -4,12 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Adds unit_cost to item_requests so an Activity's total budget can be
- * computed as unit cost × quantity, as on the PPMP form.
- */
+// Adds the unit_cost column to item_requests.
 return new class extends Migration
 {
+    // Runs the migration.
     public function up(): void
     {
         Schema::table('item_requests', function (Blueprint $table) {
@@ -17,6 +15,7 @@ return new class extends Migration
         });
     }
 
+    // Reverses the migration.
     public function down(): void
     {
         Schema::table('item_requests', function (Blueprint $table) {

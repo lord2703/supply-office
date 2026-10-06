@@ -1,20 +1,8 @@
-/* Submits POST forms in the background instead of reloading the page.
-   Needs js/vendor/idiomorph.min.js.
-
-   The response (the page the controller redirects back to) is morphed into
-   the current page:
-     - tables, stat cards and badges update in place
-     - search boxes and status filters keep their values and are re-applied
-     - a modal closes on success; on a validation error it stays open with
-       the user's input and the error is shown in a dialog
-     - the flash message is shown as a toast
-
-   Skipped: forms with data-no-ajax, logout, target="_blank" and GET forms,
-   and forms whose own submit handler cancels the submit. */
+// Sends forms in the background and updates the page without reloading it.
 (function () {
     if (!window.Idiomorph || !window.fetch || !window.DOMParser) return;
 
-    // Parts of the page that get refreshed after an action.
+    // Parts of the page that are updated
     const REGIONS = ['.page-body', '.ccis-page-body', '.sidebar-nav', '.ccis-nav'];
 
     const css = `
@@ -102,8 +90,8 @@
     style.textContent = css;
     document.head.appendChild(style);
 
-    // Toast
     let toastWrap;
+    // Shows a short message.
     function toast(message, type = 'success') {
         if (!message) return;
         if (!toastWrap) {
@@ -119,14 +107,14 @@
         t.innerHTML = `<i class="fas ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}" aria-hidden="true"></i><span></span>`;
         t.querySelector('span').textContent = message;
         toastWrap.appendChild(t);
-        void t.offsetWidth;                 // reflow so the fade-in transition runs
+        void t.offsetWidth;
         t.classList.add('show');
         setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 250); },
                    type === 'error' ? 6000 : 3500);
     }
     window.appToast = toast;
 
-    // Progress bar
+    // Shows or hides the progress bar.
     function busyBar() {
         const bar = document.createElement('div');
         bar.className = 'app-busy-bar';
@@ -138,18 +126,17 @@
         return () => { bar.classList.add('done'); setTimeout(() => bar.remove(), 600); };
     }
 
-    // Search boxes and status filters sit outside forms: they keep their values
-    // and are re-applied after the update.
+    // Checks if an element is a search box or filter.
     const isFilterControl = el =>
         el.nodeType === 1 && el.matches('input, select, textarea') && !el.closest('form');
 
+    // Checks if two links point to the same page.
     function sameUrl(a, b) {
         return a.origin === b.origin && a.pathname === b.pathname && a.search === b.search;
     }
 
+    // Updates the page with the new HTML.
     function applyPage(doc, keep) {
-        // Keep the open modal as it is (listeners, typed values, open state):
-        // set it aside during the morph and put it back afterwards.
         let keepHolder = null;
         if (keep && keep.id && keep.isConnected) {
             keepHolder = document.createComment('keep');
@@ -172,8 +159,6 @@
                 },
             });
 
-            // Inline data scripts (e.g. window.CCIS_ITEM_CATALOG = …) don't run when
-            // morphed in, so swap each for a fresh <script> element, which runs.
             oldRegion.querySelectorAll('script:not([src])').forEach(s => {
                 const fresh = document.createElement('script');
                 fresh.textContent = s.textContent;
@@ -197,6 +182,7 @@
         if (typeof window.labelControls === 'function') window.labelControls();
     }
 
+    // Sends a form in the background.
     async function submitLive(form, submitter) {
         form.dataset.submitting = '1';
         form.classList.add('is-submitting');
@@ -204,6 +190,7 @@
         buttons.forEach(b => { b.dataset.wasDisabled = b.disabled ? '1' : ''; b.disabled = true; });
         const stopBar = busyBar();
 
+        // Turns the form's buttons back on.
         const restore = () => {
             delete form.dataset.submitting;
             form.classList.remove('is-submitting');
@@ -211,14 +198,11 @@
             stopBar();
         };
 
-        // Time out so a stuck request doesn't leave the buttons disabled.
         const timeout = new AbortController();
         const timer = setTimeout(() => timeout.abort(), 30000);
 
         let res;
         try {
-            // No X-Requested-With header, so Laravel handles this like a normal form
-            // post (redirect with flash messages and validation errors).
             res = await fetch(form.action || location.href, {
                 method: 'POST',
                 body: new FormData(form, submitter || undefined),
@@ -229,7 +213,6 @@
         } catch (err) {
             restore();
             if (timeout.signal.aborted) {
-                // The action may still have succeeded, so reload to show the current state.
                 await appAlert('The server is taking too long to answer. The page will reload to show the latest status.', 'Still working…');
                 location.reload();
             } else {
@@ -259,7 +242,6 @@
         const finalUrl = new URL(res.url || location.href, location.href);
         const isHtml = (res.headers.get('content-type') || '').includes('text/html');
         if (!isHtml || !sameUrl(finalUrl, new URL(location.href))) {
-            // Redirected to another page (login, another tab, …): go there.
             location.assign(finalUrl.href);
             return;
         }
@@ -268,7 +250,6 @@
         const flash = doc.getElementById('pageFlash')?.dataset || {};
         const hasErrors = flash.errors === '1';
 
-        // On a validation error keep the form's modal open with what was typed.
         const modal = hasErrors ? form.closest('.modal-overlay, .ccis-modal, [id$="Modal"]') : null;
 
         restore();
@@ -283,8 +264,7 @@
         }
     }
 
-    // Listens on window (bubble phase) so it runs after page scripts and the
-    // confirm dialog; a submit they cancelled is skipped.
+    // Catch form submits
     window.addEventListener('submit', function (e) {
         const form = e.target;
         if (e.defaultPrevented || !(form instanceof HTMLFormElement)) return;
@@ -293,7 +273,7 @@
         if (/\/logout\b/.test(form.action)) return;
 
         e.preventDefault();
-        if (form.dataset.submitting) return;          // double-click guard
+        if (form.dataset.submitting) return;
         submitLive(form, e.submitter);
     });
 })();

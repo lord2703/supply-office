@@ -3,19 +3,13 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Keeps only the CCIS department:
- *   1. Makes sure a "CCIS" department row exists.
- *   2. Moves records of any other department (activities, ris,
- *      item_requests, transactions, department_inventories) to CCIS.
- *   3. Deletes every other department.
- */
+// Keeps only the CCIS department and moves the other records to it.
 return new class extends Migration
 {
+    // Runs the migration.
     public function up(): void
     {
         DB::transaction(function () {
-            // 1. Find or create the CCIS department
             $ccis = DB::table('departments')->where('name', 'CCIS')->first();
 
             if (!$ccis) {
@@ -34,19 +28,15 @@ return new class extends Migration
                 ->pluck('id');
 
             if ($otherDeptIds->isEmpty()) {
-                return; // only CCIS exists
+                return;
             }
 
-            // 2a. Move activities, ris, item_requests and transactions to CCIS
             foreach (['activities', 'ris', 'item_requests', 'transactions'] as $table) {
                 DB::table($table)
                     ->whereIn('department_id', $otherDeptIds)
                     ->update(['department_id' => $ccisId]);
             }
 
-            // 2b. department_inventories is unique per (department, item): add each
-            // other department's quantity to the CCIS row for the same item, then
-            // delete the other row.
             $strayRows = DB::table('department_inventories')
                 ->whereIn('department_id', $otherDeptIds)
                 ->get();
@@ -72,13 +62,12 @@ return new class extends Migration
                 }
             }
 
-            // 3. Delete every department except CCIS
             DB::table('departments')->whereIn('id', $otherDeptIds)->delete();
         });
     }
 
+    // Reverses the migration.
     public function down(): void
     {
-        // Not reversible: deleted departments are not restored.
     }
 };

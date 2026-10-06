@@ -5,12 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Adds review_remarks (the reason for a rejection) to purchase_requests and
- * purchase_orders, and the 'rejected' status to purchase_orders.
- */
+// Adds the review remarks and the rejected PO status.
 return new class extends Migration
 {
+    // Runs the migration.
     public function up(): void
     {
         Schema::table('purchase_requests', function (Blueprint $table) {
@@ -31,6 +29,7 @@ return new class extends Migration
         });
     }
 
+    // Reverses the migration.
     public function down(): void
     {
         DB::table('purchase_orders')->where('status', 'rejected')->update(['status' => 'cancelled']);

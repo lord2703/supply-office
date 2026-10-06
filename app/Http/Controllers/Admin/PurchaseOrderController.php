@@ -10,11 +10,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-// Supply Office actions on Purchase Orders: approve or reject, update the
-// cost, mark processing, mark delivered (creates the IAR) and cancel.
+// Supply Office actions on Purchase Orders.
 class PurchaseOrderController extends Controller
 {
-    // Approve a pending PO and set its actual unit cost.
+    // Approves a pending PO and sets its unit cost.
     public function approve(Request $request, PurchaseOrder $po)
     {
         if (!$po->isPending()) {
@@ -41,6 +40,7 @@ class PurchaseOrderController extends Controller
         return back()->with('success', $po->po_no . ' approved. Print it and process when ready.');
     }
 
+    // Rejects a pending PO with a reason.
     public function reject(Request $request, PurchaseOrder $po)
     {
         $data = $request->validate(
@@ -65,7 +65,7 @@ class PurchaseOrderController extends Controller
         return back()->with('success', $po->po_no . ' rejected.');
     }
 
-    // Change the unit cost while the PO is approved or processing.
+    // Changes the unit cost of an approved or processing PO.
     public function updateCost(Request $request, PurchaseOrder $po)
     {
         $data = $request->validate([
@@ -90,7 +90,7 @@ class PurchaseOrderController extends Controller
         return back()->with('success', $po->po_no . ' cost updated to ₱' . number_format($po->total_cost, 2) . '.');
     }
 
-    // Mark an approved PO as processing with the supplier.
+    // Marks an approved PO as processing.
     public function process(PurchaseOrder $po)
     {
         if (!$this->transition($po, ['approved'], ['status' => 'processing', 'processing_at' => now()])) {
@@ -103,7 +103,7 @@ class PurchaseOrderController extends Controller
         return back()->with('success', $po->po_no . ' is now processing.');
     }
 
-    // Mark a processing PO as delivered and create its IAR for CCIS to inspect.
+    // Marks a PO as delivered and creates its IAR.
     public function deliver(Request $request, PurchaseOrder $po)
     {
         $data = $request->validate([
@@ -140,7 +140,7 @@ class PurchaseOrderController extends Controller
         return back()->with('success', $po->po_no . ' delivered. ' . $iar->iar_no . ' is waiting for CCIS inspection.');
     }
 
-    // Cancel a PO that hasn't been delivered.
+    // Cancels a PO that has not been delivered.
     public function cancel(PurchaseOrder $po)
     {
         if (!$this->transition($po, ['pending', 'approved', 'processing'], ['status' => 'cancelled'])) {
@@ -155,14 +155,14 @@ class PurchaseOrderController extends Controller
         return back()->with('success', $po->po_no . ' cancelled.');
     }
 
-    // Printable PO.
+    // Shows the printable PO.
     public function printView(PurchaseOrder $po)
     {
         $po->load(['creator', 'approver']);
         return view('admin.prints.print-po', ['printPo' => $po]);
     }
 
-    // Notify the CCIS user who raised the PO.
+    // Sends a notification to the CCIS user who made the PO.
     private function notifyCreator(PurchaseOrder $po, string $type, string $title, string $message, string $link = '/ccis/procurement/purchase-orders'): void
     {
         if (!$po->created_by) {
@@ -178,7 +178,7 @@ class PurchaseOrderController extends Controller
         );
     }
 
-    // Free the PO's Purchase Request so a new PO can be raised from it.
+    // Frees the Purchase Request so a new PO can be made from it.
     private function releaseSourcePr(PurchaseOrder $po): void
     {
         if ($po->item_request_id) {

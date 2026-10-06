@@ -162,9 +162,9 @@
 <script src="{{ asset('js/ccis/partials/topbar.js') }}"></script>
 {{-- Styled confirm and notice dialogs --}}
 <script src="{{ asset('js/confirm-dialog.js') }}" data-accent="#16A34A"></script>
-{{-- Submits forms without a full page reload; #pageFlash holds the flash message for the toast --}}
+{{-- Submits forms without reloading the page. --}}
 <div id="pageFlash" hidden
      data-success="{{ session('success') }}" data-error="{{ session('error') }}"
      data-errors="{{ $errors->any() ? '1' : '0' }}" data-first-error="{{ $errors->first() }}"></div>
-<script src="{{ asset('js/vendor/idiomorph.min.js') }}"></script>
+<script src="{{ asset('js/vendor/idiomorph.js') }}"></script>
 <script src="{{ asset('js/live-forms.js') }}"></script>

@@ -16,14 +16,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-// CCIS procurement: raise POs from approved Purchase Requests, inspect
-// deliveries (IAR), request issues (RIS), confirm receipt and print.
-// Actions that move stock or create the next document lock their row and
-// re-check its status, so they apply only once.
+// CCIS Procurement page and its actions.
 class ProcurementController extends Controller
 {
     private const TABS = ['purchase-requests', 'purchase-orders', 'inspections', 'requisitions'];
 
+    // Shows a tab of the Procurement page.
     public function index(Request $request, string $tab = 'purchase-requests')
     {
         if (!in_array($tab, self::TABS, true)) {
@@ -31,7 +29,6 @@ class ProcurementController extends Controller
         }
 
         $data = match ($tab) {
-            // The Purchase Request tab's data comes from RequestController.
             'purchase-requests' => app(RequestController::class)->listingData(),
             'purchase-orders'   => $this->purchaseOrdersData(),
             'inspections'       => $this->inspectionsData(),
@@ -41,13 +38,13 @@ class ProcurementController extends Controller
         return view('ccis.procurement', array_merge(['tab' => $tab], $data));
     }
 
+    // Gets the data for the Purchase Orders tab.
     private function purchaseOrdersData(): array
     {
         $mine = fn() => PurchaseOrder::where('created_by', Auth::id());
 
         $pos = $mine()->with(['approver', 'iar', 'itemRequest'])->latest()->paginate(Setting::perPage());
 
-        // Approved Purchase Requests without a PO, offered in the New PO form.
         $availablePrs = $this->procurableRequests()->get()
             ->filter(fn(ItemRequest $r) => $r->procurementShortfall() > 0)
             ->values();
@@ -61,6 +58,7 @@ class ProcurementController extends Controller
         return compact('pos', 'availablePrs', 'totalPo', 'pending', 'processing', 'delivered', 'cancelled');
     }
 
+    // Gets the data for the Inspections tab.
     private function inspectionsData(): array
     {
         $mine = fn() => Iar::where('created_by', Auth::id());
@@ -75,6 +73,7 @@ class ProcurementController extends Controller
         return compact('iars', 'totalIar', 'forInspection', 'accepted', 'rejected');
     }
 
+    // Gets the data for the Requisitions tab.
     private function requisitionsData(): array
     {
         $mine = fn() => Ris::where('requested_by', Auth::id());
@@ -90,20 +89,18 @@ class ProcurementController extends Controller
         return compact('ris', 'items', 'totalRis', 'pending', 'issued', 'denied', 'toConfirm');
     }
 
+    // Gets the approved Purchase Requests that can get a PO.
     private function procurableRequests()
     {
         return ItemRequest::where('requester_id', Auth::id())
-            // 'approved' is the normal case; the others are old stock-flow requests
             ->whereIn('status', ['approved', 'disapproved', 'cancelled', 'partial_agreed'])
             ->where('po_generated', false)
             ->latest();
     }
 
-    // Raise a Purchase Order from an approved Purchase Request. The Supply
-    // Office sets the cost when it approves the PO.
+    // Creates a PO from an approved Purchase Request.
     public function storePo(Request $request)
     {
-        // Item, category, unit and quantity are copied from the Purchase Request.
         $data = $request->validate([
             'item_request_id' => 'required|integer',
             'delivery_terms'  => 'nullable|string|max:255',
@@ -150,7 +147,7 @@ class ProcurementController extends Controller
         return back()->with('success', $po->po_no . ' submitted for Supply Office review.');
     }
 
-    // Edit the delivery terms and remarks of a PO that is still pending.
+    // Edits the delivery terms and remarks of a pending PO.
     public function updatePo(Request $request, PurchaseOrder $po)
     {
         abort_if((int) $po->created_by !== (int) Auth::id(), 403);
@@ -179,8 +176,7 @@ class ProcurementController extends Controller
         return back()->with('success', $po->po_no . ' updated.');
     }
 
-    // Accept a delivery after inspection. The accepted quantity is added to
-    // Supply Office stock and later issued to CCIS through an RIS.
+    // Accepts a delivery after inspection.
     public function acceptIar(Request $request, Iar $iar)
     {
         abort_if((int) $iar->created_by !== (int) Auth::id(), 403);
@@ -197,7 +193,6 @@ class ProcurementController extends Controller
         $partial = (int) $data['quantity_accepted'] < (int) $iar->quantity_delivered;
 
         $accepted = DB::transaction(function () use ($iar, $data, $partial) {
-            // Lock and re-check the IAR so stock is added only once.
             $iar = Iar::lockForUpdate()->find($iar->id);
             if (!$iar || $iar->status !== 'for_inspection') {
                 return false;
@@ -212,7 +207,6 @@ class ProcurementController extends Controller
                 'inspected_at'      => now(),
             ]);
 
-            // Add to the Purchase Request's catalog item, or match/create one by name.
             $po   = $iar->purchaseOrder;
             $item = InventoryItem::find($po?->itemRequest?->inventory_item_id)
                  ?? InventoryItem::where('name', $iar->item_description)->first();
@@ -247,6 +241,7 @@ class ProcurementController extends Controller
         return back()->with('success', $iar->iar_no . ' accepted. Next: request its issue (RIS).');
     }
 
+    // Rejects a delivery with a reason.
     public function rejectIar(Request $request, Iar $iar)
     {
         abort_if((int) $iar->created_by !== (int) Auth::id(), 403);
@@ -287,7 +282,7 @@ class ProcurementController extends Controller
         return back()->with('success', $iar->iar_no . ' rejected. The Supply Office has been asked to redeliver.');
     }
 
-    // Request items the Supply Office already has in stock.
+    // Requests items from the Supply Office stock.
     public function storeRis(Request $request)
     {
         $data = $request->validate([
@@ -312,7 +307,7 @@ class ProcurementController extends Controller
         return back()->with('success', $ris->ris_no . ' submitted successfully.');
     }
 
-    // Create an RIS for the accepted quantity of an IAR.
+    // Creates an RIS for an accepted delivery.
     public function requestRisFromIar(Iar $iar)
     {
         abort_if((int) $iar->created_by !== (int) Auth::id(), 403);
@@ -363,14 +358,12 @@ class ProcurementController extends Controller
         return back()->with('success', $ris->ris_no . ' submitted. The Supply Office will issue the items next.');
     }
 
-    // Confirm receipt of an issued RIS: add the items to My Inventory and
-    // complete the Purchase Request.
+    // Confirms receipt of issued items.
     public function confirmRisReceived(Ris $ris)
     {
         abort_if((int) $ris->requested_by !== (int) Auth::id(), 403);
 
         $confirmed = DB::transaction(function () use ($ris) {
-            // Lock and re-check the RIS so My Inventory is credited only once.
             $ris = Ris::lockForUpdate()->find($ris->id);
             if (!$ris || !$ris->isAwaitingReceipt()) {
                 return false;
@@ -406,7 +399,7 @@ class ProcurementController extends Controller
             . ($ris->itemRequest ? ' ' . $ris->itemRequest->pr_no . ' is complete.' : ''));
     }
 
-    // Printable PO, IAR and RIS for the CCIS user who owns them.
+    // Shows the printable PO.
     public function printPo(PurchaseOrder $po)
     {
         abort_if((int) $po->created_by !== (int) Auth::id(), 403);
@@ -414,6 +407,7 @@ class ProcurementController extends Controller
         return view('admin.prints.print-po', ['printPo' => $po]);
     }
 
+    // Shows the printable IAR.
     public function printIar(Iar $iar)
     {
         abort_if((int) $iar->created_by !== (int) Auth::id(), 403);
@@ -421,6 +415,7 @@ class ProcurementController extends Controller
         return view('admin.prints.print-iar', ['printIar' => $iar]);
     }
 
+    // Shows the printable RIS.
     public function printRis(Ris $ris)
     {
         abort_if((int) $ris->requested_by !== (int) Auth::id(), 403);

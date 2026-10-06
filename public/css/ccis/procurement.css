@@ -1,4 +1,4 @@
-/* CCIS Procurement page: tab bar and Purchase Order progress tracker */
+/* CCIS Procurement page */
 
 .procurement-tabs {
     display: flex;
@@ -119,8 +119,7 @@
     color: #DC2626;
 }
 
-/* Purchase Request table: secondary details (date, activity, needed-by,
-   approved qty) sit under the main value */
+/* Secondary details under the main value */
 .pr-table th {
     white-space: nowrap;
 }

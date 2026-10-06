@@ -7,9 +7,10 @@ use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+// User notifications.
 class NotificationController extends Controller
 {
-    // Unread count and the 10 latest notifications for the bell (current user only).
+    // Returns the unread count and the latest notifications.
     public function fetch()
     {
         $notifications = Notification::where('user_id', Auth::id())
@@ -17,7 +18,6 @@ class NotificationController extends Controller
             ->limit(10)
             ->get();
 
-        // Unread count across all of them, not only the 10 shown.
         $unread = Notification::where('user_id', Auth::id())->where('is_read', false)->count();
 
         return response()->json([
@@ -36,7 +36,7 @@ class NotificationController extends Controller
         ]);
     }
 
-    // Every notification of the current user, newest first.
+    // Shows all notifications.
     public function index()
     {
         $user = Auth::user();
@@ -51,7 +51,7 @@ class NotificationController extends Controller
             compact('notifications', 'unread'));
     }
 
-    // Mark one as read and open its page (only links inside this app).
+    // Marks a notification as read and opens its page.
     public function open(Notification $notification)
     {
         abort_unless((int) $notification->user_id === (int) Auth::id(), 404);
@@ -62,6 +62,7 @@ class NotificationController extends Controller
         return redirect(preg_match('#^/(?!/)#', $link) ? $link : route('notifications.index'));
     }
 
+    // Marks a notification as read.
     public function markRead(Notification $notification)
     {
         if ((int) $notification->user_id === (int) Auth::id()) {
@@ -70,6 +71,7 @@ class NotificationController extends Controller
         return response()->json(['success' => true]);
     }
 
+    // Marks all notifications as read.
     public function markAllRead(Request $request)
     {
         Notification::where('user_id', Auth::id())

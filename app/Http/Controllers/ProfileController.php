@@ -7,8 +7,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
+// User profile.
 class ProfileController extends Controller
 {
+    // Shows the profile page.
     public function index()
     {
         $user = Auth::user();
@@ -20,6 +22,7 @@ class ProfileController extends Controller
         };
     }
 
+    // Updates the name and email.
     public function update(Request $request)
     {
         $user = Auth::user();
@@ -31,6 +34,7 @@ class ProfileController extends Controller
         return back()->with('success', 'Profile updated successfully.');
     }
 
+    // Changes the password.
     public function updatePassword(Request $request)
     {
         $request->validate([
@@ -47,8 +51,6 @@ class ProfileController extends Controller
             ]);
         }
 
-        // Other sessions of this user are signed out on their next request
-        // (AuthenticateSession); this one stays signed in.
         $user->update(['password' => Hash::make($request->password)]);
         return back()->with('success', 'Password changed successfully. You were signed out on other devices.');
     }

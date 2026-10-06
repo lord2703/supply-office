@@ -1,5 +1,6 @@
-/* Admin Purchase Order tab: approve/cost, reject and deliver modals, and filters. */
+// Purchase Order tab of the admin Procurement page.
 
+// Opens the deliver modal.
 function openDeliverModal(id, poNo) {
     document.getElementById('deliverPoNo').value  = poNo;
     document.getElementById('deliverPoId').value  = id;
@@ -7,10 +8,11 @@ function openDeliverModal(id, poNo) {
     document.getElementById('deliverModal').style.display = 'flex';
 }
 
-/* Cost modal: sets the unit cost when approving, or changes it later. */
+// Formats an amount in pesos.
 const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let poCostQty = 0;
 
+// Opens the cost modal to approve a PO or change its cost.
 function openPoCostModal(btn) {
     const d = btn.dataset;
     const approving = d.mode === 'approve';
@@ -31,12 +33,13 @@ function openPoCostModal(btn) {
     setTimeout(() => document.getElementById('poApproveUnitCost').focus(), 50);
 }
 
+// Updates the total in the cost modal.
 function updatePoCostTotal() {
     const unit = parseFloat(document.getElementById('poApproveUnitCost').value) || 0;
     document.getElementById('poCostTotal').textContent = peso(unit * poCostQty);
 }
 
-/* Reject modal (a reason is required) */
+// Opens the reject modal.
 function openPoRejectModal(id, itemDescription) {
     document.getElementById('poRejectForm').action = '/admin/po/' + id + '/reject';
     document.getElementById('poRejectInfo').textContent = `Rejecting "${itemDescription}":`;
@@ -62,7 +65,7 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });
 
-// Reopen the modal whose form failed validation
+// Reopen the modal whose form has errors
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
     const modalId = window.PAGE_CONFIG.isDeliverError ? 'deliverModal' : null;
     if (modalId) {

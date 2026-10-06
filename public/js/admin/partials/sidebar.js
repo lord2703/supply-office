@@ -1,18 +1,18 @@
-/* Admin sidebar: opens and closes the mobile drawer. The toggle button is in
-   the topbar, so this runs after DOMContentLoaded. */
+// Admin sidebar on phones and tablets.
 
 document.addEventListener('DOMContentLoaded', function() {
-
     const toggle  = document.getElementById('sidebarToggle');
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
 
+    // Opens the sidebar.
     function openSidebar() {
         sidebar?.classList.add('open');
         overlay?.classList.add('show');
         document.body.classList.add('sidebar-locked');
     }
 
+    // Closes the sidebar.
     function closeSidebar() {
         sidebar?.classList.remove('open');
         overlay?.classList.remove('show');
@@ -25,23 +25,22 @@ document.addEventListener('DOMContentLoaded', function() {
         else openSidebar();
     });
 
-    // Tapping the dimmed backdrop closes the drawer
+    // Close on backdrop click
     overlay?.addEventListener('click', closeSidebar);
 
-    // Clicking anywhere outside the sidebar/toggle closes it
+    // Close on a click outside the sidebar
     document.addEventListener('click', e => {
         if (sidebar && toggle && !sidebar.contains(e.target) && !toggle.contains(e.target))
             closeSidebar();
     });
 
-    // Escape key closes it too (keyboard accessibility)
+    // Close with the Escape key
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') closeSidebar();
     });
 
-    // Reset the drawer when the window is resized to desktop width.
+    // Reset on desktop width
     window.addEventListener('resize', () => {
         if (window.innerWidth > 768) closeSidebar();
     });
-
 });

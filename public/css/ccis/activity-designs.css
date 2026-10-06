@@ -27,8 +27,7 @@
 
 /* Live PPMP-matching table */
 
-/* #activityTable is used so these rules win over requests.css's
-   ".ccis-table thead th" background */
+/* Table header */
 .ppmp-live-table {
     font-size: 12px;
 }

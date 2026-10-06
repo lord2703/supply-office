@@ -61,7 +61,7 @@
                 </a>
             </div>
 
-            {{-- The Purchase Request tab shows its own alerts inside its card. --}}
+            {{-- The Purchase Request tab has its own alerts. --}}
             @if($tab !== 'purchase-requests')
             @if(session('success'))
                 <div class="ccis-alert-success"><i class="fas fa-circle-check"></i> {{ session('success') }}</div>
@@ -93,7 +93,7 @@
 window.PAGE_CONFIG = {
     liveUrl: @json(route('ccis.requests.live')),
     hasValidationErrors: @json($errors->any()),
-    {{-- Errors on 'name' or 'attachment' come from the Activity Design form. --}}
+    {{-- Errors from the Activity Design form. --}}
     activityFormHasErrors: @json($errors->hasAny(['name', 'attachment'])),
     activityAllowedCategories: @json(\App\Models\Activity::ALLOWED_ITEM_CATEGORIES),
 };

@@ -5,9 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * System settings from Admin → Settings, stored as key/value rows.
- */
+// System setting.
 class Setting extends Model
 {
     public const DEFAULTS = [
@@ -22,10 +20,9 @@ class Setting extends Model
     protected $keyType    = 'string';
     protected $fillable   = ['key', 'value'];
 
-    /** Container key the values are cached under for the current request. */
     private const CACHE_KEY = 'settings.values';
 
-    /** Every setting, with defaults for any not saved yet. Loaded once per request. */
+    // Gets all settings, with defaults for missing ones.
     public static function values(): array
     {
         $app = app();
@@ -34,7 +31,7 @@ class Setting extends Model
             try {
                 $saved = Schema::hasTable('settings') ? static::pluck('value', 'key')->all() : [];
             } catch (\Throwable) {
-                $saved = [];   // database unavailable (e.g. while showing an error page)
+                $saved = [];
             }
             $values = array_merge(static::DEFAULTS, array_intersect_key($saved, static::DEFAULTS));
             $values['low_stock_threshold'] = (int) $values['low_stock_threshold'];
@@ -45,17 +42,19 @@ class Setting extends Model
         return $app->make(self::CACHE_KEY);
     }
 
+    // Gets one setting.
     public static function get(string $key): mixed
     {
         return static::values()[$key] ?? null;
     }
 
-    /** Rows per page for every paginated table. */
+    // Gets the number of rows per page.
     public static function perPage(): int
     {
         return static::get('per_page');
     }
 
+    // Saves several settings.
     public static function saveMany(array $values): void
     {
         foreach (array_intersect_key($values, static::DEFAULTS) as $key => $value) {

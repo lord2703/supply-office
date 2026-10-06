@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// User notification.
 class Notification extends Model
 {
     protected $fillable = [
@@ -14,12 +15,13 @@ class Notification extends Model
         'is_read' => 'boolean',
     ];
 
+    // Gets the user.
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    /** Notify every active admin (the Supply Office). */
+    // Sends a notification to every active admin.
     public static function notifyAdmins(string $type, string $title, string $message, ?string $link = null): void
     {
         $admins = User::where('role', 'admin')->where('status', 'active')->get();
@@ -34,6 +36,7 @@ class Notification extends Model
         }
     }
 
+    // Sends a notification to one user.
     public static function notifyUser(int $userId, string $type, string $title, string $message, ?string $link = null): void
     {
         self::create([
@@ -45,11 +48,7 @@ class Notification extends Model
         ]);
     }
 
-    /**
-     * Mark this user's unread "New Message" notifications for one
-     * request's chat as read — called when they open that thread, so the
-     * bell clears the same way the Chat badge does.
-     */
+    // Marks a user's chat notifications for a request as read.
     public static function markChatRead(int $userId, ItemRequest $req): void
     {
         self::where('user_id', $userId)
@@ -57,12 +56,12 @@ class Notification extends Model
             ->where('title', 'like', 'New Message from%')
             ->where(function ($q) use ($req) {
                 $q->where('message', 'like', '%(' . $req->pr_no . ')%')
-                  // older notifications only named the item
                   ->orWhere('message', 'like', '%"' . $req->item_description . '".');
             })
             ->update(['is_read' => true]);
     }
 
+    // Gets the icon of the notification type.
     public function getIconAttribute(): string
     {
         return match($this->type) {
@@ -75,6 +74,7 @@ class Notification extends Model
         };
     }
 
+    // Gets the color of the notification type.
     public function getColorAttribute(): string
     {
         return match($this->type) {

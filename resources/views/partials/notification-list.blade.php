@@ -1,5 +1,4 @@
-{{-- Notification list for the Notifications page (both portals).
-     Params: $notifications (paginator), $accent (portal colour). --}}
+{{-- Notification list for the Notifications page. --}}
 <ul class="notif-page-list" style="--accent: {{ $accent }}">
     @forelse($notifications as $n)
     <li class="notif-page-item {{ $n->is_read ? '' : 'unread' }}">

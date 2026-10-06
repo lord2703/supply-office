@@ -4,13 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Base controller.
 abstract class Controller
 {
-    /**
-     * Change a record's status only if it is still in one of $from. The
-     * check and the update run as one query, so a double click or an outdated
-     * page can't apply the change twice. Refreshes the model on success.
-     */
+    // Changes a status only if the record is still in one of the given statuses.
     protected function transition(Model $model, array $from, array $changes): bool
     {
         $changes['updated_at'] = now();

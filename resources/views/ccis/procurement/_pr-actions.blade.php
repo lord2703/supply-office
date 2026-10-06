@@ -1,6 +1,4 @@
-{{-- CCIS's next-step button for a Purchase Request. Shown inside
-     partials.pr-progress on CCIS's turn. Receives $req and $p
-     (ItemRequest::procurementProgress()). --}}
+{{-- CCIS next-step button for a Purchase Request. --}}
 <div style="margin-top:6px">
 @switch($p['stage'])
     @case('raise_po')

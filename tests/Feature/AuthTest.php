@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// Sign-in tests.
 class AuthTest extends TestCase
 {
     use RefreshDatabase;

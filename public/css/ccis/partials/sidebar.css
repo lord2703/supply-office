@@ -231,7 +231,7 @@ body.ccis-sidebar-locked {
     position: fixed;
     inset: 0;
     background: rgba(5, 46, 22, 0.45);
-    z-index: 99; /* below the sidebar (z-index 100) */
+    z-index: 99;
     opacity: 0;
     transition: opacity 0.3s;
 }
@@ -249,9 +249,9 @@ body.ccis-sidebar-locked {
     .ccis-sidebar.open {
         transform: translateX(0);
     }
-    /* Start the drawer below the topbar so the toggle button stays visible */
+    /* Drawer starts below the topbar */
     .ccis-sidebar {
-        top: 60px; /* the topbar's height */
+        top: 60px;
         height: calc(100vh - 60px);
         min-height: calc(100vh - 60px);
     }

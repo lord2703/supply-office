@@ -543,7 +543,7 @@ html, body {
     transform: translateY(-1px);
 }
 
-/* Button that opens a create modal (New Request, Create PO, Record) */
+/* Button that opens a create modal */
 .btn-new {
     display: inline-flex;
     align-items: center;

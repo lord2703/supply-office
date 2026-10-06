@@ -1,5 +1,6 @@
-/* CCIS profile page: edit toggle and change-password modal. */
+// CCIS profile page.
 
+// Switches the profile form between view and edit.
 function toggleEdit() {
     const fields  = ['profileName', 'profileEmail'];
     const saveRow = document.getElementById('saveRow');
@@ -11,8 +12,11 @@ function toggleEdit() {
     });
     saveRow.style.display = editing ? 'none' : 'flex';
 }
+// Opens the change password modal.
 function openPasswordModal()  { document.getElementById('passwordModal').style.display = 'flex'; }
+// Closes the change password modal.
 function closePasswordModal() { document.getElementById('passwordModal').style.display = 'none'; }
+// Shows or hides a password.
 function togglePw(id, btn) {
     const input = document.getElementById(id);
     const icon  = btn.querySelector('i');

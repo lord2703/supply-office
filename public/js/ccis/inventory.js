@@ -1,4 +1,4 @@
-/* CCIS My Inventory page: search. */
+// CCIS inventory page.
 document.getElementById('stockSearch')?.addEventListener('input', function () {
     const q = this.value.toLowerCase();
     document.querySelectorAll('#stockTable tbody tr').forEach(row => {

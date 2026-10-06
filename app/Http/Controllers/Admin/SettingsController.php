@@ -7,8 +7,10 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
 
+// System settings page.
 class SettingsController extends Controller
 {
+    // Shows the settings page.
     public function index()
     {
         $settings = Setting::values();
@@ -17,7 +19,7 @@ class SettingsController extends Controller
         return view('admin.settings', compact('settings', 'users'));
     }
 
-    // Save the system name, institution, low-stock threshold and rows per page.
+    // Saves the system settings.
     public function update(Request $request)
     {
         $data = $request->validate([

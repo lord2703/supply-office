@@ -8,17 +8,17 @@ use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// Supply Office side of the IAR: print it, and mark a rejected delivery
-// as redelivered so CCIS can inspect it again.
+// Supply Office actions on IARs.
 class IarController extends Controller
 {
+    // Shows the printable IAR.
     public function printView(Iar $iar)
     {
         $iar->load(['purchaseOrder', 'inspector']);
         return view('admin.prints.print-iar', ['printIar' => $iar]);
     }
 
-    // Send a rejected delivery back to CCIS for inspection.
+    // Marks a rejected delivery as redelivered.
     public function redeliver(Request $request, Iar $iar)
     {
         $data = $request->validate([
@@ -33,7 +33,6 @@ class IarController extends Controller
             'inspected_at'      => null,
             'redelivery_count'  => DB::raw('redelivery_count + 1'),
             'redelivered_at'    => now(),
-            // rejection_reason stays so both sides can see why it was returned
         ])) {
             return back()->with('error', 'Only a rejected delivery can be redelivered.');
         }

@@ -11,16 +11,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-// Supply Office actions on Requisition and Issue Slips: print, issue and deny.
+// Supply Office actions on requisitions (RIS).
 class RisController extends Controller
 {
+    // Shows the printable RIS.
     public function printView(Ris $ris)
     {
         $ris->load(['inventoryItem', 'department', 'requestedBy', 'issuedBy']);
         return view('admin.prints.print-ris', ['printRis' => $ris]);
     }
 
-    // Issue the requested items: deduct Supply Office stock and record a stock-out.
+    // Issues the items and deducts them from stock.
     public function issue(Request $request, Ris $ris)
     {
         if ($ris->status !== 'pending') {
@@ -32,7 +33,6 @@ class RisController extends Controller
             'remarks'         => 'nullable|string|max:1000',
         ]);
 
-        // Lock and re-check the RIS and item so stock is deducted only once.
         $error = DB::transaction(function () use ($ris, $data) {
             $ris  = Ris::lockForUpdate()->find($ris->id);
             if (!$ris || $ris->status !== 'pending') {
@@ -62,12 +62,10 @@ class RisController extends Controller
                 'processed_by'      => Auth::id(),
                 'quantity'          => $data['quantity_issued'],
                 'recipient'         => $ris->requestedBy->name ?? 'Department',
-                // Transaction::isFromProcurement() relies on this prefix.
                 'remarks'           => $ris->ris_no . ' issued' . ($ris->itemRequest ? ' for ' . $ris->itemRequest->pr_no : ''),
                 'type'              => 'stock_out',
             ]);
 
-            // CCIS's own inventory is credited when CCIS confirms receipt.
             return null;
         });
 
@@ -83,7 +81,7 @@ class RisController extends Controller
         return back()->with('success', $ris->ris_no . ' issued and inventory updated.');
     }
 
-    // Deny a pending requisition.
+    // Denies a pending requisition.
     public function deny(Ris $ris)
     {
         if (!$this->transition($ris, ['pending'], ['status' => 'denied'])) {
@@ -96,6 +94,7 @@ class RisController extends Controller
         return back()->with('success', $ris->ris_no . ' denied.');
     }
 
+    // Sends a notification to the CCIS user who requested the RIS.
     private function notifyRequester(Ris $ris, string $type, string $title, string $message): void
     {
         if (!$ris->requested_by) {

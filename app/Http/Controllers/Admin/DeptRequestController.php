@@ -14,8 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-// Supply Office actions on CCIS Purchase Requests: approve, disapprove,
-// mark delivered (old stock flow) and chat.
+// Supply Office actions on CCIS Purchase Requests.
 class DeptRequestController extends Controller
 {
     // Redirects to the Purchase Request tab of the Procurement page.
@@ -24,7 +23,7 @@ class DeptRequestController extends Controller
         return redirect()->route('admin.procurement.index', 'purchase-requests');
     }
 
-    // Data for the Procurement page's Purchase Request tab.
+    // Gets the data for the Purchase Request tab.
     public static function listingData(): array
     {
         $requests = ItemRequest::with(['requester', 'inventoryItem', 'department', 'messages', 'purchaseOrders.iar.requisitions'])
@@ -33,7 +32,7 @@ class DeptRequestController extends Controller
         return compact('requests') + self::statCounts();
     }
 
-    // Stat-card counts for live polling.
+    // Returns the request counts for live updates.
     public function liveData()
     {
         return response()->json(self::statCounts() + [
@@ -41,6 +40,7 @@ class DeptRequestController extends Controller
         ]);
     }
 
+    // Counts the requests by status.
     private static function statCounts(): array
     {
         return [
@@ -51,15 +51,13 @@ class DeptRequestController extends Controller
         ];
     }
 
-    // Approve a pending Purchase Request with its estimated unit cost.
-    // No stock moves here; the request continues through PO, IAR and RIS.
+    // Approves a Purchase Request and sets its unit cost.
     public function approve(Request $request, ItemRequest $req)
     {
         if ($req->status !== 'pending') {
             return back()->with('error', 'This request has already been handled.');
         }
 
-        // Estimated unit cost; the actual cost is set when the PO is approved.
         $data = $request->validate(
             ['unit_cost' => 'required|numeric|min:0'],
             ['unit_cost.required' => 'Enter the estimated unit cost for ' . $req->pr_no . '.']
@@ -86,14 +84,12 @@ class DeptRequestController extends Controller
         return back()->with('success', $req->pr_no . ' approved. CCIS can now create its Purchase Order.');
     }
 
-    // Mark an old stock-flow request as delivered and ask CCIS to confirm receipt.
+    // Marks an old stock-flow request as delivered.
     public function markDelivered(ItemRequest $req)
     {
-        // Only requests on the old stock flow are delivered here.
         if (!$req->legacy_stock_flow) {
             return back()->with('error', 'This request is delivered through its PO, IAR and RIS.');
         }
-        // Lock and re-check the request so stock is deducted only once.
         $error = DB::transaction(function () use ($req) {
             $req = ItemRequest::lockForUpdate()->find($req->id);
 
@@ -104,8 +100,6 @@ class DeptRequestController extends Controller
                 return 'This item has already been marked delivered.';
             }
 
-            // An agreed partial offer deducts its stock here; a full approval
-            // deducted it when it was approved.
             if ($req->status === 'partial_agreed') {
                 $item = $req->inventoryItem ? InventoryItem::lockForUpdate()->find($req->inventory_item_id) : null;
                 if (!$item || $item->quantity < $req->quantity_approved) {
@@ -150,7 +144,7 @@ class DeptRequestController extends Controller
         return back()->with('success', '"' . $req->item_description . '" marked as delivered. CCIS has been notified.');
     }
 
-    // Disapprove a pending Purchase Request, with an optional reason.
+    // Disapproves a pending Purchase Request.
     public function disapprove(Request $request, ItemRequest $req)
     {
         $data = $request->validate(['message' => 'nullable|string|max:500']);
@@ -184,7 +178,7 @@ class DeptRequestController extends Controller
         return back()->with('success', $req->pr_no . ' disapproved.');
     }
 
-    // Send a chat message to CCIS about this request.
+    // Sends a chat message to CCIS.
     public function message(Request $request, ItemRequest $req)
     {
         $request->validate(['message' => 'required|string|max:1000']);
@@ -207,11 +201,9 @@ class DeptRequestController extends Controller
         return response()->json(['success' => true]);
     }
 
-    // Return the chat thread for this request.
+    // Returns the chat messages of a request.
     public function getMessages(ItemRequest $req)
     {
-        // Opening the thread marks CCIS's messages and the related bell
-        // notifications as read.
         $req->messages()->where('sender_role', '!=', 'admin')->where('is_read', false)->update(['is_read' => true]);
         Notification::markChatRead(Auth::id(), $req);
 

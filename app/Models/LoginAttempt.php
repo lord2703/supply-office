@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Sign-in attempt.
 class LoginAttempt extends Model
 {
     protected $fillable = [
@@ -16,12 +17,13 @@ class LoginAttempt extends Model
         'locked_out' => 'boolean',
     ];
 
+    // Gets the user.
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    /** Convenience: failed attempts in the last N hours (for dashboards/reports). */
+    // Gets the failed attempts of the last few hours.
     public static function recentFailures(int $hours = 24)
     {
         return static::where('successful', false)

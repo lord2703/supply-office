@@ -5,23 +5,24 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-// Limits users.role to admin and ccis; 'ppmp' users become 'ccis'.
+// Limits the user roles to admin and ccis.
 return new class extends Migration
 {
+    // Sets the allowed roles and the default role.
     private function role(array $values, string $default): void
     {
         Schema::table('users', fn (Blueprint $table) => $table->enum('role', $values)->default($default)->change());
     }
 
+    // Runs the migration.
     public function up(): void
     {
-        // Widen first, convert old rows, then narrow — safe on
-        // both fresh databases and old ones that still have 'ppmp' rows.
         $this->role(['admin', 'ppmp', 'ccis'], 'ccis');
         DB::table('users')->where('role', 'ppmp')->update(['role' => 'ccis']);
         $this->role(['admin', 'ccis'], 'ccis');
     }
 
+    // Reverses the migration.
     public function down(): void
     {
         $this->role(['admin', 'ppmp', 'ccis'], 'ppmp');

@@ -11,23 +11,20 @@ use App\Models\LoginAttempt;
 use App\Models\Notification;
 use App\Models\User;
 
+// Sign in and sign out.
 class AuthController extends Controller
 {
-    /** Failures allowed before the first lockout. */
     private const FIRST_LOCK_AT = 5;
 
-    /** Extra failures between each subsequent lockout. */
     private const LOCK_EVERY = 3;
 
-    /** First lockout duration (seconds). Doubles each escalation. */
     private const BASE_LOCK_SECONDS = 30;
 
-    /** Maximum lockout duration (seconds) — 15 minutes. */
     private const MAX_LOCK_SECONDS = 900;
 
-    /** How long the failure counter is remembered (minutes). */
     private const COUNTER_TTL_MINUTES = 60;
 
+    // Shows the login page.
     public function showLogin()
     {
         if (Auth::check()) {
@@ -36,6 +33,7 @@ class AuthController extends Controller
         return view('login');
     }
 
+    // Signs a user in.
     public function login(Request $request)
     {
         $request->validate([
@@ -47,18 +45,14 @@ class AuthController extends Controller
             'password.min'      => 'Password must be at least 6 characters.',
         ]);
 
-        // Failures are counted per IP address, not per username, so trying
-        // different usernames doesn't reset the count.
         $key = $this->throttleKey($request);
 
-        // 1. Stop if this IP is locked out.
         $state = $this->getState($key);
 
         if ($state['locked_until'] > time()) {
             return $this->lockedResponse($request, $state['locked_until'] - time());
         }
 
-        // 2. Check the username and password.
         $user = User::where('name', $request->username)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
@@ -84,13 +78,10 @@ class AuthController extends Controller
                 ->withErrors(['username' => 'Your account has been deactivated. Contact the administrator.']);
         }
 
-        // 3. Clear this IP's failure count and log in.
         Cache::forget($key);
 
         $this->logAttempt($request, $user, successful: true, lockedOut: false);
 
-        // Drop a previous user's password check value (AuthenticateSession
-        // stores a fresh one for this user on the next request).
         $request->session()->forget('password_hash_' . Auth::getDefaultDriver());
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
@@ -99,6 +90,7 @@ class AuthController extends Controller
         return $this->redirectByRole($user->role);
     }
 
+    // Signs the user out.
     public function logout(Request $request)
     {
         if (Auth::check()) {
@@ -110,13 +102,13 @@ class AuthController extends Controller
         return redirect()->route('login')->with('status', 'You have been logged out successfully.');
     }
 
-    // Login throttling helpers (counted per IP address).
-
+    // Gets the lockout key for the visitor's IP address.
     private function throttleKey(Request $request): string
     {
         return 'login-ip:' . sha1($request->ip());
     }
 
+    // Gets the failed attempt count and the lockout time.
     private function getState(string $key): array
     {
         $raw = Cache::get($key);
@@ -131,16 +123,7 @@ class AuthController extends Controller
         ];
     }
 
-    /**
-     * Count a failed attempt from this IP and, when a threshold is
-     * crossed, set an escalating lockout:
-     *   5 fails  → 30s
-     *   8 fails  → 60s
-     *   11 fails → 120s
-     *   14 fails → 240s ... capped at 15 minutes.
-     *
-     * Returns true if THIS failure triggered a new lockout.
-     */
+    // Counts a failed sign-in and sets a lockout when needed.
     private function recordFailure(Request $request, string $key, array $state, ?User $user): bool
     {
         $state['fails']++;
@@ -161,11 +144,7 @@ class AuthController extends Controller
         return $lockedNow;
     }
 
-    /**
-     * Alert all active admins that an IP got locked out, and also
-     * alert the specific account being targeted (if the attempted
-     * username matched a real, non-admin user).
-     */
+    // Notifies the admins and the user about a lockout.
     private function sendLockoutNotifications(Request $request, ?User $user, int $fails, int $seconds): void
     {
         $username = $request->input('username');
@@ -189,7 +168,7 @@ class AuthController extends Controller
         }
     }
 
-    /** Write one row to the login_attempts audit table. */
+    // Saves a sign-in attempt.
     private function logAttempt(Request $request, ?User $user, bool $successful, bool $lockedOut): void
     {
         LoginAttempt::create([
@@ -202,6 +181,7 @@ class AuthController extends Controller
         ]);
     }
 
+    // Returns the lockout message.
     private function lockedResponse(Request $request, int $seconds)
     {
         $seconds = max(1, $seconds);
@@ -212,6 +192,7 @@ class AuthController extends Controller
             ->with('lockout_seconds', $seconds);
     }
 
+    // Redirects the user to their dashboard.
     private function redirectByRole(string $role)
     {
         return match ($role) {

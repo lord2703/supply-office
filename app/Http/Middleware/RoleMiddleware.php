@@ -7,12 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
+// Allows only the given roles.
 class RoleMiddleware
 {
-    /**
-     * Handle an incoming request.
-     * Usage: ->middleware('role:admin')  or  ->middleware('role:ccis')
-     */
+    // Checks the user's role and signs out inactive users.
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         if (!Auth::check()) {
@@ -21,7 +19,6 @@ class RoleMiddleware
 
         $user = Auth::user();
 
-        // Log out deactivated users.
         if ($user->status === 'inactive') {
             Auth::logout();
             $request->session()->invalidate();
@@ -31,7 +28,6 @@ class RoleMiddleware
                 ->withErrors(['username' => 'Your account has been deactivated. Contact the administrator.']);
         }
 
-        // Accepts 'admin,ccis' or separate arguments
         $allowed = [];
         foreach ($roles as $role) {
             foreach (explode(',', $role) as $r) {

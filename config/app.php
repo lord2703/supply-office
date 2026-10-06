@@ -39,8 +39,7 @@ return [
     |
     */
 
-    // Never on in production, even if APP_DEBUG=true is set there by mistake:
-    // visitors must only ever see the plain error pages, never code or file paths.
+    // Always off in production.
     'debug' => (bool) env('APP_DEBUG', false) && env('APP_ENV', 'production') !== 'production',
 
     /*
@@ -56,8 +55,7 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
-    // Send every visitor to HTTPS (and build HTTPS links). On by default in
-    // production; set FORCE_HTTPS=false only if the server has no SSL certificate.
+    // Redirects HTTP to HTTPS. On by default in production.
     'force_https' => (bool) env('FORCE_HTTPS', env('APP_ENV') === 'production'),
 
     /*

@@ -13,6 +13,7 @@ use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+// Supply Office inventory.
 class InventoryController extends Controller
 {
     private const RULES = [
@@ -25,6 +26,7 @@ class InventoryController extends Controller
         'description'   => 'nullable|string|max:1000',
     ];
 
+    // Shows the inventory page.
     public function index()
     {
         $items      = InventoryItem::latest()->paginate(Setting::perPage());
@@ -34,12 +36,7 @@ class InventoryController extends Controller
         return view('admin.inventory', compact('items', 'totalValue', 'lastPurchase'));
     }
 
-    /**
-     * Latest unit cost each item was bought at, from accepted IARs of
-     * approved POs. Shown beside the standard price; never applied automatically.
-     *
-     * @return array<int, array{cost: float, date: \Illuminate\Support\Carbon, po: string}>
-     */
+    // Gets the latest purchase price of each item.
     private function lastPurchasePrices(): array
     {
         $byName = InventoryItem::pluck('id', 'name');
@@ -64,6 +61,7 @@ class InventoryController extends Controller
         return $prices;
     }
 
+    // Adds an inventory item.
     public function store(Request $request)
     {
         $data = $request->validate(self::RULES);
@@ -75,6 +73,7 @@ class InventoryController extends Controller
         return back()->with('success', 'Item added successfully.');
     }
 
+    // Updates an inventory item.
     public function update(Request $request, InventoryItem $item)
     {
         $data = $request->validate(self::RULES);
@@ -84,10 +83,9 @@ class InventoryController extends Controller
         return back()->with('success', 'Item updated successfully.');
     }
 
+    // Deletes an inventory item.
     public function destroy(InventoryItem $item)
     {
-        // Items with transactions, requisitions, requests or department stock
-        // can't be deleted, because the database would delete those records too.
         $inUse = Transaction::where('inventory_item_id', $item->id)->exists()
             || Ris::where('inventory_item_id', $item->id)->exists()
             || ItemRequest::where('inventory_item_id', $item->id)->exists()
@@ -102,6 +100,7 @@ class InventoryController extends Controller
         return back()->with('success', 'Item deleted successfully.');
     }
 
+    // Returns the stock counts for live updates.
     public function liveData()
     {
         $items = InventoryItem::orderBy('category')->orderBy('name')->get();

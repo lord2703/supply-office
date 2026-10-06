@@ -8,15 +8,12 @@ use App\Models\PurchaseOrder;
 use App\Models\Ris;
 use App\Models\Setting;
 
-/**
- * Supply Office Procurement page. Builds the data for each tab; the
- * tabs' actions are in DeptRequestController, ActivityDesignController,
- * PurchaseOrderController, IarController and RisController.
- */
+// Supply Office Procurement page.
 class ProcurementController extends Controller
 {
     private const TABS = ['purchase-requests', 'activity-designs', 'purchase-orders', 'inspections', 'requisitions'];
 
+    // Shows a tab of the Procurement page.
     public function index(string $tab = 'purchase-requests')
     {
         if (!in_array($tab, self::TABS, true)) {
@@ -34,6 +31,7 @@ class ProcurementController extends Controller
         return view('admin.procurement.procurement', array_merge(['tab' => $tab], $data));
     }
 
+    // Gets the data for the Purchase Orders tab.
     private function purchaseOrdersData(): array
     {
         $pos        = PurchaseOrder::with(['creator', 'approver', 'itemRequest', 'iar'])->latest()->paginate(Setting::perPage());
@@ -46,6 +44,7 @@ class ProcurementController extends Controller
         return compact('pos', 'totalPo', 'pending', 'processing', 'delivered', 'cancelled');
     }
 
+    // Gets the data for the Inspections tab.
     private function inspectionsData(): array
     {
         $iars          = Iar::with(['purchaseOrder', 'inspector'])->latest()->paginate(Setting::perPage());
@@ -57,6 +56,7 @@ class ProcurementController extends Controller
         return compact('iars', 'totalIar', 'forInspection', 'accepted', 'rejected');
     }
 
+    // Gets the data for the Requisitions tab.
     private function requisitionsData(): array
     {
         $ris      = Ris::with(['inventoryItem', 'department', 'requestedBy', 'itemRequest'])->latest()->paginate(Setting::perPage());

@@ -1,4 +1,4 @@
-{{-- Activity Design tab of the Procurement page (actions: ActivityDesignController). --}}
+{{-- Activity Design tab of the Procurement page. --}}
 {{-- Stat Cards --}}
 <div class="stat-grid" style="margin-bottom:20px">
     <div class="stat-card stat-blue">

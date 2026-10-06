@@ -1,5 +1,6 @@
-/* Admin inventory page: add/edit item form and search. */
+// Admin inventory page.
 
+// Fills the form to edit an item.
 function openEdit(item) {
     document.getElementById('formTitle').textContent    = 'Edit Item';
     document.getElementById('formMethod').value         = 'PUT';
@@ -16,6 +17,7 @@ function openEdit(item) {
     document.getElementById('itemFormCard').scrollIntoView({ behavior: 'smooth' });
 }
 
+// Clears the form for a new item.
 function resetForm() {
     document.getElementById('formTitle').textContent    = 'Add New Item';
     document.getElementById('formMethod').value         = 'POST';

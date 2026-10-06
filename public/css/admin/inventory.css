@@ -542,7 +542,7 @@ html, body {
     transform: translateY(-1px);
 }
 
-/* Button that opens a create modal (New Request, Create PO, Record) */
+/* Button that opens a create modal */
 .btn-new {
     display: inline-flex;
     align-items: center;
@@ -871,7 +871,7 @@ html, body {
     text-align: center;
 }
 
-/* Secondary line under a cell value (category, last purchase price) */
+/* Secondary line under a cell value */
 .inv-sub {
     display: block;
     margin-top: 3px;

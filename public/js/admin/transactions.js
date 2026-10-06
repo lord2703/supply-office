@@ -1,14 +1,14 @@
-/* Admin transactions page: live stats, stock-out modal and search. */
+// Admin transactions page.
 
-// Live polling
 window.livePollUrl = window.PAGE_CONFIG.liveUrl;
+// Updates the stat counts.
 window.onLiveData  = function(data) {
     document.querySelectorAll('[data-stat="total"]').forEach(el => el.textContent = data.total);
     document.querySelectorAll('[data-stat="today"]').forEach(el => el.textContent = data.today);
     document.querySelectorAll('[data-stat="issued"]').forEach(el => el.textContent = data.total_issued);
 };
 
-// Stock helper
+// Shows the stock of the selected item.
 function updateStock(sel) {
     const opt  = sel.options[sel.selectedIndex];
     const qty  = opt.dataset.qty  || 0;
@@ -32,7 +32,7 @@ document.getElementById('txnSearch').addEventListener('input', function() {
     });
 });
 
-// Reopen the modal if validation failed
+// Reopen the modal when it has errors
 if (window.PAGE_CONFIG && window.PAGE_CONFIG.hasValidationErrors) {
     document.getElementById('recordModal').style.display = 'flex';
 }

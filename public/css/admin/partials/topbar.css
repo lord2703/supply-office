@@ -33,7 +33,7 @@ html, body {
 }
 
 .main {
-    min-width: 0; /* lets the title area shrink to the viewport */
+    min-width: 0;
     margin-left: var(--sidebar-w);
     flex: 1;
     display: flex;
@@ -53,7 +53,7 @@ html, body {
     top: 0;
     z-index: 200;
     box-shadow: 0 1px 4px rgba(80,55,30,0.04);
-    overflow: visible; /* must stay visible so the dropdowns can show */
+    overflow: visible;
 }
 
 .topbar-left {
@@ -73,8 +73,7 @@ html, body {
     flex-shrink: 0;
 }
 
-/* Breadcrumb: shrinks inside the topbar row; the page title is truncated
-   with an ellipsis instead of wrapping */
+/* Breadcrumb */
 .breadcrumb {
     display: flex;
     align-items: center;
@@ -164,7 +163,7 @@ html, body {
     font-size: 15px;
     color: var(--muted);
     transition: all .2s;
-    overflow: visible; /* CRITICAL */
+    overflow: visible;
 }
 
 .notif-btn:hover {
@@ -201,7 +200,7 @@ html, body {
     top: calc(100% + 10px);
     right: 0;
     width: 340px;
-    max-width: calc(100vw - 32px); /* keeps the panel on-screen on narrow phones instead of clipping off the right edge */
+    max-width: calc(100vw - 32px);
     background: #fff;
     border-radius: 14px;
     box-shadow: 0 10px 40px rgba(80,55,30,0.18);

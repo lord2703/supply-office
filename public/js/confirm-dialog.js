@@ -1,17 +1,4 @@
-/* Styled confirm/notice dialog used instead of the browser's confirm()/alert().
-   Loaded by each portal's topbar with that portal's accent colour:
-       <script src=".../confirm-dialog.js" data-accent="#D9622B"></script>
-
-   On a form:
-       <form method="POST" action="..."
-             data-confirm="Approve PR-0027?"
-             data-confirm-title="Approve Purchase Request"
-             data-confirm-ok="Approve"
-             data-confirm-variant="success">   (success | danger | primary)
-
-   From JS:
-       appConfirm({ title, message, confirmText, variant }).then(ok => ...)
-       appAlert('Message', 'Title') */
+// Confirm and notice dialogs, and shared helpers.
 (function () {
     const script = document.currentScript;
     const accent = (script && script.dataset.accent) || '#2563EB';
@@ -153,9 +140,7 @@
     style.textContent = css;
     document.head.appendChild(style);
 
-    // Escapes text for use in HTML (content and attributes). Shared with every
-    // page script as window.escapeHtml — use it for any user-supplied text
-    // put into innerHTML.
+    // Escapes text for use in HTML.
     function escapeHtml(str) {
         return String(str ?? '').replace(/[&<>"']/g, c => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -163,12 +148,10 @@
     }
     window.escapeHtml = escapeHtml;
 
-    // Only links inside this app (paths starting with a single "/").
+    // Allows only links inside this app.
     window.safeAppLink = link => (typeof link === 'string' && /^\/(?!\/)/.test(link)) ? link : '#';
 
-    // Accessibility: icon-only buttons and links get their title as a label,
-    // modal close (×) buttons are labelled "Close", and modals are announced
-    // as dialogs. Runs on load and after live-forms.js updates the page.
+    // Adds labels to icon buttons and modals for screen readers.
     function labelControls(root) {
         (root || document).querySelectorAll('button, a').forEach(el => {
             if (el.hasAttribute('aria-label') || el.textContent.trim()) return;
@@ -190,7 +173,7 @@
         labelControls();
     }
 
-    // Esc closes the top-most open modal (the confirm dialog handles its own Esc).
+    // Esc closes the top open modal
     document.addEventListener('keydown', e => {
         if (e.key !== 'Escape' || document.querySelector('.appdlg-backdrop')) return;
         const open = [...document.querySelectorAll('.modal-overlay, .ccis-modal')]
@@ -201,6 +184,7 @@
         }
     });
 
+    // Opens a dialog.
     function openDialog({ title = 'Please confirm', message = '', confirmText = 'Confirm',
                           cancelText = 'Cancel', variant = 'primary', alertOnly = false } = {}) {
         const v = VARIANTS[variant] || VARIANTS.primary;
@@ -229,6 +213,7 @@
                     </div>
                 </div>`;
 
+            // Closes the dialog.
             function close(result) {
                 document.removeEventListener('keydown', onKey, true);
                 backdrop.classList.remove('open');
@@ -237,9 +222,10 @@
                 resolve(result);
             }
 
+            // Handles the Esc and Tab keys in the dialog.
             function onKey(e) {
                 if (e.key === 'Escape') { e.preventDefault(); close(false); }
-                if (e.key === 'Tab') {                       // keep focus inside the dialog
+                if (e.key === 'Tab') {
                     const btns = [...backdrop.querySelectorAll('button')];
                     const i = btns.indexOf(document.activeElement);
                     e.preventDefault();
@@ -260,11 +246,13 @@
         });
     }
 
+    // Asks the user to confirm.
     window.appConfirm = opts => openDialog(opts);
+    // Shows a notice.
     window.appAlert   = (message, title = 'Notice') =>
         openDialog({ title, message, alertOnly: true, variant: 'info' });
 
-    // Forms with data-confirm ask first, then submit for real.
+    // Forms with data-confirm ask first
     document.addEventListener('submit', function (e) {
         const form = e.target;
         if (!(form instanceof HTMLFormElement) || !form.dataset.confirm) return;

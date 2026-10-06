@@ -10,11 +10,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Audit log, notification history, error pages, privacy notice and time zone. */
+// Tests for the activity log, notifications, error pages, privacy notice and time zone.
 class ChecklistFeaturesTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Creates a pending Purchase Request.
     private function pendingPr(User $ccis): ItemRequest
     {
         return ItemRequest::create([
@@ -37,11 +38,9 @@ class ChecklistFeaturesTest extends TestCase
         $this->assertStringContainsString('approved', $log->description);
         $this->assertSame('CCIS requests approve', $log->action_label);
 
-        // A refused action is recorded too
         $this->actingAs($admin)->post(route('admin.ccis-requests.approve', $pr), ['unit_cost' => 5]);
         $this->assertSame('refused', ActivityLog::latest('id')->first()->status);
 
-        // Validation failures and page views are not
         $count = ActivityLog::count();
         $fresh = $this->pendingPr(User::factory()->create());
         $this->actingAs($admin)->post(route('admin.ccis-requests.approve', $fresh), [])->assertSessionHasErrors('unit_cost');
@@ -85,15 +84,12 @@ class ChecklistFeaturesTest extends TestCase
         $this->actingAs($ccis)->get(route('notifications.index'))
             ->assertOk()->assertSee('Update 12')->assertSee('Mark all read (12)')->assertDontSee('Not yours');
 
-        // Opening one marks it read and goes to its page
         $n = Notification::where('user_id', $ccis->id)->first();
         $this->actingAs($ccis)->get(route('notifications.open', $n))->assertRedirect('/ccis/procurement/purchase-orders');
         $this->assertTrue($n->fresh()->is_read);
 
-        // Someone else's notification can't be opened
         $this->actingAs($ccis)->get(route('notifications.open', Notification::where('user_id', $other->id)->first()))->assertNotFound();
 
-        // Mark all read from the page (form post) and from the bell (JSON)
         $this->actingAs($ccis)->post(route('notifications.markAllRead'))->assertSessionHas('success');
         $this->assertSame(0, Notification::where('user_id', $ccis->id)->where('is_read', false)->count());
         $this->actingAs($ccis)->postJson(route('notifications.markAllRead'))->assertOk()->assertJson(['success' => true]);

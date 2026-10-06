@@ -1,6 +1,6 @@
-/* Admin Inspection (IAR) tab: redeliver modal and filters. */
+// Inspection (IAR) tab of the admin Procurement page.
 
-// Redeliver modal
+// Opens the redeliver modal.
 function openRedeliver(btn) {
     const d = btn.dataset;
     document.getElementById('redeliverForm').action       = d.url;
@@ -11,7 +11,7 @@ function openRedeliver(btn) {
     document.getElementById('redeliverModal').style.display = 'flex';
 }
 
-// Filters
+// Filters the IAR rows.
 function applyFilters() {
     const status = document.getElementById('statusFilter').value;
     const q      = document.getElementById('searchInput').value.toLowerCase();
@@ -25,7 +25,7 @@ function applyFilters() {
 document.getElementById('statusFilter')?.addEventListener('change', applyFilters);
 document.getElementById('searchInput')?.addEventListener('input', applyFilters);
 
-// Close modal on backdrop click
+// Close modals on backdrop click
 document.querySelectorAll('.modal-overlay').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });
