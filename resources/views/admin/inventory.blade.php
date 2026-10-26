@@ -106,6 +106,10 @@
                             </td>
                             <td>
                                 <div class="action-btns">
+                                    <a class="btn-stock-card" href="{{ route('admin.inventory.stock-card', $item) }}"
+                                       target="_blank" rel="noopener" title="Stock card">
+                                        <i class="fas fa-clipboard-list"></i>
+                                    </a>
                                     <button class="btn-edit" onclick="openEdit({{ $item }})" title="Edit">
                                         <i class="fas fa-pen"></i>
                                     </button>
@@ -143,12 +147,15 @@
         <div class="section-card" id="itemFormCard">
             <div class="section-title-row" style="margin-bottom:20px">
                 <i class="fas fa-circle-plus"></i>
-                <h3 id="formTitle">Add New Item</h3>
+                <h3 id="formTitle">{{ $editing ? 'Edit Item' : 'Add New Item' }}</h3>
             </div>
 
-            <form method="POST" id="itemForm" action="{{ route('admin.inventory.store') }}">
+            <form method="POST" id="itemForm"
+                  action="{{ $editing ? route('admin.inventory.update', $editing) : route('admin.inventory.store') }}"
+                  @if($editing) data-original-qty="{{ $editing->quantity }}" @endif>
                 @csrf
-                <input type="hidden" name="_method" id="formMethod" value="POST">
+                <input type="hidden" name="_method" id="formMethod" value="{{ $editing ? 'PUT' : 'POST' }}">
+                <input type="hidden" name="editing_id" id="editingId" value="{{ $editing?->id }}">
 
                 <div class="form-group">
                     <label for="fieldName">Item Name <span class="req">*</span></label>
@@ -172,10 +179,24 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="fieldQty">Initial Quantity <span class="req">*</span></label>
+                    <label for="fieldQty"><span id="fieldQtyLabel">{{ $editing ? 'Quantity on Hand' : 'Initial Quantity' }}</span> <span class="req">*</span></label>
                     <input type="number" name="quantity" id="fieldQty" autocomplete="off"
                            placeholder="0" min="0" required
                            value="{{ old('quantity', 0) }}">
+                </div>
+
+                <div class="form-group adjust-box" id="adjustBox" @unless($showAdjust) hidden @endunless>
+                    <label for="fieldAdjustReason">Reason for the quantity change <span class="req">*</span></label>
+                    <select name="adjustment_reason" id="fieldAdjustReason" @if($showAdjust) required @endif>
+                        <option value="">Choose a reason</option>
+                        @foreach(\App\Models\Transaction::ADJUSTMENT_REASONS as $reason)
+                        <option value="{{ $reason }}" @selected(old('adjustment_reason') === $reason)>{{ $reason }}</option>
+                        @endforeach
+                    </select>
+                    <input type="text" name="adjustment_note" id="fieldAdjustNote" autocomplete="off" maxlength="255"
+                           placeholder="Details (needed for Other)" value="{{ old('adjustment_note') }}"
+                           @if($showAdjust && old('adjustment_reason') === 'Other') required @endif>
+                    <small>The change is recorded on the item's stock card.</small>
                 </div>
 
                 <div class="form-group">
@@ -197,12 +218,12 @@
 
                 <div class="form-actions">
                     <button type="button" class="btn-cancel" id="cancelEdit"
-                            onclick="resetForm()" style="display:none">
+                            onclick="resetForm()" @unless($editing) style="display:none" @endunless>
                         <i class="fas fa-xmark"></i> Cancel
                     </button>
-                    <button type="submit" class="btn-add" id="submitBtn">
+                    <button type="submit" class="{{ $editing ? 'btn-add btn-update' : 'btn-add' }}" id="submitBtn">
                         <i class="fas fa-plus"></i>
-                        <span id="submitLabel">Add Item</span>
+                        <span id="submitLabel">{{ $editing ? 'Update Item' : 'Add Item' }}</span>
                     </button>
                 </div>
             </form>

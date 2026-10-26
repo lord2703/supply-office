@@ -12,6 +12,7 @@ use App\Models\Notification;
 use App\Models\PurchaseOrder;
 use App\Models\Ris;
 use App\Models\Setting;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -213,7 +214,7 @@ class ProcurementController extends Controller
             if ($item) {
                 $item->increment('quantity', $data['quantity_accepted']);
             } else {
-                InventoryItem::create([
+                $item = InventoryItem::create([
                     'name'          => $iar->item_description,
                     'category'      => $po->category ?? 'Others',
                     'unit'          => $po->unit ?? 'pcs',
@@ -222,6 +223,12 @@ class ProcurementController extends Controller
                     'created_by'    => Auth::id(),
                 ]);
             }
+
+            Transaction::record($item, 'stock_in', $data['quantity_accepted'], 'iar', [
+                'department_id' => $po?->itemRequest?->department_id,
+                'reference'     => $iar->iar_no,
+                'remarks'       => $iar->iar_no . ' accepted' . ($po ? ' (' . $po->po_no . ')' : ''),
+            ]);
 
             return true;
         });

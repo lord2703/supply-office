@@ -135,8 +135,15 @@ confirms receipt. **Print RIS** for the paper copy.
 - **Inventory:** add or edit items (name, category, unit, quantity, reorder level, unit price).
   Status shows In Stock, Low Stock (at or below the reorder level) or Out of Stock. An item with
   history can't be deleted — set its quantity to 0 instead.
-- **Transactions:** record a manual stock-out (**Record**), print or export. Stock-outs made by an
-  issued RIS can't be deleted here.
+- **Changing a quantity:** when you edit an item and change its quantity, choose a reason
+  (physical count correction, damaged, lost or missing, expired, returned to stock, encoding error,
+  or other with details). The change is recorded as a stock-in or stock-out.
+- **Stock card:** the green button beside an item opens its stock card: every stock-in and
+  stock-out with the running balance, ready to print and sign.
+- **Transactions:** every stock movement, In or Out, and where it came from (beginning balance,
+  delivery accepted, RIS issued, adjustment or manual stock-out). Record a manual stock-out with
+  **Record**; print or export the list. Only manual stock-outs can be deleted; the others were
+  recorded by the system, so correct those by editing the item.
 
 ### 7. Reports
 

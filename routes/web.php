@@ -109,6 +109,7 @@ Route::middleware(['auth', 'role:admin', 'throttle:app'])
         Route::get('/inventory',                  [InventoryController::class, 'index'])->name('inventory.index');
         Route::post('/inventory',                 [InventoryController::class, 'store'])->name('inventory.store');
         Route::put('/inventory/{item}',           [InventoryController::class, 'update'])->name('inventory.update');
+        Route::get('/inventory/{item}/stock-card', [InventoryController::class, 'stockCard'])->name('inventory.stock-card');
         Route::delete('/inventory/{item}',        [InventoryController::class, 'destroy'])->name('inventory.destroy');
         Route::get('/inventory/live',              [InventoryController::class, 'liveData'])->name('inventory.live');
 

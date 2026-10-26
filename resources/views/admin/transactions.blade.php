@@ -93,6 +93,7 @@
                 <tr>
                     <th>TXN ID</th>
                     <th>Date</th>
+                    <th>Type</th>
                     <th>Item</th>
                     <th>Category</th>
                     <th>Qty</th>
@@ -106,12 +107,19 @@
                 <tr>
                     <td><span class="txn-id">{{ $txn->txn_no }}</span></td>
                     <td>{{ $txn->created_at->format('m/d/Y') }}</td>
+                    <td>
+                        <span class="txn-type {{ $txn->isStockIn() ? 'in' : 'out' }}">{{ $txn->isStockIn() ? 'Stock In' : 'Stock Out' }}</span>
+                        <span class="txn-source">{{ $txn->source_label }}{{ $txn->reference ? ' · ' . $txn->reference : '' }}</span>
+                    </td>
                     <td class="item-name-cell">{{ $txn->inventoryItem->name ?? '—' }}</td>
                     <td>{{ $txn->inventoryItem->category ?? '—' }}</td>
-                    <td>{{ $txn->quantity }} {{ $txn->inventoryItem->unit ?? '' }}</td>
-                    <td>{{ $txn->recipient }}</td>
+                    <td class="txn-qty {{ $txn->isStockIn() ? 'in' : 'out' }}">{{ $txn->isStockIn() ? '+' : '−' }}{{ $txn->quantity }} {{ $txn->inventoryItem->unit ?? '' }}</td>
+                    <td>{{ $txn->recipient ?? '—' }}</td>
                     <td>{{ $txn->remarks ?? '—' }}</td>
                     <td>
+                        @if($txn->isAutomatic())
+                        <span class="txn-locked" title="Recorded automatically. Correct the stock by editing the item."><i class="fas fa-lock"></i></span>
+                        @else
                         <form method="POST" action="{{ route('admin.transactions.destroy', $txn->id) }}"
                               data-confirm="Delete this transaction? The stock will be restored."
                                   data-confirm-title="Delete Transaction" data-confirm-ok="Delete" data-confirm-variant="danger">
@@ -120,11 +128,12 @@
                                 <i class="fas fa-trash"></i>
                             </button>
                         </form>
+                        @endif
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="empty-row">
+                    <td colspan="9" class="empty-row">
                         <i class="fas fa-inbox"></i> No transactions recorded yet.
                     </td>
                 </tr>

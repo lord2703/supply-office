@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-// Stock-out transactions.
+// Stock movements: stock-ins and stock-outs.
 class TransactionController extends Controller
 {
     // Shows the transactions page.
@@ -24,7 +24,7 @@ class TransactionController extends Controller
 
         $totalTxn    = Transaction::count();
         $todayTxn    = Transaction::whereDate('created_at', today())->count();
-        $totalIssued = Transaction::sum('quantity');
+        $totalIssued = Transaction::issued()->sum('quantity');
 
         return view('admin.transactions', compact(
             'transactions', 'items',
@@ -49,11 +49,10 @@ class TransactionController extends Controller
             }
 
             $item->decrement('quantity', $data['quantity']);
-            Transaction::create([
-                ...$data,
+            Transaction::record($item, 'stock_out', $data['quantity'], 'manual', [
                 'department_id' => Department::ccisId(),
-                'processed_by'  => Auth::id(),
-                'type'          => 'stock_out',
+                'recipient'     => $data['recipient'],
+                'remarks'       => $data['remarks'] ?? null,
             ]);
 
             return null;
@@ -69,9 +68,9 @@ class TransactionController extends Controller
     // Deletes a transaction and puts the stock back.
     public function destroy(Transaction $transaction)
     {
-        if ($transaction->isFromProcurement()) {
-            return back()->with('error', $transaction->txn_no . ' was recorded by the procurement flow ('
-                . $transaction->remarks . ') and can\'t be deleted here.');
+        if ($transaction->isAutomatic()) {
+            return back()->with('error', $transaction->txn_no . ' was recorded by the system ('
+                . $transaction->source_label . ') and can\'t be deleted here. Correct the stock by editing the item instead.');
         }
 
         DB::transaction(function () use ($transaction) {
@@ -95,16 +94,19 @@ class TransactionController extends Controller
         $transactions = Transaction::with(['inventoryItem', 'department', 'processor'])->latest()->get();
 
         return CsvExport::download('transactions_',
-            ['TXN ID', 'Date', 'Item', 'Category', 'Quantity', 'Unit', 'Department', 'Recipient', 'Remarks', 'Processed By'],
+            ['TXN ID', 'Date', 'Type', 'Source', 'Reference', 'Item', 'Category', 'Quantity', 'Unit', 'Department', 'Recipient', 'Remarks', 'Processed By'],
             $transactions->map(fn($txn) => [
                 $txn->txn_no,
                 $txn->created_at->format('m/d/Y h:i A'),
+                $txn->isStockIn() ? 'Stock In' : 'Stock Out',
+                $txn->source_label,
+                $txn->reference ?? '—',
                 $txn->inventoryItem->name     ?? '—',
                 $txn->inventoryItem->category ?? '—',
                 $txn->quantity,
                 $txn->inventoryItem->unit     ?? '—',
                 $txn->department->name        ?? '—',
-                $txn->recipient,
+                $txn->recipient               ?? '—',
                 $txn->remarks                 ?? '—',
                 $txn->processor->name         ?? '—',
             ]));
@@ -116,7 +118,7 @@ class TransactionController extends Controller
         return response()->json([
             'total'        => Transaction::count(),
             'today'        => Transaction::whereDate('created_at', today())->count(),
-            'total_issued' => Transaction::sum('quantity'),
+            'total_issued' => Transaction::issued()->sum('quantity'),
         ]);
     }
 }

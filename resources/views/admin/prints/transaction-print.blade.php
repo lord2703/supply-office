@@ -9,7 +9,7 @@
 <body>
     <div class="header">
         <img src="{{ asset('images/ua-logo.png') }}" alt="University of Antique logo" class="print-logo">
-        <h1>Supply Office Transaction Report</h1>
+        <h1>Supply Office Stock Movement Report</h1>
         <p>University of Antique — Tario-Lim Memorial Campus</p>
     </div>
     <div class="meta">
@@ -20,7 +20,7 @@
     <table>
         <thead>
             <tr>
-                <th>TXN ID</th><th>Date</th><th>Item</th>
+                <th>TXN ID</th><th>Date</th><th>Type</th><th>Item</th>
                 <th>Qty</th><th>Recipient</th><th>Remarks</th>
             </tr>
         </thead>
@@ -29,9 +29,10 @@
             <tr>
                 <td>{{ $txn->txn_no }}</td>
                 <td>{{ $txn->created_at->format('m/d/Y') }}</td>
+                <td>{{ $txn->isStockIn() ? 'In' : 'Out' }} · {{ $txn->source_label }}</td>
                 <td>{{ $txn->inventoryItem->name ?? '—' }}</td>
-                <td>{{ $txn->quantity }} {{ $txn->inventoryItem->unit ?? '' }}</td>
-                <td>{{ $txn->recipient }}</td>
+                <td>{{ $txn->isStockIn() ? '+' : '−' }}{{ $txn->quantity }} {{ $txn->inventoryItem->unit ?? '' }}</td>
+                <td>{{ $txn->recipient ?? '—' }}</td>
                 <td>{{ $txn->remarks ?? '—' }}</td>
             </tr>
             @endforeach

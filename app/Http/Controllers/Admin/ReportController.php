@@ -87,7 +87,7 @@ class ReportController extends Controller
     // Gets the stock-outs for the Issue Utilization Report.
     private function iurTransactions(?string $dateFrom, ?string $dateTo)
     {
-        return Transaction::with(['inventoryItem', 'processor'])
+        return Transaction::issued()->with(['inventoryItem', 'processor'])
             ->when($dateFrom, fn($q) => $q->whereDate('created_at', '>=', $dateFrom))
             ->when($dateTo,   fn($q) => $q->whereDate('created_at', '<=', $dateTo))
             ->latest()->get();

@@ -21,11 +21,11 @@ class DashboardController extends Controller
         $categoryData = InventoryItem::selectRaw('category, SUM(quantity) as total')
                         ->groupBy('category')->get();
 
-        $trendData = Transaction::selectRaw('DATE(created_at) as date, SUM(quantity) as total')
+        $trendData = Transaction::where('type', 'stock_out')->selectRaw('DATE(created_at) as date, SUM(quantity) as total')
                         ->where('created_at', '>=', now()->subDays(7))
                         ->groupBy('date')->orderBy('date')->get();
 
-        $recentTransactions = Transaction::with(['inventoryItem', 'department'])
+        $recentTransactions = Transaction::where('type', 'stock_out')->with(['inventoryItem', 'department'])
                         ->latest()->limit(10)->get();
 
         return view('admin.dashboard', compact(

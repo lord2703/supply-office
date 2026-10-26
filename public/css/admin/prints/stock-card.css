@@ -1,0 +1,61 @@
+/* Print styles: stock card */
+
+.card-info {
+    margin-bottom: 18px;
+    border: 1px solid #ddd;
+}
+
+.card-info th {
+    width: 16%;
+    background: #f3f4f6;
+    color: #111;
+    font-size: 11.5px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.card-info td {
+    width: 34%;
+    background: #fff !important;
+}
+
+.num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.sub {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: #555;
+}
+
+.opening td {
+    font-style: italic;
+    color: #555;
+}
+
+.signatures {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    margin-top: 48px;
+    font-size: 12px;
+    text-align: center;
+}
+
+.signatures div {
+    flex: 1;
+    max-width: 260px;
+}
+
+.signatures .line {
+    display: block;
+    border-top: 1px solid #111;
+    margin-bottom: 4px;
+}
+
+@media print {
+    tr {
+        page-break-inside: avoid;
+    }
+}

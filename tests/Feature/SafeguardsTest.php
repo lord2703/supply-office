@@ -62,7 +62,7 @@ class SafeguardsTest extends TestCase
         $item = $this->item(50);
         $txn = Transaction::create([
             'inventory_item_id' => $item->id, 'department_id' => Department::ccisId(), 'processed_by' => $this->admin->id,
-            'quantity' => 5, 'recipient' => 'ccis', 'remarks' => 'RIS-0012 issued for PR-0027', 'type' => 'stock_out',
+            'quantity' => 5, 'recipient' => 'ccis', 'remarks' => 'RIS-0012 issued for PR-0027', 'type' => 'stock_out', 'source' => 'ris',
         ]);
 
         $this->actingAs($this->admin)->delete(route('admin.transactions.destroy', $txn))->assertSessionHas('error');

@@ -109,14 +109,11 @@ class DeptRequestController extends Controller
 
                 $item->decrement('quantity', $req->quantity_approved);
 
-                Transaction::create([
-                    'inventory_item_id' => $item->id,
-                    'department_id'     => $req->department_id ?? Department::ccisId(),
-                    'processed_by'      => Auth::id(),
-                    'quantity'          => $req->quantity_approved,
-                    'recipient'         => $req->requester->name ?? 'Department',
-                    'remarks'           => 'Partial request delivered: ' . $req->item_description,
-                    'type'              => 'stock_out',
+                Transaction::record($item, 'stock_out', $req->quantity_approved, 'legacy', [
+                    'department_id' => $req->department_id ?? Department::ccisId(),
+                    'recipient'     => $req->requester->name ?? 'Department',
+                    'remarks'       => 'Partial request delivered: ' . $req->item_description,
+                    'reference'     => $req->pr_no,
                 ]);
             }
 

@@ -389,6 +389,12 @@ flowchart TD
 - **Rate limits** (`AppServiceProvider`) — sign-in 10/min per IP and per username; signed-in
   page loads 300/min and actions 60/min per user; chat 20/min; uploads 10/min.
 - **Settings** — `Setting::values()` (system name, institution, low-stock threshold, rows per page).
+- **Stock ledger** — every change to an item's quantity writes a row to `transactions` through
+  `Transaction::record()`: `stock_in` or `stock_out`, with a `source` (`initial` beginning balance,
+  `iar` delivery accepted, `ris` RIS issued, `adjustment` edited quantity with a reason, `manual`
+  stock-out, `legacy` old flow) and a `reference` (IAR or RIS number). The stock card
+  (`InventoryController::stockCard`) works back from today's quantity to show the running balance.
+  "Total Issued", the dashboard chart and the IUR count only issued stock (`Transaction::issued()`).
 - **Live updates** — `livePoll()` in `public/js/confirm-dialog.js` runs every live check: notifications
   and live page data every 5 s, an open chat every 3 s. Checks run only in the tab being viewed, start
   again at once when the tab is shown, and pause after 15 minutes without mouse or keyboard use, so the

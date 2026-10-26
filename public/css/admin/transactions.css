@@ -862,3 +862,51 @@ html, body {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Stock movement type and source */
+.txn-type {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.txn-type.in {
+    background: #DCFCE7;
+    color: #15803D;
+}
+
+.txn-type.out {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+.txn-source {
+    display: block;
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.txn-qty.in {
+    color: #15803D;
+    font-weight: 600;
+}
+
+.txn-qty.out {
+    color: #B91C1C;
+    font-weight: 600;
+}
+
+.txn-locked {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    color: #64748b;
+    font-size: 12px;
+}

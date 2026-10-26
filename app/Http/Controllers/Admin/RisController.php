@@ -56,14 +56,11 @@ class RisController extends Controller
             ]);
             $item->decrement('quantity', $data['quantity_issued']);
 
-            Transaction::create([
-                'inventory_item_id' => $item->id,
-                'department_id'     => $ris->department_id,
-                'processed_by'      => Auth::id(),
-                'quantity'          => $data['quantity_issued'],
-                'recipient'         => $ris->requestedBy->name ?? 'Department',
-                'remarks'           => $ris->ris_no . ' issued' . ($ris->itemRequest ? ' for ' . $ris->itemRequest->pr_no : ''),
-                'type'              => 'stock_out',
+            Transaction::record($item, 'stock_out', $data['quantity_issued'], 'ris', [
+                'department_id' => $ris->department_id,
+                'recipient'     => $ris->requestedBy->name ?? 'Department',
+                'remarks'       => $ris->ris_no . ' issued' . ($ris->itemRequest ? ' for ' . $ris->itemRequest->pr_no : ''),
+                'reference'     => $ris->ris_no,
             ]);
 
             return null;

@@ -57,6 +57,8 @@ For the Supply Office and CCIS testers. Do the scenarios in order on a test copy
 | D1 | Admin | Inventory → add an item; edit its quantity below the reorder level | Shows Low Stock | | |
 | D2 | Admin | Try to delete an item that has transactions | Refused with an explanation | | |
 | D3 | Admin | Transactions → Record a stock-out; Export | Stock goes down; CSV opens in Excel | | |
+| D3b | Admin | Inventory → edit an item and change its quantity | A reason is required; the change appears in Transactions | | |
+| D3c | Admin | Inventory → open an item's **stock card** | Every movement is listed and the last balance matches the quantity | | |
 | D4 | Admin | Reports → Inventory and IUR (with dates) → Print / Export | Correct totals | | |
 | D5 | Admin | Settings → change rows per page and the system name | Tables and the sidebar update | | |
 | D6 | Admin | Activity Log → filter by user and date; Export | The actions from section B are listed | | |

@@ -5,7 +5,7 @@ College of Computing and Information Sciences (CCIS). It handles the full supply
 
 **Purchase Request (PR) → Purchase Order (PO) → delivery → Inspection & Acceptance (IAR) →
 Requisition & Issue Slip (RIS) → receipt by CCIS**, together with the Supply Office inventory,
-stock-out transactions, reports and an audit trail.
+a stock ledger with a stock card per item, reports and an audit trail.
 
 - **Admin (Supply Office):** approves requests and orders, sets costs, delivers, issues stock,
   manages inventory, users and settings, and reviews the activity log.
