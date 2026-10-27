@@ -7,6 +7,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -26,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
             fn ($verifier, $app) => new NotPwnedVerifier($app[HttpFactory::class], 5));
     }
 
-    // Sets up HTTPS, the password rules, the settings and the rate limits.
+    // Sets up HTTPS, the password rules, the settings, the page navigation and the rate limits.
     public function boot(): void
     {
         if (config('app.force_https')) {
@@ -36,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => Password::min(8)->letters()->numbers()->uncompromised());
 
         View::composer('*', fn ($view) => $view->with('appSettings', Setting::values()));
+
+        Paginator::defaultView('partials.pagination');
 
         $this->configureRateLimiting();
     }

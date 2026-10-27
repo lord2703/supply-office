@@ -113,7 +113,7 @@
         </table>
     </div>
 
-    @if($logs->hasPages())
+    @if($logs->total())
         <div class="pagination-wrap">{{ $logs->links() }}</div>
     @endif
 </div>

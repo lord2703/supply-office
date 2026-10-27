@@ -26,6 +26,6 @@
     @endforelse
 </ul>
 
-@if($notifications->hasPages())
+@if($notifications->total())
     <div class="notif-page-pagination">{{ $notifications->links() }}</div>
 @endif

@@ -147,7 +147,7 @@
         </table>
     </div>
 
-    @if($activities->hasPages())
+    @if($activities->total())
     <div style="padding:14px 4px">{{ $activities->links() }}</div>
     @endif
 </div>

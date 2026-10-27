@@ -243,6 +243,94 @@
     window.refreshPage = () => refreshPage(true);
     if (typeof window.livePoll === 'function') window.livePoll(() => refreshPage(false), 10000);
 
+    // A page that was prepared in the background gets the latest data once it is opened.
+    document.addEventListener('prerenderingchange', () => {
+        if (Date.now() - lastRefresh > 2000) refreshPage(true);
+    });
+
+    // Page numbers and other links to the same screen open in place, without reloading the page.
+    const pagePath = location.pathname;
+    let shownUrl = location.pathname + location.search;
+    let navigation = null;
+
+    // Gets the address of a clicked link that can open in place.
+    function inPlaceUrl(e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
+        const link = e.target.closest('a[href]');
+        if (!link || !link.closest('.page-body, .ccis-page-body')) return null;
+        if ((link.target && link.target !== '_self') || link.hasAttribute('download') || link.hasAttribute('data-no-ajax')) return null;
+        if (link.getAttribute('href').startsWith('#')) return null;
+        const url = new URL(link.href, location.href);
+        if (url.origin !== location.origin || url.pathname !== pagePath || url.hash || url.search === location.search) return null;
+        return url;
+    }
+
+    // Loads another page of this screen and shows it in place.
+    async function openInPlace(url, addToHistory) {
+        navigation?.abort();
+        const current = navigation = new AbortController();
+        const stopBar = busyBar();
+        let doc, finalUrl;
+        try {
+            const res = await fetch(url.href, {
+                headers: { 'Accept': 'text/html' },
+                credentials: 'same-origin',
+                signal: current.signal,
+            });
+            finalUrl = new URL(res.url || url.href, location.href);
+            const isHtml = (res.headers.get('content-type') || '').includes('text/html');
+            if (!res.ok || !isHtml || finalUrl.pathname !== pagePath) throw new Error('full load');
+            doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        } catch (err) {
+            stopBar();
+            if (!current.signal.aborted) location.assign(url.href);
+            return;
+        }
+        stopBar();
+        if (current !== navigation) return;
+        navigation = null;
+
+        if (addToHistory) history.pushState({ inPlace: true }, '', finalUrl.href);
+        shownUrl = location.pathname + location.search;
+        if (doc.title) document.title = doc.title;
+        heldByErrors = false;
+        lastRefresh = Date.now();
+        applyPage(doc, null);
+        if (addToHistory) [document.scrollingElement, document.body].forEach(el => { if (el) el.scrollTop = 0; });
+    }
+
+    document.addEventListener('click', e => {
+        const url = inPlaceUrl(e);
+        if (!url) return;
+        e.preventDefault();
+        openInPlace(url, true);
+    });
+
+    // Back and Forward between pages that were opened in place.
+    window.addEventListener('popstate', () => {
+        if (location.pathname + location.search === shownUrl) return;
+        if (location.pathname === pagePath) openInPlace(new URL(location.href), false);
+        else location.reload();
+    });
+
+    // Links to other screens are prepared in the background, so they open instantly when clicked.
+    // The procurement tabs are prepared as soon as the page opens; other links when the pointer rests on them.
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+        const skip = [
+            { not: { href_matches: ['/*print*', '/*export*', '/*logout*', '/*/open', '/*/attachment*', '/*/messages*', '/*/live*', '/*/fetch*'] } },
+            { not: { selector_matches: '[target], [download], [data-no-ajax], [href^="#"], .app-pagination a' } },
+        ];
+        const rules = document.createElement('script');
+        rules.type = 'speculationrules';
+        rules.textContent = JSON.stringify({
+            prerender: [
+                { where: { and: [{ selector_matches: '.procurement-tab:not(.active)' }, ...skip] }, eagerness: 'immediate' },
+                { where: { and: [{ href_matches: '/*' }, ...skip] }, eagerness: 'moderate' },
+            ],
+        });
+        document.head.appendChild(rules);
+    }
+
     // Sends a form in the background.
     async function submitLive(form, submitter) {
         form.dataset.submitting = '1';

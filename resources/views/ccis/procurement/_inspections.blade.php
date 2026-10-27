@@ -121,7 +121,7 @@
             </tbody>
         </table>
     </div>
-    @if($iars->hasPages())
+    @if($iars->total())
     <div class="ccis-pagination">{{ $iars->links() }}</div>
     @endif
 </div>

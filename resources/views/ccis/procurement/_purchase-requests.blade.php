@@ -333,7 +333,7 @@
         </table>
     </div>
 
-    @if($requests->hasPages())
+    @if($requests->total())
     <div class="ccis-pagination">{{ $requests->links() }}</div>
     @endif
 </div>

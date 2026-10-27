@@ -124,7 +124,7 @@
             </tbody>
         </table>
     </div>
-    @if($pos->hasPages())
+    @if($pos->total())
     <div class="ccis-pagination">{{ $pos->links() }}</div>
     @endif
 </div>

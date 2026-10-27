@@ -136,7 +136,7 @@
                 </table>
             </div>
 
-            @if($items->hasPages())
+            @if($items->total())
                 <div class="pagination-wrap">{{ $items->links() }}</div>
             @endif
         </div>

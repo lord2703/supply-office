@@ -1048,3 +1048,24 @@ html, body {
 .pw-eye:hover {
     color: var(--orange);
 }
+
+@media (max-width: 480px) {
+    .profile-header {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .profile-info {
+        min-width: 0;
+    }
+
+    .btn-edit-profile {
+        margin-left: 0;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .profile-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

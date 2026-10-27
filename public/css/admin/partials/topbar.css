@@ -457,3 +457,87 @@ summary:focus-visible {
     outline: 3px solid rgba(217, 98, 43, 0.55);
     outline-offset: 2px;
 }
+
+/* Page navigation under lists (resources/views/partials/pagination.blade.php) */
+.app-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    width: 100%;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+.app-pagination-info {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.app-pagination-info strong {
+    color: #334155;
+    font-weight: 600;
+}
+
+.app-pagination-pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    transition: background .15s, border-color .15s, color .15s;
+}
+
+.pg-btn i {
+    font-size: 11px;
+}
+
+a.pg-btn:hover {
+    background: #FFF4ED;
+    border-color: #FDBA74;
+    color: #C2410C;
+}
+
+.pg-btn.active {
+    background: #C2410C;
+    border-color: #C2410C;
+    color: #fff;
+}
+
+.pg-btn.disabled {
+    color: #94A3B8;
+    background: #F8FAFC;
+    cursor: not-allowed;
+}
+
+.pg-btn.dots {
+    min-width: auto;
+    border-color: transparent;
+    background: transparent;
+    padding: 0 2px;
+}
+
+@media (max-width: 600px) {
+    .app-pagination {
+        justify-content: center;
+    }
+}

@@ -37,3 +37,12 @@ html {
         display: table-header-group;
     }
 }
+
+/* On phone screens, wide tables scroll sideways instead of running off the page */
+@media screen and (max-width: 600px) {
+    table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}

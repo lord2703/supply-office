@@ -204,7 +204,7 @@
         </table>
     </div>
 
-    @if($requests->hasPages())
+    @if($requests->total())
         <div class="pagination-wrap">{{ $requests->links() }}</div>
     @endif
 </div>

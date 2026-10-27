@@ -77,7 +77,7 @@
             </tbody>
         </table>
     </div>
-    @if($ris->hasPages())
+    @if($ris->total())
     <div class="ccis-pagination">{{ $ris->links() }}</div>
     @endif
 </div>

@@ -144,7 +144,7 @@
         </table>
     </div>
 
-    @if($iars->hasPages())
+    @if($iars->total())
         <div class="pagination-wrap">{{ $iars->links() }}</div>
     @endif
 </div>

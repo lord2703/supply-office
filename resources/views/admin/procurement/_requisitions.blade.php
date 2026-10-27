@@ -137,7 +137,7 @@
                 </table>
             </div>
 
-            @if($ris->hasPages())
+            @if($ris->total())
                 <div class="pagination-wrap">{{ $ris->links() }}</div>
             @endif
         </div>

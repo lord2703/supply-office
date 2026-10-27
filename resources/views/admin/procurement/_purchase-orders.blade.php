@@ -214,7 +214,7 @@
         </table>
     </div>
 
-    @if($pos->hasPages())
+    @if($pos->total())
         <div class="pagination-wrap">{{ $pos->links() }}</div>
     @endif
 </div>
