@@ -12,6 +12,14 @@ function openDeliverModal(id, poNo) {
 const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let poCostQty = 0;
 
+// Shows the delivery terms and remarks CCIS wrote on the PO, if any.
+function showCcisNote(boxId, d) {
+    const box = document.getElementById(boxId);
+    box.querySelector('.po-ccis-note-terms').textContent = d.terms ? 'Delivery terms: ' + d.terms : '';
+    box.querySelector('.po-ccis-note-remarks').textContent = d.remarks ? 'Remarks: ' + d.remarks : '';
+    box.hidden = !d.terms && !d.remarks;
+}
+
 // Opens the cost modal to approve a PO or change its cost.
 function openPoCostModal(btn) {
     const d = btn.dataset;
@@ -21,6 +29,7 @@ function openPoCostModal(btn) {
     document.getElementById('poApproveForm').action = d.url;
     document.getElementById('poCostTitle').textContent = (approving ? 'Approve ' : 'Edit Cost: ') + d.no;
     document.getElementById('poApproveInfo').textContent = `${d.item} — ${d.qty} ${d.unit}`;
+    showCcisNote('poApproveNote', d);
     document.getElementById('poCostEstimate').textContent = d.estimate
         ? `PR estimate: ${peso(d.estimate)} per ${d.unit}`
         : 'No estimate on the Purchase Request.';
@@ -40,10 +49,11 @@ function updatePoCostTotal() {
 }
 
 // Opens the reject modal.
-function openPoRejectModal(id, itemDescription) {
+function openPoRejectModal(id, itemDescription, btn) {
     document.getElementById('poRejectForm').action = appUrl('/admin/po/' + id + '/reject');
     document.getElementById('poRejectInfo').textContent = `Rejecting "${itemDescription}":`;
     document.getElementById('poRejectRemarks').value = '';
+    showCcisNote('poRejectNote', btn ? btn.dataset : {});
     document.getElementById('poRejectModal').style.display = 'flex';
 }
 

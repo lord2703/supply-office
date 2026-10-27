@@ -92,7 +92,8 @@ class ChecklistFeaturesTest extends TestCase
             'delivery_terms' => 'Within 7 days', 'remarks' => 'Deliver to the CCIS office',
         ]);
         $this->actingAs($admin)->get('/admin/procurement/purchase-orders')->assertOk()
-            ->assertSee('Delivery terms:')->assertSee('Within 7 days')->assertSee('Deliver to the CCIS office');
+            ->assertSee('Delivery terms:')->assertSee('Within 7 days')->assertSee('Deliver to the CCIS office')
+            ->assertSee('data-remarks="Deliver to the CCIS office"', false)->assertSee('id="poApproveNote"', false)->assertSee('id="poRejectNote"', false);
     }
 
     public function test_notification_history_page(): void

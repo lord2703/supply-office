@@ -126,11 +126,13 @@
                                     onclick="openPoCostModal(this)" data-mode="approve"
                                     data-url="{{ route('admin.po.approve', $po->id) }}" data-no="{{ $po->po_no }}"
                                     data-item="{{ $po->item_description }}" data-qty="{{ $po->quantity }}" data-unit="{{ $po->unit }}"
-                                    data-cost="{{ $po->itemRequest?->unit_cost }}" data-estimate="{{ $po->itemRequest?->unit_cost }}">
+                                    data-cost="{{ $po->itemRequest?->unit_cost }}" data-estimate="{{ $po->itemRequest?->unit_cost }}"
+                                    data-terms="{{ $po->delivery_terms }}" data-remarks="{{ $po->remarks }}">
                                 <i class="fas fa-check"></i>
                             </button>
                             <button type="button" class="btn-delete" title="Reject"
-                                    onclick="openPoRejectModal({{ $po->id }}, '{{ addslashes($po->item_description) }}')">
+                                    onclick="openPoRejectModal({{ $po->id }}, '{{ addslashes($po->item_description) }}', this)"
+                                    data-terms="{{ $po->delivery_terms }}" data-remarks="{{ $po->remarks }}">
                                 <i class="fas fa-xmark"></i>
                             </button>
                             @endif
@@ -141,7 +143,8 @@
                                     onclick="openPoCostModal(this)" data-mode="edit"
                                     data-url="{{ route('admin.po.cost', $po->id) }}" data-no="{{ $po->po_no }}"
                                     data-item="{{ $po->item_description }}" data-qty="{{ $po->quantity }}" data-unit="{{ $po->unit }}"
-                                    data-cost="{{ $po->unit_cost }}" data-estimate="{{ $po->itemRequest?->unit_cost }}">
+                                    data-cost="{{ $po->unit_cost }}" data-estimate="{{ $po->itemRequest?->unit_cost }}"
+                                    data-terms="{{ $po->delivery_terms }}" data-remarks="{{ $po->remarks }}">
                                 <i class="fas fa-peso-sign"></i>
                             </button>
                             @endif
@@ -229,6 +232,11 @@
             @csrf
             <div class="modal-body">
                 <p id="poApproveInfo" style="font-size:13px;color:#475569;margin-bottom:12px"></p>
+                <div class="po-ccis-note" id="poApproveNote" hidden>
+                    <div class="po-ccis-note-title">From CCIS</div>
+                    <div class="po-ccis-note-terms"></div>
+                    <div class="po-ccis-note-remarks"></div>
+                </div>
                 <div class="form-group">
                     <label for="poApproveUnitCost">Actual Unit Cost (₱) <span class="req">*</span></label>
                     <input type="number" name="unit_cost" id="poApproveUnitCost" step="0.01" min="0" required autocomplete="off"
@@ -261,6 +269,11 @@
             @csrf
             <div class="modal-body">
                 <p id="poRejectInfo" style="font-size:13px;color:#475569;margin-bottom:12px"></p>
+                <div class="po-ccis-note" id="poRejectNote" hidden>
+                    <div class="po-ccis-note-title">From CCIS</div>
+                    <div class="po-ccis-note-terms"></div>
+                    <div class="po-ccis-note-remarks"></div>
+                </div>
                 <div class="form-group">
                     <label for="poRejectRemarks">Reason for rejection <span class="req">*</span></label>
                     <textarea name="review_remarks" id="poRejectRemarks" rows="3" required

@@ -883,3 +883,34 @@ html, body {
     font-weight: 600;
     color: #334155;
 }
+
+/* What CCIS wrote on the PO, shown in the approve and reject windows */
+.po-ccis-note {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #431407;
+}
+
+.po-ccis-note-terms,
+.po-ccis-note-remarks {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.po-ccis-note-remarks:not(:empty) {
+    margin-top: 4px;
+}
+
+.po-ccis-note-title {
+    margin-bottom: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #9A3F14;
+}
