@@ -151,6 +151,25 @@ class StockLedgerTest extends TestCase
         $this->get(route('admin.transactions.index'))->assertOk()->assertSee('Stock In')->assertSee('Stock Out');
     }
 
+    public function test_each_movement_links_to_its_document(): void
+    {
+        $item = $this->addItem(20);
+        $this->actingAs($this->admin)->post(route('admin.transactions.store'), [
+            'inventory_item_id' => $item->id, 'quantity' => 2, 'recipient' => 'CCIS Office',
+        ])->assertSessionHas('success');
+        Transaction::create(['inventory_item_id' => $item->id, 'quantity' => 3, 'type' => 'stock_out', 'source' => 'ris', 'reference' => 'RIS-0007', 'recipient' => 'ccis']);
+        Transaction::create(['inventory_item_id' => $item->id, 'quantity' => 4, 'type' => 'stock_in', 'source' => 'iar', 'reference' => 'IAR-0012']);
+
+        $this->get(route('admin.transactions.index'))->assertOk()
+            ->assertSee(route('admin.ris.print', 7), false)->assertSee('Open RIS')
+            ->assertSee(route('admin.iar.print', 12), false)->assertSee('Open IAR')
+            ->assertSee(route('admin.inventory.stock-card', $item), false)->assertSee('Stock card');
+
+        // Only the manual stock-out has a delete button
+        $html = $this->get(route('admin.transactions.index'))->getContent();
+        $this->assertSame(1, substr_count($html, 'class="btn-delete"'));
+    }
+
     public function test_only_manual_stock_outs_can_be_deleted(): void
     {
         $item = $this->addItem(20);

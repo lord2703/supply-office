@@ -901,12 +901,29 @@ html, body {
     font-weight: 600;
 }
 
-.txn-locked {
+.txn-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-doc {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 30px;
+    gap: 6px;
     height: 30px;
-    color: #64748b;
+    padding: 0 10px;
+    background: rgba(37,99,235,0.08);
+    border: 1px solid rgba(37,99,235,0.2);
+    border-radius: 7px;
+    color: #1D4ED8;
     font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.btn-doc:hover {
+    background: rgba(37,99,235,0.16);
 }

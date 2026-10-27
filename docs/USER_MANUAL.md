@@ -142,7 +142,8 @@ confirms receipt. **Print RIS** for the paper copy.
   stock-out with the running balance, ready to print and sign.
 - **Transactions:** every stock movement, In or Out, and where it came from (beginning balance,
   delivery accepted, RIS issued, adjustment or manual stock-out). Record a manual stock-out with
-  **Record**; print or export the list. Only manual stock-outs can be deleted; the others were
+  **Record**; print or export the list. Each row's button opens the document behind it: **Open RIS**,
+  **Open IAR**, or the item's **Stock card**. Only manual stock-outs can be deleted; the others were
   recorded by the system, so correct those by editing the item.
 
 ### 7. Reports

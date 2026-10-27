@@ -117,18 +117,23 @@
                     <td>{{ $txn->recipient ?? '—' }}</td>
                     <td>{{ $txn->remarks ?? '—' }}</td>
                     <td>
-                        @if($txn->isAutomatic())
-                        <span class="txn-locked" title="Recorded automatically. Correct the stock by editing the item."><i class="fas fa-lock"></i></span>
-                        @else
-                        <form method="POST" action="{{ route('admin.transactions.destroy', $txn->id) }}"
-                              data-confirm="Delete this transaction? The stock will be restored."
+                        <div class="txn-actions">
+                            @if($doc = $txn->document())
+                            <a class="btn-doc" href="{{ $doc['url'] }}" target="_blank" rel="noopener">
+                                <i class="fas {{ $doc['icon'] }}"></i> {{ $doc['label'] }}
+                            </a>
+                            @endif
+                            @unless($txn->isAutomatic())
+                            <form method="POST" action="{{ route('admin.transactions.destroy', $txn->id) }}"
+                                  data-confirm="Delete this transaction? The stock will be restored."
                                   data-confirm-title="Delete Transaction" data-confirm-ok="Delete" data-confirm-variant="danger">
-                            @csrf @method('DELETE')
-                            <button type="submit" class="btn-delete" title="Delete">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </form>
-                        @endif
+                                @csrf @method('DELETE')
+                                <button type="submit" class="btn-delete" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                            @endunless
+                        </div>
                     </td>
                 </tr>
                 @empty

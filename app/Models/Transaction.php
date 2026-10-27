@@ -88,6 +88,22 @@ class Transaction extends Model
         return $this->type === 'stock_in';
     }
 
+    // Gets the link and label of the document behind the movement: the RIS or IAR, or else the item's stock card.
+    public function document(): ?array
+    {
+        if ($this->source === 'ris' && preg_match('/^RIS-0*(\d+)$/', (string) $this->reference, $m)) {
+            return ['url' => route('admin.ris.print', (int) $m[1]), 'label' => 'Open RIS', 'icon' => 'fa-file-lines'];
+        }
+        if ($this->source === 'iar' && preg_match('/^IAR-0*(\d+)$/', (string) $this->reference, $m)) {
+            return ['url' => route('admin.iar.print', (int) $m[1]), 'label' => 'Open IAR', 'icon' => 'fa-file-circle-check'];
+        }
+        if ($this->inventory_item_id) {
+            return ['url' => route('admin.inventory.stock-card', $this->inventory_item_id), 'label' => 'Stock card', 'icon' => 'fa-clipboard-list'];
+        }
+
+        return null;
+    }
+
     // Checks if it was recorded by the system and not typed in as a manual stock-out.
     public function isAutomatic(): bool
     {
