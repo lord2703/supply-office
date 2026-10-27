@@ -19,7 +19,7 @@
     @include('admin.partials.sidebar')
     <main class="main">
         @include('admin.partials.topbar', ['pageTitle' => 'Inventory'])
-        <div class="page-body">
+        <div class="page-body" data-live-refresh>
 
 @if(session('success'))
     <div class="alert-success-msg"><i class="fas fa-circle-check"></i> {{ session('success') }}</div>

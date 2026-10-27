@@ -161,24 +161,6 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
     el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
 });
 
-// Live stat counts
-(function () {
-    // Updates the stat counts.
-    function poll() {
-        fetch(window.PAGE_CONFIG.liveUrl, {
-            headers: { 'Accept': 'application/json' }
-        })
-        .then(r => r.json())
-        .then(d => {
-            ['total','pending','approved','offered','closed'].forEach(k => {
-                const el = document.querySelector(`[data-stat="${k}"]`);
-                if (el && d[k] !== undefined) el.textContent = d[k];
-            });
-        }).catch(() => {});
-    }
-    livePoll(poll, 10000);
-})();
-
 // Shows new chat messages while a chat is open
 livePoll(() => {
     if (currentThreadId && document.getElementById('threadModal')?.style.display === 'flex') {

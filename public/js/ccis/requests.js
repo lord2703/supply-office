@@ -356,28 +356,6 @@ document.getElementById('reqSearch')?.addEventListener('input', function () {
     });
 });
 
-// Live updates
-window.livePollUrl = window.PAGE_CONFIG.liveUrl;
-// Updates the statuses and buttons.
-window.onLiveData  = function(data) {
-    document.querySelectorAll('[data-stat="total"]').forEach(el      => el.textContent = data.total);
-    document.querySelectorAll('[data-stat="pending"]').forEach(el    => el.textContent = data.pending);
-    document.querySelectorAll('[data-stat="approved"]').forEach(el   => el.textContent = data.approved);
-    document.querySelectorAll('[data-stat="disapproved"]').forEach(el=> el.textContent = data.disapproved);
-
-    data.requests.forEach(req => {
-        const badge = document.querySelector('[data-req-status="' + req.id + '"]');
-        if (badge) {
-            badge.className  = 'ccis-status ' + req.status_class;
-            badge.textContent = req.status_label;
-        }
-        const agreeEl    = document.querySelector('[data-req-agree="'    + req.id + '"]');
-        const disagreeEl = document.querySelector('[data-req-disagree="' + req.id + '"]');
-        if (agreeEl)    agreeEl.style.display    = req.status === 'partial_offered' ? '' : 'none';
-        if (disagreeEl) disagreeEl.style.display = req.status === 'partial_offered' ? '' : 'none';
-    });
-};
-
 // Close modals on backdrop click
 document.querySelectorAll('.ccis-modal').forEach(m => {
     m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });

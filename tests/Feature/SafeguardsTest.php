@@ -212,7 +212,8 @@ class SafeguardsTest extends TestCase
             ->post(route('admin.inventory.store'), $item)->assertSessionHas('success');
         $this->getJson(route('notifications.fetch'))->assertOk();
         $this->getJson(route('admin.inventory.live'))->assertOk();
-        $this->get(route('admin.inventory.index'))->assertOk()->assertSee('Item added successfully.');
+        $this->withHeader('X-Live-Refresh', '1')->get(route('admin.inventory.index'))->assertOk();
+        $this->withoutHeader('X-Live-Refresh')->get(route('admin.inventory.index'))->assertOk()->assertSee('Item added successfully.');
 
         // The page shows it once only
         $this->get(route('admin.inventory.index'))->assertOk()->assertDontSee('Item added successfully.');

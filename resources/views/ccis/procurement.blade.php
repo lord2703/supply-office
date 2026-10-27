@@ -25,7 +25,7 @@
     @include('ccis.partials.sidebar')
     <main class="ccis-main">
         @include('ccis.partials.topbar', ['pageTitle' => 'Procurement'])
-        <div class="ccis-page-body">
+        <div class="ccis-page-body" data-live-refresh>
 
             {{-- Tabs (each tab is its own page load) --}}
             <div class="procurement-tabs">

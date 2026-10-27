@@ -23,7 +23,7 @@
     @include('admin.partials.sidebar')
     <main class="main">
         @include('admin.partials.topbar', ['pageTitle' => 'Dashboard Management'])
-        <div class="page-body">
+        <div class="page-body" data-live-refresh>
 
 {{-- Welcome --}}
 <div class="welcome-bar">
@@ -42,7 +42,7 @@
         <div class="stat-icon"><i class="fas fa-boxes-stacked"></i></div>
         <div class="stat-info">
             <span class="stat-label">Total Items</span>
-            <span class="stat-value" data-count="{{ $totalItems }}">0</span>
+            <span class="stat-value" data-count="{{ $totalItems }}">{{ number_format($totalItems) }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-boxes-stacked"></i></div>
     </div>
@@ -50,7 +50,7 @@
         <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
         <div class="stat-info">
             <span class="stat-label">Total Stock</span>
-            <span class="stat-value" data-count="{{ $totalStock }}">0</span>
+            <span class="stat-value" data-count="{{ $totalStock }}">{{ number_format($totalStock) }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-layer-group"></i></div>
     </div>
@@ -58,7 +58,7 @@
         <div class="stat-icon"><i class="fas fa-triangle-exclamation"></i></div>
         <div class="stat-info">
             <span class="stat-label">Low Stock</span>
-            <span class="stat-value" data-count="{{ $lowStock }}">0</span>
+            <span class="stat-value" data-count="{{ $lowStock }}">{{ number_format($lowStock) }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-triangle-exclamation"></i></div>
     </div>
@@ -66,7 +66,7 @@
         <div class="stat-icon"><i class="fas fa-circle-xmark"></i></div>
         <div class="stat-info">
             <span class="stat-label">Out of Stock</span>
-            <span class="stat-value" data-count="{{ $outOfStock }}">0</span>
+            <span class="stat-value" data-count="{{ $outOfStock }}">{{ number_format($outOfStock) }}</span>
         </div>
         <div class="stat-bg-icon"><i class="fas fa-circle-xmark"></i></div>
     </div>

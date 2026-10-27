@@ -22,7 +22,7 @@
     @include('ccis.partials.sidebar')
     <main class="ccis-main">
         @include('ccis.partials.topbar', ['pageTitle' => 'Dashboard'])
-        <div class="ccis-page-body">
+        <div class="ccis-page-body" data-live-refresh>
 
 {{-- Welcome --}}
 <div class="ccis-welcome-banner">

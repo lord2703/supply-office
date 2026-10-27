@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const notifList     = document.getElementById('notifList');
 
     let lastUnread = 0;
+    let notifsLoaded = false;
 
     // Loads the notifications.
     function fetchNotifs() {
@@ -33,7 +34,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 void notifBadge.offsetWidth;
                 notifBadge.classList.add('notif-pulse');
             }
+            if (notifsLoaded && data.unread > lastUnread && typeof window.refreshPage === 'function') window.refreshPage();
             lastUnread = data.unread;
+            notifsLoaded = true;
 
             if (!data.notifications.length) {
                 notifList.innerHTML = '<div class="notif-empty"><i class="fas fa-bell-slash"></i><p>No notifications</p></div>';
@@ -92,18 +95,4 @@ document.addEventListener('DOMContentLoaded', function() {
     // Check for notifications every 5 seconds
     livePoll(fetchNotifs, 5000);
     window.refreshNotifications = fetchNotifs;
-
-    // Live page updates
-    if (window.livePollUrl && typeof window.onLiveData === 'function') {
-        // Gets the latest page data for live updates.
-        function pollPageData() {
-            fetch(window.livePollUrl, {
-                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-            })
-            .then(r => r.json())
-            .then(data => window.onLiveData(data))
-            .catch(() => {});
-        }
-        livePoll(pollPageData, 5000);
-    }
 });

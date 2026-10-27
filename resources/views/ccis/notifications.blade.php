@@ -22,7 +22,7 @@
     @include('ccis.partials.sidebar')
     <main class="ccis-main">
         @include('ccis.partials.topbar', ['pageTitle' => 'Notifications'])
-        <div class="ccis-page-body">
+        <div class="ccis-page-body" data-live-refresh>
 
 <div class="ccis-card">
     <div class="ccis-card-header">

@@ -33,7 +33,7 @@
     @include('admin.partials.sidebar')
     <main class="main">
         @include('admin.partials.topbar', ['pageTitle' => 'Procurement'])
-        <div class="page-body">
+        <div class="page-body" data-live-refresh>
 
             {{-- Tabs (each tab is its own page load) --}}
             <div class="procurement-tabs">

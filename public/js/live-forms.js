@@ -141,8 +141,8 @@
         return a.origin === b.origin && a.pathname === b.pathname && a.search === b.search;
     }
 
-    // Updates the page with the new HTML.
-    function applyPage(doc, keep) {
+    // Updates the page with the new HTML; a background refresh leaves the bell and messages alone.
+    function applyPage(doc, keep, background = false) {
         let keepHolder = null;
         if (keep && keep.id && keep.isConnected) {
             keepHolder = document.createComment('keep');
@@ -161,6 +161,7 @@
                 callbacks: {
                     beforeNodeMorphed(oldNode) {
                         if (isFilterControl(oldNode)) return false;
+                        if (oldNode.nodeName === 'CANVAS') return false;
                     },
                 },
             });
@@ -184,10 +185,63 @@
             if (fresh) { fresh.replaceWith(keep); keepHolder.remove(); }
             else keepHolder.replaceWith(keep);
         }
-        if (typeof window.refreshNotifications === 'function') window.refreshNotifications();
         if (typeof window.labelControls === 'function') window.labelControls();
+        if (background) return;
+        if (typeof window.refreshNotifications === 'function') window.refreshNotifications();
         if (typeof window.fadeAlerts === 'function') window.fadeAlerts(document, true);
     }
+
+    // Background refresh: pages marked data-live-refresh reload their content every 10 seconds.
+    let heldByErrors = document.getElementById('pageFlash')?.dataset.errors === '1';
+    let lastRefresh = Date.now();
+
+    // Checks if a form has values typed in but not sent yet.
+    function hasUnsavedInput() {
+        return [...document.querySelectorAll('form')].some(form => [...form.elements].some(el => {
+            if (!el.name || ['hidden', 'submit', 'button', 'reset'].includes(el.type)) return false;
+            if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
+            if (el.tagName === 'SELECT') {
+                if (el.multiple) return false;
+                const initial = [...el.options].findIndex(o => o.defaultSelected);
+                return el.selectedIndex !== (initial === -1 ? 0 : initial);
+            }
+            return el.value !== el.defaultValue;
+        }));
+    }
+
+    // Checks if the page can be refreshed now without disturbing the user.
+    function canRefresh(force) {
+        if (!document.querySelector('[data-live-refresh]') || heldByErrors) return false;
+        if (!force && Date.now() - lastRefresh < 9000) return false;
+        if (document.querySelector('.appdlg-backdrop, form.is-submitting')) return false;
+        if ([...document.querySelectorAll('.modal-overlay, .ccis-modal')].some(m => getComputedStyle(m).display !== 'none')) return false;
+        if (document.querySelector('.alert-success-msg, .alert-error-msg, .ccis-alert-success, .ccis-alert-error, .notif-page-alert')) return false;
+        const active = document.activeElement;
+        if (active && active.matches('input, textarea, select') && active.closest('form')) return false;
+        return !hasUnsavedInput();
+    }
+
+    // Reloads the page's content in the background and updates only what changed.
+    async function refreshPage(force = false) {
+        if (!canRefresh(force)) return;
+        lastRefresh = Date.now();
+        let res;
+        try {
+            res = await fetch(location.href, {
+                headers: { 'Accept': 'text/html', 'X-Live-Refresh': '1' },
+                credentials: 'same-origin',
+            });
+        } catch {
+            return;
+        }
+        const isHtml = (res.headers.get('content-type') || '').includes('text/html');
+        if (!res.ok || !isHtml || !sameUrl(new URL(res.url || location.href, location.href), new URL(location.href))) return;
+        const html = await res.text();
+        if (!canRefresh(true)) return;
+        applyPage(new DOMParser().parseFromString(html, 'text/html'), null, true);
+    }
+    window.refreshPage = () => refreshPage(true);
+    if (typeof window.livePoll === 'function') window.livePoll(() => refreshPage(false), 10000);
 
     // Sends a form in the background.
     async function submitLive(form, submitter) {
@@ -260,6 +314,8 @@
         const modal = hasErrors ? form.closest('.modal-overlay, .ccis-modal, [id$="Modal"]') : null;
 
         restore();
+        heldByErrors = hasErrors;
+        lastRefresh = Date.now();
         applyPage(doc, modal);
 
         if (hasErrors) {

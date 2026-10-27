@@ -19,7 +19,7 @@
     @include('admin.partials.sidebar')
     <main class="main">
         @include('admin.partials.topbar', ['pageTitle' => 'Transactions'])
-        <div class="page-body">
+        <div class="page-body" data-live-refresh>
 
 {{-- Stats --}}
 <div class="stat-grid" style="margin-bottom:20px">

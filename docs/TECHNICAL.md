@@ -395,11 +395,16 @@ flowchart TD
   stock-out, `legacy` old flow) and a `reference` (IAR or RIS number). The stock card
   (`InventoryController::stockCard`) works back from today's quantity to show the running balance.
   "Total Issued", the dashboard chart and the IUR count only issued stock (`Transaction::issued()`).
-- **Live updates** — `livePoll()` in `public/js/confirm-dialog.js` runs every live check: notifications
-  and live page data every 5 s, an open chat every 3 s. Checks run only in the tab being viewed, start
-  again at once when the tab is shown, and pause after 15 minutes without mouse or keyboard use, so the
-  session can still time out. `appUrl()` builds every script address from the app's location, so the
-  system also works in a subfolder.
+- **Live updates** — `livePoll()` in `public/js/confirm-dialog.js` runs every live check: the
+  notification bell every 5 s and an open chat every 3 s. Pages marked `data-live-refresh`
+  (dashboards, Procurement, Inventory, My Inventory, Transactions, Notifications, Activity Log)
+  reload their content in the background every 10 s, and at once when the bell finds something new;
+  `live-forms.js` fetches the page with an `X-Live-Refresh` header and updates only what changed
+  (idiomorph), keeping scroll position, search boxes and filters. A refresh waits while a window is
+  open, a form has unsent input or is being sent, a field is focused, or a message banner shows.
+  Checks run only in the tab being viewed and pause after 15 minutes without mouse or keyboard use,
+  so the session can still time out. `appUrl()` builds every script address from the app's
+  location, so the system also works in a subfolder.
 
 ## 10. Tests
 

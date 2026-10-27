@@ -19,7 +19,7 @@
     @include('admin.partials.sidebar')
     <main class="main">
         @include('admin.partials.topbar', ['pageTitle' => 'Activity Log'])
-        <div class="page-body">
+        <div class="page-body" data-live-refresh>
 
 <div class="section-card">
     <div class="section-header">

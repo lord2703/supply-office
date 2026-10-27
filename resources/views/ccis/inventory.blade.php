@@ -21,7 +21,7 @@
     @include('ccis.partials.sidebar')
     <main class="ccis-main">
         @include('ccis.partials.topbar', ['pageTitle' => 'My Inventory'])
-        <div class="ccis-page-body">
+        <div class="ccis-page-body" data-live-refresh>
 
 {{-- Summary --}}
 <div class="ccis-stat-grid" style="margin-bottom:20px">

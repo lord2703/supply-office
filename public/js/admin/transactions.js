@@ -1,13 +1,5 @@
 // Admin transactions page.
 
-window.livePollUrl = window.PAGE_CONFIG.liveUrl;
-// Updates the stat counts.
-window.onLiveData  = function(data) {
-    document.querySelectorAll('[data-stat="total"]').forEach(el => el.textContent = data.total);
-    document.querySelectorAll('[data-stat="today"]').forEach(el => el.textContent = data.today);
-    document.querySelectorAll('[data-stat="issued"]').forEach(el => el.textContent = data.total_issued);
-};
-
 // Shows the stock of the selected item.
 function updateStock(sel) {
     const opt  = sel.options[sel.selectedIndex];
