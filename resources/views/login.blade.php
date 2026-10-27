@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — Supply Office | UA-TLMC</title>
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/login.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 <body>
 
-    <script src="{{ asset('js/browser-check.js') }}"></script>
+    <script src="{{ versioned_asset('js/browser-check.js') }}"></script>
 
     <div class="stage">
 
@@ -168,6 +168,6 @@
 
     </div>
 
-    <script src="{{ asset('js/login.js') }}"></script>
+    <script src="{{ versioned_asset('js/login.js') }}"></script>
 </body>
 </html>

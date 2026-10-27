@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <title>Stock Card — {{ $item->name }}</title>
-    <link rel="stylesheet" href="{{ asset('css/admin/prints/print-common.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/prints/transaction-print.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/prints/stock-card.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/prints/print-common.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/prints/transaction-print.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/prints/stock-card.css') }}">
 </head>
 <body>
     <div class="header">

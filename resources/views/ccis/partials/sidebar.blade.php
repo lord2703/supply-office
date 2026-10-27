@@ -81,4 +81,4 @@
         </div>
     </aside>
 
-<script src="{{ asset('js/ccis/partials/sidebar.js') }}"></script>
+<script src="{{ versioned_asset('js/ccis/partials/sidebar.js') }}"></script>

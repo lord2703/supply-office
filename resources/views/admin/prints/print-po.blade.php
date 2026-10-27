@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $printPo->po_no }} — Purchase Order</title>
-    <link rel="stylesheet" href="{{ asset('css/admin/prints/print-common.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/prints/print-po.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/prints/print-common.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/prints/print-po.css') }}">
 </head>
 <body>
 

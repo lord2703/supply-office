@@ -6,16 +6,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
     <title>My Inventory — CCIS Portal</title>
-    <link rel="stylesheet" href="{{ asset('css/ccis/partials/sidebar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/ccis/partials/topbar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/ccis/inventory.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/ccis/partials/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/ccis/partials/topbar.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/ccis/inventory.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 <body>
 
-<script src="{{ asset('js/browser-check.js') }}"></script>
+<script src="{{ versioned_asset('js/browser-check.js') }}"></script>
 
 <div class="ccis-layout">
     @include('ccis.partials.sidebar')
@@ -102,6 +102,6 @@
     </main>
 </div>
 
-<script src="{{ asset('js/ccis/inventory.js') }}"></script>
+<script src="{{ versioned_asset('js/ccis/inventory.js') }}"></script>
 </body>
 </html>

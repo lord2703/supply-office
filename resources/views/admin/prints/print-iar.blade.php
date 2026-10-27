@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $printIar->iar_no }} — Inspection & Acceptance Report</title>
-    <link rel="stylesheet" href="{{ asset('css/admin/prints/print-common.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/prints/print-iar.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/prints/print-common.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/prints/print-iar.css') }}">
 </head>
 <body>
 

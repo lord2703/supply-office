@@ -6,9 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
     <title>Inventory — UA-TLMC</title>
-    <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/inventory.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/partials/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/partials/topbar.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/inventory.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -239,6 +239,6 @@
 <script>
 window.PAGE_CONFIG = { storeUrl: '{{ route("admin.inventory.store") }}' };
 </script>
-<script src="{{ asset('js/admin/inventory.js') }}"></script>
+<script src="{{ versioned_asset('js/admin/inventory.js') }}"></script>
 </body>
 </html>

@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Transaction Report — Supply Office</title>
-    <link rel="stylesheet" href="{{ asset('css/admin/prints/print-common.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/prints/transaction-print.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/prints/print-common.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/prints/transaction-print.css') }}">
 </head>
 <body>
     <div class="header">

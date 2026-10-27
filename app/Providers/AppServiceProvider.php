@@ -20,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
     // Registers services.
     public function register(): void
     {
+        require_once app_path('helpers.php');
+
         $this->app->extend(UncompromisedVerifier::class,
             fn ($verifier, $app) => new NotPwnedVerifier($app[HttpFactory::class], 5));
     }

@@ -174,13 +174,13 @@
 </script>
 
 <script>window.APP_BASE = @json(request()->getBaseUrl());</script>
-<script src="{{ asset('js/admin/partials/topbar.js') }}"></script>
+<script src="{{ versioned_asset('js/admin/partials/topbar.js') }}"></script>
 {{-- Styled confirm and notice dialogs --}}
-<script src="{{ asset('js/confirm-dialog.js') }}" data-accent="#D9622B"></script>
+<script src="{{ versioned_asset('js/confirm-dialog.js') }}" data-accent="#D9622B"></script>
 {{-- Submits forms without reloading the page. --}}
 <div id="pageFlash" hidden
      data-success="{{ session('success') }}" data-error="{{ session('error') }}"
      data-errors="{{ $errors->any() ? '1' : '0' }}" data-first-error="{{ $errors->first() }}"></div>
-<script src="{{ asset('js/vendor/idiomorph.js') }}"></script>
-<script src="{{ asset('js/live-forms.js') }}"></script>
-<script src="{{ asset('js/admin/partials/sidebar.js') }}"></script>
+<script src="{{ versioned_asset('js/vendor/idiomorph.js') }}"></script>
+<script src="{{ versioned_asset('js/live-forms.js') }}"></script>
+<script src="{{ versioned_asset('js/admin/partials/sidebar.js') }}"></script>

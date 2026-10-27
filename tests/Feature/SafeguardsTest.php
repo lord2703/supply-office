@@ -203,6 +203,16 @@ class SafeguardsTest extends TestCase
         $this->actingAs($this->admin)->get(route('admin.reports.export'))->assertOk();
     }
 
+    public function test_scripts_and_styles_carry_a_version_so_browsers_load_updates(): void
+    {
+        $version = filemtime(public_path('js/live-forms.js'));
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('js/live-forms.js?v=' . $version, false)
+            ->assertSee('css/admin/dashboard.css?v=', false);
+        auth()->logout();
+        $this->get(route('login'))->assertOk()->assertSee('css/login.css?v=', false);
+    }
+
     public function test_background_checks_do_not_use_up_the_result_message(): void
     {
         $item = ['name' => 'Bond Paper A4', 'category' => 'Paper', 'unit' => 'ream', 'quantity' => 20, 'reorder_level' => 10];

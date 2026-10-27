@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
     <title>Privacy Notice — Supply Office | UA-TLMC</title>
-    <link rel="stylesheet" href="{{ asset('css/privacy.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/privacy.css') }}">
 </head>
 <body>
 <main class="privacy">

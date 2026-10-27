@@ -195,9 +195,9 @@
     let heldByErrors = document.getElementById('pageFlash')?.dataset.errors === '1';
     let lastRefresh = Date.now();
 
-    // Checks if a form has values typed in but not sent yet.
+    // Checks if a form on screen has values typed in but not sent yet (forms in closed windows don't count).
     function hasUnsavedInput() {
-        return [...document.querySelectorAll('form')].some(form => [...form.elements].some(el => {
+        return [...document.querySelectorAll('form')].some(form => form.getClientRects().length > 0 && [...form.elements].some(el => {
             if (!el.name || ['hidden', 'submit', 'button', 'reset'].includes(el.type)) return false;
             if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
             if (el.tagName === 'SELECT') {

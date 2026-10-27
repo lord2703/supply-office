@@ -1,6 +1,6 @@
 {{-- Animation shown once, right after a successful sign-in. --}}
 @if (session('signed_in'))
-<link rel="stylesheet" href="{{ asset('css/sign-in-transition.css') }}">
+<link rel="stylesheet" href="{{ versioned_asset('css/sign-in-transition.css') }}">
 <div class="signin-transition signin-{{ $portal }}" id="signinTransition" role="status" aria-live="polite">
     <div class="signin-center">
         <div class="signin-mark">
@@ -17,5 +17,5 @@
         <p class="signin-portal">{{ $portal === 'admin' ? 'Supply Office' : 'CCIS Portal' }} · {{ $appSettings['institution'] }}</p>
     </div>
 </div>
-<script src="{{ asset('js/sign-in-transition.js') }}"></script>
+<script src="{{ versioned_asset('js/sign-in-transition.js') }}"></script>
 @endif

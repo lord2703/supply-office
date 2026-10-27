@@ -6,23 +6,23 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
     <title>Procurement — UA-TLMC</title>
-    <link rel="stylesheet" href="{{ asset('css/admin/partials/sidebar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/partials/topbar.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/partials/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/partials/topbar.css') }}">
     @if($tab === 'activity-designs')
     {{-- Activity Design tab styles --}}
-    <link rel="stylesheet" href="{{ asset('css/admin/ccis-requests.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/activity-designs.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/ccis-requests.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/activity-designs.css') }}">
     @elseif($tab === 'purchase-requests')
     {{-- Purchase Request tab styles --}}
-    <link rel="stylesheet" href="{{ asset('css/admin/ccis-requests.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/ccis-requests.css') }}">
     @else
     {{-- Purchase Order, IAR and RIS tab styles --}}
-    <link rel="stylesheet" href="{{ asset('css/admin/pr.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/purchase-order.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/iar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/ris.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/pr.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/purchase-order.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/iar.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/ris.css') }}">
     @endif
-    <link rel="stylesheet" href="{{ asset('css/admin/procurement.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/admin/procurement.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -95,9 +95,9 @@ window.PAGE_CONFIG = {
     hasValidationErrors: @json($errors->any())
 };
 </script>
-<script src="{{ asset('js/admin/ccis-requests.js') }}"></script>
+<script src="{{ versioned_asset('js/admin/ccis-requests.js') }}"></script>
 @elseif($tab === 'activity-designs')
-<script src="{{ asset('js/admin/activity-designs.js') }}"></script>
+<script src="{{ versioned_asset('js/admin/activity-designs.js') }}"></script>
 @elseif($tab === 'purchase-orders')
 <script>
 window.PAGE_CONFIG = {
@@ -105,12 +105,12 @@ window.PAGE_CONFIG = {
     isDeliverError: @json($errors->has('signatory'))
 };
 </script>
-<script src="{{ asset('js/admin/purchase-order.js') }}"></script>
+<script src="{{ versioned_asset('js/admin/purchase-order.js') }}"></script>
 @elseif($tab === 'inspections')
 <script>
 window.PAGE_CONFIG = { hasValidationErrors: @json($errors->any()) };
 </script>
-<script src="{{ asset('js/admin/iar.js') }}"></script>
+<script src="{{ versioned_asset('js/admin/iar.js') }}"></script>
 @elseif($tab === 'requisitions')
 <script>
 window.PAGE_CONFIG = {
@@ -118,7 +118,7 @@ window.PAGE_CONFIG = {
     isIssueError: @json($errors->has('quantity_issued'))
 };
 </script>
-<script src="{{ asset('js/admin/ris.js') }}"></script>
+<script src="{{ versioned_asset('js/admin/ris.js') }}"></script>
 @endif
 </body>
 </html>
