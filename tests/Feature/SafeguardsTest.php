@@ -213,6 +213,19 @@ class SafeguardsTest extends TestCase
         $this->get(route('login'))->assertOk()->assertSee('css/login.css?v=', false);
     }
 
+    public function test_app_pages_offer_the_dark_mode_switch_but_print_forms_stay_light(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('js/theme.js?v=', false)
+            ->assertSee('data-theme-toggle', false);
+        $this->get(route('admin.transactions.print'))->assertOk()->assertDontSee('js/theme.js', false);
+        auth()->logout();
+
+        $this->actingAs($this->ccis)->get(route('ccis.dashboard'))->assertOk()
+            ->assertSee('js/theme.js?v=', false)
+            ->assertSee('data-theme-toggle', false);
+    }
+
     public function test_background_checks_do_not_use_up_the_result_message(): void
     {
         $item = ['name' => 'Bond Paper A4', 'category' => 'Paper', 'unit' => 'ream', 'quantity' => 20, 'reorder_level' => 10];
