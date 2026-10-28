@@ -13,6 +13,8 @@
     <div class="ccis-topbar-right">
         <span class="ccis-date"><i class="fas fa-calendar-days"></i> <span id="ccisDate"></span></span>
 
+        @include('partials.theme-toggle', ['class' => 'ccis-notif-btn'])
+
         {{-- Notification Bell --}}
         <div class="ccis-notif-wrap" id="ccisNotifWrap">
             <button class="ccis-notif-btn" id="ccisNotifBtn" title="Notifications" aria-label="Notifications">

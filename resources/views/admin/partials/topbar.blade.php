@@ -19,6 +19,8 @@
         <div class="topbar-divider"></div>
 
         {{-- Notification Bell --}}
+        @include('partials.theme-toggle', ['class' => 'notif-btn'])
+
         <div class="notif-wrapper" id="notifWrapper">
             <button class="notif-btn" id="notifBtn" title="Notifications" aria-label="Notifications">
                 <i class="fas fa-bell"></i>

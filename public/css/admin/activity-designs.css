@@ -144,3 +144,61 @@
     outline: none;
     border-color: #DC2626;
 }
+
+/* ===== Dark mode ===== */
+
+html[data-theme="dark"] .excel-table {
+    background: var(--dk-card);
+}
+
+html[data-theme="dark"] .excel-table th {
+    background: var(--dk-page);
+    border: 1px solid var(--dk-border);
+    color: var(--dk-text-2);
+}
+
+html[data-theme="dark"] .excel-table td {
+    border: 1px solid var(--dk-border);
+    color: var(--dk-text);
+}
+
+html[data-theme="dark"] .excel-table tbody tr:nth-child(even) td {
+    background: var(--dk-raised);
+}
+
+html[data-theme="dark"] .excel-table tbody tr:hover td {
+    background: #1A2E3A;
+}
+
+html[data-theme="dark"] .ad-remarks {
+    color: #FEA197;
+    background: #3B2425;
+}
+
+html[data-theme="dark"] .ad-modal {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="dark"] .ad-modal-card {
+    background: var(--dk-card);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .ad-modal-head {
+    border-bottom: 1px solid var(--dk-border);
+    color: var(--dk-text);
+}
+
+html[data-theme="dark"] .ad-modal-foot {
+    border-top: 1px solid var(--dk-border);
+    background: var(--dk-raised);
+}
+
+html[data-theme="dark"] .ad-btn-ghost {
+    background: var(--dk-page);
+    color: var(--dk-text-2);
+}
+
+html[data-theme="dark"] .ad-textarea {
+    border: 1.5px solid var(--dk-border);
+}

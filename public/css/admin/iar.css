@@ -862,3 +862,223 @@ html, body {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* ===== Dark mode ===== */
+
+html[data-theme="dark"] {
+    --sidebar-bg: var(--dk-sidebar);
+    --main-bg: var(--dk-page);
+    --card-bg: var(--dk-card);
+    --topbar-bg: var(--dk-card);
+    --text: var(--dk-text);
+    --muted: var(--dk-muted);
+    --border: rgba(255, 255, 255, 0.13);
+    --shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .stat-blue .stat-icon {
+    background: rgba(217, 98, 43, 0.162);
+}
+
+html[data-theme="dark"] .stat-green .stat-icon {
+    background: rgba(46, 140, 93, 0.162);
+}
+
+html[data-theme="dark"] .stat-amber .stat-icon {
+    background: rgba(217, 119, 6, 0.162);
+}
+
+html[data-theme="dark"] .stat-red .stat-icon {
+    background: rgba(220, 38, 38, 0.162);
+}
+
+html[data-theme="dark"] .section-title-row i {
+    background: rgba(217, 98, 43, 0.162);
+    border: 1px solid rgba(217, 98, 43, 0.286);
+}
+
+html[data-theme="dark"] .filter-select {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+html[data-theme="dark"] .filter-select:focus {
+    box-shadow: 0 0 0 3px rgba(217, 98, 43, 0.182);
+}
+
+html[data-theme="dark"] .data-table thead tr {
+    background: rgba(255, 255, 255, 0.031);
+}
+
+html[data-theme="dark"] .data-table td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+html[data-theme="dark"] .data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.019);
+}
+
+html[data-theme="dark"] .pr-id,
+html[data-theme="dark"] .txn-id {
+    background: rgba(217, 98, 43, 0.108);
+}
+
+html[data-theme="dark"] .quarter-badge {
+    background: rgba(37, 99, 235, 0.135);
+}
+
+html[data-theme="dark"] .proc-status.pending,
+html[data-theme="dark"] .status-badge.low {
+    background: rgba(217, 119, 6, 0.162);
+    color: #FCA67D;
+}
+
+html[data-theme="dark"] .proc-status.approved,
+html[data-theme="dark"] .proc-status.delivered,
+html[data-theme="dark"] .proc-status.accepted,
+html[data-theme="dark"] .proc-status.issued,
+html[data-theme="dark"] .status-badge.in {
+    background: rgba(46, 140, 93, 0.162);
+    color: #88D1A5;
+}
+
+html[data-theme="dark"] .proc-status.rejected,
+html[data-theme="dark"] .proc-status.cancelled,
+html[data-theme="dark"] .proc-status.denied,
+html[data-theme="dark"] .status-badge.out {
+    background: rgba(220, 38, 38, 0.162);
+    color: #FEA196;
+}
+
+html[data-theme="dark"] .proc-status.processing,
+html[data-theme="dark"] .proc-status.partial {
+    background: rgba(37, 99, 235, 0.162);
+    color: #9EBDFD;
+}
+
+html[data-theme="dark"] .proc-status.completed {
+    background: rgba(110, 103, 89, 0.203);
+    color: var(--dk-text-2);
+}
+
+html[data-theme="dark"] .proc-status.for_inspection {
+    background: rgba(217, 119, 6, 0.162);
+    color: #FA9257;
+}
+
+html[data-theme="dark"] .btn-approve {
+    background: rgba(46, 140, 93, 0.135);
+    border: 1px solid rgba(46, 140, 93, 0.286);
+}
+
+html[data-theme="dark"] .btn-approve:hover {
+    background: rgba(46, 140, 93, 0.297);
+}
+
+html[data-theme="dark"] .btn-reject {
+    background: rgba(220, 38, 38, 0.135);
+    border: 1px solid rgba(220, 38, 38, 0.286);
+}
+
+html[data-theme="dark"] .btn-reject:hover {
+    background: rgba(220, 38, 38, 0.297);
+}
+
+html[data-theme="dark"] .btn-pr {
+    background: rgba(217, 98, 43, 0.135);
+    border: 1px solid rgba(217, 98, 43, 0.286);
+}
+
+html[data-theme="dark"] .btn-pr:hover {
+    background: rgba(217, 98, 43, 0.297);
+}
+
+html[data-theme="dark"] .btn-edit {
+    background: rgba(37, 99, 235, 0.135);
+    border: 1px solid rgba(37, 99, 235, 0.26);
+}
+
+html[data-theme="dark"] .btn-edit:hover {
+    background: rgba(37, 99, 235, 0.27);
+}
+
+html[data-theme="dark"] .btn-delete {
+    background: rgba(220, 38, 38, 0.135);
+    border: 1px solid rgba(220, 38, 38, 0.26);
+}
+
+html[data-theme="dark"] .btn-delete:hover {
+    background: rgba(220, 38, 38, 0.27);
+}
+
+html[data-theme="dark"] .search-box {
+    background: rgba(255, 255, 255, 0.031);
+}
+
+html[data-theme="dark"] .alert-success-msg {
+    background: rgba(46, 140, 93, 0.135);
+    border: 1px solid rgba(46, 140, 93, 0.325);
+    color: #88D1A5;
+}
+
+html[data-theme="dark"] .alert-error-msg {
+    background: rgba(220, 38, 38, 0.108);
+    border: 1px solid rgba(220, 38, 38, 0.26);
+    color: #FD8C80;
+}
+
+html[data-theme="dark"] .modal-overlay {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="dark"] .modal-card {
+    background: var(--dk-card);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .modal-header {
+    background: var(--dk-card);
+}
+
+html[data-theme="dark"] .modal-close:hover {
+    background: rgba(255, 255, 255, 0.075);
+}
+
+html[data-theme="dark"] .modal-footer {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .form-group select,
+html[data-theme="dark"] .form-group textarea {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+html[data-theme="dark"] .form-group input:focus,
+html[data-theme="dark"] .form-group select:focus,
+html[data-theme="dark"] .form-group textarea:focus {
+    box-shadow: 0 0 0 3px rgba(217, 98, 43, 0.182);
+    background: var(--dk-card);
+}
+
+html[data-theme="dark"] .form-group input[readonly],
+html[data-theme="dark"] .input-readonly {
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+html[data-theme="dark"] .btn-cancel-edit,
+html[data-theme="dark"] .btn-cancel {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+html[data-theme="dark"] .btn-cancel-edit:hover,
+html[data-theme="dark"] .btn-cancel:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .btn-print {
+    background: var(--dk-strong);
+}
+
+html[data-theme="dark"] .btn-print:hover {
+    background: var(--dk-strong);
+}

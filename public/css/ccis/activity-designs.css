@@ -54,3 +54,18 @@
     border: 1px solid #E2E8F0;
     vertical-align: top;
 }
+
+/* ===== Dark mode ===== */
+
+html[data-theme="dark"] .ad-remarks {
+    background: #3B2425;
+    color: #FEA197;
+}
+
+html[data-theme="dark"] #activityTable.ppmp-live-table thead th {
+    color: #A8CA99;
+}
+
+html[data-theme="dark"] #activityTable.ppmp-live-table td {
+    border: 1px solid var(--dk-border);
+}

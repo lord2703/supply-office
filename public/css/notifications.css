@@ -127,4 +127,53 @@
     font-size: 13px;
 }
 
+/* ===== Dark mode ===== */
 
+html[data-theme="dark"] .notif-page-list {
+    border: 1px solid var(--dk-border);
+    background: var(--dk-card);
+}
+
+html[data-theme="dark"] .notif-page-item + .notif-page-item {
+    border-top: 1px solid var(--dk-border);
+}
+
+html[data-theme="dark"] .notif-page-link:hover {
+    background: var(--dk-raised);
+}
+
+html[data-theme="dark"] .notif-page-item.unread .notif-page-link {
+    background: #342A1A;
+}
+
+html[data-theme="dark"] .notif-page-title {
+    color: var(--dk-text);
+}
+
+html[data-theme="dark"] .notif-page-msg {
+    color: var(--dk-text-2);
+}
+
+html[data-theme="dark"] .notif-page-time {
+    color: var(--dk-muted);
+}
+
+html[data-theme="dark"] .notif-page-empty {
+    color: var(--dk-muted);
+}
+
+html[data-theme="dark"] .notif-page-btn {
+    border: 1px solid #3A5F48;
+    background: #1A3123;
+    color: #77D68E;
+}
+
+html[data-theme="dark"] .notif-page-btn:hover {
+    background: #0A341F;
+}
+
+html[data-theme="dark"] .notif-page-alert {
+    background: #1A3123;
+    border: 1px solid #3A5F48;
+    color: #77D68E;
+}

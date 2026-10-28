@@ -179,3 +179,38 @@
     justify-content: center;
     white-space: nowrap;
 }
+
+/* ===== Dark mode ===== */
+
+html[data-theme="dark"] .procurement-tab {
+    color: var(--dk-text-2);
+}
+
+html[data-theme="dark"] .procurement-tab:hover {
+    color: var(--dk-text-2);
+}
+
+html[data-theme="dark"] .po-track-step {
+    color: var(--dk-muted);
+}
+
+html[data-theme="dark"] .po-track-dot {
+    background: var(--dk-card);
+    border: 2px solid var(--dk-border);
+}
+
+html[data-theme="dark"] .po-track-step.current {
+    color: #FA9257;
+}
+
+html[data-theme="dark"] .po-track-step.current .po-track-dot {
+    box-shadow: 0 0 0 3px rgba(146, 128, 49, 0.35);
+}
+
+html[data-theme="dark"] .po-track-stopped {
+    color: #FD8C80;
+}
+
+html[data-theme="dark"] .pr-table .pr-approved {
+    color: #77D68E;
+}

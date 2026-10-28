@@ -85,6 +85,12 @@
             transition: none;
         }
     }
+
+    html[data-theme="dark"] .app-toast {
+        background: var(--dk-raised);
+        color: var(--dk-text);
+        box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    }
 `;
     const style = document.createElement('style');
     style.textContent = css;

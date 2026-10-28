@@ -541,3 +541,129 @@ a.pg-btn:hover {
         justify-content: center;
     }
 }
+
+/* Dark mode colors: warm charcoal that goes with the orange */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --dk-page: #161411;
+    --dk-sidebar: #1A1815;
+    --dk-card: #1F1C18;
+    --dk-raised: #282520;
+    --dk-line: #37332D;
+    --dk-strong: #3B362F;
+    --dk-border: rgba(255, 244, 228, 0.09);
+    --dk-border-strong: rgba(255, 244, 228, 0.17);
+    --dk-text: #ECE7DF;
+    --dk-text-2: #D3CCC1;
+    --dk-muted: #A89F93;
+    --dk-faint: #8B8378;
+}
+
+/* Theme switch button: shows a moon in light mode and a sun in dark mode */
+.theme-toggle .fa-sun {
+    display: none;
+}
+
+html[data-theme="dark"] .theme-toggle .fa-sun {
+    display: inline-block;
+}
+
+html[data-theme="dark"] .theme-toggle .fa-moon {
+    display: none;
+}
+
+/* Colors fade briefly while switching between light and dark */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition: background-color .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease, fill .3s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.theme-switching,
+    html.theme-switching *,
+    html.theme-switching *::before,
+    html.theme-switching *::after {
+        transition: none !important;
+    }
+}
+
+/* ===== Dark mode ===== */
+
+html[data-theme="dark"] {
+    --sidebar-bg: var(--dk-sidebar);
+    --main-bg: var(--dk-page);
+    --card-bg: var(--dk-card);
+    --topbar-bg: var(--dk-card);
+    --text: var(--dk-text);
+    --muted: var(--dk-muted);
+    --border: rgba(255, 255, 255, 0.13);
+    --shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .topbar {
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="dark"] .sidebar-toggle:hover {
+    background: rgba(255, 255, 255, 0.075);
+}
+
+html[data-theme="dark"] .notif-btn {
+    background: rgba(255, 255, 255, 0.037);
+}
+
+html[data-theme="dark"] .notif-btn:hover {
+    background: rgba(217, 98, 43, 0.108);
+}
+
+html[data-theme="dark"] .notif-dropdown {
+    background: var(--dk-card);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .notif-item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+html[data-theme="dark"] .notif-item:hover {
+    background: rgba(255, 255, 255, 0.031);
+}
+
+html[data-theme="dark"] .notif-item.unread {
+    background: rgba(217, 98, 43, 0.081);
+}
+
+html[data-theme="dark"] a:focus-visible,
+html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] [role="button"]:focus-visible,
+html[data-theme="dark"] [tabindex]:focus-visible,
+html[data-theme="dark"] summary:focus-visible {
+    outline: 3px solid rgba(217, 98, 43, 0.715);
+}
+
+html[data-theme="dark"] .app-pagination-info {
+    color: var(--dk-muted);
+}
+
+html[data-theme="dark"] .app-pagination-info strong {
+    color: var(--dk-text-2);
+}
+
+html[data-theme="dark"] .pg-btn {
+    border: 1px solid var(--dk-border);
+    background: var(--dk-card);
+    color: var(--dk-text-2);
+}
+
+html[data-theme="dark"] a.pg-btn:hover {
+    background: #3A2619;
+    border-color: #744B1D;
+    color: #FB906E;
+}
+
+html[data-theme="dark"] .pg-btn.disabled {
+    color: var(--dk-faint);
+    background: var(--dk-raised);
+}

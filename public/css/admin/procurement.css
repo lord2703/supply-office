@@ -45,3 +45,21 @@
     border-radius: 10px;
     line-height: 1.4;
 }
+
+/* ===== Dark mode ===== */
+
+html[data-theme="dark"] .procurement-tabs {
+    border-bottom: 1.5px solid var(--dk-border);
+}
+
+html[data-theme="dark"] .procurement-tab {
+    color: var(--dk-muted);
+}
+
+html[data-theme="dark"] .procurement-tab:hover {
+    color: var(--dk-text-2);
+}
+
+html[data-theme="dark"] .procurement-tab.active {
+    color: #FE8E60;
+}

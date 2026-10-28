@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="{{ versioned_asset('js/theme.js') }}"></script>
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
     <title>Notifications — CCIS Portal</title>
     <link rel="stylesheet" href="{{ versioned_asset('css/ccis/partials/sidebar.css') }}">

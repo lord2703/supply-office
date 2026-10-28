@@ -135,6 +135,39 @@
             transition: none;
         }
     }
+
+    html[data-theme="dark"] .appdlg-backdrop {
+        background: rgba(0,0,0,.6);
+    }
+
+    html[data-theme="dark"] .appdlg {
+        background: var(--dk-card);
+        border: 1px solid var(--dk-border);
+        box-shadow: 0 20px 50px rgba(0,0,0,.55);
+    }
+
+    html[data-theme="dark"] .appdlg-title {
+        color: var(--dk-text);
+    }
+
+    html[data-theme="dark"] .appdlg-msg {
+        color: var(--dk-text-2);
+    }
+
+    html[data-theme="dark"] .appdlg-foot {
+        background: var(--dk-raised);
+        border-top-color: var(--dk-border);
+    }
+
+    html[data-theme="dark"] .appdlg-cancel {
+        background: var(--dk-card);
+        border-color: var(--dk-border-strong);
+        color: var(--dk-text-2);
+    }
+
+    html[data-theme="dark"] .appdlg-cancel:hover {
+        background: var(--dk-raised);
+    }
 `;
     const style = document.createElement('style');
     style.textContent = css;

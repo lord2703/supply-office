@@ -263,3 +263,34 @@ body.ccis-sidebar-locked {
         display: none !important;
     }
 }
+
+/* ===== Dark mode ===== */
+
+html[data-theme="dark"] {
+    --ccis-light: #1A3123;
+    --ccis-text: var(--dk-text);
+    --ccis-muted: var(--dk-muted);
+    --ccis-border: var(--dk-border);
+    --ccis-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="dark"] body {
+    background: var(--dk-page);
+}
+
+html[data-theme="dark"] .ccis-badge {
+    background: #451E1C;
+}
+
+html[data-theme="dark"] .ccis-logout {
+    background: rgba(239, 68, 68, 0.203);
+    border: 1px solid rgba(239, 68, 68, 0.39);
+}
+
+html[data-theme="dark"] .ccis-logout:hover {
+    background: rgba(239, 68, 68, 0.338);
+}
+
+html[data-theme="dark"] .ccis-sidebar-overlay {
+    background: rgba(0, 0, 0, 0.6);
+}

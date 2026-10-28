@@ -324,3 +324,64 @@ html, body {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* ===== Dark mode ===== */
+
+html[data-theme="dark"] {
+    --sidebar-bg: var(--dk-sidebar);
+    --main-bg: var(--dk-page);
+    --card-bg: var(--dk-card);
+    --topbar-bg: var(--dk-card);
+    --text: var(--dk-text);
+    --muted: var(--dk-muted);
+    --border: rgba(255, 255, 255, 0.13);
+    --shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .welcome-badge {
+    background: rgba(217, 98, 43, 0.216);
+    border: 1px solid rgba(217, 98, 43, 0.39);
+}
+
+html[data-theme="dark"] .stat-blue .stat-icon {
+    background: rgba(217, 98, 43, 0.162);
+}
+
+html[data-theme="dark"] .stat-green .stat-icon {
+    background: rgba(46, 140, 93, 0.162);
+}
+
+html[data-theme="dark"] .stat-amber .stat-icon {
+    background: rgba(217, 119, 6, 0.162);
+}
+
+html[data-theme="dark"] .stat-red .stat-icon {
+    background: rgba(220, 38, 38, 0.162);
+}
+
+html[data-theme="dark"] .chart-badge {
+    background: rgba(217, 98, 43, 0.135);
+}
+
+html[data-theme="dark"] .data-table thead tr {
+    background: rgba(255, 255, 255, 0.031);
+}
+
+html[data-theme="dark"] .data-table td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+html[data-theme="dark"] .data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.019);
+}
+
+html[data-theme="dark"] .txn-id {
+    background: rgba(217, 98, 43, 0.108);
+}
+
+/* ===== Dark mode: adjustments ===== */
+
+html[data-theme="dark"] .welcome-bar {
+    border: 1px solid var(--dk-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}

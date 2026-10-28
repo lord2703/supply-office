@@ -310,3 +310,56 @@ body.sidebar-locked {
         display: none !important;
     }
 }
+
+/* ===== Dark mode ===== */
+
+html[data-theme="dark"] {
+    --sidebar-bg: var(--dk-sidebar);
+    --main-bg: var(--dk-page);
+    --card-bg: var(--dk-card);
+    --topbar-bg: var(--dk-card);
+    --text: var(--dk-text);
+    --muted: var(--dk-muted);
+    --border: rgba(255, 255, 255, 0.13);
+    --shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .sidebar-overlay {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="dark"] .brand-icon {
+    background: var(--dk-card);
+}
+
+html[data-theme="dark"] .nav-icon {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+html[data-theme="dark"] .nav-item:hover {
+    background: rgba(255, 255, 255, 0.044);
+}
+
+html[data-theme="dark"] .nav-item:hover .nav-icon {
+    background: rgba(255, 255, 255, 0.088);
+}
+
+html[data-theme="dark"] .nav-item.active {
+    background: rgba(217, 98, 43, 0.135);
+    border-color: rgba(217, 98, 43, 0.286);
+}
+
+html[data-theme="dark"] .nav-item.active .nav-icon {
+    background: rgba(217, 98, 43, 0.216);
+}
+
+html[data-theme="dark"] .btn-logout {
+    background: rgba(220, 38, 38, 0.108);
+    border: 1px solid rgba(220, 38, 38, 0.234);
+    color: #FEA196;
+}
+
+html[data-theme="dark"] .btn-logout:hover {
+    background: rgba(220, 38, 38, 0.189);
+    border-color: rgba(220, 38, 38, 0.39);
+}

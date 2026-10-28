@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="{{ versioned_asset('js/theme.js') }}"></script>
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
     <title>Profile — UA-TLMC</title>
     <link rel="stylesheet" href="{{ versioned_asset('css/ccis/partials/sidebar.css') }}">
@@ -33,7 +34,7 @@
             <div style="flex:1">
                 <h2 style="font-size:20px;font-weight:700;color:var(--ccis-text);margin-bottom:4px">{{ Auth::user()->name }}</h2>
                 <p style="font-size:13px;color:var(--ccis-muted);margin-bottom:8px">{{ Auth::user()->email }}</p>
-                <span style="display:inline-flex;align-items:center;gap:6px;background:var(--ccis-light);border:1px solid #BBF7D0;color:var(--ccis-primary-dark);font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px">
+                <span class="ccis-role-chip">
                     <i class="fas fa-id-badge"></i> CCIS Department
                 </span>
             </div>

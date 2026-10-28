@@ -197,6 +197,20 @@ body {
     margin-bottom: 16px;
 }
 
+/* Department label under the name */
+.ccis-role-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ccis-light);
+    border: 1px solid #BBF7D0;
+    color: #15803D;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+
 /* RESPONSIVE */
 @media (max-width: 640px) {
     .ccis-profile-grid {
@@ -218,4 +232,67 @@ body {
     .ccis-modal-header, .ccis-modal-footer {
         padding: 14px 16px;
     }
+}
+
+/* ===== Dark mode ===== */
+
+html[data-theme="dark"] {
+    --ccis-light: #1A3123;
+    --ccis-text: var(--dk-text);
+    --ccis-muted: var(--dk-muted);
+    --ccis-border: var(--dk-border);
+    --ccis-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="dark"] body {
+    background: var(--dk-page);
+}
+
+html[data-theme="dark"] .ccis-card {
+    background: var(--dk-card);
+}
+
+html[data-theme="dark"] .ccis-readonly {
+    background: var(--dk-raised);
+}
+
+html[data-theme="dark"] .ccis-form-group input,
+html[data-theme="dark"] .ccis-form-group select,
+html[data-theme="dark"] .ccis-form-group textarea {
+    background: var(--dk-raised);
+}
+
+html[data-theme="dark"] .ccis-form-group input:focus,
+html[data-theme="dark"] .ccis-form-group select:focus,
+html[data-theme="dark"] .ccis-form-group textarea:focus {
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.156);
+    background: var(--dk-card);
+}
+
+html[data-theme="dark"] .ccis-req {
+    color: #FD8C80;
+}
+
+html[data-theme="dark"] .ccis-modal {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="dark"] .ccis-modal-card {
+    background: var(--dk-card);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .ccis-modal-footer {
+    background: var(--dk-raised);
+}
+
+html[data-theme="dark"] .ccis-alert-success {
+    background: #0A341F;
+    border: 1px solid #3A5F48;
+    color: #77D68E;
+}
+
+html[data-theme="dark"] .ccis-role-chip {
+    border: 1px solid #3A5F48;
+    color: #77D68E;
 }
