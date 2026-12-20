@@ -59,7 +59,8 @@ class ActivityLogController extends Controller
             ->when($request->input('q'), fn ($q, $text) => $q->where(fn ($w) => $w
                 ->where('description', 'like', "%$text%")
                 ->orWhere('subject', 'like', "%$text%")
-                ->orWhere('action', 'like', "%$text%")))
+                ->orWhere('user_name', 'like', "%$text%")
+                ->orWhereIn('action', ActivityLog::actionsNamed($text))))
             ->latest('created_at')->latest('id');
     }
 }

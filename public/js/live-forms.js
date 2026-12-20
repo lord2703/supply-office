@@ -3,7 +3,7 @@
     if (!window.Idiomorph || !window.fetch || !window.DOMParser) return;
 
     // Parts of the page that are updated
-    const REGIONS = ['.page-body', '.ccis-page-body', '.sidebar-nav', '.ccis-nav'];
+    const REGIONS = ['.page-body', '.ccis-page-body', '.sidebar-nav', '.ccis-nav', '.topbar-name', '.ccis-user-name'];
 
     const css = `
     .app-toast-wrap {
@@ -162,7 +162,7 @@
             const newRegion = doc.querySelector(sel);
             if (!oldRegion || !newRegion) continue;
 
-            Idiomorph.morph(oldRegion, newRegion, {
+            Idiomorph.morph(oldRegion, [...newRegion.childNodes], {
                 morphStyle: 'innerHTML',
                 callbacks: {
                     beforeNodeMorphed(oldNode) {

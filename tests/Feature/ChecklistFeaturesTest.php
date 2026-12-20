@@ -36,7 +36,7 @@ class ChecklistFeaturesTest extends TestCase
         $this->assertSame($pr->pr_no, $log->subject);
         $this->assertSame('supply-admin', $log->user_name);
         $this->assertStringContainsString('approved', $log->description);
-        $this->assertSame('CCIS requests approve', $log->action_label);
+        $this->assertSame('Approved purchase request', $log->action_label);
 
         $this->actingAs($admin)->post(route('admin.ccis-requests.approve', $pr), ['unit_cost' => 5]);
         $this->assertSame('refused', ActivityLog::latest('id')->first()->status);
@@ -63,7 +63,9 @@ class ChecklistFeaturesTest extends TestCase
         ActivityLog::record('admin.po.approve', 'PO-0001 approved.', 'PO-0001', 'success', $admin);
 
         $this->actingAs($admin)->get(route('admin.activity-log.index'))
-            ->assertOk()->assertSee('PO-0001 approved.')->assertSee('PO approve');
+            ->assertOk()->assertSee('PO-0001 approved.')->assertSee('Approved purchase order');
+        $this->actingAs($admin)->get(route('admin.activity-log.index', ['q' => 'approved purchase']))
+            ->assertOk()->assertSee('PO-0001 approved.');
         $this->actingAs($admin)->get(route('admin.activity-log.index', ['q' => 'nothing-matches']))
             ->assertOk()->assertDontSee('PO-0001 approved.');
         $csv = $this->actingAs($admin)->get(route('admin.activity-log.export'))->assertOk()->streamedContent();

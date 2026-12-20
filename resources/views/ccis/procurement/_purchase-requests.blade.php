@@ -71,7 +71,7 @@
                     <td>{{ $act->activity_date?->format('M d, Y') ?? '—' }}</td>
                     <td>
                         @if($act->attachment_path)
-                        <a href="{{ $act->attachment_url }}" target="_blank" style="color:#2563EB;font-size:12.5px">
+                        <a href="{{ $act->attachment_url }}" target="_blank" class="ios-link">
                             <i class="fas fa-file-pdf"></i> {{ \Illuminate\Support\Str::limit($act->attachment_original_name ?? 'View PDF', 24) }}
                         </a>
                         @else
@@ -93,9 +93,9 @@
                         @endif
                     </td>
                     <td>
-                        <button type="button" class="ccis-btn ccis-btn-ghost ccis-btn-sm"
-                                onclick="openAttachPdfModal({{ $act->id }}, '{{ addslashes($act->name) }}')">
-                            <i class="fas fa-paperclip"></i> {{ $act->attachment_path ? 'Replace' : 'Attach' }} PDF
+                        <button type="button" class="icon-act"
+                                onclick="openAttachPdfModal({{ $act->id }}, '{{ addslashes($act->name) }}')" title="{{ $act->attachment_path ? 'Replace' : 'Attach' }} PDF" aria-label="{{ $act->attachment_path ? 'Replace' : 'Attach' }} PDF">
+                            <i class="fas fa-paperclip"></i>
                         </button>
                     </td>
                 </tr>
@@ -221,7 +221,7 @@
                         @endif
                         @if($req->legacy_stock_flow && ($latestPo = $req->purchaseOrders->sortByDesc('id')->first()))
                         <a href="{{ route('ccis.procurement.index', 'purchase-orders') }}"
-                           style="display:block;font-size:11px;color:#1D4ED8;font-weight:600;margin-top:2px;text-decoration:none">
+                           class="ios-link">
                             <i class="fas fa-file-contract"></i>
                             {{ $latestPo->po_no }} · {{ ucfirst($latestPo->status) }}
                         </a>
@@ -229,12 +229,11 @@
                     </td>
                     <td class="pr-qty-cell">
                         {{ $req->quantity_requested }} {{ $req->unit }}
-                        @if($req->quantity_approved)
+                        @if($req->quantity_approved && $req->quantity_approved != $req->quantity_requested)
                         <span class="pr-sub pr-approved">{{ $req->quantity_approved }} approved</span>
                         @endif
                         @if(!is_null($req->unit_cost))
-                        <span class="pr-sub">Est. ₱{{ number_format($req->unit_cost * $req->quantity_requested, 2) }}
-                            <span>(₱{{ number_format($req->unit_cost, 2) }} / {{ $req->unit }})</span></span>
+                        <span class="pr-sub">Est. ₱{{ number_format($req->unit_cost * $req->quantity_requested, 2) }}</span>
                         @endif
                     </td>
                     <td>
@@ -269,14 +268,14 @@
                             {{-- Old stock flow: raise a PO for what stock couldn't cover --}}
                             @if($req->legacy_stock_flow && !$req->po_generated && $req->procurementShortfall() > 0)
                             <a href="{{ route('ccis.procurement.index', 'purchase-orders') }}?from={{ $req->id }}"
-                               class="ccis-btn ccis-btn-primary ccis-btn-sm"
-                               title="Order the {{ $req->procurementShortfall() }} {{ $req->unit }} stock couldn't cover">
-                                <i class="fas fa-file-contract"></i> Raise PO
+                               class="icon-act"
+                               title="Order the {{ $req->procurementShortfall() }} {{ $req->unit }} stock couldn't cover" aria-label="Order the {{ $req->procurementShortfall() }} {{ $req->unit }} stock couldn't cover">
+                                <i class="fas fa-file-contract"></i>
                             </a>
                             @endif
 
-                            <button class="ccis-btn ccis-btn-ghost ccis-btn-sm" onclick="openThread({{ $req->id }})">
-                                <i class="fas fa-message"></i> Chat
+                            <button class="icon-act" onclick="openThread({{ $req->id }})" title="Chat" aria-label="Chat">
+                                <i class="fas fa-message"></i>
                                 @if($unreadMsgCount > 0)
                                 <span data-unread-for="{{ $req->id }}" title="Unread messages"
                                       style="background:#EF4444;color:#fff;padding:1px 5px;border-radius:10px;font-size:10px">
@@ -290,28 +289,28 @@
                                   data-confirm="Accept the partial quantity offered for {{ $req->item_description }}?" data-confirm-title="Agree to Partial Offer" data-confirm-ok="Agree" data-confirm-variant="success"
                                   data-req-agree="{{ $req->id }}">
                                 @csrf
-                                <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm">
-                                    <i class="fas fa-check"></i> Agree
+                                <button type="submit" class="icon-act" title="Agree" aria-label="Agree">
+                                    <i class="fas fa-check"></i>
                                 </button>
                             </form>
-                            <button class="ccis-btn ccis-btn-danger ccis-btn-sm"
+                            <button class="icon-act"
                                     data-req-disagree="{{ $req->id }}"
-                                    onclick="openDisagreeModal({{ $req->id }}, '{{ addslashes($req->item_description) }}', {{ $req->quantity_approved }}, '{{ $req->unit }}')">
-                                <i class="fas fa-xmark"></i> Decline
+                                    onclick="openDisagreeModal({{ $req->id }}, '{{ addslashes($req->item_description) }}', {{ $req->quantity_approved }}, '{{ $req->unit }}')" title="Decline" aria-label="Decline">
+                                <i class="fas fa-xmark"></i>
                             </button>
                             @else
                             <form method="POST" action="{{ route('ccis.requests.agree', $req->id) }}"
                                   data-confirm="Accept the partial quantity offered for {{ $req->item_description }}?" data-confirm-title="Agree to Partial Offer" data-confirm-ok="Agree" data-confirm-variant="success"
                                   data-req-agree="{{ $req->id }}" style="display:none">
                                 @csrf
-                                <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm">
-                                    <i class="fas fa-check"></i> Agree
+                                <button type="submit" class="icon-act" title="Agree" aria-label="Agree">
+                                    <i class="fas fa-check"></i>
                                 </button>
                             </form>
-                            <button class="ccis-btn ccis-btn-danger ccis-btn-sm"
+                            <button class="icon-act"
                                     data-req-disagree="{{ $req->id }}" style="display:none"
-                                    onclick="openDisagreeModal({{ $req->id }}, '{{ addslashes($req->item_description) }}', {{ $req->quantity_approved ?? 0 }}, '{{ $req->unit }}')">
-                                <i class="fas fa-xmark"></i> Decline
+                                    onclick="openDisagreeModal({{ $req->id }}, '{{ addslashes($req->item_description) }}', {{ $req->quantity_approved ?? 0 }}, '{{ $req->unit }}')" title="Decline" aria-label="Decline">
+                                <i class="fas fa-xmark"></i>
                             </button>
                             @endif
                         </div>
@@ -437,10 +436,6 @@
               enctype="multipart/form-data">
             @csrf
             <div class="ccis-modal-body">
-                <div style="background:#EAF3E4;border:1px solid #A9D18E;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#1E3A0F">
-                    <i class="fas fa-circle-info"></i> If you have your department's Activity Design document (PDF), attach
-                    it now, or add it later. Once approved, you can submit Purchase Request items against it.
-                </div>
 
                 <div class="ccis-form-group">
                     <label for="actName">Activity Name <span class="ccis-req">*</span></label>
@@ -510,9 +505,9 @@
         </div>
         <div class="ccis-modal-body" id="msgThread" style="max-height:340px;overflow-y:auto"></div>
         <form onsubmit="return false" style="display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--ccis-border)">
-            <input type="text" id="msgInput" placeholder="Type a message..." autocomplete="off"
+            <input type="text" id="msgInput" placeholder="Message" autocomplete="off"
                    style="flex:1;padding:9px 12px;border:1.5px solid var(--ccis-border);border-radius:9px;font-size:13px;font-family:inherit">
-            <button type="button" class="ccis-btn ccis-btn-primary ccis-btn-sm" onclick="sendMessage()">
+            <button type="button" class="ccis-btn ccis-btn-primary ccis-btn-sm" onclick="sendMessage()" aria-label="Send">
                 <i class="fas fa-paper-plane"></i>
             </button>
         </form>

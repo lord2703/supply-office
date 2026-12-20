@@ -24,9 +24,6 @@
     <div class="ccis-card-title" style="margin-bottom:6px">
         <i class="fas fa-truck-ramp-box" style="color:#B45309"></i> Delivered to You: Please Inspect
     </div>
-    <p style="font-size:12.5px;color:var(--ccis-muted);margin:0 0 8px">
-        Check that the items match the Purchase Order (item, quantity, condition), then accept or reject them.
-    </p>
     @foreach($toInspect as $iar)
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #FDE68A">
         <div>
@@ -93,23 +90,22 @@
                     <td>
                         <div class="ccis-row-actions">
                         @if($iar->status === 'for_inspection')
-                        @include('ccis.procurement._iar-inspect-buttons', ['iar' => $iar])
+                        @include('ccis.procurement._iar-inspect-buttons', ['iar' => $iar, 'iconsOnly' => true])
                         {{-- Accepted: request the issue (RIS) --}}
                         @elseif($iar->isAccepted() && !$iar->activeRis())
                         <form method="POST" action="{{ route('ccis.procurement.iar.request-ris', $iar->id) }}"
                   data-confirm="Ask the Supply Office to issue these items to you?" data-confirm-title="Request Issue (RIS)" data-confirm-ok="Request Issue" data-confirm-variant="primary">
                             @csrf
-                            <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm"><i class="fas fa-dolly"></i> Request Issue (RIS)</button>
+                            <button type="submit" class="icon-act" title="Request Issue (RIS)" aria-label="Request Issue (RIS)"><i class="fas fa-dolly"></i></button>
                         </form>
                         @elseif($iarRis = $iar->activeRis())
                         <a href="{{ route('ccis.procurement.index', 'requisitions') }}"
-                           class="ccis-btn ccis-btn-sm {{ $iarRis->received_at ? 'ccis-btn-success' : 'ccis-btn-info' }}"
-                           title="Open the Requisition (RIS) tab">
+                           class="icon-act"
+                           title="{{ $iarRis->ris_no }}: {{ $iarRis->received_at ? 'Received' : ucfirst($iarRis->status) }}" aria-label="{{ $iarRis->ris_no }}: {{ $iarRis->received_at ? 'Received' : ucfirst($iarRis->status) }}">
                             <i class="fas {{ $iarRis->received_at ? 'fa-circle-check' : 'fa-dolly' }}"></i>
-                            {{ $iarRis->ris_no }} · {{ $iarRis->received_at ? 'Received' : ucfirst($iarRis->status) }}
                         </a>
                         @endif
-                        <a href="{{ route('ccis.procurement.iar.print', $iar->id) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Print IAR">
+                        <a href="{{ route('ccis.procurement.iar.print', $iar->id) }}" target="_blank" class="icon-act" title="Print IAR" aria-label="Print IAR">
                             <i class="fas fa-print"></i>
                         </a>
                         </div>
@@ -144,12 +140,12 @@
                     <label for="iarAcceptQty">Quantity accepted <span style="color:#DC2626">*</span></label>
                     <input type="number" name="quantity_accepted" id="iarAcceptQty" min="1" required>
                     <p style="font-size:11.5px;color:var(--ccis-muted);margin-top:5px">
-                        <i class="fas fa-circle-info"></i> <span id="iarAcceptHint">Lower it if some items were missing. This records a partial delivery.</span>
+                        <span id="iarAcceptHint">Lower it if some items are missing.</span>
                     </p>
                 </div>
                 <div class="ccis-form-group">
                     <label for="iarAcceptRemarks">Inspection remarks</label>
-                    <textarea name="remarks" id="iarAcceptRemarks" rows="2" placeholder="Optional, e.g. all items in good condition"></textarea>
+                    <textarea name="remarks" id="iarAcceptRemarks" rows="2" placeholder="Optional"></textarea>
                 </div>
             </div>
             <div class="ccis-modal-footer">
@@ -172,7 +168,7 @@
             <div class="ccis-modal-body">
                 <p style="font-size:13px;color:var(--ccis-muted);margin:0 0 12px">
                     <strong id="iarRejectItem" style="color:#0F172A"></strong><br>
-                    The Supply Office will be notified to bring the correct item. You'll inspect it again once it's redelivered.
+                    The Supply Office will bring a replacement.
                 </p>
                 <div class="ccis-form-group">
                     <label for="iarRejectReason">What's wrong with it? <span style="font-weight:500;color:var(--ccis-muted)">(optional)</span></label>

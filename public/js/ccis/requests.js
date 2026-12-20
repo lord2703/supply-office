@@ -292,12 +292,9 @@ function loadThread(id, quiet = false) {
             return `
             <div style="display:flex;flex-direction:column;align-items:${isMe ? 'flex-end' : 'flex-start'};gap:3px">
                 <span style="font-size:11px;color:#64748b;padding:0 4px">
-                    ${isMe ? 'You' : 'Supply Office'} &nbsp;·&nbsp; ${escapeHtml(m.time)}
+                    ${isMe ? 'You' : 'Supply Office'} &nbsp;${escapeHtml(m.time)}
                 </span>
-                <div style="max-width:82%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;
-                    ${isMe
-                        ? 'background:#DCFCE7;border:1px solid #BBF7D0;border-bottom-right-radius:3px;color:#14532D;'
-                        : 'background:#F1F5F9;border:1px solid #E2E8F0;border-bottom-left-radius:3px;color:#334155;'}">
+                <div class="msg-bubble ${isMe ? 'ccis' : 'admin'}">
                     ${escapeHtml(m.message)}
                 </div>
             </div>`;

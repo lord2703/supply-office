@@ -23,6 +23,32 @@ class LoginAttempt extends Model
         return $this->belongsTo(User::class);
     }
 
+    // Checks if the attempt came from a phone or tablet.
+    public function getIsMobileAttribute(): bool
+    {
+        return (bool) preg_match('/Mobile|Android|iPhone|iPad/i', (string) $this->user_agent);
+    }
+
+    // Gets the browser and system used, e.g. "Chrome on Windows".
+    public function getDeviceAttribute(): string
+    {
+        $find = function (array $names): ?string {
+            foreach ($names as $pattern => $name) {
+                if (preg_match("/$pattern/i", (string) $this->user_agent)) {
+                    return $name;
+                }
+            }
+            return null;
+        };
+
+        $browser = $find(['Edg' => 'Edge', 'OPR|Opera' => 'Opera', 'SamsungBrowser' => 'Samsung Internet',
+            'Firefox|FxiOS' => 'Firefox', 'Chrome|CriOS' => 'Chrome', 'Safari' => 'Safari']);
+        $system = $find(['iPhone' => 'iPhone', 'iPad' => 'iPad', 'Android' => 'Android',
+            'Windows' => 'Windows', 'Mac OS' => 'Mac', 'Linux' => 'Linux']);
+
+        return implode(' on ', array_filter([$browser, $system])) ?: 'Unknown device';
+    }
+
     // Gets the failed attempts of the last few hours.
     public static function recentFailures(int $hours = 24)
     {

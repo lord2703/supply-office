@@ -2,47 +2,22 @@
 @php
     $p = $req->procurementProgress();
     $steps = ['PR', 'PO', 'Delivered', 'IAR', 'RIS', 'Received'];
-    $accent = $side === 'ccis' ? '#16A34A' : '#D9622B';
     $myTurn = $p && $p['actor'] === $side;
 @endphp
 @if($p)
-<div style="min-width:230px">
-    <div style="display:flex;align-items:center;gap:3px;margin-bottom:5px" aria-label="Progress: step {{ min($p['step'] + 1, 6) }} of 6">
+<div class="pr-progress">
+    <ol class="pr-track" role="img" aria-label="Step {{ min($p['step'] + 1, 6) }} of 6: {{ $steps[min($p['step'], 5)] }}" @if($myTurn) title="{{ $p['todo'] }}" @endif>
         @foreach($steps as $i => $label)
-        @php
-            $done    = $i < $p['step'];
-            $current = $i === $p['step'];
-        @endphp
-        <span title="{{ $label }}" style="display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;white-space:nowrap;
-              color:{{ $done ? $accent : ($current ? '#B45309' : '#64748B') }}">
-            <span style="width:9px;height:9px;border-radius:50%;display:inline-block;
-                  background:{{ $done ? $accent : '#fff' }};
-                  border:2px solid {{ $done ? $accent : ($current ? '#F59E0B' : '#CBD5E1') }}"></span>
-            {{ $label }}
-        </span>
-        @if(!$loop->last)<span style="width:6px;height:2px;background:{{ $done ? $accent : '#E2E8F0' }}"></span>@endif
+        <li class="{{ $i < $p['step'] ? 'done' : ($i === $p['step'] ? 'current' : '') }}" title="{{ $label }}"></li>
         @endforeach
-    </div>
+    </ol>
 
-    <div style="font-size:11.5px;font-weight:600;color:{{ $p['stage'] === 'received' ? $accent : ($myTurn ? '#B45309' : '#64748B') }}">
-        @if($p['stage'] === 'received')
-            <i class="fas fa-circle-check"></i> Completed, received {{ $req->confirmed_received_at?->format('M d, Y') }}
-        @elseif($myTurn)
-            <i class="fas fa-hand-point-right"></i> Your turn: {{ $p['todo'] }}
-        @else
-            <i class="fas fa-hourglass-half"></i> {{ $p['label'] }}
-        @endif
+    {{-- On this side's turn the button below says what to do --}}
+    @unless($myTurn)
+    <div class="pr-stage {{ $p['stage'] === 'received' ? 'received' : '' }}">
+        {{ $p['stage'] === 'received' ? 'Received ' . $req->confirmed_received_at?->format('M d, Y') : $p['label'] }}
     </div>
-
-    @if($p['po'] || $p['iar'] || $p['ris'])
-    <div style="font-size:10.5px;color:#64748b;margin-top:2px">
-        {{ collect([
-            $p['po']?->po_no,
-            $p['iar']?->iar_no,
-            $p['ris']?->ris_no,
-        ])->filter()->implode(' · ') }}
-    </div>
-    @endif
+    @endunless
 
     {{-- Next-step action — each portal supplies its own --}}
     @if($myTurn && !empty($actions))

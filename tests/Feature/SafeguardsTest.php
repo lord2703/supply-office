@@ -100,12 +100,12 @@ class SafeguardsTest extends TestCase
             'requester_id' => $this->ccis->id, 'department_id' => Department::ccisId(), 'item_description' => 'Paper',
             'category' => 'Stationery', 'unit' => 'reams', 'quantity_requested' => 1, 'purpose' => 'x', 'status' => 'pending',
         ]);
-        $this->actingAs($this->admin)->delete(route('admin.settings.users.destroy', $this->ccis))->assertSessionHasErrors('error');
+        $this->actingAs($this->admin)->delete(route('admin.users.destroy', $this->ccis))->assertSessionHasErrors('error');
         $this->assertNotNull(User::find($this->ccis->id));
         $this->assertSame(1, ItemRequest::where('requester_id', $this->ccis->id)->count());
 
         $spare = User::factory()->create();
-        $this->actingAs($this->admin)->delete(route('admin.settings.users.destroy', $spare))->assertSessionHas('success');
+        $this->actingAs($this->admin)->delete(route('admin.users.destroy', $spare))->assertSessionHas('success');
         $this->assertNull(User::find($spare->id));
     }
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="{{ versioned_asset('js/theme.js') }}"></script>
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
@@ -11,8 +11,9 @@
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/transactions.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
+    @include('partials.app-style')
 </head>
 <body>
 
@@ -97,7 +98,6 @@
                     <th>Type</th>
                     <th>Item</th>
                     <th>Category</th>
-                    <th>Qty</th>
                     <th>Recipient</th>
                     <th>Remarks</th>
                     <th>Action</th>
@@ -114,14 +114,13 @@
                     </td>
                     <td class="item-name-cell">{{ $txn->inventoryItem->name ?? '—' }}</td>
                     <td>{{ $txn->inventoryItem->category ?? '—' }}</td>
-                    <td class="txn-qty {{ $txn->isStockIn() ? 'in' : 'out' }}">{{ $txn->isStockIn() ? '+' : '−' }}{{ $txn->quantity }} {{ $txn->inventoryItem->unit ?? '' }}</td>
                     <td>{{ $txn->recipient ?? '—' }}</td>
                     <td>{{ $txn->remarks ?? '—' }}</td>
                     <td>
                         <div class="txn-actions">
                             @if($doc = $txn->document())
-                            <a class="btn-doc" href="{{ $doc['url'] }}" target="_blank" rel="noopener">
-                                <i class="fas {{ $doc['icon'] }}"></i> {{ $doc['label'] }}
+                            <a class="icon-act" href="{{ $doc['url'] }}" target="_blank" rel="noopener" title="{{ $doc['label'] }}" aria-label="{{ $doc['label'] }}">
+                                <i class="fas {{ $doc['icon'] }}"></i>
                             </a>
                             @endif
                             @unless($txn->isAutomatic())
@@ -129,7 +128,7 @@
                                   data-confirm="Delete this transaction? The stock will be restored."
                                   data-confirm-title="Delete Transaction" data-confirm-ok="Delete" data-confirm-variant="danger">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="btn-delete" title="Delete">
+                                <button type="submit" class="icon-act" title="Delete" aria-label="Delete">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </form>
@@ -139,7 +138,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="empty-row">
+                    <td colspan="8" class="empty-row">
                         <i class="fas fa-inbox"></i> No transactions recorded yet.
                     </td>
                 </tr>

@@ -105,22 +105,22 @@
                             <td>
                                 <div class="action-btns">
                                     @if($r->status === 'pending')
-                                    <button class="btn-approve" title="Issue Items"
-                                            onclick="RISForm.openIssue({{ $r }})">
+                                    <button class="icon-act" title="Issue Items"
+                                            onclick="RISForm.openIssue({{ $r }})" aria-label="Issue Items">
                                         <i class="fas fa-box-open"></i>
                                     </button>
                                     <form method="POST" action="{{ route('admin.ris.deny', $r->id) }}"
                                           data-confirm="Deny {{ $r->ris_no }}? CCIS will be notified."
                                   data-confirm-title="Deny Requisition" data-confirm-ok="Deny" data-confirm-variant="danger">
                                         @csrf
-                                        <button type="submit" class="btn-reject" title="Deny">
+                                        <button type="submit" class="icon-act" title="Deny" aria-label="Deny">
                                             <i class="fas fa-xmark"></i>
                                         </button>
                                     </form>
                                     @endif
 
                                     <a href="{{ route('admin.ris.print', $r) }}"
-                                       target="_blank" class="btn-edit" title="Print RIS">
+                                       target="_blank" class="icon-act" title="Print RIS" aria-label="Print RIS">
                                         <i class="fas fa-print"></i>
                                     </a>
                                 </div>

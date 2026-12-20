@@ -8,8 +8,7 @@
     };
 @endphp
 @if($adminTab)
-<a href="{{ route('admin.procurement.index', $adminTab[0]) }}"
-   style="display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;color:#D9622B">
-    {{ $adminTab[1] }} <i class="fas fa-arrow-right"></i>
+<a href="{{ route('admin.procurement.index', $adminTab[0]) }}" class="ios-link">
+    {{ $adminTab[1] }}
 </a>
 @endif

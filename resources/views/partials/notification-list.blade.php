@@ -13,7 +13,7 @@
                 </span>
                 <span class="notif-page-msg">{{ $n->message }}</span>
                 <span class="notif-page-time">
-                    {{ $n->created_at->format('M d, Y h:i A') }} · {{ $n->created_at->diffForHumans() }}
+                    {{ $n->created_at->diffForHumans() }}
                 </span>
             </span>
         </a>

@@ -45,4 +45,8 @@ html {
         max-width: 100%;
         overflow-x: auto;
     }
+
+    .sig-box {
+        min-width: 0;
+    }
 }

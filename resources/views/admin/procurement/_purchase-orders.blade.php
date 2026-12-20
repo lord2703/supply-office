@@ -122,29 +122,29 @@
 
                             {{-- Pending: approve or reject --}}
                             @if($po->status === 'pending')
-                            <button type="button" class="btn-approve" title="Approve & set cost"
+                            <button type="button" class="icon-act" title="Approve & set cost"
                                     onclick="openPoCostModal(this)" data-mode="approve"
                                     data-url="{{ route('admin.po.approve', $po->id) }}" data-no="{{ $po->po_no }}"
                                     data-item="{{ $po->item_description }}" data-qty="{{ $po->quantity }}" data-unit="{{ $po->unit }}"
                                     data-cost="{{ $po->itemRequest?->unit_cost }}" data-estimate="{{ $po->itemRequest?->unit_cost }}"
-                                    data-terms="{{ $po->delivery_terms }}" data-remarks="{{ $po->remarks }}">
+                                    data-terms="{{ $po->delivery_terms }}" data-remarks="{{ $po->remarks }}" aria-label="Approve & set cost">
                                 <i class="fas fa-check"></i>
                             </button>
-                            <button type="button" class="btn-delete" title="Reject"
+                            <button type="button" class="icon-act" title="Reject"
                                     onclick="openPoRejectModal({{ $po->id }}, '{{ addslashes($po->item_description) }}', this)"
-                                    data-terms="{{ $po->delivery_terms }}" data-remarks="{{ $po->remarks }}">
+                                    data-terms="{{ $po->delivery_terms }}" data-remarks="{{ $po->remarks }}" aria-label="Reject">
                                 <i class="fas fa-xmark"></i>
                             </button>
                             @endif
 
                             {{-- Approved / processing: change the cost --}}
                             @if(in_array($po->status, ['approved', 'processing'], true))
-                            <button type="button" class="btn-edit" title="Edit cost"
+                            <button type="button" class="icon-act" title="Edit cost"
                                     onclick="openPoCostModal(this)" data-mode="edit"
                                     data-url="{{ route('admin.po.cost', $po->id) }}" data-no="{{ $po->po_no }}"
                                     data-item="{{ $po->item_description }}" data-qty="{{ $po->quantity }}" data-unit="{{ $po->unit }}"
                                     data-cost="{{ $po->unit_cost }}" data-estimate="{{ $po->itemRequest?->unit_cost }}"
-                                    data-terms="{{ $po->delivery_terms }}" data-remarks="{{ $po->remarks }}">
+                                    data-terms="{{ $po->delivery_terms }}" data-remarks="{{ $po->remarks }}" aria-label="Edit cost">
                                 <i class="fas fa-peso-sign"></i>
                             </button>
                             @endif
@@ -154,7 +154,7 @@
                             <form method="POST" action="{{ route('admin.po.process', $po->id) }}"
                   data-confirm="Mark {{ $po->po_no }} as processing with the supplier?" data-confirm-title="Start Processing" data-confirm-ok="Mark Processing" data-confirm-variant="primary">
                                 @csrf
-                                <button type="submit" class="btn-pr" title="Mark as Processing">
+                                <button type="submit" class="icon-act" title="Mark as Processing" aria-label="Mark as Processing">
                                     <i class="fas fa-gear"></i>
                                 </button>
                             </form>
@@ -162,7 +162,7 @@
                                   data-confirm="Cancel {{ $po->po_no }}? This cannot be undone."
                                   data-confirm-title="Cancel Purchase Order" data-confirm-ok="Cancel PO" data-confirm-variant="danger">
                                 @csrf
-                                <button type="submit" class="btn-delete" title="Cancel">
+                                <button type="submit" class="icon-act" title="Cancel" aria-label="Cancel">
                                     <i class="fas fa-ban"></i>
                                 </button>
                             </form>
@@ -170,15 +170,15 @@
 
                             {{-- Processing: deliver --}}
                             @if($po->status === 'processing')
-                            <button class="btn-approve" title="Mark as Delivered"
-                                    onclick="openDeliverModal({{ $po->id }}, '{{ $po->po_no }}')">
+                            <button class="icon-act" title="Mark as Delivered"
+                                    onclick="openDeliverModal({{ $po->id }}, '{{ $po->po_no }}')" aria-label="Mark as Delivered">
                                 <i class="fas fa-truck"></i>
                             </button>
                             <form method="POST" action="{{ route('admin.po.cancel', $po->id) }}"
                                   data-confirm="Cancel {{ $po->po_no }}? This cannot be undone."
                                   data-confirm-title="Cancel Purchase Order" data-confirm-ok="Cancel PO" data-confirm-variant="danger">
                                 @csrf
-                                <button type="submit" class="btn-delete" title="Cancel">
+                                <button type="submit" class="icon-act" title="Cancel" aria-label="Cancel">
                                     <i class="fas fa-ban"></i>
                                 </button>
                             </form>
@@ -186,17 +186,17 @@
 
                             {{-- Delivered: link to its IAR --}}
                             @if($po->status === 'delivered' && $po->iar)
+                            @php $iarNote = $po->iar->iar_no . ': ' . match($po->iar->status) { 'for_inspection' => 'CCIS inspecting', 'rejected' => 'Rejected, redeliver', default => ucfirst($po->iar->status) }; @endphp
                             <a href="{{ route('admin.procurement.index', 'inspections') }}"
-                               style="font-size:11.5px;font-weight:600;color:{{ $po->iar->status === 'rejected' ? '#DC2626' : '#1D4ED8' }};white-space:nowrap"
-                               title="{{ $po->iar->status === 'for_inspection' ? 'Waiting for CCIS to inspect' : '' }}">
-                                <i class="fas fa-clipboard-check"></i> {{ $po->iar->iar_no }} ·
-                                {{ match($po->iar->status) { 'for_inspection' => 'CCIS inspecting', 'rejected' => 'Rejected, redeliver', default => ucfirst($po->iar->status) } }}
+                               class="icon-act {{ $po->iar->status === 'rejected' ? 'needs-you' : '' }}"
+                               title="{{ $iarNote }}" aria-label="{{ $iarNote }}" data-po-iar>
+                                <i class="fas fa-clipboard-check"></i>
                             </a>
                             @endif
 
                             {{-- Print --}}
                             <a href="{{ route('admin.po.print', $po->id) }}"
-                               target="_blank" class="btn-edit" title="Print PO">
+                               target="_blank" class="icon-act" title="Print PO" aria-label="Print PO">
                                 <i class="fas fa-print"></i>
                             </a>
 
@@ -243,7 +243,7 @@
                            oninput="updatePoCostTotal()">
                     <small id="poCostEstimate" style="display:block;margin-top:4px;font-size:11.5px;color:#64748b"></small>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;font-size:13px">
+                <div class="ios-note total">
                     <span style="color:#64748b">Total cost</span>
                     <strong id="poCostTotal" style="font-size:15px;color:#0F172A">₱0.00</strong>
                 </div>
@@ -309,11 +309,10 @@
                 <div class="form-group">
                     <label for="fieldSignatory">Received By (Signatory) <span class="req">*</span></label>
                     <input type="text" name="signatory" id="fieldSignatory" autocomplete="off"
-                           placeholder="Full name of the CCIS person who received the items" required
+                           placeholder="Full name" required
                            value="{{ old('signatory') }}">
                     <small style="color:var(--muted);font-size:11.5px;margin-top:3px;display:block">
-                        <i class="fas fa-info-circle"></i> This name will appear on the printed PO.
-                        CCIS is then asked to inspect the items (IAR).
+                        Shown on the printed PO.
                     </small>
                 </div>
             </div>

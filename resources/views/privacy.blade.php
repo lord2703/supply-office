@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
     <title>Privacy Notice — Supply Office | UA-TLMC</title>
+    <script src="{{ versioned_asset('js/theme.js') }}"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ versioned_asset('css/privacy.css') }}">
 </head>
 <body>
@@ -13,7 +15,7 @@
         <img src="{{ asset('images/ua-logo.png') }}" alt="University of Antique logo" class="privacy-logo">
         <div>
             <h1>Privacy Notice</h1>
-            <p class="privacy-sub">{{ $appSettings['system_name'] }} · {{ $appSettings['institution'] }}</p>
+            <p class="privacy-sub">{{ $appSettings['system_name'] }}<br>{{ $appSettings['institution'] }}</p>
         </div>
     </header>
 
@@ -77,7 +79,7 @@
         Data Protection Officer.
     </p>
 
-    <p class="privacy-back"><a href="{{ route('login') }}">&larr; Back to sign in</a></p>
+    <p class="privacy-back"><a href="{{ route('login') }}">Back to sign in</a></p>
 </main>
 </body>
 </html>

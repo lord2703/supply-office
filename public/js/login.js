@@ -36,11 +36,6 @@
         if (!group || !errorEl) return;
         group.classList.add('has-error');
         errorEl.textContent = msg;
-        const input = group.querySelector('input');
-        if (input) {
-            input.style.borderColor = 'var(--error)';
-            input.style.boxShadow   = '0 0 0 3px rgba(217,105,92,0.12)';
-        }
     }
 
     // Clears the error of a field.
@@ -48,11 +43,6 @@
         if (!group || !errorEl) return;
         group.classList.remove('has-error');
         errorEl.textContent = '';
-        const input = group.querySelector('input');
-        if (input) {
-            input.style.borderColor = '';
-            input.style.boxShadow   = '';
-        }
     }
 
     usernameInput?.addEventListener('input', () => clearError(usernameGroup, usernameError));
@@ -95,18 +85,6 @@
             loginBtn.classList.add('loading');
             loginBtn.disabled = true;
         }
-    });
-})();
-
-// Highlight the focused field
-(function () {
-    document.querySelectorAll('.input-wrapper input').forEach(input => {
-        input.addEventListener('focus', () => {
-            input.closest('.form-group')?.querySelector('label')?.classList.add('focused');
-        });
-        input.addEventListener('blur', () => {
-            input.closest('.form-group')?.querySelector('label')?.classList.remove('focused');
-        });
     });
 })();
 

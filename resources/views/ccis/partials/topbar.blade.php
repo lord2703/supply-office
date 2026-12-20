@@ -41,7 +41,7 @@
             <button class="ccis-topbar-user" id="ccisUserBtn" type="button">
                 <div class="ccis-topbar-avatar"><i class="fas fa-user"></i></div>
                 <div>
-                    <span style="font-size:13px;font-weight:600">{{ Auth::user()->name }}</span>
+                    <span class="topbar-name" style="font-size:13px;font-weight:600">{{ Auth::user()->name }}</span>
                     <span style="font-size:11px;color:#15803D;display:block">CCIS</span>
                 </div>
                 <i class="fas fa-chevron-down" style="font-size:10px;color:#15803D;margin-left:2px"></i>
@@ -62,6 +62,8 @@
         </div>
     </div>
 </header>
+
+<h1 class="ios-title">{{ $pageTitle ?? 'Dashboard' }}</h1>
 
 <style>
     .ccis-user-wrapper {
@@ -164,7 +166,7 @@
 <script>window.APP_BASE = @json(request()->getBaseUrl());</script>
 <script src="{{ versioned_asset('js/ccis/partials/topbar.js') }}"></script>
 {{-- Styled confirm and notice dialogs --}}
-<script src="{{ versioned_asset('js/confirm-dialog.js') }}" data-accent="#16A34A"></script>
+<script src="{{ versioned_asset('js/confirm-dialog.js') }}" data-accent="#1F7F37"></script>
 {{-- Submits forms without reloading the page. --}}
 <div id="pageFlash" hidden
      data-success="{{ session('success') }}" data-error="{{ session('error') }}"

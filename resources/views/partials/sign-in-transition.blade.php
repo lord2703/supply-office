@@ -14,7 +14,7 @@
         </div>
         <p class="signin-hello">Welcome back,</p>
         <p class="signin-name">{{ Auth::user()->name }}</p>
-        <p class="signin-portal">{{ $portal === 'admin' ? 'Supply Office' : 'CCIS Portal' }} · {{ $appSettings['institution'] }}</p>
+        <p class="signin-portal">{{ $portal === 'admin' ? 'Supply Office' : 'CCIS Portal' }}<br>{{ $appSettings['institution'] }}</p>
     </div>
 </div>
 <script src="{{ versioned_asset('js/sign-in-transition.js') }}"></script>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LoginAttempt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -15,11 +16,9 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        return match ($user->role) {
-            'admin' => view('admin.profile'),
-            'ccis'  => view('ccis.profile'),
-            default => view('admin.profile'),
-        };
+        return view($user->isCcis() ? 'ccis.profile' : 'admin.profile', [
+            'signIns' => LoginAttempt::where('user_id', $user->id)->latest('id')->limit(6)->get(),
+        ]);
     }
 
     // Updates the name and email.
@@ -27,9 +26,9 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
         $data = $request->validate([
-            'name'  => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-        ]);
+            'name'  => 'required|string|max:255|unique:users,name,' . $user->id,
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+        ], ['name.unique' => 'That username is already taken.']);
         $user->update($data);
         return back()->with('success', 'Profile updated successfully.');
     }

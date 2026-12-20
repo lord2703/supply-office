@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="{{ versioned_asset('js/theme.js') }}"></script>
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
@@ -11,8 +11,9 @@
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/inventory.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
+    @include('partials.app-style')
 </head>
 <body>
 
@@ -43,6 +44,7 @@
                     <div style="font-size:12.5px;color:var(--muted);white-space:nowrap">
                         Total value: <strong style="color:var(--text);font-size:14px">₱{{ number_format($totalValue, 2) }}</strong>
                     </div>
+                    <a href="#itemFormCard" class="ios-jump"><i class="fas fa-plus"></i> Add</a>
                     <div class="search-box">
                         <i class="fas fa-magnifying-glass"></i>
                         <input type="text" id="searchInput" autocomplete="off" placeholder="Search items...">
@@ -107,11 +109,11 @@
                             </td>
                             <td>
                                 <div class="action-btns">
-                                    <a class="btn-stock-card" href="{{ route('admin.inventory.stock-card', $item) }}"
-                                       target="_blank" rel="noopener" title="Stock card">
+                                    <a class="icon-act" href="{{ route('admin.inventory.stock-card', $item) }}"
+                                       target="_blank" rel="noopener" title="Stock card" aria-label="Stock card">
                                         <i class="fas fa-clipboard-list"></i>
                                     </a>
-                                    <button class="btn-edit" onclick="openEdit({{ $item }})" title="Edit">
+                                    <button class="icon-act" onclick="openEdit({{ $item }})" title="Edit" aria-label="Edit">
                                         <i class="fas fa-pen"></i>
                                     </button>
                                     <form method="POST"
@@ -119,7 +121,7 @@
                                           data-confirm="Delete this item from the inventory? This cannot be undone."
                                   data-confirm-title="Delete Item" data-confirm-ok="Delete" data-confirm-variant="danger">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn-delete" title="Delete">
+                                        <button type="submit" class="icon-act" title="Delete" aria-label="Delete">
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </form>
@@ -205,9 +207,6 @@
                     <input type="number" name="unit_price" id="fieldPrice" autocomplete="off"
                            placeholder="0.00" min="0" step="0.01"
                            value="{{ old('unit_price') }}">
-                    <small style="display:block;margin-top:4px;font-size:11.5px;color:var(--muted)">
-                        Standard price per unit. Used as the starting estimate on CCIS Purchase Requests.
-                    </small>
                 </div>
 
                 <div class="form-group">

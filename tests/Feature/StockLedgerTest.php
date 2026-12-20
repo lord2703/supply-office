@@ -167,7 +167,7 @@ class StockLedgerTest extends TestCase
 
         // Only the manual stock-out has a delete button
         $html = $this->get(route('admin.transactions.index'))->getContent();
-        $this->assertSame(1, substr_count($html, 'class="btn-delete"'));
+        $this->assertSame(1, substr_count($html, ' title="Delete"'));
     }
 
     public function test_only_manual_stock_outs_can_be_deleted(): void

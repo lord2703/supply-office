@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="{{ versioned_asset('js/theme.js') }}"></script>
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
@@ -11,8 +11,9 @@
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/transactions.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
+    @include('partials.app-style')
 </head>
 <body>
 
@@ -23,18 +24,8 @@
         <div class="page-body" data-live-refresh>
 
 <div class="section-card">
-    <div class="section-header">
-        <div class="section-title-row">
-            <i class="fas fa-list-check"></i>
-            <h3>Activity Log</h3>
-        </div>
-        <a href="{{ route('admin.activity-log.export', request()->query()) }}" class="btn-excel">
-            <i class="fas fa-file-excel"></i> Export
-        </a>
-    </div>
-
     {{-- Filters --}}
-    <form method="GET" action="{{ route('admin.activity-log.index') }}" class="proc-filters" style="margin-bottom:16px">
+    <form method="GET" action="{{ route('admin.activity-log.index') }}" class="proc-filters log-filters">
         <label class="sr-only" for="logUser">User</label>
         <select name="user_id" id="logUser" class="filter-select">
             <option value="">All users</option>
@@ -48,19 +39,24 @@
             <option value="success" @selected(($filters['status'] ?? '') === 'success')>Done</option>
             <option value="refused" @selected(($filters['status'] ?? '') === 'refused')>Refused</option>
         </select>
-        <label class="sr-only" for="logFrom">From</label>
-        <input type="date" name="date_from" id="logFrom" class="filter-select" value="{{ $filters['date_from'] ?? '' }}">
-        <label class="sr-only" for="logTo">To</label>
-        <input type="date" name="date_to" id="logTo" class="filter-select" value="{{ $filters['date_to'] ?? '' }}">
+        <label class="log-date" for="logFrom">From
+            <input type="date" name="date_from" id="logFrom" class="filter-select" value="{{ $filters['date_from'] ?? '' }}">
+        </label>
+        <label class="log-date" for="logTo">To
+            <input type="date" name="date_to" id="logTo" class="filter-select" value="{{ $filters['date_to'] ?? '' }}">
+        </label>
         <div class="search-box">
             <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
             <label class="sr-only" for="logSearch">Search</label>
-            <input type="text" name="q" id="logSearch" autocomplete="off" placeholder="Search actions or records..." value="{{ $filters['q'] ?? '' }}">
+            <input type="text" name="q" id="logSearch" autocomplete="off" placeholder="Search" value="{{ $filters['q'] ?? '' }}">
         </div>
         <button type="submit" class="btn-print"><i class="fas fa-filter"></i> Filter</button>
         @if(array_filter($filters))
             <a href="{{ route('admin.activity-log.index') }}" class="btn-print">Clear</a>
         @endif
+        <a href="{{ route('admin.activity-log.export', request()->query()) }}" class="btn-excel">
+            <i class="fas fa-file-excel"></i> Export
+        </a>
     </form>
 
     @if($errors->any())
@@ -71,41 +67,40 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Date &amp; Time</th>
-                    <th>User</th>
                     <th>Action</th>
-                    <th>Record</th>
-                    <th>Details</th>
-                    <th>Result</th>
+                    <th>User</th>
+                    <th>Date</th>
                     <th>IP Address</th>
+                    <th>Result</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($logs as $log)
                 <tr>
-                    <td style="white-space:nowrap">
-                        {{ $log->created_at?->format('M d, Y') }}
-                        <div style="font-size:11.5px;color:#64748B">{{ $log->created_at?->format('h:i A') }}</div>
-                    </td>
+                    @php
+                        $details = rtrim((string) $log->description, '.') === $log->action_label ? '' : (string) $log->description;
+                        $record  = $log->subject && !str_contains($details, \Illuminate\Support\Str::after($log->subject, ': ')) ? $log->subject : '';
+                    @endphp
                     <td>
-                        <span class="item-name-cell">{{ $log->user?->name ?? $log->user_name ?? '—' }}</span>
-                        <div style="font-size:11.5px;color:#64748B">{{ $log->role === 'ccis' ? 'CCIS' : ucfirst((string) $log->role) }}</div>
+                        <div class="log-action">{{ $log->action_label }}</div>
+                        @if($details || $record)
+                            <div class="log-details">{{ trim($record . ' ' . $details) }}</div>
+                        @endif
                     </td>
-                    <td style="white-space:nowrap">{{ $log->action_label }}</td>
-                    <td style="white-space:nowrap">{{ $log->subject ?? '—' }}</td>
-                    <td style="min-width:220px">{{ $log->description }}</td>
+                    <td>{{ $log->user?->name ?? $log->user_name ?? '—' }}</td>
+                    <td class="log-date-cell"><span>{{ $log->created_at?->format('M j, Y') }}</span> <span>{{ $log->created_at?->format('g:i A') }}</span></td>
+                    <td>{{ $log->ip_address ?? '—' }}</td>
                     <td>
                         @if($log->status === 'success')
-                            <span class="status-badge in">Done</span>
+                            <span class="log-done">Done</span>
                         @else
                             <span class="status-badge out">Refused</span>
                         @endif
                     </td>
-                    <td style="white-space:nowrap">{{ $log->ip_address ?? '—' }}</td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="empty-row">
+                    <td colspan="5" class="empty-row">
                         <i class="fas fa-list-check"></i> No activity recorded{{ array_filter($filters) ? ' for these filters' : ' yet' }}.
                     </td>
                 </tr>

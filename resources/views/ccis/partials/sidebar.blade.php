@@ -16,7 +16,7 @@
         <div class="ccis-divider"></div>
 
         <nav class="ccis-nav">
-            <p class="ccis-nav-label">MAIN MENU</p>
+            <p class="ccis-nav-label">Requests</p>
 
             <a href="{{ route('ccis.dashboard') }}"
                class="ccis-nav-item {{ request()->routeIs('ccis.dashboard') ? 'active' : '' }}">
@@ -55,7 +55,7 @@
             </a>
 
             <div class="ccis-divider" style="margin:8px 0 6px"></div>
-            <p class="ccis-nav-label">ACCOUNT</p>
+            <p class="ccis-nav-label">Account</p>
 
             <a href="{{ route('ccis.profile') }}"
                class="ccis-nav-item {{ request()->routeIs('ccis.profile') ? 'active' : '' }}">
@@ -80,5 +80,16 @@
             </form>
         </div>
     </aside>
+
+@include('partials.tab-bar', [
+    'tabs' => [
+        ['ccis.dashboard', 'ccis.dashboard', 'fa-gauge-high', 'Dashboard', 0],
+        ['ccis.procurement.index', 'ccis.procurement.*', 'fa-file-invoice', 'Procurement', $procPending],
+        ['ccis.inventory.index', 'ccis.inventory*', 'fa-boxes-stacked', 'Inventory', 0],
+        ['ccis.reports.index', 'ccis.reports*', 'fa-chart-bar', 'Reports', 0],
+        ['ccis.profile', 'ccis.profile', 'fa-user-circle', 'Profile', 0],
+    ],
+])
+
 
 <script src="{{ versioned_asset('js/ccis/partials/sidebar.js') }}"></script>

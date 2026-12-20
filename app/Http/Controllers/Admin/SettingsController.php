@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
-use App\Models\User;
 use Illuminate\Http\Request;
 
 // System settings page.
@@ -14,9 +13,8 @@ class SettingsController extends Controller
     public function index()
     {
         $settings = Setting::values();
-        $users    = User::orderBy('name')->get();
 
-        return view('admin.settings', compact('settings', 'users'));
+        return view('admin.settings', compact('settings'));
     }
 
     // Saves the system settings.

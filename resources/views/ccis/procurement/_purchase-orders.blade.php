@@ -87,7 +87,7 @@
                             </div>
                             @if($po->status === 'delivered' && $po->iar?->status === 'for_inspection')
                             <a href="{{ route('ccis.procurement.index', 'inspections') }}"
-                               style="display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;color:#B45309">
+                               class="ios-link">
                                 <i class="fas fa-clipboard-check"></i> Delivered, inspect it now
                             </a>
                             @elseif($po->iar?->status === 'rejected')
@@ -101,18 +101,18 @@
                     <td>
                         {{-- Editable until the Supply Office reviews it --}}
                         @if($po->status === 'pending')
-                        <button type="button" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Edit PO"
+                        <button type="button" class="icon-act" title="Edit PO"
                                 onclick="openEditPo(this)"
                                 data-url="{{ route('ccis.procurement.po.update', $po->id) }}"
                                 data-no="{{ $po->po_no }}"
                                 data-item="{{ $po->item_description }} — {{ $po->quantity }} {{ $po->unit }}"
                                 data-terms="{{ $po->delivery_terms }}"
-                                data-remarks="{{ $po->remarks }}">
-                            <i class="fas fa-pen"></i> Edit
+                                data-remarks="{{ $po->remarks }}" aria-label="Edit PO">
+                            <i class="fas fa-pen"></i>
                         </button>
                         @endif
                         @if(in_array($po->status, ['approved','processing','delivered']))
-                        <a href="{{ route('ccis.procurement.po.print', $po->id) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Print PO">
+                        <a href="{{ route('ccis.procurement.po.print', $po->id) }}" target="_blank" class="icon-act" title="Print PO" aria-label="Print PO">
                             <i class="fas fa-print"></i>
                         </a>
                         @endif
@@ -143,9 +143,6 @@
                 <div class="ccis-form-group">
                     <label for="editPoItem">Item</label>
                     <input type="text" id="editPoItem" readonly style="background:#F1F5F9">
-                    <p style="font-size:11.5px;color:var(--ccis-muted);margin-top:5px">
-                        <i class="fas fa-circle-info"></i> The item and quantity come from the Purchase Request.
-                    </p>
                 </div>
                 <div class="ccis-form-group">
                     <label for="editPoTerms">Delivery Terms</label>

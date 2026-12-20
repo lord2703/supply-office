@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="{{ versioned_asset('js/theme.js') }}"></script>
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
@@ -11,8 +11,9 @@
     <link rel="stylesheet" href="{{ versioned_asset('css/ccis/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ versioned_asset('css/ccis/dashboard.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
+    @include('partials.app-style')
 </head>
 <body>
 @include('partials.sign-in-transition', ['portal' => 'ccis'])
@@ -25,15 +26,8 @@
         @include('ccis.partials.topbar', ['pageTitle' => 'Dashboard'])
         <div class="ccis-page-body" data-live-refresh>
 
-{{-- Welcome --}}
-<div class="ccis-welcome-banner">
-    <div>
-        <h2>
-            Welcome back, {{ Auth::user()->name }}! <i class="fas fa-circle-check" style="color:#bbf7d0;"></i>
-        </h2>
-        <p>Here's your request overview for today.</p>
-    </div>
-    <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" class="ccis-btn" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3)">
+<div class="ios-lede">
+    <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" class="ccis-btn ccis-btn-primary">
         <i class="fas fa-plus"></i> New Request
     </a>
 </div>
@@ -118,7 +112,7 @@
                     <tr>
                         <td colspan="5" class="ccis-empty-row">
                             <i class="fas fa-inbox"></i> No requests yet.
-                            <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" style="color:var(--ccis-primary);font-weight:600;margin-left:6px">Submit your first request →</a>
+                            <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" style="color:var(--ccis-primary);font-weight:600;margin-left:6px">Submit your first request</a>
                         </td>
                     </tr>
                     @endforelse
@@ -146,9 +140,6 @@
             <div style="flex:1;min-width:0">
                 <div style="font-size:12.5px;font-weight:600;{{ $notif->is_read ? 'color:#64748b' : 'color:#0f172a' }}">
                     {{ $notif->title }}
-                </div>
-                <div style="font-size:11.5px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                    {{ $notif->message }}
                 </div>
                 <div style="font-size:11px;color:#64748b;margin-top:3px">
                     {{ $notif->created_at->diffForHumans() }}

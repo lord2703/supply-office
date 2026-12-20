@@ -21,16 +21,16 @@ function startDashboard() {
             datasets: [{
                 label: 'Stock',
                 data: window.DASHBOARD_DATA.categoryTotals,
-                backgroundColor: ['rgba(217,98,43,.85)','rgba(46,140,93,.85)','rgba(217,119,6,.85)','rgba(124,109,196,.85)','rgba(220,38,38,.85)'],
-                borderRadius: 8, borderSkipped: false,
+                backgroundColor: '#E0602E',
+                maxBarThickness: 64, borderRadius: 6, borderSkipped: false,
             }]
         },
         options: {
             responsive: true, maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                x: { grid: { display: false }, ticks: { color: '#6E6759' }, border: { display: false } },
-                y: { grid: { color: '#F0EBE1' }, ticks: { color: '#6E6759' }, border: { display: false } }
+                x: { grid: { display: false }, ticks: { color: '#6C6C70' }, border: { display: false } },
+                y: { grid: { color: '#E5E5EA' }, ticks: { color: '#6C6C70' }, border: { display: false } }
             }
         }
     });
@@ -43,8 +43,8 @@ function startDashboard() {
             datasets: [{
                 label: 'Stock Out',
                 data: window.DASHBOARD_DATA.trendTotals,
-                borderColor: '#D9622B', backgroundColor: 'rgba(217,98,43,.08)',
-                borderWidth: 2.5, pointBackgroundColor: '#D9622B',
+                borderColor: '#E0602E', backgroundColor: 'rgba(224,96,46,.1)',
+                borderWidth: 2.5, pointBackgroundColor: '#E0602E',
                 pointBorderColor: '#fff', pointBorderWidth: 2,
                 pointRadius: 5, fill: true, tension: 0.4,
             }]
@@ -53,8 +53,8 @@ function startDashboard() {
             responsive: true, maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                x: { grid: { display: false }, ticks: { color: '#6E6759' }, border: { display: false } },
-                y: { grid: { color: '#F0EBE1' }, ticks: { color: '#6E6759' }, border: { display: false } }
+                x: { grid: { display: false }, ticks: { color: '#6C6C70' }, border: { display: false } },
+                y: { grid: { color: '#E5E5EA' }, ticks: { color: '#6C6C70' }, border: { display: false } }
             }
         }
     });

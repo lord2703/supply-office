@@ -77,6 +77,8 @@
     </div>
 </header>
 
+<h1 class="ios-title">{{ $pageTitle ?? 'Dashboard' }}</h1>
+
 <style>
     .topbar-user-wrapper {
         position: relative;
@@ -178,7 +180,7 @@
 <script>window.APP_BASE = @json(request()->getBaseUrl());</script>
 <script src="{{ versioned_asset('js/admin/partials/topbar.js') }}"></script>
 {{-- Styled confirm and notice dialogs --}}
-<script src="{{ versioned_asset('js/confirm-dialog.js') }}" data-accent="#D9622B"></script>
+<script src="{{ versioned_asset('js/confirm-dialog.js') }}" data-accent="#C93400"></script>
 {{-- Submits forms without reloading the page. --}}
 <div id="pageFlash" hidden
      data-success="{{ session('success') }}" data-error="{{ session('error') }}"

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="{{ versioned_asset('js/theme.js') }}"></script>
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
@@ -11,8 +11,9 @@
     <link rel="stylesheet" href="{{ versioned_asset('css/ccis/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ versioned_asset('css/ccis/inventory.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
+    @include('partials.app-style')
 </head>
 <body>
 
@@ -39,18 +40,6 @@
             <div class="ccis-stat-label">Total Units on Hand</div>
             <div class="ccis-stat-value">{{ $totalUnits }}</div>
         </div>
-    </div>
-</div>
-
-{{-- Note --}}
-<div class="ccis-card" style="margin-bottom:20px;background:var(--ccis-light);border-color:#BBF7D0">
-    <div style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#15803D">
-        <i class="fas fa-circle-info" style="margin-top:2px"></i>
-        <span>
-            This is CCIS's own supply on hand, separate from the Supply Office's central stockroom.
-            Quantities here increase automatically whenever the Supply Office issues an approved request to CCIS.
-            To request more of an item, go to <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" style="color:#15803D;font-weight:700">Purchase Requests</a>.
-        </span>
     </div>
 </div>
 
@@ -90,7 +79,7 @@
                 <tr>
                     <td colspan="5" class="ccis-empty-row">
                         <i class="fas fa-inbox"></i> No supply on hand yet.
-                        <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" style="color:var(--ccis-primary);font-weight:600;margin-left:6px">Submit a request →</a>
+                        <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" style="color:var(--ccis-primary);font-weight:600;margin-left:6px">Submit a request</a>
                     </td>
                 </tr>
                 @endforelse

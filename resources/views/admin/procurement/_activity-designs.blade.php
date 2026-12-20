@@ -93,7 +93,7 @@
                     <td>{{ $act->activity_date?->format('M d, Y') ?? '—' }}</td>
                     <td>
                         @if($act->attachment_path)
-                        <a href="{{ $act->attachment_url }}" target="_blank" style="color:#2563EB;font-size:12.5px">
+                        <a href="{{ $act->attachment_url }}" target="_blank" class="ios-link">
                             <i class="fas fa-file-pdf"></i> {{ \Illuminate\Support\Str::limit($act->attachment_original_name ?? 'View PDF', 24) }}
                         </a>
                         @else
@@ -117,19 +117,19 @@
                                   data-confirm="Approve the activity design “{{ $act->name }}”? CCIS will be notified."
                                   data-confirm-title="Approve Activity Design" data-confirm-ok="Approve" data-confirm-variant="success">
                                 @csrf
-                                <button type="submit" class="ad-btn" style="background:#16A34A;color:#fff">
-                                    <i class="fas fa-check"></i> Approve
+                                <button type="submit" class="icon-act" title="Approve" aria-label="Approve">
+                                    <i class="fas fa-check"></i>
                                 </button>
                             </form>
-                            <button class="ad-btn ad-btn-danger"
-                                    onclick="openRejectModal({{ $act->id }}, '{{ addslashes($act->name) }}')">
-                                <i class="fas fa-xmark"></i> Reject
+                            <button class="icon-act"
+                                    onclick="openRejectModal({{ $act->id }}, '{{ addslashes($act->name) }}')" title="Reject" aria-label="Reject">
+                                <i class="fas fa-xmark"></i>
                             </button>
                             @endif
                             @if($act->attachment_path)
                             <a href="{{ route('admin.activity-designs.print', $act) }}" target="_blank"
-                               class="ad-btn" style="background:#475569;color:#fff">
-                                <i class="fas fa-file-pdf"></i> View PDF
+                               class="icon-act" title="View PDF" aria-label="View PDF">
+                                <i class="fas fa-file-pdf"></i>
                             </a>
                             @endif
                         </div>
@@ -167,7 +167,7 @@
                     Reason for rejection <span style="color:#DC2626">*</span>
                 </label>
                 <textarea name="remarks" id="rejectRemarks" class="ad-textarea" maxlength="1000"
-                          placeholder="Explain why this activity design is being rejected. The department will see this."></textarea>
+                          placeholder="CCIS will see this."></textarea>
                 <span id="rejectError" style="display:none;color:#DC2626;font-size:12px;margin-top:4px"></span>
             </div>
             <div class="ad-modal-foot">

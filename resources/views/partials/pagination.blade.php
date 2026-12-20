@@ -1,5 +1,5 @@
 {{-- Page navigation for every list (set as the default in AppServiceProvider). --}}
-@if ($paginator->total() > 0)
+@if ($paginator->hasPages())
 <nav class="app-pagination" role="navigation" aria-label="Pages">
     <p class="app-pagination-info">
         Showing <strong>{{ $paginator->firstItem() }}–{{ $paginator->lastItem() }}</strong> of <strong>{{ $paginator->total() }}</strong>

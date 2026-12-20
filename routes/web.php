@@ -133,10 +133,13 @@ Route::middleware(['auth', 'role:admin', 'throttle:app'])
         // Settings
         Route::get('/settings',                   [SettingsController::class, 'index'])->name('settings.index');
         Route::put('/settings',                   [SettingsController::class, 'update'])->name('settings.update');
-        Route::get('/settings/users',             [UserManagementController::class, 'index'])->name('settings.users.index');
-        Route::post('/settings/users',            [UserManagementController::class, 'store'])->name('settings.users.store');
-        Route::put('/settings/users/{user}',      [UserManagementController::class, 'update'])->name('settings.users.update');
-        Route::delete('/settings/users/{user}',   [UserManagementController::class, 'destroy'])->name('settings.users.destroy');
+
+        // Users
+        Route::get('/users',                      [UserManagementController::class, 'index'])->name('users.index');
+        Route::post('/users',                     [UserManagementController::class, 'store'])->name('users.store');
+        Route::put('/users/{user}',               [UserManagementController::class, 'update'])->name('users.update');
+        Route::put('/users/{user}/password',      [UserManagementController::class, 'resetPassword'])->name('users.reset-password');
+        Route::delete('/users/{user}',            [UserManagementController::class, 'destroy'])->name('users.destroy');
 
         // Profile
         Route::get('/profile',          [ProfileController::class, 'index'])->name('profile.index');

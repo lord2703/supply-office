@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="{{ versioned_asset('js/theme.js') }}"></script>
     <link rel="icon" type="image/png" href="{{ asset('images/ua-logo.png') }}">
@@ -11,8 +11,9 @@
     <link rel="stylesheet" href="{{ versioned_asset('css/ccis/partials/topbar.css') }}">
     <link rel="stylesheet" href="{{ versioned_asset('css/ccis/reports.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
+    @include('partials.app-style')
 </head>
 <body>
 
@@ -105,24 +106,18 @@
                 <input type="text" id="rptSearch" autocomplete="off" placeholder="Search...">
             </div>
             <button type="button"
-                    onclick="printReport()"
-                    style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:#F8F9FC;border:1.5px solid var(--ccis-border,#E5E7EB);border-radius:10px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;white-space:nowrap;font-family:'Inter',sans-serif">
+                    onclick="printReport()" class="ccis-btn">
                 <i class="fas fa-print"></i> Print
             </button>
         </div>
     </div>
 
-    <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap">
-        <div style="padding:12px 18px;background:var(--ccis-light);border:1px solid #BBF7D0;border-radius:10px;font-size:13px">
-            <i class="fas fa-boxes-stacked" style="color:var(--ccis-primary)"></i>
-            <strong style="margin-left:6px">Total Items Approved:</strong> {{ $summary['total_qty'] }} units
-        </div>
-        <div style="padding:12px 18px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;font-size:13px">
-            <i class="fas fa-calendar" style="color:#C2410C"></i>
-            <strong style="margin-left:6px">Report Period:</strong>
+    <div class="report-meta">
+        <span>Total items approved: {{ $summary['total_qty'] }} units</span>
+        <span>Report period:
             {{ $dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('M d, Y') : 'All time' }}
             {{ $dateTo ? '— ' . \Carbon\Carbon::parse($dateTo)->format('M d, Y') : '' }}
-        </div>
+        </span>
     </div>
 
     <div class="ccis-table-wrapper">

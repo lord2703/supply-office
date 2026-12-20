@@ -42,9 +42,72 @@ class ActivityLog extends Model
         ]);
     }
 
+    // Plain names of the recorded actions.
+    private const LABELS = [
+        'login' => 'Signed in',
+        'logout' => 'Signed out',
+        'sessions.revoke' => 'Signed out other devices',
+        'admin.inventory.store' => 'Added inventory item',
+        'admin.inventory.update' => 'Updated inventory item',
+        'admin.inventory.destroy' => 'Deleted inventory item',
+        'admin.transactions.store' => 'Recorded transaction',
+        'admin.transactions.destroy' => 'Deleted transaction',
+        'admin.settings.update' => 'Changed settings',
+        'admin.users.store' => 'Added user',
+        'admin.users.update' => 'Updated user',
+        'admin.users.reset-password' => 'Reset password',
+        'admin.users.destroy' => 'Deleted user',
+        'admin.settings.users.store' => 'Added user',
+        'admin.settings.users.update' => 'Updated user',
+        'admin.settings.users.destroy' => 'Deleted user',
+        'admin.profile.update' => 'Updated profile',
+        'admin.profile.password.update' => 'Changed password',
+        'admin.po.approve' => 'Approved purchase order',
+        'admin.po.reject' => 'Rejected purchase order',
+        'admin.po.cost' => 'Changed purchase order cost',
+        'admin.po.process' => 'Processed purchase order',
+        'admin.po.deliver' => 'Delivered purchase order',
+        'admin.po.cancel' => 'Cancelled purchase order',
+        'admin.iar.redeliver' => 'Redelivered items',
+        'admin.ris.issue' => 'Issued items',
+        'admin.ris.deny' => 'Denied requisition',
+        'admin.activity-designs.approve' => 'Approved activity design',
+        'admin.activity-designs.reject' => 'Rejected activity design',
+        'admin.ccis-requests.approve' => 'Approved purchase request',
+        'admin.ccis-requests.disapprove' => 'Disapproved purchase request',
+        'admin.ccis-requests.mark-delivered' => 'Marked request as delivered',
+        'admin.ccis-requests.message' => 'Sent message',
+        'ccis.activities.store' => 'Submitted activity design',
+        'ccis.activities.attach-pdf' => 'Attached activity design PDF',
+        'ccis.requests.store' => 'Submitted purchase request',
+        'ccis.requests.agree' => 'Agreed to offer',
+        'ccis.requests.disagree' => 'Declined offer',
+        'ccis.requests.confirm-received' => 'Confirmed receipt',
+        'ccis.requests.message' => 'Sent message',
+        'ccis.profile.update' => 'Updated profile',
+        'ccis.profile.password.update' => 'Changed password',
+        'ccis.procurement.po.store' => 'Submitted purchase order',
+        'ccis.procurement.po.update' => 'Updated purchase order',
+        'ccis.procurement.iar.accept' => 'Accepted delivery',
+        'ccis.procurement.iar.reject' => 'Rejected delivery',
+        'ccis.procurement.iar.request-ris' => 'Requested issue of items',
+        'ccis.procurement.ris.store' => 'Submitted requisition',
+        'ccis.procurement.ris.confirm-received' => 'Confirmed receipt',
+    ];
+
+    // Gets the actions whose plain name contains the text.
+    public static function actionsNamed(string $text): array
+    {
+        return array_keys(array_filter(self::LABELS, fn ($label) => Str::contains($label, $text, true)));
+    }
+
     // Turns the action name into a readable label.
     public function getActionLabelAttribute(): string
     {
+        if (isset(self::LABELS[$this->action])) {
+            return self::LABELS[$this->action];
+        }
+
         $words = Str::of($this->action)
             ->replaceMatches('/^(admin|ccis)\./', '')
             ->replace(['.', '-', '_'], ' ')

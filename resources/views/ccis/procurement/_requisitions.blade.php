@@ -60,11 +60,11 @@
                               data-confirm="Confirm you received {{ $r->ris_no }}? The items will be added to My Inventory."
                               data-confirm-title="Confirm Receipt" data-confirm-ok="Confirm Receipt" data-confirm-variant="success">
                             @csrf
-                            <button type="submit" class="ccis-btn ccis-btn-primary ccis-btn-sm"><i class="fas fa-box-open"></i> Confirm Receipt</button>
+                            <button type="submit" class="icon-act" title="Confirm Receipt" aria-label="Confirm Receipt"><i class="fas fa-box-open"></i></button>
                         </form>
                         @endif
                         @if($r->status === 'issued')
-                        <a href="{{ route('ccis.procurement.ris.print', $r->id) }}" target="_blank" class="ccis-btn ccis-btn-ghost ccis-btn-sm" title="Print RIS">
+                        <a href="{{ route('ccis.procurement.ris.print', $r->id) }}" target="_blank" class="icon-act" title="Print RIS" aria-label="Print RIS">
                             <i class="fas fa-print"></i>
                         </a>
                         @endif

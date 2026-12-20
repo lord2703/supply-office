@@ -18,7 +18,7 @@
 
     <nav class="sidebar-nav">
 
-        <p class="nav-label">MAIN MENU</p>
+        <p class="nav-label">Supplies</p>
 
         <a href="{{ route('admin.dashboard') }}"
            class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
@@ -39,7 +39,7 @@
         </a>
 
         <div class="sidebar-divider" style="margin:8px 0 6px"></div>
-        <p class="nav-label">PROCUREMENT</p>
+        <p class="nav-label">Procurement</p>
 
         <a href="{{ route('admin.procurement.index') }}"
            class="nav-item {{ request()->routeIs('admin.procurement.*') ? 'active' : '' }}">
@@ -62,7 +62,7 @@
         </a>
 
         <div class="sidebar-divider" style="margin:8px 0 6px"></div>
-        <p class="nav-label">REPORTS &amp; ACCOUNT</p>
+        <p class="nav-label">Records and account</p>
 
         <a href="{{ route('admin.reports.index') }}"
            class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
@@ -74,6 +74,12 @@
            class="nav-item {{ request()->routeIs('admin.activity-log.*') ? 'active' : '' }}">
             <div class="nav-icon"><i class="fas fa-list-check"></i></div>
             <span class="nav-title">Activity Log</span>
+        </a>
+
+        <a href="{{ route('admin.users.index') }}"
+           class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+            <div class="nav-icon"><i class="fas fa-users"></i></div>
+            <span class="nav-title">Users</span>
         </a>
 
         <a href="{{ route('admin.settings.index') }}"
@@ -101,3 +107,13 @@
     </div>
 
 </aside>
+
+@include('partials.tab-bar', [
+    'tabs' => [
+        ['admin.dashboard', 'admin.dashboard', 'fa-gauge-high', 'Dashboard', 0],
+        ['admin.inventory.index', 'admin.inventory.*', 'fa-boxes', 'Inventory', 0],
+        ['admin.procurement.index', 'admin.procurement.*', 'fa-file-invoice', 'Procurement', $procPending],
+        ['admin.transactions.index', 'admin.transactions.*', 'fa-right-left', 'Transactions', 0],
+    ],
+    'more' => ['admin.reports.*', 'admin.activity-log.*', 'admin.users.*', 'admin.settings.*', 'admin.profile.*'],
+])

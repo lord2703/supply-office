@@ -1,4 +1,23 @@
-/* Privacy notice page */
+/* Privacy notice page, in the same look as css/ios.css */
+
+:root {
+    --page: #F2F2F7;
+    --group: #FFFFFF;
+    --ink: #000000;
+    --ink-2: #3C3C43;
+    --ink-3: #6C6C70;
+    --tint: #C93400;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #000000;
+    --group: #1C1C1E;
+    --ink: #FFFFFF;
+    --ink-2: #D1D1D6;
+    --ink-3: #A1A1A8;
+    --tint: #FF9F5A;
+}
 
 * {
     box-sizing: border-box;
@@ -7,54 +26,57 @@
 body {
     margin: 0;
     padding: 32px 16px;
-    background: #F4F0E8;
-    color: #221D15;
-    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    line-height: 1.65;
+    background: var(--page);
+    color: var(--ink);
+    font: 400 16px/1.55 -apple-system, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
 }
 
 .privacy {
-    max-width: 760px;
+    max-width: 720px;
     margin: 0 auto;
-    padding: 32px;
-    background: #FFFFFF;
+    padding: 32px 36px;
     border-radius: 16px;
-    box-shadow: 0 10px 40px rgba(80, 55, 30, 0.08);
+    background: var(--group);
 }
 
 .privacy-header {
     display: flex;
-    gap: 16px;
     align-items: center;
+    gap: 16px;
     margin-bottom: 20px;
 }
 
 .privacy-logo {
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
 }
 
 .privacy h1 {
     margin: 0;
-    font-size: 24px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
 }
 
 .privacy-sub {
     margin: 2px 0 0;
-    font-size: 13px;
-    color: #57524A;
+    font-size: 15px;
+    color: var(--ink-3);
 }
 
 .privacy h2 {
-    margin: 26px 0 8px;
-    font-size: 16px;
-    color: #B84F1E;
+    margin: 28px 0 6px;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.018em;
 }
 
-.privacy p,
+.privacy p:not(.privacy-sub),
 .privacy li {
-    font-size: 14.5px;
-    color: #3B352C;
+    color: var(--ink-2);
 }
 
 .privacy ul {
@@ -66,20 +88,30 @@ body {
 }
 
 .privacy a {
-    color: #B84F1E;
-    font-weight: 600;
+    color: var(--tint);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.privacy a:hover {
+    text-decoration: underline;
 }
 
 .privacy a:focus-visible {
-    outline: 3px solid rgba(217, 98, 43, 0.4);
+    border-radius: 4px;
+    outline: 3px solid var(--tint);
     outline-offset: 2px;
 }
 
 .privacy-back {
-    margin-top: 28px;
+    margin: 28px 0 0;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
+    body {
+        padding: 16px;
+    }
+
     .privacy {
         padding: 22px 18px;
     }

@@ -53,7 +53,7 @@
             </select>
             <div class="search-box">
                 <i class="fas fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" autocomplete="off" placeholder="Search PR no., item, requester...">
+                <input type="text" id="searchInput" autocomplete="off" placeholder="Search...">
             </div>
         </div>
     </div>
@@ -118,12 +118,11 @@
                     </td>
                     <td class="pr-qty-cell">
                         {{ $req->quantity_requested }} {{ $req->unit }}
-                        @if($req->quantity_approved)
+                        @if($req->quantity_approved && $req->quantity_approved != $req->quantity_requested)
                         <span class="pr-sub pr-approved">{{ $req->quantity_approved }} approved</span>
                         @endif
                         @if(!is_null($req->unit_cost))
-                        <span class="pr-sub">Est. ₱{{ number_format($req->unit_cost * $req->quantity_requested, 2) }}
-                            <span>(₱{{ number_format($req->unit_cost, 2) }} / {{ $req->unit }})</span></span>
+                        <span class="pr-sub">Est. ₱{{ number_format($req->unit_cost * $req->quantity_requested, 2) }}</span>
                         @endif
                     </td>
                     <td>
@@ -159,28 +158,27 @@
                         <div class="pr-actions">
                             @if($req->status === 'pending')
                                 {{-- Approve (sets the estimated unit cost) --}}
-                                <button type="button" class="btn-action btn-approve-act"
+                                <button type="button" class="icon-act"
                                         onclick="openPrApprove(this)"
                                         data-url="{{ route('admin.ccis-requests.approve', $req->id) }}"
                                         data-no="{{ $req->pr_no }}" data-item="{{ $req->item_description }}"
                                         data-qty="{{ $req->quantity_requested }}" data-unit="{{ $req->unit }}"
                                         data-cost="{{ $req->unit_cost ?? $req->inventoryItem?->unit_price }}"
                                         data-requester="{{ $req->requester->name ?? '' }}"
-                                        data-purpose="{{ $req->purpose }}" data-remarks="{{ $req->remarks }}">
-                                    <i class="fas fa-check"></i> Approve
+                                        data-purpose="{{ $req->purpose }}" data-remarks="{{ $req->remarks }}" title="Approve" aria-label="Approve">
+                                    <i class="fas fa-check"></i>
                                 </button>
 
-                                <button class="btn-action btn-disapprove-act"
-                                        onclick="openDisapprove({{ $req->id }}, '{{ addslashes($req->item_description) }}')">
-                                    <i class="fas fa-xmark"></i> Disapprove
+                                <button class="icon-act"
+                                        onclick="openDisapprove({{ $req->id }}, '{{ addslashes($req->item_description) }}')" title="Disapprove" aria-label="Disapprove">
+                                    <i class="fas fa-xmark"></i>
                                 </button>
                             @endif
 
                             {{-- Chat --}}
-                            <button class="btn-action"
-                                    style="background:#3B82F6;color:#fff;position:relative"
-                                    onclick="openThread({{ $req->id }})">
-                                <i class="fas fa-message"></i> Chat
+                            <button class="icon-act"
+                                    onclick="openThread({{ $req->id }})" title="Chat" aria-label="Chat">
+                                <i class="fas fa-message"></i>
                                 {{-- Unread messages from CCIS --}}
                                 @php $unreadMsgCount = $req->messages->where('sender_role', '!=', 'admin')->where('is_read', false)->count(); @endphp
                                 @if($unreadMsgCount > 0)
@@ -223,22 +221,19 @@
             @csrf
             <div class="modal-body">
                 <p id="prApproveItem" style="font-size:13px;color:#475569;margin-bottom:12px"></p>
-                <div id="prApproveWhy" style="margin-bottom:14px;padding:10px 12px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:9px;font-size:13px;color:#431407;line-height:1.5">
-                    <div style="font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#9A3F14;margin-bottom:3px">
+                <div id="prApproveWhy" class="ios-note">
+                    <div class="ios-note-title">
                         Justification from <span id="prApproveRequester">CCIS</span>
                     </div>
                     <div id="prApprovePurpose" style="white-space:pre-wrap;word-break:break-word"></div>
-                    <div id="prApproveRemarks" style="margin-top:6px;color:#7C2D12;white-space:pre-wrap;word-break:break-word"></div>
+                    <div id="prApproveRemarks" style="margin-top:6px;white-space:pre-wrap;word-break:break-word"></div>
                 </div>
                 <div class="form-group">
                     <label for="prApproveCost">Estimated Unit Cost (₱) <span class="req">*</span></label>
                     <input type="number" name="unit_cost" id="prApproveCost" step="0.01" min="0" required autocomplete="off"
                            oninput="updatePrApproveTotal()">
-                    <small style="display:block;margin-top:4px;font-size:11.5px;color:#64748b">
-                        Pre-filled from the catalog price. The actual cost is set when the PO is approved.
-                    </small>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;font-size:13px">
+                <div class="ios-note total">
                     <span style="color:#64748b">Estimated total</span>
                     <strong id="prApproveTotal" style="font-size:15px;color:#0F172A">₱0.00</strong>
                 </div>
@@ -267,8 +262,7 @@
         <form method="POST" id="disapproveForm">
             @csrf
             <div class="modal-body">
-                <div id="disapproveInfo"
-                     style="background:#FEE2E2;border:1px solid #FCA5A5;border-radius:9px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#991B1B;line-height:1.6">
+                <div id="disapproveInfo" class="ios-note">
                 </div>
                 <div class="form-group">
                     <label for="disapproveMessage">Reason (shown to CCIS)</label>
@@ -291,29 +285,11 @@
 <div class="modal-overlay" id="threadModal" style="display:none">
     <div class="modal-card" style="max-width:520px;width:95%;display:flex;flex-direction:column;max-height:85vh">
         <div class="modal-header">
-            <div style="display:flex;align-items:center;gap:10px">
-                <div style="width:36px;height:36px;background:linear-gradient(135deg,#3B82F6,#1D4ED8);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px">
-                    <i class="fas fa-message"></i>
-                </div>
-                <div>
-                    <h3 style="font-size:15px;font-weight:700;color:var(--text)">Request Thread</h3>
-                    <p style="font-size:11.5px;color:var(--muted);margin-top:1px">Messages between CCIS &amp; Supply Office</p>
-                </div>
-            </div>
+            <h3>Messages with CCIS</h3>
             <button type="button" class="modal-close"
                     onclick="document.getElementById('threadModal').style.display='none'">
                 <i class="fas fa-xmark"></i>
             </button>
-        </div>
-
-        {{-- Role legend --}}
-        <div style="display:flex;gap:8px;padding:10px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap">
-            <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#64748b">
-                <span style="width:10px;height:10px;border-radius:3px;background:#FDF1EA;border:1px solid #F0C9AE;display:inline-block"></span> Supply Office
-            </span>
-            <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#64748b">
-                <span style="width:10px;height:10px;border-radius:3px;background:#EDF6F1;border:1px solid #BEDDCC;display:inline-block"></span> CCIS
-            </span>
         </div>
 
         <div class="modal-body" style="flex:1;overflow-y:auto;padding:16px 20px">
@@ -325,8 +301,8 @@
         </div>
 
         <div class="msg-input-row">
-            <input type="text" id="msgInput" placeholder="Type a message and press Enter or click Send...">
-            <button type="button" class="msg-send-btn" onclick="sendMessage()">
+            <input type="text" id="msgInput" placeholder="Message">
+            <button type="button" class="msg-send-btn" onclick="sendMessage()" aria-label="Send">
                 <i class="fas fa-paper-plane"></i> Send
             </button>
         </div>

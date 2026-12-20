@@ -98,12 +98,11 @@ class SecurityAuditTest extends TestCase
         $this->get(route('ccis.dashboard'))->assertOk();
     }
 
-    public function test_an_admin_changing_their_own_password_in_settings_stays_signed_in(): void
+    public function test_an_admin_changing_their_own_password_on_the_users_page_stays_signed_in(): void
     {
         $admin = User::factory()->admin()->create();
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
-        $this->put(route('admin.settings.users.update', $admin), [
-            'name' => $admin->name, 'email' => $admin->email, 'role' => 'admin', 'status' => 'active',
+        $this->put(route('admin.users.reset-password', $admin), [
             'password' => 'NewPass2024', 'password_confirmation' => 'NewPass2024',
         ])->assertSessionHas('success');
         $this->get(route('admin.dashboard'))->assertOk();
@@ -114,17 +113,34 @@ class SecurityAuditTest extends TestCase
         $admin = User::factory()->admin()->create();
         $ccis = User::factory()->create(['name' => 'staff1']);
 
-        $this->actingAs($admin)->put(route('admin.settings.users.update', $ccis), [
+        $this->actingAs($admin)->put(route('admin.users.update', $ccis), [
             'name' => 'staff1', 'email' => $ccis->email, 'role' => 'admin', 'status' => 'inactive',
-            'password' => 'NewPass2024', 'password_confirmation' => 'NewPass2024',
         ])->assertSessionHas('success');
 
         $log = ActivityLog::latest('id')->first();
-        $this->assertSame('admin.settings.users.update', $log->action);
+        $this->assertSame('admin.users.update', $log->action);
         $this->assertSame('User: staff1', $log->subject);
         $this->assertStringContainsString('role: ccis → admin', $log->description);
         $this->assertStringContainsString('status: active → inactive', $log->description);
-        $this->assertStringContainsString('password changed', $log->description);
+    }
+
+    public function test_an_admin_can_reset_a_users_password(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $ccis = User::factory()->create(['name' => 'staff1']);
+        $url = route('admin.users.reset-password', $ccis);
+        $new = ['password' => 'NewPass2024', 'password_confirmation' => 'NewPass2024'];
+
+        $this->actingAs($ccis)->put($url, $new)->assertForbidden();
+        $this->actingAs($admin)->put($url, ['password' => 'short1', 'password_confirmation' => 'short1'])->assertSessionHasErrors('password');
+        $this->actingAs($admin)->put($url, ['password_confirmation' => 'Different2024'] + $new)->assertSessionHasErrors('password');
+        $this->assertTrue(Hash::check('password', $ccis->fresh()->password));
+
+        $this->actingAs($admin)->put($url, $new)->assertRedirect(route('admin.users.index'))->assertSessionHas('success');
+        $this->assertTrue(Hash::check('NewPass2024', $ccis->fresh()->password));
+
+        $log = ActivityLog::latest('id')->first();
+        $this->assertSame(['admin.users.reset-password', 'User: staff1'], [$log->action, $log->subject]);
         $this->assertStringNotContainsString('NewPass2024', $log->description);
     }
 
@@ -139,7 +155,7 @@ class SecurityAuditTest extends TestCase
         $admin = User::factory()->admin()->create();
         User::factory()->admin()->create();
         foreach ([['role' => 'ccis', 'status' => 'active'], ['role' => 'admin', 'status' => 'inactive']] as $change) {
-            $this->actingAs($admin)->put(route('admin.settings.users.update', $admin),
+            $this->actingAs($admin)->put(route('admin.users.update', $admin),
                 ['name' => $admin->name, 'email' => $admin->email] + $change)->assertSessionHasErrors('error');
         }
         $this->assertSame(['admin', 'active'], [$admin->fresh()->role, $admin->fresh()->status]);

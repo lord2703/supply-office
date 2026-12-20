@@ -147,13 +147,13 @@ class SecurityTest extends TestCase
         $admin = User::factory()->admin()->create();
         $base = ['name' => 'newuser', 'email' => 'new@example.com', 'role' => 'ccis', 'status' => 'active'];
 
-        $this->actingAs($admin)->post(route('admin.settings.users.store'),
+        $this->actingAs($admin)->post(route('admin.users.store'),
             $base + ['password' => 'onlyletters', 'password_confirmation' => 'onlyletters'])
             ->assertSessionHasErrors('password');
-        $this->actingAs($admin)->post(route('admin.settings.users.store'),
+        $this->actingAs($admin)->post(route('admin.users.store'),
             $base + ['password' => '12345678', 'password_confirmation' => '12345678'])
             ->assertSessionHasErrors('password');
-        $this->actingAs($admin)->post(route('admin.settings.users.store'),
+        $this->actingAs($admin)->post(route('admin.users.store'),
             $base + ['password' => 'supply2026', 'password_confirmation' => 'supply2026'])
             ->assertSessionHasNoErrors();
     }

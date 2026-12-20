@@ -116,18 +116,17 @@
                     <td>
                         <div class="action-btns">
                             @if($iar->status === 'rejected')
-                            <button type="button" class="btn-approve" title="Redeliver the correct item"
-                                    style="width:auto;padding:0 10px;gap:6px;font-size:12px;font-weight:600"
+                            <button type="button" class="icon-act" title="Redeliver the correct item"
                                     onclick="openRedeliver(this)"
                                     data-url="{{ route('admin.iar.redeliver', $iar->id) }}"
                                     data-no="{{ $iar->iar_no }}" data-item="{{ $iar->item_description }}"
-                                    data-reason="{{ $iar->rejection_reason }}">
-                                <i class="fas fa-truck"></i> Redeliver
+                                    data-reason="{{ $iar->rejection_reason }}" aria-label="Redeliver the correct item">
+                                <i class="fas fa-truck"></i>
                             </button>
                             @endif
 
                             <a href="{{ route('admin.iar.print', $iar) }}"
-                               target="_blank" class="btn-edit" title="Print IAR">
+                               target="_blank" class="icon-act" title="Print IAR" aria-label="Print IAR">
                                 <i class="fas fa-print"></i>
                             </a>
                         </div>
@@ -163,7 +162,7 @@
             <div class="modal-body">
                 <p style="font-size:13px;color:#475569;margin:0 0 10px">
                     <strong id="redeliverItem" style="color:#0F172A"></strong><br>
-                    Confirm the correct item has been brought to CCIS. It goes back to CCIS for inspection.
+                    Goes back to CCIS for inspection.
                 </p>
                 <p id="redeliverReason" style="font-size:12.5px;color:#DC2626;margin:0 0 12px"></p>
                 <div class="form-group">

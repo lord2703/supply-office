@@ -12,13 +12,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
-// Creates, updates and deletes user accounts.
+// Users page: creates, updates and deletes accounts, and resets passwords.
 class UserManagementController extends Controller
 {
-    // Redirects to the settings page.
+    // Shows the user accounts.
     public function index()
     {
-        return redirect()->route('admin.settings.index');
+        return view('admin.users', ['users' => User::orderBy('name')->get()]);
     }
 
     // Creates a user account.
@@ -35,7 +35,7 @@ class UserManagementController extends Controller
         $data['password'] = Hash::make($data['password']);
         User::create($data);
 
-        return redirect()->route('admin.settings.index')
+        return redirect()->route('admin.users.index')
             ->with('success', "User \"{$data['name']}\" created (role: {$data['role']}, status: {$data['status']}).");
     }
 
@@ -47,7 +47,6 @@ class UserManagementController extends Controller
             'email'    => 'required|email|max:255|unique:users,email,' . $user->id,
             'role'     => 'required|in:admin,ccis',
             'status'   => 'required|in:active,inactive',
-            'password' => ['nullable', 'confirmed', Password::defaults()],
         ]);
 
         if ($this->isSelf($user)) {
@@ -70,21 +69,32 @@ class UserManagementController extends Controller
 
         $changes = $this->describeChanges($user, $data);
 
-        if (!empty($data['password'])) {
-            $data['password'] = Hash::make($data['password']);
-        } else {
-            unset($data['password']);
-        }
-
         $user->update($data);
 
         if ($this->isSelf($user)) {
             Auth::setUser($user);
         }
 
-        return redirect()->route('admin.settings.index')->with('success', $changes
+        return redirect()->route('admin.users.index')->with('success', $changes
             ? "User \"{$user->name}\" updated: " . implode('; ', $changes) . '.'
             : 'User updated successfully (no changes).');
+    }
+
+    // Sets a new password on a user account.
+    public function resetPassword(Request $request, User $user)
+    {
+        $data = $request->validate([
+            'password' => ['required', 'confirmed', Password::defaults()],
+        ]);
+
+        $user->update(['password' => Hash::make($data['password'])]);
+
+        if ($this->isSelf($user)) {
+            Auth::setUser($user);
+        }
+
+        return redirect()->route('admin.users.index')
+            ->with('success', "Password reset for \"{$user->name}\".");
     }
 
     // Lists what an update changes on a user account.
@@ -95,9 +105,6 @@ class UserManagementController extends Controller
             if ((string) $user->{$field} !== (string) $data[$field]) {
                 $changes[] = "$field: {$user->{$field}} → {$data[$field]}";
             }
-        }
-        if (!empty($data['password'])) {
-            $changes[] = 'password changed';
         }
 
         return $changes;

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\LoginAttempt;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -13,7 +14,7 @@ class PageAccessTest extends TestCase
 
     private const ADMIN_PAGES = [
         '/admin/dashboard', '/admin/inventory', '/admin/transactions', '/admin/reports',
-        '/admin/settings', '/admin/profile',
+        '/admin/users', '/admin/settings', '/admin/profile',
         '/admin/procurement/purchase-requests', '/admin/procurement/activity-designs',
         '/admin/procurement/purchase-orders', '/admin/procurement/inspections',
         '/admin/procurement/requisitions',
@@ -67,5 +68,35 @@ class PageAccessTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertSame('CCIS Secretary', $ccis->fresh()->name);
+    }
+
+    public function test_profile_lists_only_the_users_own_sign_ins(): void
+    {
+        $ccis  = User::factory()->create();
+        $other = User::factory()->admin()->create();
+        $sign  = fn (User $user, string $ip, bool $ok) => LoginAttempt::create([
+            'username' => $user->name, 'user_id' => $user->id, 'ip_address' => $ip, 'successful' => $ok,
+            'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36',
+        ]);
+        $sign($ccis, '10.0.0.1', true);
+        $sign($ccis, '10.0.0.2', false);
+        $sign($other, '10.0.0.3', true);
+
+        $this->actingAs($ccis)->get('/ccis/profile')->assertOk()
+            ->assertSee('Chrome on Windows')->assertSee('10.0.0.1')
+            ->assertSee('10.0.0.2')->assertSee('Failed')
+            ->assertDontSee('10.0.0.3');
+    }
+
+    public function test_a_username_already_in_use_cannot_be_taken(): void
+    {
+        User::factory()->admin()->create(['name' => 'supply']);
+        $ccis = User::factory()->create(['name' => 'staff1']);
+
+        $this->actingAs($ccis)
+            ->put(route('ccis.profile.update'), ['name' => 'supply', 'email' => $ccis->email])
+            ->assertSessionHasErrors('name');
+
+        $this->assertSame('staff1', $ccis->fresh()->name);
     }
 }
