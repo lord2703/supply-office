@@ -13,7 +13,7 @@ class ItemRequest extends Model
         'requester_id', 'inventory_item_id', 'department_id', 'activity_id', 'is_custom_item',
         'item_description', 'category', 'unit',
         'quantity_requested', 'quantity_approved', 'unit_cost',
-        'purpose', 'needed_date', 'remarks',
+        'purpose', 'needed_date', 'remarks', 'requester_name', 'requester_title',
         'status', 'handled_by', 'handled_at',
         'delivered_at', 'delivered_by', 'confirmed_received_at',
         'po_generated',
@@ -77,6 +77,23 @@ class ItemRequest extends Model
     public function isConfirmedReceived(): bool
     {
         return $this->confirmed_received_at !== null;
+    }
+
+    // Gets the items submitted together with it, which share one printed PR. Closed items are left out.
+    public function submittedTogether()
+    {
+        return static::where('requester_id', $this->requester_id)
+            ->where('activity_id', $this->activity_id)
+            ->where('purpose', $this->purpose)
+            ->whereBetween('created_at', [$this->created_at->copy()->subSeconds(3), $this->created_at->copy()->addSeconds(3)])
+            ->where(fn($query) => $query->whereKey($this->id)->orWhereNotIn('status', ['disapproved', 'cancelled']))
+            ->orderBy('id')->get();
+    }
+
+    // Gets the name of the person who asked for it, or of the account on older requests.
+    public function getRequestedByAttribute(): string
+    {
+        return $this->requester_name ?: ($this->requester->name ?? '—');
     }
 
     // Gets the PR number.

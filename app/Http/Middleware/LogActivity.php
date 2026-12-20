@@ -51,7 +51,7 @@ class LogActivity
             if (!$value instanceof Model) {
                 continue;
             }
-            foreach (['pr_no', 'po_no', 'iar_no', 'ris_no', 'txn_no'] as $number) {
+            foreach (['ppmp_no', 'pr_no', 'po_no', 'iar_no', 'ris_no', 'txn_no'] as $number) {
                 if ($value->hasGetMutator($number)) {
                     return $value->{$number};
                 }

@@ -9,8 +9,8 @@
     <title>Procurement — UA-TLMC</title>
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/partials/sidebar.css') }}">
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/partials/topbar.css') }}">
-    @if($tab === 'activity-designs')
-    {{-- Activity Design tab styles --}}
+    @if(in_array($tab, ['activity-designs', 'ppmp'], true))
+    {{-- Activity Design and PPMP tab styles --}}
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/ccis-requests.css') }}">
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/activity-designs.css') }}">
     @elseif($tab === 'purchase-requests')
@@ -24,6 +24,9 @@
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/ris.css') }}">
     @endif
     <link rel="stylesheet" href="{{ versioned_asset('css/admin/procurement.css') }}">
+    @if($tab === 'ppmp')
+    <link rel="stylesheet" href="{{ versioned_asset('css/ppmp.css') }}">
+    @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -39,6 +42,13 @@
 
             {{-- Tabs (each tab is its own page load) --}}
             <div class="procurement-tabs">
+                <a href="{{ route('admin.procurement.index', 'ppmp') }}"
+                   class="procurement-tab {{ $tab === 'ppmp' ? 'active' : '' }}">
+                    <i class="fas fa-calendar-check"></i> PPMP
+                    @if($ppmpPending = \App\Models\Ppmp::where('status', 'submitted')->count())
+                    <span class="tab-badge">{{ $ppmpPending }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('admin.procurement.index', 'purchase-requests') }}"
                    class="procurement-tab {{ $tab === 'purchase-requests' ? 'active' : '' }}">
                     <i class="fas fa-file-invoice"></i> Purchase Request
@@ -73,7 +83,9 @@
                 </a>
             </div>
 
-            @if($tab === 'purchase-requests')
+            @if($tab === 'ppmp')
+                @include('admin.procurement._ppmp')
+            @elseif($tab === 'purchase-requests')
                 @include('admin.procurement._purchase-requests')
             @elseif($tab === 'activity-designs')
                 @include('admin.procurement._activity-designs')

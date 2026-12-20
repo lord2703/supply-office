@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ActivityAttachmentController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\GuideController;
 use App\Http\Controllers\ProfileController;
 
 // Admin Controllers
@@ -20,6 +21,7 @@ use App\Http\Controllers\Admin\IarController;
 use App\Http\Controllers\Admin\RisController;
 use App\Http\Controllers\Admin\ActivityDesignController;
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\PpmpController          as AdminPpmp;
 
 // CCIS Controllers
 use App\Http\Controllers\Ccis\DashboardController       as CcisDashboard;
@@ -27,6 +29,7 @@ use App\Http\Controllers\Ccis\RequestController         as CcisRequestCtrl;
 use App\Http\Controllers\Ccis\ReportController          as CcisReport;
 use App\Http\Controllers\Ccis\InventoryController       as CcisInventory;
 use App\Http\Controllers\Ccis\ProcurementController     as CcisProcurement;
+use App\Http\Controllers\Ccis\PpmpController            as CcisPpmp;
 
 // Public pages
 Route::post('/login',  [AuthController::class, 'login'])->middleware('throttle:login')->name('login.post');
@@ -53,6 +56,11 @@ Route::middleware(['auth', 'role:admin,ccis', 'throttle:app'])
     ->get('/activity-designs/{activity}/attachment', [ActivityAttachmentController::class, 'show'])
     ->name('activity-designs.attachment');
 
+// Remembers that the first-time tour was seen
+Route::middleware(['auth', 'throttle:app'])
+    ->post('/tour/done', [GuideController::class, 'tourDone'])
+    ->name('tour.done');
+
 // CCIS routes
 Route::middleware(['auth', 'role:ccis', 'throttle:app'])
     ->prefix('ccis')
@@ -62,6 +70,9 @@ Route::middleware(['auth', 'role:ccis', 'throttle:app'])
         Route::get('/reports',                  [CcisReport::class,      'index'])->name('reports.index');
         Route::get('/inventory',                [CcisInventory::class,   'index'])->name('inventory.index');
 
+        // User guide
+        Route::get('/guide',                    [GuideController::class, 'index'])->name('guide');
+
         // Activity Designs
         Route::post('/activities',              [CcisRequestCtrl::class, 'storeActivity'])->middleware('throttle:uploads')->name('activities.store');
         Route::post('/activities/{activity}/attach-pdf', [CcisRequestCtrl::class, 'attachPdf'])->middleware('throttle:uploads')->name('activities.attach-pdf');
@@ -70,6 +81,7 @@ Route::middleware(['auth', 'role:ccis', 'throttle:app'])
         Route::get('/requests/live',            [CcisRequestCtrl::class, 'liveData'])->name('requests.live');
         Route::get('/requests',                 [CcisRequestCtrl::class, 'index'])->name('requests.index');
         Route::post('/requests',                [CcisRequestCtrl::class, 'store'])->name('requests.store');
+        Route::get('/requests/{req}/print',     [CcisRequestCtrl::class, 'printView'])->name('requests.print');
         Route::post('/requests/{req}/agree',    [CcisRequestCtrl::class, 'agree'])->name('requests.agree');
         Route::post('/requests/{req}/disagree', [CcisRequestCtrl::class, 'disagree'])->name('requests.disagree');
         Route::post('/requests/{req}/confirm-received', [CcisRequestCtrl::class, 'confirmReceived'])->name('requests.confirm-received');
@@ -80,6 +92,18 @@ Route::middleware(['auth', 'role:ccis', 'throttle:app'])
         Route::get('/profile',          [ProfileController::class, 'index'])->name('profile');
         Route::put('/profile',          [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
+        // Project Procurement Management Plans (PPMP)
+        Route::scopeBindings()->prefix('ppmp')->name('ppmp.')->group(function () {
+            Route::post('/',                      [CcisPpmp::class, 'store'])->name('store');
+            Route::put('/{ppmp}',                 [CcisPpmp::class, 'update'])->name('update');
+            Route::delete('/{ppmp}',              [CcisPpmp::class, 'destroy'])->name('destroy');
+            Route::get('/{ppmp}/print',           [CcisPpmp::class, 'printView'])->name('print');
+            Route::post('/{ppmp}/submit',         [CcisPpmp::class, 'submit'])->name('submit');
+            Route::post('/{ppmp}/items',          [CcisPpmp::class, 'storeItem'])->name('items.store');
+            Route::put('/{ppmp}/items/{item}',    [CcisPpmp::class, 'updateItem'])->name('items.update');
+            Route::delete('/{ppmp}/items/{item}', [CcisPpmp::class, 'destroyItem'])->name('items.destroy');
+        });
 
         // Procurement: Purchase Orders, Inspection (IAR) and Requisitions (RIS)
         Route::get('/procurement/po/{po}/print',   [CcisProcurement::class, 'printPo'])->name('procurement.po.print');
@@ -130,6 +154,9 @@ Route::middleware(['auth', 'role:admin', 'throttle:app'])
         Route::get('/activity-log',               [ActivityLogController::class, 'index'])->name('activity-log.index');
         Route::get('/activity-log/export',        [ActivityLogController::class, 'export'])->name('activity-log.export');
 
+        // User guide
+        Route::get('/guide',                      [GuideController::class, 'index'])->name('guide');
+
         // Settings
         Route::get('/settings',                   [SettingsController::class, 'index'])->name('settings.index');
         Route::put('/settings',                   [SettingsController::class, 'update'])->name('settings.update');
@@ -148,6 +175,11 @@ Route::middleware(['auth', 'role:admin', 'throttle:app'])
 
         // Procurement page
         Route::get('/procurement/{tab?}', [ProcurementController::class, 'index'])->name('procurement.index');
+
+        // Project Procurement Management Plans (PPMP)
+        Route::get('/ppmp/{ppmp}/print',    [AdminPpmp::class, 'printView'])->name('ppmp.print');
+        Route::post('/ppmp/{ppmp}/approve', [AdminPpmp::class, 'approve'])->name('ppmp.approve');
+        Route::post('/ppmp/{ppmp}/return',  [AdminPpmp::class, 'return'])->name('ppmp.return');
 
         // Purchase Orders
         Route::post('/po/{po}/approve', [PurchaseOrderController::class, 'approve'])->name('po.approve');
@@ -176,6 +208,7 @@ Route::middleware(['auth', 'role:admin', 'throttle:app'])
         // Purchase Requests
         Route::get('/ccis-requests/live',                 [DeptRequestController::class, 'liveData'])->name('ccis-requests.live');
         Route::get('/ccis-requests',                       [DeptRequestController::class, 'index'])->name('ccis-requests.index');
+        Route::get('/ccis-requests/{req}/print',           [DeptRequestController::class, 'printView'])->name('ccis-requests.print');
         Route::post('/ccis-requests/{req}/approve',        [DeptRequestController::class, 'approve'])->name('ccis-requests.approve');
         Route::post('/ccis-requests/{req}/disapprove',     [DeptRequestController::class, 'disapprove'])->name('ccis-requests.disapprove');
         Route::post('/ccis-requests/{req}/mark-delivered', [DeptRequestController::class, 'markDelivered'])->name('ccis-requests.mark-delivered');

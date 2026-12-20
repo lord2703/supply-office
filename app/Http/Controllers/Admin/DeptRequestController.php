@@ -32,6 +32,12 @@ class DeptRequestController extends Controller
         return compact('requests') + self::statCounts();
     }
 
+    // Shows the printable PR.
+    public function printView(ItemRequest $req)
+    {
+        return view('admin.prints.print-pr', ['printPr' => $req, 'items' => $req->submittedTogether()]);
+    }
+
     // Returns the request counts for live updates.
     public function liveData()
     {

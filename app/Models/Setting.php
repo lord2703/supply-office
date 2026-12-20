@@ -13,6 +13,17 @@ class Setting extends Model
         'institution'         => 'University of Antique – TLMC',
         'low_stock_threshold' => 10,
         'per_page'            => 15,
+
+        // Printed forms. A blank name prints an empty line to write on.
+        'paper_size'             => 'a4',
+        'paper_width'            => '5.5',  // Used when the paper size is "custom"
+        'paper_height'           => '8.5',
+        'paper_unit'             => 'in',
+        'campus_director'        => 'PORFERIO S. BANGCAYA, PhD',
+        'campus_director_title'  => 'Campus Director',
+        'supply_custodian'       => 'JOSEPHINE S. VEDEJA',
+        'supply_custodian_title' => 'Administrative Officer I',
+        'chief_accountant'       => 'DAISY L. BARRIENTOS',
     ];
 
     protected $primaryKey = 'key';

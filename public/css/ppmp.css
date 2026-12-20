@@ -1,0 +1,318 @@
+/* PPMP form: the sheet on screen and on paper, and the tab around it. */
+
+/* ===== The form ===== */
+
+.ppmp-paper {
+    color: #000;
+    background: #fff;
+    font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;
+    font-size: 11px;
+    line-height: 1.25;
+}
+
+.ppmp-title {
+    font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;
+    font-weight: bold;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.ppmp-type {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    margin-top: 2px;
+}
+
+.ppmp-check {
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    border: 1px solid #000;
+    font-family: 'Segoe UI Symbol', 'DejaVu Sans', sans-serif;
+    font-style: normal;
+    line-height: 1.1;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.ppmp-info {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 3px 14px;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.ppmp-info b {
+    font-weight: inherit;
+}
+
+.ppmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.ppmp-table col {
+    background: #EDEDED;
+}
+
+.ppmp-table col.entry {
+    background: #E2EFDA;
+}
+
+.ppmp-table th,
+.ppmp-table td {
+    padding: 3px 4px;
+    border: 1px solid #000;
+    vertical-align: top;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+
+.ppmp-table th {
+    padding: 3px 2px;
+    background: #A9D08E;
+    font-size: 10px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.ppmp-table .ppmp-columns th {
+    padding: 2px 1px;
+    border-top: 0;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.ppmp-table .center {
+    text-align: center;
+}
+
+.ppmp-table .num {
+    text-align: right;
+}
+
+.ppmp-table .blank td {
+    height: 22px;
+}
+
+.ppmp-table .ppmp-total td {
+    background: #A9D08E;
+    font-weight: bold;
+    text-align: right;
+}
+
+.ppmp-table .ppmp-empty {
+    padding: 28px;
+    background: #fff;
+    text-align: center;
+}
+
+.ppmp-prepared {
+    width: 260px;
+    margin-top: 18px;
+    text-align: center;
+    break-inside: avoid;
+}
+
+.ppmp-prepared > :first-child {
+    text-align: left;
+}
+
+.ppmp-head {
+    min-height: 1.4em;
+    margin-top: 26px;
+    border-bottom: 1px solid #000;
+    font-weight: bold;
+}
+
+/* ===== On screen ===== */
+
+html[data-theme] .ppmp-paper {
+    padding: 18px;
+    border: 1px solid var(--sep);
+    border-radius: 10px;
+}
+
+html[data-theme] .ppmp-title {
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+html[data-theme] .ppmp-scroll {
+    overflow-x: auto;
+}
+
+html[data-theme] .ppmp-table {
+    min-width: 1300px;
+}
+
+/* The buttons stay in view while the form is scrolled sideways */
+html[data-theme] .ppmp-actions {
+    position: sticky;
+    right: 0;
+    background: #fff;
+    box-shadow: -1px 0 #000;
+}
+
+html[data-theme] th.ppmp-actions {
+    background: #A9D08E;
+}
+
+html[data-theme] .ppmp-actions .icon-act {
+    background: #E9E9EB;
+    color: #000;
+}
+
+.ppmp-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.ppmp-bar form {
+    margin: 0;
+}
+
+.ppmp-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--fill);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ppmp-status.submitted {
+    background: var(--warn-soft);
+    color: var(--warn);
+}
+
+.ppmp-status.approved {
+    background: var(--ok-soft);
+    color: var(--ok);
+}
+
+.ppmp-status.returned {
+    background: var(--red-soft);
+    color: var(--red);
+}
+
+.ppmp-note {
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--info-soft);
+    color: var(--ink);
+    font-size: 13.5px;
+}
+
+.ppmp-note.returned {
+    background: var(--red-soft);
+}
+
+.ppmp-row-open td {
+    font-weight: 600;
+}
+
+/* Reminder on the Purchase Request tab */
+.ppmp-step {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: var(--warn-soft);
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.ppmp-step.approved {
+    background: var(--ok-soft);
+}
+
+/* Item window */
+.ppmp-fields {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0 12px;
+}
+
+.ppmp-fields > * {
+    grid-column: span 2;
+}
+
+.ppmp-fields > .half {
+    grid-column: span 3;
+}
+
+.ppmp-fields > .full {
+    grid-column: 1 / -1;
+}
+
+.ppmp-fields h4 {
+    margin: 10px 0 8px;
+    font-size: 13px;
+    color: var(--tint);
+}
+
+.ppmp-fields small {
+    color: var(--ink-3);
+    font-size: 11.5px;
+}
+
+.ppmp-sum {
+    padding: 10px 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+@media (max-width: 640px) {
+    html[data-theme] .ppmp-actions {
+        position: static;
+    }
+
+    .ppmp-fields > * {
+        grid-column: span 3;
+    }
+
+    .ppmp-fields > .half {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ===== On paper ===== */
+
+.sheet .ppmp-title {
+    font-size: 12pt;
+    line-height: 1.35;
+}
+
+.sheet .ppmp-paper {
+    font-size: 7pt;
+}
+
+.sheet .ppmp-info {
+    font-size: 9pt;
+}
+
+.sheet .ppmp-table th {
+    padding: 2px 1px;
+    font-size: 6pt;
+}
+
+.sheet .ppmp-table .ppmp-columns th {
+    font-size: 6pt;
+}
+
+.sheet .ppmp-prepared {
+    font-size: 9pt;
+}

@@ -158,7 +158,7 @@ class PurchaseOrderController extends Controller
     // Shows the printable PO.
     public function printView(PurchaseOrder $po)
     {
-        $po->load(['creator', 'approver']);
+        $po->load('itemRequest.activity');
         return view('admin.prints.print-po', ['printPo' => $po]);
     }
 

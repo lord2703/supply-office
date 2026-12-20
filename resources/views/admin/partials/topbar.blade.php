@@ -65,6 +65,9 @@
                 <a href="{{ route('admin.profile.index') }}" class="user-dropdown-item">
                     <i class="fas fa-user-gear"></i> Profile
                 </a>
+                <a href="{{ route('admin.guide') }}" class="user-dropdown-item">
+                    <i class="fas fa-circle-question"></i> User Guide
+                </a>
                 <div class="user-dropdown-divider"></div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

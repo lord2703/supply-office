@@ -14,7 +14,7 @@ class IarController extends Controller
     // Shows the printable IAR.
     public function printView(Iar $iar)
     {
-        $iar->load(['purchaseOrder', 'inspector']);
+        $iar->load('purchaseOrder.itemRequest.department');
         return view('admin.prints.print-iar', ['printIar' => $iar]);
     }
 

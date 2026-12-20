@@ -100,7 +100,7 @@
                     <td class="item-name-cell">
                         {{ $req->item_description }}
                         <span class="pr-sub">
-                            {{ $req->requester->name ?? '—' }}
+                            {{ $req->requested_by }}
                             @if($req->needed_date) · needed by {{ $req->needed_date->format('M d, Y') }} @endif
                         </span>
                         @if($req->purpose)
@@ -164,7 +164,7 @@
                                         data-no="{{ $req->pr_no }}" data-item="{{ $req->item_description }}"
                                         data-qty="{{ $req->quantity_requested }}" data-unit="{{ $req->unit }}"
                                         data-cost="{{ $req->unit_cost ?? $req->inventoryItem?->unit_price }}"
-                                        data-requester="{{ $req->requester->name ?? '' }}"
+                                        data-requester="{{ $req->requested_by }}"
                                         data-purpose="{{ $req->purpose }}" data-remarks="{{ $req->remarks }}" title="Approve" aria-label="Approve">
                                     <i class="fas fa-check"></i>
                                 </button>
@@ -174,6 +174,10 @@
                                     <i class="fas fa-xmark"></i>
                                 </button>
                             @endif
+
+                            <a href="{{ route('admin.ccis-requests.print', $req->id) }}" target="_blank" class="icon-act" title="Print PR" aria-label="Print PR">
+                                <i class="fas fa-print"></i>
+                            </a>
 
                             {{-- Chat --}}
                             <button class="icon-act"

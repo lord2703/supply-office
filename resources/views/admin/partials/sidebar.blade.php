@@ -46,9 +46,10 @@
             <div class="nav-icon"><i class="fas fa-file-invoice"></i></div>
             <span class="nav-title">Procurement</span>
             @php
-                // Pending purchase requests, activity designs, POs and RIS, plus
+                // Pending PPMPs, purchase requests, activity designs, POs and RIS, plus
                 // deliveries CCIS rejected (waiting to be redelivered).
                 $procPending = \App\Models\ItemRequest::where('status', 'pending')->count()
+                             + \App\Models\Ppmp::where('status', 'submitted')->count()
                              + \App\Models\Activity::where('status', 'pending')->count()
                              + \App\Models\PurchaseOrder::where('status', 'pending')->count()
                              + \App\Models\Ris::where('status', 'pending')->count()
@@ -94,6 +95,12 @@
             <span class="nav-title">Profile</span>
         </a>
 
+        <a href="{{ route('admin.guide') }}"
+           class="nav-item {{ request()->routeIs('admin.guide') ? 'active' : '' }}">
+            <div class="nav-icon"><i class="fas fa-circle-question"></i></div>
+            <span class="nav-title">User Guide</span>
+        </a>
+
     </nav>
 
     {{-- Footer --}}
@@ -115,5 +122,5 @@
         ['admin.procurement.index', 'admin.procurement.*', 'fa-file-invoice', 'Procurement', $procPending],
         ['admin.transactions.index', 'admin.transactions.*', 'fa-right-left', 'Transactions', 0],
     ],
-    'more' => ['admin.reports.*', 'admin.activity-log.*', 'admin.users.*', 'admin.settings.*', 'admin.profile.*'],
+    'more' => ['admin.reports.*', 'admin.activity-log.*', 'admin.users.*', 'admin.settings.*', 'admin.profile.*', 'admin.guide'],
 ])

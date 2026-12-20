@@ -5,7 +5,8 @@
 vendor
 node_modules
 tests
-docs
+docs/*
+!docs/USER_MANUAL.md
 screenshots
 database/*.sqlite*
 bootstrap/cache/*.php

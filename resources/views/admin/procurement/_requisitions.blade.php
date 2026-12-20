@@ -89,7 +89,7 @@
                             </td>
                             <td>{{ $r->quantity_requested }}</td>
                             <td>{{ $r->quantity_issued ?? '—' }}</td>
-                            <td>{{ $r->requestedBy->name ?? '—' }}</td>
+                            <td>{{ $r->requester }}</td>
                             <td class="ris-purpose">{{ $r->purpose ?? '—' }}</td>
                             <td class="ris-nowrap">{{ $r->created_at->format('M d, Y') }}</td>
                             <td>

@@ -1,91 +1,104 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $printPo->po_no }} — Purchase Order</title>
-    <link rel="stylesheet" href="{{ versioned_asset('css/admin/prints/print-common.css') }}">
-    <link rel="stylesheet" href="{{ versioned_asset('css/admin/prints/print-po.css') }}">
-</head>
-<body>
-
-    <div class="print-header">
-        <img src="{{ asset('images/ua-logo.png') }}" alt="University of Antique logo" class="print-logo">
-        <h1>University of Antique — Tario-Lim Memorial Campus</h1>
-        <h2>Purchase Order</h2>
-        <p>Supply Management Office &nbsp;·&nbsp; Generated: {{ now()->format('F d, Y h:i A') }}</p>
-    </div>
-
-    <div class="meta-grid">
-        <div><span>PO No.:</span> {{ $printPo->po_no }}</div>
-        <div><span>Date:</span> {{ $printPo->created_at->format('F d, Y') }}</div>
-        <div><span>Status:</span>
-            <span class="status-badge status-{{ $printPo->status }}">{{ ucfirst($printPo->status) }}</span>
+{{-- Purchase Order (Appendix 61). Needs $printPo. --}}
+@extends('admin.prints.form-layout')
+@use('App\Support\PrintForm')
+@php
+    $rows = PrintForm::rows(12);
+    $used = PrintForm::lines($printPo->item_description, 30);
+@endphp
+@section('title', $printPo->po_no . ' — Purchase Order')
+@section('appendix', 'Appendix 61')
+@section('sheet-class', $used > $rows ? 'long' : '')
+@section('heading')
+    <h1>PURCHASE ORDER</h1>
+    <div class="entity-line">UNIVERSITY OF ANTIQUE - TARIO-LIM MEMORIAL CAMPUS</div>
+    <div><b>Entity Name</b></div>
+@endsection
+@section('form')
+    <div class="box split">
+        <div>
+            <div class="field"><span>Supplier :</span><b class="line"></b></div>
+            <div class="field"><span>Address :</span><b class="line"></b></div>
+            <div class="field"><span>TIN :</span><b class="line"></b></div>
         </div>
-        <div><span>Supplier:</span> {{ $printPo->supplier->name ?? '—' }}</div>
-        <div><span>Delivery Terms:</span> {{ $printPo->delivery_terms ?? '—' }}</div>
-        <div><span>Prepared By:</span> {{ $printPo->creator->name ?? '—' }}</div>
-        @if($printPo->approver)
-        <div><span>Approved By:</span> {{ $printPo->approver->name }}</div>
-        @endif
-        @if($printPo->delivered_at)
-        <div><span>Delivered:</span> {{ \Carbon\Carbon::parse($printPo->delivered_at)->format('M d, Y') }}</div>
-        @endif
-    </div>
-
-    <table>
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Item / Description</th>
-                <th>Category</th>
-                <th>Unit</th>
-                <th>Quantity</th>
-                <th>Unit Cost (₱)</th>
-                <th>Total Cost (₱)</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>1</td>
-                <td style="font-weight:600">{{ $printPo->item_description }}</td>
-                <td>{{ $printPo->category }}</td>
-                <td>{{ $printPo->unit }}</td>
-                <td style="font-weight:700">{{ $printPo->quantity }}</td>
-                <td style="font-weight:700">₱{{ number_format($printPo->unit_cost, 2) }}</td>
-                <td style="font-weight:700">₱{{ number_format($printPo->total_cost, 2) }}</td>
-            </tr>
-        </tbody>
-    </table>
-
-    @if($printPo->remarks)
-    <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:16px">
-        <strong>Remarks:</strong> {{ $printPo->remarks }}
-    </div>
-    @endif
-
-    <div class="signatories">
-        <div class="sig-box">
-            <div class="sig-line"></div>
-            <p>{{ $printPo->creator->name ?? '___________________' }}</p>
-            <small>Prepared By / Supply Officer</small>
-        </div>
-        <div class="sig-box">
-            <div class="sig-line"></div>
-            <p>{{ $printPo->approver->name ?? '___________________' }}</p>
-            <small>Reviewed / Approved By</small>
-        </div>
-        <div class="sig-box">
-            <div class="sig-line"></div>
-            <p>{{ $printPo->signatory ?? '___________________' }}</p>
-            <small>Received By (Supplier)</small>
+        <div>
+            <div class="field"><span>P.O. No. :</span><b class="line">{{ $printPo->po_no }}</b></div>
+            <div class="field"><span>Date :</span><b class="line">{{ $printPo->created_at->format('F d, Y') }}</b></div>
+            <div class="field"><span>Mode of Procurement :</span><b class="line">{{ $printPo->itemRequest?->activity?->mode_of_procurement }}</b></div>
         </div>
     </div>
 
-    <div class="print-footer">
-        {{ $appSettings['system_name'] }} · {{ $appSettings['institution'] }} &nbsp;|&nbsp; Printed: {{ now()->format('F d, Y h:i A') }}
+    <div class="box letter">
+        <p>Gentlemen:</p>
+        <p class="indent">Please furnish this Office the following articles subject to the terms and conditions contained herein:</p>
     </div>
 
-    <script>window.onload = () => window.print();</script>
-</body>
-</html>
+    <div class="box split">
+        <div>
+            <div class="field"><span>Place of Delivery :</span><b class="line">UA - TLMC</b></div>
+            <div class="field"><span>Date of Delivery :</span><b class="line">{{ $printPo->delivered_at?->format('F d, Y') }}</b></div>
+        </div>
+        <div>
+            <div class="field"><span>Delivery Term :</span><b class="line">{{ $printPo->delivery_terms ?: 'FOB' }}</b></div>
+            <div class="field"><span>Payment Term :</span><b class="line"></b></div>
+        </div>
+    </div>
+
+    <div class="items">
+        <table class="grid">
+            <colgroup><col style="width:13%"><col style="width:10%"><col style="width:36%"><col style="width:10%"><col style="width:14%"><col style="width:17%"></colgroup>
+            <thead>
+                <tr><th>Stock/ Property No.</th><th>Unit</th><th>Description</th><th>Quantity</th><th>Unit Cost</th><th>Amount</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td></td><td class="center">{{ $printPo->unit }}</td><td>{{ $printPo->item_description }}</td>
+                    <td class="center">{{ $printPo->quantity }}</td>
+                    <td class="num">{{ PrintForm::money($printPo->unit_cost) }}</td>
+                    <td class="num">{{ PrintForm::money($printPo->total_cost) }}</td>
+                </tr>
+                @for($i = $used; $i < $rows; $i++)
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                @endfor
+            </tbody>
+        </table>
+    </div>
+
+    <div class="box words">
+        <div><b>(Total Amount in Words)</b> {{ PrintForm::inWords($printPo->total_cost) }}</div>
+        <b>{{ PrintForm::money($printPo->total_cost) }}</b>
+    </div>
+
+    <div class="box keep">
+        <p class="indent penalty">In case of failure to make the full delivery within the time specified above, a penalty of one-tenth (1/10) of one percent for every day of delay shall be imposed on the undelivered item/s.</p>
+        <div class="po-sign">
+            <div>
+                <p class="indent">Conforme:</p>
+                @include('partials.print-signature', ['name' => null])
+                <div class="center">Signature over Printed Name of Supplier</div>
+                <div class="signer-name second"></div>
+                <div class="center">Date</div>
+            </div>
+            <div>
+                <p>Very truly yours,</p>
+                @include('partials.print-signature', ['name' => $appSettings['campus_director']])
+                <div class="center">Signature over Printed Name of Authorized Official</div>
+                <div class="signer-name second plain">{{ $appSettings['campus_director_title'] }}</div>
+                <div class="center">Designation</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="box split funds keep">
+        <div>
+            <div class="field"><b>Fund Cluster :</b><b class="line"></b></div>
+            <div class="field"><b>Funds Available :</b><b class="line"></b></div>
+            @include('partials.print-signature', ['name' => $appSettings['chief_accountant']])
+            <div class="center">Signature over Printed Name of Chief Accountant/Head of Accounting Division/Unit</div>
+        </div>
+        <div>
+            <div class="field"><b>ORS/BURS No. :</b><b class="line"></b></div>
+            <div class="field"><b>Date of the ORS/BURS:</b><b class="line"></b></div>
+            <div class="field"><b>Amount :</b><b class="line"></b></div>
+        </div>
+    </div>
+@endsection

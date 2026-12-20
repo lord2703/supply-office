@@ -1,0 +1,126 @@
+/* First-time tour */
+
+.tour {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    font-family: var(--ios-font);
+}
+
+/* The shadow dims everything around the highlighted part */
+.tour-spot {
+    position: absolute;
+    border-radius: 12px;
+    outline: 2px solid #fff;
+    box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.5);
+    transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease;
+}
+
+.tour.no-target {
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.tour.no-target .tour-spot {
+    display: none;
+}
+
+.tour-card {
+    position: absolute;
+    width: min(340px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 18px 20px 14px;
+    border-radius: 18px;
+    background: var(--sheet);
+    color: var(--ink);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    overflow-y: auto;
+}
+
+.tour.no-target .tour-card {
+    position: static;
+}
+
+.tour-count {
+    font-size: 13px;
+    color: var(--ink-3);
+}
+
+.tour-card h2 {
+    margin: 2px 0 6px;
+    font-size: 19px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.tour-card :is(p, ol) {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-2);
+}
+
+.tour-card ol {
+    padding-left: 20px;
+}
+
+.tour-card :is(p, ol):empty {
+    display: none;
+}
+
+.tour-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--tint);
+}
+
+.tour-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+html[data-theme] .tour-foot button {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--fill);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+html[data-theme] .tour-foot [data-tour="skip"] {
+    margin-right: auto;
+    padding: 0;
+    background: none;
+    color: var(--ink-3);
+}
+
+html[data-theme] .tour-foot [data-tour="next"] {
+    background: var(--tint-fill);
+    color: #fff;
+}
+
+html[data-theme] .tour-card [hidden] {
+    display: none;
+}
+
+html[data-theme] .tour-card :is(button, a):focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tour-spot {
+        transition: none;
+    }
+}

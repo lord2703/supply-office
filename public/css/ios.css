@@ -683,6 +683,7 @@ html[data-theme] .settings-layout {
 html[data-theme] .ios-lede {
     display: flex;
     justify-content: flex-end;
+    gap: 8px;
     margin: -48px 0 16px;
 }
 
@@ -1732,6 +1733,28 @@ html[data-theme] .settings-label small {
 html[data-theme] .settings-row :is(input, select) {
     flex: 0 1 280px;
     width: 280px !important;
+}
+
+html[data-theme] .settings-row[hidden] {
+    display: none;
+}
+
+/* Custom paper size: width × height and unit on one line */
+html[data-theme] .paper-custom {
+    display: flex;
+    flex: 0 1 280px;
+    align-items: center;
+    gap: 6px;
+}
+
+html[data-theme] .settings-row .paper-custom :is(input, select) {
+    flex: 1 1 0;
+    width: 0 !important;
+    min-width: 0;
+}
+
+html[data-theme] .settings-row .paper-custom select {
+    flex-grow: 1.3;
 }
 
 html[data-theme] .settings-save-row {

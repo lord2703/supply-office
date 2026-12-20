@@ -88,6 +88,14 @@ class RequestController extends Controller
         );
     }
 
+    // Shows the printable PR.
+    public function printView(ItemRequest $req)
+    {
+        abort_unless($this->ownsRequest($req), 403);
+
+        return view('admin.prints.print-pr', ['printPr' => $req, 'items' => $req->submittedTogether()]);
+    }
+
     // Returns the request statuses and counts for live updates.
     public function liveData()
     {
@@ -164,6 +172,8 @@ class RequestController extends Controller
             'purpose'            => 'required|string|max:500',
             'needed_date'        => 'nullable|date|after:today',
             'remarks'            => 'nullable|string|max:500',
+            'requester_name'     => 'required|string|max:100',
+            'requester_title'    => 'nullable|string|max:100',
 
             'activity_id' => [
                 'nullable',
@@ -236,6 +246,8 @@ class RequestController extends Controller
                     'purpose'            => $data['purpose'],
                     'needed_date'        => $data['needed_date'] ?? null,
                     'remarks'            => $data['remarks'] ?? null,
+                    'requester_name'     => $data['requester_name'],
+                    'requester_title'    => $data['requester_title'] ?? null,
                     'status'             => 'pending',
                 ]);
 
@@ -251,7 +263,7 @@ class RequestController extends Controller
         Notification::notifyAdmins(
             'pr_submitted',
             'New Purchase Request',
-            Auth::user()->name . ' requested ' . $summary . '.',
+            $data['requester_name'] . ' requested ' . $summary . '.',
             '/admin/procurement/purchase-requests'
         );
 

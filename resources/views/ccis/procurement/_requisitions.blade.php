@@ -111,6 +111,8 @@
                     <label>Quantity Requested <span class="ccis-req">*</span></label>
                     <input type="number" name="quantity_requested" id="risQty" min="1" required>
                 </div>
+                @include('ccis.procurement._requester')
+
                 <div class="ccis-form-group">
                     <label>Purpose <span class="ccis-req">*</span></label>
                     <textarea name="purpose" rows="2" required placeholder="Purpose of requisition..."></textarea>

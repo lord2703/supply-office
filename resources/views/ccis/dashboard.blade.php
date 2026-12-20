@@ -27,6 +27,9 @@
         <div class="ccis-page-body" data-live-refresh>
 
 <div class="ios-lede">
+    <a href="{{ route('ccis.procurement.index', 'ppmp') }}" class="ccis-btn ccis-btn-outline">
+        <i class="fas fa-calendar-check"></i> PPMP
+    </a>
     <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}" class="ccis-btn ccis-btn-primary">
         <i class="fas fa-plus"></i> New Request
     </a>
@@ -163,5 +166,6 @@
     </main>
 </div>
 
+@include('partials.tour', ['portal' => 'ccis.'])
 </body>
 </html>

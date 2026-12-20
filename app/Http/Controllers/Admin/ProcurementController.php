@@ -7,20 +7,22 @@ use App\Models\Iar;
 use App\Models\PurchaseOrder;
 use App\Models\Ris;
 use App\Models\Setting;
+use Illuminate\Http\Request;
 
 // Supply Office Procurement page.
 class ProcurementController extends Controller
 {
-    private const TABS = ['purchase-requests', 'activity-designs', 'purchase-orders', 'inspections', 'requisitions'];
+    private const TABS = ['ppmp', 'purchase-requests', 'activity-designs', 'purchase-orders', 'inspections', 'requisitions'];
 
     // Shows a tab of the Procurement page.
-    public function index(string $tab = 'purchase-requests')
+    public function index(Request $request, string $tab = 'purchase-requests')
     {
         if (!in_array($tab, self::TABS, true)) {
             abort(404);
         }
 
         $data = match ($tab) {
+            'ppmp'              => PpmpController::listingData($request),
             'purchase-requests' => DeptRequestController::listingData(),
             'activity-designs'  => ActivityDesignController::listingData(),
             'purchase-orders'   => $this->purchaseOrdersData(),

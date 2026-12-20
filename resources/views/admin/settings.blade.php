@@ -79,6 +79,58 @@
                     </select>
                 </div>
             </div>
+
+            <div class="section-title-row" style="margin:28px 0 8px">
+                <i class="fas fa-print"></i>
+                <h3>Printed Forms (PR, PO, IAR, RIS)</h3>
+            </div>
+            <div class="settings-group">
+                <div class="settings-row">
+                    <div class="settings-label">
+                        <label for="fieldPaperSize">Paper Size</label>
+                        <small>Choose the same size in the print window.</small>
+                    </div>
+                    <select name="paper_size" id="fieldPaperSize">
+                        @foreach(\App\Support\PrintForm::PAPERS as $key => [$label])
+                            <option value="{{ $key }}" @selected(old('paper_size', $settings['paper_size']) === $key)>{{ $label }}</option>
+                        @endforeach
+                        <option value="custom" @selected(old('paper_size', $settings['paper_size']) === 'custom')>Custom size…</option>
+                    </select>
+                </div>
+                <div class="settings-row" id="customPaper" @if(old('paper_size', $settings['paper_size']) !== 'custom') hidden @endif>
+                    <div class="settings-label">
+                        <label for="fieldPaperWidth">Custom Size (width × height)</label>
+                        <small>Half of Letter is 5.5 × 8.5 in. Half of A4 is 148 × 210 mm. Smaller paper prints smaller text.</small>
+                    </div>
+                    <div class="paper-custom">
+                        <input type="number" name="paper_width" id="fieldPaperWidth" step="any" min="0" autocomplete="off" aria-label="Paper width"
+                               value="{{ old('paper_width', $settings['paper_width']) }}">
+                        <span aria-hidden="true">×</span>
+                        <input type="number" name="paper_height" step="any" min="0" autocomplete="off" aria-label="Paper height"
+                               value="{{ old('paper_height', $settings['paper_height']) }}">
+                        <select name="paper_unit" aria-label="Unit">
+                            @foreach(['in' => 'inches', 'mm' => 'mm'] as $unit => $label)
+                                <option value="{{ $unit }}" @selected(old('paper_unit', $settings['paper_unit']) === $unit)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                @foreach([
+                    'campus_director'        => ['Campus Director', 'Approves the PR, PO and RIS.'],
+                    'campus_director_title'  => ['Campus Director: Designation', null],
+                    'supply_custodian'       => ['Supply / Property Custodian', 'Receives on the IAR and issues on the RIS.'],
+                    'supply_custodian_title' => ['Supply / Property Custodian: Designation', null],
+                    'chief_accountant'       => ['Chief Accountant', 'Certifies the funds on the PO.'],
+                ] as $key => [$label, $hint])
+                <div class="settings-row">
+                    <div class="settings-label">
+                        <label for="field_{{ $key }}">{{ $label }}</label>
+                        @if($hint)<small>{{ $hint }}</small>@endif
+                    </div>
+                    <input type="text" name="{{ $key }}" id="field_{{ $key }}" autocomplete="off" maxlength="100" value="{{ old($key, $settings[$key]) }}">
+                </div>
+                @endforeach
+            </div>
             <div class="settings-save-row">
                 <button type="submit" class="btn-save-settings">
                     <i class="fas fa-floppy-disk"></i> Save Settings
@@ -92,6 +144,13 @@
         </div>
     </main>
 </div>
+
+<script>
+    // Shows the width and height only for a custom paper size
+    document.getElementById('fieldPaperSize').addEventListener('change', event => {
+        document.getElementById('customPaper').hidden = event.target.value !== 'custom';
+    });
+</script>
 
 </body>
 </html>

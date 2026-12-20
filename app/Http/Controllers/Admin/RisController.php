@@ -17,7 +17,7 @@ class RisController extends Controller
     // Shows the printable RIS.
     public function printView(Ris $ris)
     {
-        $ris->load(['inventoryItem', 'department', 'requestedBy', 'issuedBy']);
+        $ris->load(['inventoryItem', 'department', 'requestedBy']);
         return view('admin.prints.print-ris', ['printRis' => $ris]);
     }
 
@@ -58,7 +58,7 @@ class RisController extends Controller
 
             Transaction::record($item, 'stock_out', $data['quantity_issued'], 'ris', [
                 'department_id' => $ris->department_id,
-                'recipient'     => $ris->requestedBy->name ?? 'Department',
+                'recipient'     => $ris->requester_name ?? $ris->requestedBy->name ?? 'Department',
                 'remarks'       => $ris->ris_no . ' issued' . ($ris->itemRequest ? ' for ' . $ris->itemRequest->pr_no : ''),
                 'reference'     => $ris->ris_no,
             ]);

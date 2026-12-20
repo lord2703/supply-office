@@ -25,7 +25,10 @@ For the Supply Office and CCIS testers. Do the scenarios in order on a test copy
 
 | # | Who | Steps | Expected | P/F | Remarks |
 |---|---|---|---|---|---|
-| B1 | CCIS | Procurement → New Purchase Request: add 2 items, purpose, submit | Request listed as Pending; Admin gets a notification | | |
+| B0a | CCIS | Procurement → **PPMP** → New PPMP; Add Item twice; Submit | The form shows both items and the total; Admin gets a notification | | |
+| B0b | Admin | PPMP → **Return to CCIS** with a remark; CCIS corrects and submits again; **Approve** | CCIS sees the remark, then Approved | | |
+| B0c | Both | Print the PPMP | One sideways page that matches the paper form | | |
+| B1 | CCIS | Procurement → New Purchase Request: add 2 items, the requester's name, purpose, submit | Request listed as Pending; Admin gets a notification | | |
 | B2 | Both | Open **Chat** on the request and send a message each way | Messages appear; the other side sees an unread count | | |
 | B3 | Admin | Approve the request with an estimated unit cost | Status Approved; CCIS notified to raise the PO | | |
 | B4 | CCIS | **Raise PO** → Submit for Review | PO listed as Pending | | |
@@ -37,7 +40,7 @@ For the Supply Office and CCIS testers. Do the scenarios in order on a test copy
 | B10 | CCIS | **Request Issue (RIS)** | RIS listed as Pending | | |
 | B11 | Admin | Requisition → **Issue Items** | Stock goes down; a transaction is recorded | | |
 | B12 | CCIS | **Confirm Receipt** | Items appear in My Inventory; the request shows Completed | | |
-| B13 | Admin | Print the PO, IAR and RIS | Printouts show the logo and fit an A4 page | | |
+| B13 | Admin | Print the PR, PO, IAR and RIS | Printouts show both logos, the requester's name and the officials, and fit one page | | |
 
 ## C. Other procurement cases
 

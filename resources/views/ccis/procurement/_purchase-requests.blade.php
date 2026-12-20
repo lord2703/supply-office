@@ -1,4 +1,18 @@
 {{-- Purchase Request tab, including Activity Designs. --}}
+{{-- The PPMP comes before the requests. --}}
+<div class="ppmp-step {{ $ppmp?->status }}">
+    <span>
+        @if($ppmp?->status === 'approved')
+            <i class="fas fa-circle-check"></i> <strong>{{ $ppmp->ppmp_no }}</strong> is approved. Your requests should follow its schedule.
+        @elseif($ppmp)
+            <i class="fas fa-clock"></i> <strong>{{ $ppmp->ppmp_no }}</strong> is not approved yet ({{ $ppmp->status_label }}).
+        @else
+            <i class="fas fa-circle-info"></i> <strong>Step 1: prepare the PPMP for {{ now()->year }}.</strong> Activity Designs and Purchase Requests should follow it.
+        @endif
+    </span>
+    <a href="{{ route('ccis.procurement.index', 'ppmp') }}" class="ccis-btn ccis-btn-primary ccis-btn-sm">{{ $ppmp ? 'Open PPMP' : 'Prepare PPMP' }}</a>
+</div>
+
 {{-- Stats --}}
 <div class="ccis-stat-grid" style="margin-bottom:20px">
     <div class="ccis-stat-card blue">
@@ -274,6 +288,10 @@
                             </a>
                             @endif
 
+                            <a href="{{ route('ccis.requests.print', $req->id) }}" target="_blank" class="icon-act" title="Print PR" aria-label="Print PR">
+                                <i class="fas fa-print"></i>
+                            </a>
+
                             <button class="icon-act" onclick="openThread({{ $req->id }})" title="Chat" aria-label="Chat">
                                 <i class="fas fa-message"></i>
                                 @if($unreadMsgCount > 0)
@@ -393,6 +411,8 @@
                 <div id="selectedItemsList">
                     <div class="selected-items-empty" id="selectedItemsEmpty">No items added yet. Search above to add one.</div>
                 </div>
+
+                @include('ccis.procurement._requester')
 
                 <div class="ccis-form-group">
                     <label for="reqPurpose">Purpose / Justification <span class="ccis-req">*</span></label>

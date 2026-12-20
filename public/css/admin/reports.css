@@ -948,6 +948,64 @@ html, body {
     box-shadow: 0 0 0 3px rgba(217,98,43,0.14);
 }
 
+/* Period filter */
+.period-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.period-btn {
+    padding: 8px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.period-btn:hover {
+    border-color: var(--orange);
+}
+
+.period-btn.active {
+    background: var(--orange-dark);
+    border-color: var(--orange-dark);
+    color: #fff;
+}
+
+.period-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.page-body .period-fields .form-group {
+    margin: 0;
+}
+
+.period-fields input[type="date"] {
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+}
+
+.period-fields .btn-add,
+.period-fields .btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 0;
+    padding: 9px 16px;
+}
+
 /* ===== Dark mode ===== */
 
 html[data-theme="dark"] {

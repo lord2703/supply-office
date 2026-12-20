@@ -21,6 +21,7 @@
 
         <button type="button" class="btn-edit-profile" onclick="openModal('profileModal')">Edit Profile</button>
         <button type="button" class="btn-edit-profile" onclick="openModal('passwordModal')">Change Password</button>
+        <a href="{{ route($portal . 'guide') }}" class="btn-edit-profile">User Guide</a>
     </div>
 
     <div class="section-card ccis-card">

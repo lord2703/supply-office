@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="{{ versioned_asset('css/ccis/activity-designs.css') }}">
     @endif
     <link rel="stylesheet" href="{{ versioned_asset('css/ccis/procurement.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/ppmp.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -31,6 +32,13 @@
 
             {{-- Tabs (each tab is its own page load) --}}
             <div class="procurement-tabs">
+                <a href="{{ route('ccis.procurement.index', 'ppmp') }}"
+                   class="procurement-tab {{ $tab === 'ppmp' ? 'active' : '' }}">
+                    <i class="fas fa-calendar-check"></i> PPMP
+                    @if($ppmpReturned = \App\Models\Ppmp::where('department_id', \App\Models\Department::ccisId())->where('status', 'returned')->count())
+                    <span class="tab-badge" title="Returned by the Supply Office">{{ $ppmpReturned }}</span>
+                    @endif
+                </a>
                 <a href="{{ route('ccis.procurement.index', 'purchase-requests') }}"
                    class="procurement-tab {{ $tab === 'purchase-requests' ? 'active' : '' }}">
                     <i class="fas fa-file-invoice"></i> Purchase Request
@@ -76,7 +84,9 @@
             @endif
             @endif
 
-            @if($tab === 'purchase-requests')
+            @if($tab === 'ppmp')
+                @include('ccis.procurement._ppmp')
+            @elseif($tab === 'purchase-requests')
                 @include('ccis.procurement._purchase-requests')
             @elseif($tab === 'purchase-orders')
                 @include('ccis.procurement._purchase-orders')
@@ -101,6 +111,8 @@ window.PAGE_CONFIG = {
 };
 </script>
 <script src="{{ versioned_asset('js/ccis/requests.js') }}"></script>
+@elseif($tab === 'ppmp')
+<script src="{{ versioned_asset('js/ccis/ppmp.js') }}"></script>
 @else
 <script src="{{ versioned_asset('js/ccis/procurement.js') }}"></script>
 @endif

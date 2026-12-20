@@ -140,5 +140,6 @@ window.DASHBOARD_DATA = {
 };
 </script>
 <script src="{{ versioned_asset('js/admin/dashboard.js') }}"></script>
+@include('partials.tour', ['portal' => 'admin.'])
 </body>
 </html>

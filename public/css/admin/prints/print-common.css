@@ -50,3 +50,43 @@ html {
         min-width: 0;
     }
 }
+
+/* Header of the reports: UA logo, title, ISO badge */
+.report-head {
+    display: grid;
+    grid-template-columns: 32mm 1fr 32mm;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #111;
+    font-size: 12px;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.report-head h1 {
+    margin-top: 6px;
+    font-size: 16px;
+    text-transform: uppercase;
+}
+
+.report-head p:first-child,
+.report-head .report-period {
+    font-weight: 700;
+}
+
+.report-logo {
+    width: 22mm;
+    height: 22mm;
+    object-fit: contain;
+}
+
+.report-badge {
+    justify-self: end;
+    width: 30mm;
+}
+
+.table-title {
+    margin: 18px 0 8px;
+    font-size: 13px;
+}

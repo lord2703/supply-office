@@ -51,6 +51,9 @@
                 <a href="{{ route('ccis.profile') }}" class="ccis-user-dropdown-item">
                     <i class="fas fa-user-gear"></i> Profile
                 </a>
+                <a href="{{ route('ccis.guide') }}" class="ccis-user-dropdown-item">
+                    <i class="fas fa-circle-question"></i> User Guide
+                </a>
                 <div class="ccis-user-dropdown-divider"></div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

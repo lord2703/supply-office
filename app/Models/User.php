@@ -25,7 +25,8 @@ class User extends Authenticatable
     ];
 
     protected $casts = [
-        'password' => 'hashed',
+        'password'     => 'hashed',
+        'tour_seen_at' => 'datetime',
     ];
 
     // Checks if the user is an admin.

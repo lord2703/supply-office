@@ -14,15 +14,15 @@ class PageAccessTest extends TestCase
 
     private const ADMIN_PAGES = [
         '/admin/dashboard', '/admin/inventory', '/admin/transactions', '/admin/reports',
-        '/admin/users', '/admin/settings', '/admin/profile',
-        '/admin/procurement/purchase-requests', '/admin/procurement/activity-designs',
+        '/admin/users', '/admin/settings', '/admin/profile', '/admin/guide',
+        '/admin/procurement/ppmp', '/admin/procurement/purchase-requests', '/admin/procurement/activity-designs',
         '/admin/procurement/purchase-orders', '/admin/procurement/inspections',
         '/admin/procurement/requisitions',
     ];
 
     private const CCIS_PAGES = [
-        '/ccis/dashboard', '/ccis/inventory', '/ccis/reports', '/ccis/profile',
-        '/ccis/procurement/purchase-requests', '/ccis/procurement/purchase-orders',
+        '/ccis/dashboard', '/ccis/inventory', '/ccis/reports', '/ccis/profile', '/ccis/guide',
+        '/ccis/procurement', '/ccis/procurement/ppmp', '/ccis/procurement/purchase-requests', '/ccis/procurement/purchase-orders',
         '/ccis/procurement/inspections', '/ccis/procurement/requisitions',
     ];
 

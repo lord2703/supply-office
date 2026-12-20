@@ -1,0 +1,397 @@
+/* Printed government forms: PR, PO, IAR and RIS. The paper size comes from Settings (see form-layout). */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+body {
+    font-family: 'Times New Roman', Times, 'Liberation Serif', serif;
+    font-size: 11pt;
+    line-height: 1.2;
+    color: #000;
+    background: #fff;
+}
+
+/* The form fills one page: the item rows take the space that is left. */
+.sheet {
+    display: flex;
+    flex-direction: column;
+    width: var(--sheet-w);
+    height: var(--sheet-h);
+    margin: 0 auto;
+    zoom: var(--sheet-zoom, 1); /* Below 1 on small paper */
+}
+
+/* More items than the form has rows: continue on the next page. */
+.sheet.long {
+    display: block;
+    height: auto;
+}
+
+/* Logos and title */
+.form-head {
+    display: grid;
+    grid-template-columns: 32mm 1fr 32mm;
+    align-items: center;
+    min-height: 27mm;
+    padding-bottom: 2mm;
+    text-align: center;
+}
+
+.form-head h1 {
+    font-size: 15pt;
+    line-height: 1.2;
+}
+
+.logo-ua {
+    width: 21mm;
+    height: 21mm;
+    object-fit: contain;
+}
+
+.form-corner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1mm;
+}
+
+.appendix {
+    font-size: 10pt;
+    font-style: italic;
+}
+
+.logo-iso {
+    width: 30mm;
+    height: auto;
+}
+
+.entity-line {
+    display: inline-block;
+    border-bottom: 1px solid #000;
+    font-size: 10.5pt;
+}
+
+/* A label with a line to write on */
+.field {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.5mm;
+    min-height: 5.4mm;
+}
+
+.field > :first-child {
+    flex-shrink: 0;
+}
+
+.line {
+    flex: 1;
+    min-height: 1.2em;
+    border-bottom: 1px solid #000;
+}
+
+.line.full {
+    width: 100%;
+    min-height: 5mm;
+}
+
+.entity {
+    display: grid;
+    grid-template-columns: 1fr 52mm;
+    gap: 6mm;
+    padding-bottom: 1.5mm;
+    font-weight: bold;
+}
+
+/* Boxes, stacked: each one's top border closes the box above it */
+.box {
+    width: 100%;
+    padding: 1mm 1.5mm;
+    border: 1.5px solid #000;
+    border-bottom: 0;
+}
+
+.box:last-child {
+    border-bottom: 1.5px solid #000;
+}
+
+.split,
+.pr-info {
+    display: grid;
+    grid-template-columns: 59% 41%;
+    padding: 0;
+}
+
+.iar-top {
+    grid-template-columns: 68% 32%;
+}
+
+.pr-info {
+    grid-template-columns: 20% 56% 24%;
+}
+
+.split > div,
+.pr-info > div {
+    padding: 1mm 1.5mm 1.5mm;
+}
+
+.split > div + div,
+.pr-info > div + div {
+    border-left: 1.5px solid #000;
+}
+
+/* Items */
+.items {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.grid {
+    width: 100%;
+    border: 1.5px solid #000;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.items .grid {
+    height: 100%;
+    border-bottom: 0;
+}
+
+.sheet.long .items .grid {
+    height: auto;
+}
+
+.grid th,
+.grid td {
+    padding: 0.2mm 1.2mm;
+    border: 0 solid #000;
+    border-width: 0 1px;
+    overflow-wrap: break-word;
+}
+
+.items tbody td {
+    line-height: 1.1;
+}
+
+/* Gives blank rows the same height as filled ones */
+.items tbody td:first-child::after {
+    content: '\00a0';
+}
+
+.sheet.long .items tbody td {
+    height: 6mm;
+}
+
+.items th {
+    height: 10mm;
+    border-width: 1.5px 1px;
+}
+
+.items .groups th,
+.items .plain-head th {
+    height: 6mm;
+}
+
+.groups th {
+    font-size: 12pt;
+    font-style: italic;
+}
+
+.items .plain-head th {
+    padding: 0;
+    font-weight: normal;
+}
+
+.italic-head th {
+    font-style: italic;
+}
+
+.ruled tbody td {
+    border-width: 1px;
+}
+
+.ruled tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.total td {
+    font-weight: bold;
+}
+
+.center {
+    text-align: center;
+}
+
+.num {
+    text-align: right;
+}
+
+/* Text blocks */
+.indent {
+    text-indent: 8mm;
+}
+
+.letter {
+    padding-bottom: 2mm;
+}
+
+.purpose {
+    display: grid;
+    grid-template-columns: 20mm 1fr;
+    padding: 1.5mm 12mm 3mm 1.5mm;
+}
+
+.words {
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+}
+
+.penalty {
+    padding: 2mm 0;
+}
+
+/* Signatures */
+.ink {
+    height: 9mm;
+}
+
+.signer-name {
+    min-height: 5mm;
+    border-bottom: 1px solid #000;
+    font-weight: bold;
+    text-align: center;
+}
+
+.signer-name.plain {
+    font-weight: normal;
+}
+
+.signer-name.second {
+    width: 70%;
+    margin: 1.5mm auto 0;
+}
+
+.sign-table {
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.sign-table td {
+    padding: 0.8mm 1.5mm;
+    vertical-align: top;
+}
+
+.sign-table .names td {
+    line-height: 5mm;
+    vertical-align: bottom;
+}
+
+.po-sign {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+    padding: 0 2mm 1mm;
+}
+
+.funds .signer-name {
+    width: 80%;
+    margin: 0 auto;
+}
+
+.funds .center {
+    font-size: 10pt;
+}
+
+/* IAR: inspection and acceptance */
+.halves {
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.halves th,
+.halves td {
+    width: 50%;
+    padding: 1.2mm 1.5mm;
+    border: 1.5px solid #000;
+    vertical-align: top;
+}
+
+.halves th {
+    font-style: italic;
+}
+
+.halves td {
+    position: relative;
+    height: 54mm;
+}
+
+.halves .push {
+    position: absolute;
+    right: 8mm;
+    bottom: 3mm;
+    left: 8mm;
+}
+
+.tick {
+    display: flex;
+    gap: 2mm;
+    margin-top: 2.5mm;
+}
+
+.tick-box {
+    flex-shrink: 0;
+    width: 4.6mm;
+    height: 4.6mm;
+    border: 1px solid #000;
+    font-size: 10pt;
+    line-height: 4.2mm;
+    text-align: center;
+}
+
+.tick-box,
+.tick-mark {
+    font-family: 'Segoe UI Symbol', 'DejaVu Sans', sans-serif;
+}
+
+/* RIS: signatures */
+.ris-sign th,
+.ris-sign td {
+    padding: 0.8mm 1mm;
+    border-width: 1px;
+    font-size: 10pt;
+}
+
+.ris-sign th {
+    text-align: left;
+}
+
+.ris-sign b {
+    font-size: 9pt;
+}
+
+@media print {
+    tr,
+    .keep {
+        break-inside: avoid;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+}
+
+@media screen {
+    body {
+        padding: 8mm 12mm;
+        overflow-x: auto;
+    }
+}

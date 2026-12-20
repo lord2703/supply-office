@@ -9,6 +9,7 @@ use App\Models\Iar;
 use App\Models\InventoryItem;
 use App\Models\ItemRequest;
 use App\Models\Notification;
+use App\Models\Ppmp;
 use App\Models\PurchaseOrder;
 use App\Models\Ris;
 use App\Models\Setting;
@@ -20,23 +21,36 @@ use Illuminate\Support\Facades\DB;
 // CCIS Procurement page and its actions.
 class ProcurementController extends Controller
 {
-    private const TABS = ['purchase-requests', 'purchase-orders', 'inspections', 'requisitions'];
+    private const TABS = ['ppmp', 'purchase-requests', 'purchase-orders', 'inspections', 'requisitions'];
 
-    // Shows a tab of the Procurement page.
-    public function index(Request $request, string $tab = 'purchase-requests')
+    // Shows a tab of the Procurement page. It opens on the PPMP until this year's is approved.
+    public function index(Request $request, ?string $tab = null)
     {
+        $tab ??= Ppmp::current(Department::ccisId())?->status === 'approved' ? 'purchase-requests' : 'ppmp';
+
         if (!in_array($tab, self::TABS, true)) {
             abort(404);
         }
 
         $data = match ($tab) {
-            'purchase-requests' => app(RequestController::class)->listingData(),
+            'ppmp'              => PpmpController::listingData($request),
+            'purchase-requests' => app(RequestController::class)->listingData()
+                + ['requester' => $this->lastRequester(), 'ppmp' => Ppmp::current(Department::ccisId())],
             'purchase-orders'   => $this->purchaseOrdersData(),
             'inspections'       => $this->inspectionsData(),
-            'requisitions'      => $this->requisitionsData(),
+            'requisitions'      => $this->requisitionsData() + ['requester' => $this->lastRequester()],
         };
 
         return view('ccis.procurement', array_merge(['tab' => $tab], $data));
+    }
+
+    // Gets the last request of this account with a requester's name, to fill in the next form.
+    private function lastRequester(): ItemRequest|Ris|null
+    {
+        $named = fn($query) => $query->whereNotNull('requester_name')->latest('id')->first();
+
+        return collect([$named(ItemRequest::where('requester_id', Auth::id())), $named(Ris::where('requested_by', Auth::id()))])
+            ->filter()->sortByDesc('created_at')->first();
     }
 
     // Gets the data for the Purchase Orders tab.
@@ -297,6 +311,8 @@ class ProcurementController extends Controller
             'quantity_requested' => 'required|integer|min:1',
             'purpose'            => 'required|string|max:500',
             'remarks'            => 'nullable|string|max:1000',
+            'requester_name'     => 'required|string|max:100',
+            'requester_title'    => 'nullable|string|max:100',
         ]);
 
         $data['department_id'] = Department::ccisId();
@@ -307,7 +323,7 @@ class ProcurementController extends Controller
         Notification::notifyAdmins(
             'pr_submitted',
             'New Requisition',
-            Auth::user()->name . ' submitted ' . $ris->ris_no . ' for "' . ($ris->inventoryItem->name ?? 'an item') . '".',
+            $ris->requester . ' submitted ' . $ris->ris_no . ' for "' . ($ris->inventoryItem->name ?? 'an item') . '".',
             '/admin/procurement/requisitions'
         );
 
@@ -337,7 +353,7 @@ class ProcurementController extends Controller
                 return 'The accepted item could not be found in the Supply Office inventory.';
             }
 
-            return Ris::create([
+            $ris = Ris::create([
                 'inventory_item_id'  => $itemId,
                 'department_id'      => $pr?->department_id ?? Department::ccisId(),
                 'item_request_id'    => $pr?->id,
@@ -345,8 +361,12 @@ class ProcurementController extends Controller
                 'requested_by'       => Auth::id(),
                 'quantity_requested' => (int) $iar->quantity_accepted,
                 'purpose'            => $pr->purpose ?? ('Issue of ' . $iar->iar_no),
+                'requester_name'     => $pr?->requester_name,
+                'requester_title'    => $pr?->requester_title,
                 'status'             => 'pending',
-            ])->setRelation('itemRequest', $pr);
+            ]);
+
+            return $ris->setRelation('itemRequest', $pr);
         });
 
         if (is_string($result)) {
@@ -410,7 +430,7 @@ class ProcurementController extends Controller
     public function printPo(PurchaseOrder $po)
     {
         abort_if((int) $po->created_by !== (int) Auth::id(), 403);
-        $po->load(['creator', 'approver']);
+        $po->load('itemRequest.activity');
         return view('admin.prints.print-po', ['printPo' => $po]);
     }
 
@@ -418,7 +438,7 @@ class ProcurementController extends Controller
     public function printIar(Iar $iar)
     {
         abort_if((int) $iar->created_by !== (int) Auth::id(), 403);
-        $iar->load(['purchaseOrder', 'inspector']);
+        $iar->load('purchaseOrder.itemRequest.department');
         return view('admin.prints.print-iar', ['printIar' => $iar]);
     }
 
@@ -426,7 +446,7 @@ class ProcurementController extends Controller
     public function printRis(Ris $ris)
     {
         abort_if((int) $ris->requested_by !== (int) Auth::id(), 403);
-        $ris->load(['inventoryItem', 'department', 'requestedBy', 'issuedBy']);
+        $ris->load(['inventoryItem', 'department', 'requestedBy']);
         return view('admin.prints.print-ris', ['printRis' => $ris]);
     }
 }

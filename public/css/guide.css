@@ -1,0 +1,208 @@
+/* User guide page */
+
+html[data-theme] .guide-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    max-width: 820px;
+    margin: 0 0 16px;
+    padding: 20px;
+}
+
+.guide-top > div {
+    flex: 1 1 280px;
+}
+
+.guide-top h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    color: var(--ink);
+}
+
+.guide-top p,
+.guide-none {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-3);
+}
+
+html[data-theme] .guide-top a {
+    text-decoration: none;
+}
+
+.guide-search {
+    position: relative;
+    max-width: 820px;
+}
+
+.guide-search i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--ink-3);
+    pointer-events: none;
+}
+
+html[data-theme] .guide-search input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px 0 38px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 16px;
+    color: var(--ink);
+}
+
+.guide-part {
+    max-width: 820px;
+    margin-top: 28px;
+}
+
+.guide-part h2 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+html[data-theme] .guide-part .guide-list {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.guide-topic + .guide-topic {
+    border-top: 1px solid var(--sep);
+}
+
+.guide-topic[hidden],
+.guide-part[hidden],
+.guide-intro[hidden],
+.guide-none[hidden] {
+    display: none;
+}
+
+.guide-topic {
+    scroll-margin-top: calc(var(--ios-bar) + 12px);
+}
+
+.guide-topic summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+}
+
+.guide-topic summary::-webkit-details-marker {
+    display: none;
+}
+
+.guide-topic summary:hover {
+    background: var(--fill);
+}
+
+.guide-topic summary:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: -2px;
+}
+
+.guide-topic summary i {
+    font-size: 12px;
+    color: var(--ink-3);
+    transition: transform 0.15s ease;
+}
+
+.guide-topic[open] summary i {
+    transform: rotate(90deg);
+}
+
+.guide-topic .guide-text {
+    padding: 4px 20px 20px;
+}
+
+.guide-text {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    overflow-wrap: break-word;
+}
+
+.guide-intro {
+    margin-bottom: 12px;
+}
+
+.guide-text > :is(p, ul, ol, table) {
+    margin: 0 0 12px;
+}
+
+.guide-text > :last-child {
+    margin-bottom: 0;
+}
+
+.guide-text :is(ul, ol) {
+    padding-left: 22px;
+}
+
+.guide-text li {
+    margin-bottom: 6px;
+}
+
+.guide-text strong {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.guide-text table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.guide-text :is(th, td) {
+    padding: 8px 10px 8px 0;
+    border-bottom: 1px solid var(--sep);
+    text-align: left;
+    vertical-align: top;
+}
+
+.guide-text th {
+    font-weight: 500;
+    color: var(--ink-3);
+}
+
+.guide-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    font-weight: 600;
+    color: var(--tint);
+    text-decoration: none;
+}
+
+.guide-open:hover {
+    text-decoration: underline;
+}
+
+.guide-none {
+    margin-top: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guide-topic summary i {
+        transition: none;
+    }
+}

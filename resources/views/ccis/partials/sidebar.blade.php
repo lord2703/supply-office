@@ -24,7 +24,7 @@
                 <span>Dashboard</span>
             </a>
 
-            {{-- Procurement: Purchase Requests, PO, IAR and RIS --}}
+            {{-- Procurement: PPMP, Purchase Requests, PO, IAR and RIS --}}
             <a href="{{ route('ccis.procurement.index') }}"
                class="ccis-nav-item {{ request()->routeIs('ccis.procurement.*') ? 'active' : '' }}">
                 <div class="ccis-nav-icon"><i class="fas fa-file-invoice"></i></div>
@@ -61,6 +61,12 @@
                class="ccis-nav-item {{ request()->routeIs('ccis.profile') ? 'active' : '' }}">
                 <div class="ccis-nav-icon"><i class="fas fa-user-circle"></i></div>
                 <span>Profile</span>
+            </a>
+
+            <a href="{{ route('ccis.guide') }}"
+               class="ccis-nav-item {{ request()->routeIs('ccis.guide') ? 'active' : '' }}">
+                <div class="ccis-nav-icon"><i class="fas fa-circle-question"></i></div>
+                <span>User Guide</span>
             </a>
         </nav>
 
