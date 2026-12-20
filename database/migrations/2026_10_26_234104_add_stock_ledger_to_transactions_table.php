@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\EnumColumn;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -11,8 +12,9 @@ return new class extends Migration
     // Runs the migration.
     public function up(): void
     {
+        EnumColumn::change('transactions', 'type', ['stock_in', 'stock_out'], 'stock_out');
+
         Schema::table('transactions', function (Blueprint $table) {
-            $table->enum('type', ['stock_in', 'stock_out'])->default('stock_out')->change();
             $table->string('source', 20)->default('manual')->after('type');
             $table->string('reference', 40)->nullable()->after('source');
             $table->string('recipient')->nullable()->change();
@@ -42,8 +44,9 @@ return new class extends Migration
         Schema::table('transactions', function (Blueprint $table) {
             $table->dropColumn(['source', 'reference']);
         });
+        EnumColumn::change('transactions', 'type', ['stock_out'], 'stock_out');
+
         Schema::table('transactions', function (Blueprint $table) {
-            $table->enum('type', ['stock_out'])->default('stock_out')->change();
             $table->string('recipient')->nullable(false)->change();
         });
     }

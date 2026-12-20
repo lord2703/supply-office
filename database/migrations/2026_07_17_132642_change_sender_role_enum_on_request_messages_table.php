@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\EnumColumn;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +12,7 @@ return new class extends Migration
     // Sets the allowed sender roles and the default.
     private function senderRole(array $values): void
     {
-        Schema::table('request_messages', fn (Blueprint $table) => $table->enum('sender_role', $values)->change());
+        EnumColumn::change('request_messages', 'sender_role', $values);
     }
 
     // Runs the migration.

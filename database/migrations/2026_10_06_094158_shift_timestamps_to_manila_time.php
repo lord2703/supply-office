@@ -43,6 +43,11 @@ return new class extends Migration
     // Moves every timestamp by the given hours.
     private function shift(int $hours): void
     {
+        // PostgreSQL databases were never used before this change, so they have no UTC timestamps.
+        if (DB::getDriverName() === 'pgsql') {
+            return;
+        }
+
         $sqlite = DB::getDriverName() === 'sqlite';
 
         foreach (self::tables() as $table) {

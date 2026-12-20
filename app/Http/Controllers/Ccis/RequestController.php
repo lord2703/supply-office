@@ -11,10 +11,10 @@ use App\Models\ItemRequest;
 use App\Models\Notification;
 use App\Models\RequestMessage;
 use App\Models\Setting;
+use App\Support\AttachmentStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 // CCIS Purchase Requests and Activity Designs.
@@ -124,7 +124,7 @@ class RequestController extends Controller
         $path         = null;
         $originalName = null;
         if ($request->hasFile('attachment')) {
-            $path         = $request->file('attachment')->store('activity-attachments', 'local');
+            $path         = AttachmentStore::put($request->file('attachment'));
             $originalName = $request->file('attachment')->getClientOriginalName();
         }
 
@@ -276,7 +276,7 @@ class RequestController extends Controller
         ]);
 
         $oldPath = $activity->attachment_path;
-        $path    = $request->file('attachment')->store('activity-attachments', 'local');
+        $path    = AttachmentStore::put($request->file('attachment'));
 
         $activity->update([
             'attachment_path'          => $path,
@@ -284,8 +284,7 @@ class RequestController extends Controller
         ]);
 
         if ($oldPath) {
-            Storage::disk('local')->delete($oldPath);
-            Storage::disk('public')->delete($oldPath);
+            AttachmentStore::delete($oldPath);
         }
 
         return back()->with('success', 'PDF attached to "' . $activity->name . '".');

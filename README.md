@@ -85,6 +85,7 @@ account out on every other device.
 | `FORCE_HTTPS` | Redirect HTTP to HTTPS (on by default in production) |
 | `APP_TIMEZONE` | `Asia/Manila` (default) |
 | `DB_*` | Database connection |
+| `ATTACHMENT_STORE` | Where uploaded PDFs are kept: `local` (default, the `storage` folder) or `database` (for hosts that erase uploaded files, such as Render's free plan) |
 | `SESSION_ENCRYPT` | `true`: session data is stored encrypted |
 | `SESSION_SECURE_COOKIE` | Send the session cookie only over HTTPS (on by default in production) |
 | `SESSION_LIFETIME` | Minutes of inactivity before signing out (default 120) |

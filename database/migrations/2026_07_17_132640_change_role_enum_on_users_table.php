@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\EnumColumn;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +12,7 @@ return new class extends Migration
     // Sets the allowed roles and the default role.
     private function role(array $values, string $default): void
     {
-        Schema::table('users', fn (Blueprint $table) => $table->enum('role', $values)->default($default)->change());
+        EnumColumn::change('users', 'role', $values, $default);
     }
 
     // Runs the migration.

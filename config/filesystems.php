@@ -15,6 +15,10 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Where the Activity Design PDFs are kept: "local" (storage folder) or "database"
+    // (for hosts that erase uploaded files, such as Render's free plan).
+    'attachments' => env('ATTACHMENT_STORE', 'local'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

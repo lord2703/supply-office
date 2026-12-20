@@ -116,4 +116,14 @@ class ActivityLog extends Model
 
         return ucfirst($words->implode(' '));
     }
+
+    // Finds the entries containing a text, ignoring upper and lower case.
+    public function scopeSearch($query, string $text)
+    {
+        return $query->where(fn ($q) => $q
+            ->whereLike('description', "%$text%")
+            ->orWhereLike('subject', "%$text%")
+            ->orWhereLike('user_name', "%$text%")
+            ->orWhereIn('action', static::actionsNamed($text)));
+    }
 }

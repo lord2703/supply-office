@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\EnumColumn;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -27,20 +28,16 @@ return new class extends Migration
             }
         });
 
-        Schema::table('purchase_orders', function (Blueprint $table) {
-            $table->enum('status', ['pending', 'approved', 'processing', 'delivered', 'cancelled', 'rejected'])
-                  ->default('pending')->change();
-        });
+        EnumColumn::change('purchase_orders', 'status',
+            ['pending', 'approved', 'processing', 'delivered', 'cancelled', 'rejected'], 'pending');
     }
 
     // Reverses the migration.
     public function down(): void
     {
         DB::table('purchase_orders')->where('status', 'rejected')->update(['status' => 'cancelled']);
-        Schema::table('purchase_orders', function (Blueprint $table) {
-            $table->enum('status', ['pending', 'approved', 'processing', 'delivered', 'cancelled'])
-                  ->default('pending')->change();
-        });
+        EnumColumn::change('purchase_orders', 'status',
+            ['pending', 'approved', 'processing', 'delivered', 'cancelled'], 'pending');
 
         Schema::table('purchase_orders', function (Blueprint $table) {
             $table->dropColumn('review_remarks');

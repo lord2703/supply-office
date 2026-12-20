@@ -12,8 +12,8 @@ How to put the system online, keep it backed up, restore it, and keep it up to d
 - HTTPS (most hosts provide a free certificate that renews itself)
 - **Persistent storage for `storage/`** — uploaded PDFs (`storage/app/private`), backups
   (`storage/app/backups`) and logs live there. On hosts whose file system is reset on every deploy
-  (for example Railway or Render), attach a volume mounted at the app's `storage` folder, or the
-  PDFs will be lost.
+  (for example Railway or Render), attach a volume mounted at the app's `storage` folder, or set
+  `ATTACHMENT_STORE=database` to keep the PDFs in the database. Otherwise the PDFs will be lost.
 - A way to run a command every minute (cron, or Windows Task Scheduler) for the daily backup
 
 ## 2. Production settings (`.env` on the server)
@@ -230,3 +230,38 @@ the Activity Log, or data that was changed by someone who shouldn't have access.
    decides and files the report; the developer provides what happened, what data, how many
    people, and what was done about it.
 7. **Write it down** — date, what happened, what was done — and keep it with the system records.
+
+## 11. Free demo hosting: Render + Neon
+
+For demos and testing only, not for real office records. The app runs on Render from the
+`Dockerfile` and `render.yaml`; the data and the uploaded PDFs are kept in a Neon PostgreSQL database
+(1 GB on the free plan).
+
+1. **Push the code** to the `main` branch on GitHub.
+2. **Neon:** create a project at [neon.com](https://neon.com) in the **Singapore** region. Press
+   **Connect**, turn **Connection pooling** off, and copy the connection string (`postgresql://...`).
+3. **App key:** run `php artisan key:generate --show` on your computer and copy the whole line,
+   including `base64:`.
+4. **Render:** at [render.com](https://render.com) choose **New > Blueprint**, connect the GitHub
+   repository, and fill in what it asks for:
+
+   | Setting | Value |
+   |---|---|
+   | `APP_KEY` | The key from step 3 |
+   | `DB_URL` | The connection string from step 2 |
+   | `SEED_ADMIN_PASSWORD`, `SEED_CCIS_PASSWORD` | The first passwords of the two accounts |
+
+5. Wait until the service is **Live**, then open its `onrender.com` address and sign in as `admin`
+   and as `ccis`. The tables and accounts are created when the app starts.
+6. Change both passwords from Profile, then delete the two `SEED_*` settings in Render.
+7. Check that the **Activity Log** shows your own IP address. If everyone has the same one, the
+   sign-in limits are shared by all users.
+
+Every push to `main` deploys again and runs new migrations.
+
+**Limits of the free plans**
+
+- The app sleeps after 15 minutes without visitors; the next visit takes about a minute.
+- There is no shell, and the daily backup does not run. `php artisan backup:run` does not support
+  PostgreSQL; use `pg_dump` from your computer instead.
+- The database starts empty. Records from a local SQLite or MySQL database are not copied.
